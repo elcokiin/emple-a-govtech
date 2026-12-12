@@ -1,14 +1,57 @@
-# Govtech Starter
+# Entrenador de Cuidadores
 
-A typed monorepo for web products that need clear boundaries from day one: **Effect** for
-application logic, **React + UI SDK** for the interface, **XState** for flows, and **Alchemy** for
-infrastructure.
+**Practicar hoy la conversación difícil de mañana.** Propuesta para el Reto 04 del GovTech Hackathon 2026: Cuidadores de la Confianza, de la Alcaldía de Bogotá.
 
-The starter ships a working hello world: the web app calls the API, validates the response with a
+Quien atiende a la ciudadanía practica dos minutos con una persona simulada por IA y recibe feedback que nadie más ve. La Alcaldía ve totales, sin nombres. La primera persona simulada es **doña Gloria**: le rechazaron un trámite y nadie le explicó por qué. El reto es [explicarle bien un "no"](docs/producto/el-no-bien-explicado.md).
+
+> **Estado:** propuesta, historias y casos listos; el producto todavía no está construido. Hoy la aplicación es un ejemplo técnico. Lo último está en [docs/ESTADO.md](docs/ESTADO.md).
+>
+> Es un proyecto de equipo, no una página oficial de la Alcaldía.
+
+## Por dónde empezar
+
+| Si quieres                          | Lee                                                          |
+| ----------------------------------- | ------------------------------------------------------------ |
+| Saber dónde vamos y qué sigue       | [Estado y novedades](docs/ESTADO.md)                         |
+| Entender la solución                | [Propuesta](docs/producto/propuesta.md)                      |
+| Construir algo                      | [Historias de usuario](docs/backlog/historias.md)            |
+| Ver los casos y personas simuladas  | [Casos](docs/casos/README.md)                                |
+| Saber quién decide y qué reglas hay | [Gobernanza](docs/gobernanza.md)                             |
+| Comprobar de dónde sale un dato     | [Fuentes](docs/producto/fuentes.md)                          |
+| Trabajar con agentes de IA          | [Guía](docs/trabajo-con-agentes.md) y [AGENTS.md](AGENTS.md) |
+
+## Gobernanza en breve
+
+1. **Deciden las personas.** Los agentes de IA proponen y ejecutan; no deciden ni aprueban.
+2. **Nada directo a `main`.** Una historia, una rama, un pull request, y `bun run check` debe pasar.
+3. **Nota de estado obligatoria.** Se lee [ESTADO.md](docs/ESTADO.md) al empezar y se actualiza en el mismo pull request.
+4. **Repositorio público.** Sin llaves, datos personales ni documentos internos.
+5. **El resultado individual es privado.** Sin rankings ni evaluación de desempeño.
+6. **La IA no inventa procedimientos.** Cita una fuente oficial o dice que no la encontró.
+7. **Lo que no es real se rotula** "datos de demostración".
+
+El detalle está en [gobernanza](docs/gobernanza.md) y en las [reglas de negocio](docs/producto/reglas.md).
+
+## Normas que tenemos en cuenta
+
+| Norma                | Qué aporta                                                                |
+| -------------------- | ------------------------------------------------------------------------- |
+| **MIPG, versión 7**  | Capacitar en servicio, compartir lo aprendido y hacer seguimiento         |
+| **Ley 1581 de 2012** | Pedir permiso, recoger lo mínimo y permitir consultar y borrar            |
+| **CONPES D.C. 42**   | Habilidades técnicas y socioemocionales, y meta de entidades certificadas |
+
+Falta la validación jurídica. Cómo aplicamos cada una: [gobernanza](docs/gobernanza.md#normas-que-aplican).
+
+## Technical guide
+
+A typed monorepo with clear boundaries: **Effect** for application logic, **React + UI SDK** for the
+interface, **XState** for flows, and **Alchemy** for infrastructure.
+
+The current app is a working hello world: the web app calls the API, validates the response with a
 shared Effect Schema, renders it through an Effect Atom, and drives an interactive counter with an
 XState machine. There is no `useState` or `useEffect` anywhere.
 
-## Quick start
+### Quick start
 
 ```bash
 bun install
@@ -21,7 +64,7 @@ bun run dev
 
 `bun run dev` starts the API with Bun and Vite with a proxy for `/api`.
 
-## Repository layout
+### Repository layout
 
 ```text
 govtech/
@@ -33,7 +76,7 @@ govtech/
 │   ├── infra/               Alchemy stack (Cloudflare Worker + Vite site)
 │   ├── ui/                  shadcn/ui components with the UI SDK base
 │   └── utils/               Framework-free helpers
-├── docs/                    Architecture, conventions, development, infra, ADRs
+├── docs/                    Product, governance, status, architecture, conventions, ADRs
 ├── tools/oxlint/anti-slop/  Vendored anti-slop Oxlint plugin
 ├── AGENTS.md                Instructions for coding agents
 └── oxlint.config.ts         Lint policy
@@ -51,7 +94,7 @@ packages/domain, packages/utils ──▶ no workspace dependencies
 `packages/domain` is the contract. The API implements it; the web app consumes it. Neither side
 redeclares request or response types.
 
-## Stack
+### Stack
 
 | Concern                   | Choice                              | Version        |
 | ------------------------- | ----------------------------------- | -------------- |
@@ -73,7 +116,7 @@ Versions are pinned exactly on purpose. Two entries are the latest published rel
 carry prerelease labels upstream: Alchemy v2 (`beta`) and UI SDK (`@ui-sdk/*`, `beta`). Effect itself
 is the stable 4.x line. See [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md).
 
-## How the hello world works
+### How the hello world works
 
 1. `packages/domain/src/hello.ts` declares `Hello` and `Health` with Effect Schema.
 2. `packages/domain/src/routes.ts` owns the paths, and `packages/domain/src/api.ts` declares the
@@ -88,7 +131,7 @@ is the stable 4.x line. See [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md).
    `useMachine`.
 8. `packages/infra/src/stack.ts` deploys both the Worker and the Vite site with one command.
 
-## Scripts
+### Scripts
 
 | Command                     | What it does                               |
 | --------------------------- | ------------------------------------------ |
@@ -106,7 +149,7 @@ is the stable 4.x line. See [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md).
 | `bun run infra:deploy`      | Deploy Worker + site                       |
 | `bun run infra:destroy`     | Destroy the stack                          |
 
-## Deploy
+### Deploy
 
 Alchemy deploys the API Worker and the Vite site as one stack:
 
@@ -126,7 +169,7 @@ bun run infra:deploy -- --stage pr-42
 
 See [`docs/infrastructure.md`](docs/infrastructure.md) for details.
 
-## Conventions
+### Conventions
 
 - **No `useState`, `useEffect` or `useLayoutEffect`.** Async and shared state belongs in Effect
   Atoms; interaction flows belong in XState machines. The lint policy enforces the imports.
@@ -140,7 +183,7 @@ See [`docs/infrastructure.md`](docs/infrastructure.md) for details.
 
 The full policy is in [`docs/conventions.md`](docs/conventions.md).
 
-## Lint policy
+### Lint policy
 
 Oxlint runs with `--type-aware` plus the vendored [anti-slop](https://github.com/dmmulroy/anti-slop)
 plugin. The rule set is based on the reference configuration in
@@ -151,7 +194,9 @@ additions include the Effect rule group, the React hook ban, React hook rules an
 [`docs/conventions.md`](docs/conventions.md#vendored-anti-slop-plugin) for the exact deltas and
 update instructions.
 
-## Documentation
+### Technical documentation
+
+Full index: [`docs/README.md`](docs/README.md).
 
 - [`docs/architecture.md`](docs/architecture.md)
 - [`docs/conventions.md`](docs/conventions.md)
