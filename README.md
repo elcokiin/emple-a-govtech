@@ -147,8 +147,9 @@ plugin. The rule set is based on the reference configuration in
 [dmmulroy/overseer](https://github.com/dmmulroy/overseer): the same generic anti-slop and TypeScript
 rules, with `no-record-type` replaced by its current successor `no-unsafe-dictionary-type`. Local
 additions include the Effect rule group, the React hook ban, React hook rules and
-`import/no-cycle`; overseer-specific and Vite+ rules are omitted. See [`AGENTS.md`](AGENTS.md) for
-the exact deltas and update instructions.
+`import/no-cycle`; overseer-specific and Vite+ rules are omitted. See
+[`docs/conventions.md`](docs/conventions.md#vendored-anti-slop-plugin) for the exact deltas and
+update instructions.
 
 ## Documentation
 
