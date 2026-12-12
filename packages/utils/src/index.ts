@@ -26,5 +26,7 @@ export function formatTimestamp(isoTimestamp: string, locale = "en-US"): string 
 }
 
 export { esPedidoDeBaja, textoDeAviso } from "./avisos.ts";
+export { MINIMO_RESPUESTAS, resumenEncuestas } from "./encuestas.ts";
+export type { ResumenEncuestas } from "./encuestas.ts";
 export { ocultarDatosPersonales } from "./ocultar-datos.ts";
 export { fusionarSegmento } from "./segmentos.ts";

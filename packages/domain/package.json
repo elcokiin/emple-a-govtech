@@ -10,7 +10,9 @@
     "./routes": "./src/routes.ts",
     "./avisos": "./src/avisos.ts",
     "./transcripcion": "./src/transcripcion.ts",
-    "./atencion": "./src/atencion.ts"
+    "./atencion": "./src/atencion.ts",
+    "./autorizacion": "./src/autorizacion.ts",
+    "./encuesta": "./src/encuesta.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
