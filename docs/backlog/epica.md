@@ -18,14 +18,14 @@ Cuidadores llega a miles de servidores, pero después no hay refuerzo ni dónde 
 
 ## Bloques
 
-| Bloque                   | Historias     |
-| ------------------------ | ------------- |
-| A. Practicar             | HU-01 a HU-06 |
-| B. Copiloto              | HU-07 y HU-08 |
-| C. Cerebro               | HU-09 a HU-11 |
-| D. Situaciones difíciles | HU-12 a HU-15 |
-| E. Acompañar y medir     | HU-16 a HU-18 |
-| F. Privacidad            | HU-19         |
+| Bloque                   | Historias                |
+| ------------------------ | ------------------------ |
+| A. Practicar             | HU-01 a HU-06            |
+| B. Copiloto              | HU-07 (HU-08 descartada) |
+| C. Cerebro               | HU-09 a HU-11            |
+| D. Situaciones difíciles | HU-12 a HU-15            |
+| E. Acompañar y medir     | HU-16 a HU-18            |
+| F. Privacidad            | HU-19                    |
 
 ## La épica está cumplida cuando
 
@@ -43,7 +43,7 @@ Conexión a Bogotá Te Escucha, llamadas de la Línea 195, evaluación de desemp
 
 ## Dependencias
 
-- Permiso jurídico para el micrófono: bloquea HU-08 con ciudadanos reales.
+- Resultados de las encuestas de satisfacción de cada entidad: condicionan HU-20.
 - Canal de apoyo psicosocial por entidad: bloquea el contacto en HU-15.
 - Persona que aprueba protocolos: bloquea HU-10 y HU-13.
 - Suscripción de Azure compatible: condiciona el despliegue (ver [Azure y costos](../producto/azure-y-costos.md)).
