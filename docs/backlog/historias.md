@@ -277,8 +277,8 @@ Como **Alcaldía**, quiero ver los resultados de las encuestas de satisfacción 
 
 **Criterios de aceptación**
 
-1. Dado que una entidad entrega sus resultados del mes, cuando se cargan, entonces solo entran cifras agregadas, sin respuestas individuales ni datos del ciudadano.
-2. Dado que un resultado tiene menos de 5 respuestas, cuando se carga, entonces se rechaza.
+1. Dado que una entidad entrega sus resultados del mes, cuando se cargan, entonces solo entran cifras agregadas por punto, canal y mes (trato bajo y solicitud resuelta), sin respuestas individuales, datos del ciudadano ni del servidor.
+2. Dado que un resultado tiene menos de 10 respuestas, cuando se carga, entonces se rechaza.
 3. Dado que veo el panel, cuando comparo, entonces veo la satisfacción antes y después, sin nombres de servidores ni ranking.
 4. Dado que la encuesta trae respuestas abiertas o quejas sobre un funcionario, cuando la entidad entrega resultados, entonces no entran al entrenador: siguen con Talento Humano y Control Interno.
 5. Dado que hay datos inventados, cuando se muestran, entonces dicen "datos de demostración".

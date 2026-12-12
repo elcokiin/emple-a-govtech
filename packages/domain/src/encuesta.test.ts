@@ -4,9 +4,12 @@ import { ResultadoEncuesta } from "./encuesta.ts";
 
 const resultado = {
   entidad: "Entidad de demostración",
+  punto: "Punto de demostración",
+  canal: "telefonico",
   periodo: "2026-11",
   respuestas: 120,
-  satisfechosPct: 86,
+  tratoBajoPct: 10.4,
+  resueltaPct: 80.7,
   claroQueSiguePct: null,
 };
 
@@ -19,26 +22,35 @@ describe("ResultadoEncuesta", () => {
     });
 
     expect(Object.keys(decodificado).toSorted()).toStrictEqual([
+      "canal",
       "claroQueSiguePct",
       "entidad",
       "periodo",
+      "punto",
       "respuestas",
-      "satisfechosPct",
+      "resueltaPct",
+      "tratoBajoPct",
     ]);
   });
 
-  it("rejects a result with fewer than 5 answers", () => {
+  it("rejects a result with fewer than 10 answers", () => {
     expect(() =>
-      Schema.decodeUnknownSync(ResultadoEncuesta)({ ...resultado, respuestas: 4 }),
+      Schema.decodeUnknownSync(ResultadoEncuesta)({ ...resultado, respuestas: 9 }),
     ).toThrow();
   });
 
   it("rejects percentages outside 0 to 100 and malformed months", () => {
     expect(() =>
-      Schema.decodeUnknownSync(ResultadoEncuesta)({ ...resultado, satisfechosPct: 101 }),
+      Schema.decodeUnknownSync(ResultadoEncuesta)({ ...resultado, tratoBajoPct: 101 }),
     ).toThrow();
     expect(() =>
       Schema.decodeUnknownSync(ResultadoEncuesta)({ ...resultado, periodo: "2026-13" }),
+    ).toThrow();
+  });
+
+  it("rejects a channel the entities do not survey", () => {
+    expect(() =>
+      Schema.decodeUnknownSync(ResultadoEncuesta)({ ...resultado, canal: "whatsapp" }),
     ).toThrow();
   });
 

@@ -48,12 +48,13 @@ Por eso HU-08 queda descartada. Lo difícil de una atención se cuenta después,
 
 La atención real se mide con las encuestas de satisfacción que las entidades ya aplican. El entrenador no crea un canal nuevo ni le pide datos al ciudadano.
 
-1. **Se usan los resultados agregados** que ya tiene cada entidad, por mes y con al menos 5 respuestas. `ResultadoEncuesta` no acepta grupos más pequeños ni guarda respuestas individuales.
-2. **Sugerencia para la encuesta:** si la entidad puede agregar una pregunta, proponemos "¿Te quedó claro qué sigue?", que conecta con lo que se practica.
-3. **La respuesta abierta se queda en la entidad.** Si trae una queja sobre un funcionario, la atienden Talento Humano y Control Interno con sus protocolos. El entrenador no la recibe ni la analiza.
-4. **No medimos** negligencia, olvido de protocolos ni la emoción del ciudadano: hoy no hay cómo, más allá de esas encuestas.
+1. **Se usan los resultados agregados** de los tres canales que ya se encuestan (presencial por QR, telefónico 195 y SMS, virtual), por punto, canal y mes, con al menos 10 respuestas. Las encuestas no identifican al servidor y nunca se cruzan por persona. `ResultadoEncuesta` no acepta grupos más pequeños ni guarda respuestas individuales.
+2. **Métricas:** porcentaje de trato bajo (calificación 1 o 2) y porcentaje de solicitud resuelta, contra la línea base sep-dic 2026. En presencial el trato alto ya supera el 97 %, así que se mide el trato bajo; el telefónico tiene 10,4 % de trato bajo frente a 1,2 % presencial.
+3. **Sugerencia para la encuesta:** si la entidad puede agregar una pregunta, proponemos "¿Te quedó claro qué sigue?", que conecta con lo que se practica.
+4. **La respuesta abierta se queda en la entidad.** Si trae una queja sobre un funcionario, la atienden Talento Humano y Control Interno con sus protocolos. El entrenador no la recibe ni la analiza.
+5. **No medimos** negligencia, olvido de protocolos ni la emoción del ciudadano: hoy no hay cómo, más allá de esas encuestas.
 
-**Cómo se conecta:** alimenta el indicador "Cambio en la atención", antes y después, y entre entidades con más y menos servidores certificados ([datos e indicadores](datos-e-indicadores.md)).
+**Cómo se conecta:** alimenta el indicador "Cambio en la atención", antes y después, y entre puntos con más y menos servidores certificados (diferencias en diferencias) ([datos e indicadores](datos-e-indicadores.md)).
 
 **Por validar:** qué encuestas tiene cada entidad, en qué formato entrega los resultados y cada cuánto.
 
@@ -72,7 +73,7 @@ WhatsApp avisa y la web entrena, como ya se decidió en [Azure y costos](azure-y
 ## Qué trae este PR
 
 - Este documento, HU-08 descartada, HU-20 nueva y ajustes en la propuesta, las reglas, los indicadores, la épica y la [gobernanza](../gobernanza.md).
-- `packages/domain`: `SegmentoTranscripcion`, `ResultadoEncuesta`, `PreferenciaAvisos` y `AvisoPractica`, con pruebas.
+- `packages/domain`: `SegmentoTranscripcion`, `ResultadoEncuesta` y `CanalEncuesta`, `PreferenciaAvisos` y `AvisoPractica`, con pruebas.
 - `packages/utils`: `ocultarDatosPersonales`, `fusionarSegmento`, `textoDeAviso` y `esPedidoDeBaja`, con pruebas.
 
 ## Qué no trae
