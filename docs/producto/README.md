@@ -17,6 +17,7 @@ Cada servidor practica con ciudadanos simulados por IA, recibe feedback privado 
 | [apoyo-situaciones-estresantes.md](apoyo-situaciones-estresantes.md) | Antes, durante y después de algo difícil                |
 | [capacitacion-de-uso.md](capacitacion-de-uso.md)                     | Cómo se aprende a usar                                  |
 | [azure-y-costos.md](azure-y-costos.md)                               | Despliegue propuesto y costos (`costos.py`)             |
+| [transcripcion-y-avisos.md](transcripcion-y-avisos.md)               | Transcripción en vivo, calidad, grabación y WhatsApp    |
 | [../backlog/epica.md](../backlog/epica.md)                           | Épica e [historias de usuario](../backlog/historias.md) |
 | [../casos/README.md](../casos/README.md)                             | 25 casos del Manual, casos borde y usuarios sintéticos  |
 | [fuentes.md](fuentes.md)                                             | Qué es oficial, qué es nuestro y de dónde sale          |

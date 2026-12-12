@@ -86,7 +86,7 @@ Como **servidor**, quiero saber qué hice bien y qué mejorar, para hacerlo mejo
 
 ### HU-04 · Practicar por voz
 
-**Prioridad:** Debería · **Tamaño:** L · **Diseño:** [Azure y costos](../producto/azure-y-costos.md)
+**Prioridad:** Debería · **Tamaño:** L · **Diseño:** [transcripción y avisos](../producto/transcripcion-y-avisos.md), [Azure y costos](../producto/azure-y-costos.md)
 
 Como **servidor**, quiero hablarle a doña Gloria y escucharla, para practicar como en una atención real.
 
@@ -265,7 +265,7 @@ Como **Alcaldía**, quiero ver uso y avance por competencia, para saber si el en
 
 ### HU-18 · Aviso por WhatsApp
 
-**Prioridad:** Podría · **Tamaño:** M · **Diseño:** [Azure y costos](../producto/azure-y-costos.md)
+**Prioridad:** Podría · **Tamaño:** M · **Diseño:** [transcripción y avisos](../producto/transcripcion-y-avisos.md), [Azure y costos](../producto/azure-y-costos.md)
 
 Como **servidor**, quiero recibir un aviso con enlace a mi práctica, para acordarme sin instalar otra aplicación.
 
