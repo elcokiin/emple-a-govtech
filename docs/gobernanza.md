@@ -76,6 +76,7 @@ Un pull request sin su nota de estado no está terminado.
 
 | Decisión                              | Propuesta                                         | Estado      |
 | ------------------------------------- | ------------------------------------------------- | ----------- |
+| Roles de los nuevos integrantes       | Agregarlos a "Quién decide"                       | Por acordar |
 | Dónde se publica la demo              | Cloudflare; Azure como propuesta para la Alcaldía | Por acordar |
 | Quién pone la llave de Claude         | —                                                 | Por acordar |
 | Dónde se guardan los datos de la demo | En el navegador de cada persona                   | Por acordar |
