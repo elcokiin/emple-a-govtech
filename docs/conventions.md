@@ -137,3 +137,23 @@ field.
 - `bun run fmt` / `bun run fmt:check` run Oxfmt.
 - Do not suppress a rule to get a commit through. Fix the code or change the policy in
   `oxlint.config.ts` with a reason.
+
+### Vendored anti-slop plugin
+
+`tools/oxlint/anti-slop/` is a vendored copy of
+[dmmulroy/anti-slop](https://github.com/dmmulroy/anti-slop), revision
+`63dbb09f73438e550a6991dc6d778f979ffbf183` (2026-11-20). It is not an npm dependency.
+
+- The configuration is based on `dmmulroy/overseer`'s Oxlint setup, not a byte-for-byte copy.
+  Shared: every generic anti-slop rule overseer enables and the same TypeScript strictness rules.
+  `no-record-type` was replaced by its current successor `no-unsafe-dictionary-type`.
+- Local additions: the opt-in Effect rule group (this repo depends on Effect), the
+  `no-restricted-imports` ban on React state/effect hooks, `react/jsx-*`,
+  `react-hooks/rules-of-hooks`, `react-hooks/exhaustive-deps` and `import/no-cycle`.
+- Local omissions: `overseer/no-bypassed-e2e-evidence`, `overseer/require-option-for-optional-values`
+  (the repo does not vendor that plugin) and `vite-plus/prefer-vite-plus-imports` (the repo does not
+  use Vite+).
+- Do not edit vendored files unless you explicitly intend to fork the rules. Put local additions in
+  `oxlint.config.ts`.
+- To update, re-copy `src/` from upstream, record the new revision here, then run `bun run lint` and
+  fix or consciously revise every new diagnostic.

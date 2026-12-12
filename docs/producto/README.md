@@ -6,6 +6,7 @@ Cada servidor practica con ciudadanos simulados por IA, recibe feedback privado 
 
 | Documento                                                            | Contenido                                               |
 | -------------------------------------------------------------------- | ------------------------------------------------------- |
+| [reglas.md](reglas.md)                                               | Reglas de negocio que no se negocian                    |
 | [propuesta.md](propuesta.md)                                         | Solución completa, riesgos y alcance                    |
 | [datos-e-indicadores.md](datos-e-indicadores.md)                     | Indicadores, privacidad y patrocinadores                |
 | [criterios-de-feedback.md](criterios-de-feedback.md)                 | Los seis comportamientos que evalúa el feedback         |

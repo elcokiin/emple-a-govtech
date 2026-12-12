@@ -110,6 +110,22 @@ Create:
 
 No root workspace edit is needed for `packages/*`.
 
+## Verify before declaring done
+
+Run the narrowest command that proves the change, then the full gate:
+
+```bash
+bun run typecheck
+bun run lint
+bun run test
+bun run build
+# or everything:
+bun run check
+```
+
+For runtime behavior, start `bun run dev` and exercise the endpoint or page. Tests and a successful
+build are not enough to claim that UI behavior works.
+
 ## Troubleshooting
 
 ### `bun run lint` cannot parse the anti-slop plugin
