@@ -1,0 +1,40 @@
+{
+  "name": "govtech",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --parallel --filter @govtech/api --filter @govtech/web dev",
+    "dev:api": "bun run --filter @govtech/api dev",
+    "dev:web": "bun run --filter @govtech/web dev",
+    "build": "bun run --filter @govtech/web build",
+    "typecheck": "bun run --filter '*' typecheck",
+    "lint": "oxlint --type-aware",
+    "lint:fix": "oxlint --type-aware --fix",
+    "fmt": "oxfmt .",
+    "fmt:check": "oxfmt --check .",
+    "test": "bun run --filter @govtech/domain test && bun run --filter @govtech/utils test && bun run --filter @govtech/api test",
+    "check": "bun run lint && bun run typecheck && bun run test && bun run build",
+    "infra:plan": "bun run --filter @govtech/infra plan",
+    "infra:deploy": "bun run --filter @govtech/infra deploy",
+    "infra:destroy": "bun run --filter @govtech/infra destroy"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.97.0",
+    "@types/bun": "1.4.5",
+    "@types/node": "26.6.12",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "packageManager": "bun@1.3.10"
+}

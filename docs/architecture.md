@@ -1,0 +1,96 @@
+# Architecture
+
+## Goal
+
+Keep the boundaries obvious: a contract package, a runtime-agnostic API, a React client that never
+owns async state, and infrastructure declared next to the code it ships.
+
+## Package graph
+
+```text
+apps/web
+  ├─ packages/ui        (presentation)
+  ├─ packages/domain    (schemas + HTTP API description)
+  └─ packages/utils     (pure helpers)
+
+apps/api
+  └─ packages/domain    (schemas + HTTP API description)
+
+packages/infra
+  ├─ apps/api           (Worker fetch handler)
+  └─ apps/web           (Vite build)
+```
+
+`packages/domain` and `packages/utils` have no workspace dependencies. That keeps them importable
+from any runtime, including a Worker bundle.
+
+## Request lifecycle
+
+```text
+browser
+  │  GET /api/hello
+  ▼
+apps/web/src/app/hello-atom.ts
+  │  Effect Atom starts requestHello
+  ▼
+fetch (same origin in dev, VITE_API_URL in production)
+  │
+  ▼
+apps/api/src/app.ts
+  │  HttpApiBuilder.group implements the contract
+  │  routes.ts owns the paths, Hello owns the shape
+  │  Effect Schema encodes the response
+  ▼
+packages/domain/src/api.ts
+  │  endpoint + schema are the single source of truth
+  ▼
+apps/web decodes the payload with the same schema, then React renders AsyncResult
+```
+
+In development Vite proxies `/api` to `http://localhost:3001`. In production Alchemy injects
+`VITE_API_URL` into the build, and the API adds CORS headers.
+
+## State model
+
+There are exactly two places where state can live:
+
+| Kind                                  | Tool        | Where                           |
+| ------------------------------------- | ----------- | ------------------------------- |
+| Async, derived, shared, server-backed | Effect Atom | `apps/web/src/app/*-atom.ts`    |
+| Interactive flows with transitions    | XState      | `apps/web/src/app/*-machine.ts` |
+
+React components are render functions over atom values and machine snapshots. They do not own
+request lifecycle, loading flags, retries, or multi-step transitions.
+
+This is intentional. It makes the hard parts testable outside React: an atom is an Effect, and a
+machine is a plain object. Both can be exercised without mounting a component.
+
+## Runtime adapters
+
+`apps/api/src/app.ts` exports `ApiLive`, a fully provided Effect layer. Two adapters consume it:
+
+- `apps/api/src/dev.ts` → `HttpRouter.toWebHandler` → `Bun.serve`.
+- `packages/infra/src/api-worker.ts` → `HttpRouter.toHttpEffect` → Cloudflare Worker.
+
+The handlers, schemas, validation, CORS and logging are identical in both environments. The only
+difference is how bytes reach the host.
+
+## Infrastructure
+
+`packages/infra/src/stack.ts` is the composition root:
+
+- `Api` is a Cloudflare Worker running `ApiLive`.
+- `Web` is `Cloudflare.Website.Vite`, which builds `apps/web` and uploads the result as static assets.
+- The stack returns both URLs and injects the API URL into the web build.
+
+See [`infrastructure.md`](infrastructure.md).
+
+## Why not a framework?
+
+The starter stays framework-free at the boundaries:
+
+- No meta-framework owns routing or data fetching.
+- No generated API client to keep in sync; the Effect `HttpApi` description is the client contract.
+- No global store; atoms are composed from Effects.
+
+Add a router or an auth layer when the product needs it. The domain contract does not change.

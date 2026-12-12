@@ -1,0 +1,24 @@
+{
+  "name": "@govtech/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/app.ts"
+  },
+  "scripts": {
+    "dev": "bun run --watch src/dev.ts",
+    "start": "bun run src/dev.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@govtech/domain": "workspace:*",
+    "effect": "4.2.1"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

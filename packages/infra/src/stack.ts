@@ -1,0 +1,40 @@
+import * as Cloudflare from "@alchemy.run/cloudflare";
+import * as Alchemy from "alchemy";
+import * as Effect from "effect/Effect";
+import { Path } from "effect/Path";
+import ApiWorker from "./api-worker.ts";
+
+/**
+ * One stack owns both deployments:
+ * - `Api` is a Worker running the Effect HTTP app.
+ * - `Web` is the Vite SPA uploaded as Worker static assets.
+ *
+ * The web build receives the API URL through `VITE_API_URL`, so the browser
+ * never needs a hard-coded environment URL.
+ */
+export default Alchemy.Stack(
+  "Govtech",
+  {
+    providers: Cloudflare.providers(),
+    state: Cloudflare.state(),
+  },
+  Effect.gen(function* () {
+    const api = yield* ApiWorker;
+    const path = yield* Path;
+
+    const web = yield* Cloudflare.Website.Vite("Web", {
+      rootDir: path.resolve(import.meta.dirname, "../../../apps/web"),
+      env: {
+        VITE_API_URL: api.url.as<string>(),
+      },
+      assets: {
+        notFoundHandling: "single-page-application",
+      },
+    });
+
+    return {
+      apiUrl: api.url.as<string>(),
+      webUrl: web.url.as<string>(),
+    };
+  }).pipe(Effect.orDie),
+);
