@@ -57,7 +57,7 @@ Como **servidor**, quiero empezar a practicar desde un enlace, para aprender a u
 
 ### HU-02 · Conversar con doña Gloria por texto
 
-**Prioridad:** Debe · **Tamaño:** L · **Diseño:** [propuesta](../producto/propuesta.md)
+**Prioridad:** Debe · **Tamaño:** L · **Diseño:** [propuesta](../producto/propuesta.md) y [el "no" bien explicado](../producto/el-no-bien-explicado.md)
 
 Como **servidor**, quiero responderle a una ciudadana molesta que reacciona a lo que digo, para practicar antes de vivirlo en la ventanilla.
 

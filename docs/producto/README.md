@@ -9,6 +9,7 @@ Cada servidor practica con ciudadanos simulados por IA, recibe feedback privado 
 | [propuesta.md](propuesta.md)                                         | Solución completa, riesgos y alcance                    |
 | [datos-e-indicadores.md](datos-e-indicadores.md)                     | Indicadores, privacidad y patrocinadores                |
 | [criterios-de-feedback.md](criterios-de-feedback.md)                 | Los seis comportamientos que evalúa el feedback         |
+| [el-no-bien-explicado.md](el-no-bien-explicado.md)                   | La práctica principal y qué debe quedar claro           |
 | [gamificacion.md](gamificacion.md)                                   | Mecánicas y reglas                                      |
 | [cerebro-de-conocimiento.md](cerebro-de-conocimiento.md)             | Base de conocimiento con fuentes                        |
 | [mecanismo-de-feedback.md](mecanismo-de-feedback.md)                 | "No supe qué hacer"                                     |
