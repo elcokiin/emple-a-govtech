@@ -21,6 +21,19 @@ get private feedback. Product docs and all user-facing text are in Spanish.
 - [`docs/casos/README.md`](docs/casos/README.md) — cases `C01`–`C25`, edge cases `E01`–`E37`, synthetic
   users `U01`–`U26`. Edit `docs/casos/usuarios.json`, then run `python docs/casos/variantes.py` and
   `bun run fmt`.
+- [`docs/producto/fuentes.md`](docs/producto/fuentes.md) — what is official and what is our proposal.
+- [`docs/gobernanza.md`](docs/gobernanza.md) — who decides, sources of truth, open decisions.
+
+### Working mode
+
+Full guide: [`docs/trabajo-con-agentes.md`](docs/trabajo-con-agentes.md).
+
+1. Work on one story per branch and pull request. Never push to `main`.
+2. Read the story, its linked design doc and the code you will touch. Do not load all of `docs`.
+3. Agree on the contract in `packages/domain` before working in parallel.
+4. Stop and ask before changing scope, contract, privacy or dependencies, and before spending,
+   publishing or deleting.
+5. Report what you verified and what you did not.
 
 Product rules:
 

@@ -17,3 +17,5 @@ Cada servidor practica con ciudadanos simulados por IA, recibe feedback privado 
 | [azure-y-costos.md](azure-y-costos.md)                               | Despliegue propuesto y costos (`costos.py`)             |
 | [../backlog/epica.md](../backlog/epica.md)                           | Épica e [historias de usuario](../backlog/historias.md) |
 | [../casos/README.md](../casos/README.md)                             | 25 casos del Manual, casos borde y usuarios sintéticos  |
+| [fuentes.md](fuentes.md)                                             | Qué es oficial, qué es nuestro y de dónde sale          |
+| [../gobernanza.md](../gobernanza.md)                                 | Quién decide y qué reglas seguimos                      |

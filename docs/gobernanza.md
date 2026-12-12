@@ -1,0 +1,70 @@
+# Gobernanza
+
+Cómo decidimos, quién aprueba y qué no se negocia. **Estado: propuesta; queda vigente al aceptar el pull request que la agrega.**
+
+## Quién decide
+
+| Tema                                      | Decide               | Consulta a |
+| ----------------------------------------- | -------------------- | ---------- |
+| Producto, casos, textos y video           | Justine              | Diego      |
+| Arquitectura, infraestructura y seguridad | Diego                | Justine    |
+| Alcance, privacidad y entrega             | Las dos personas     | —          |
+| Contenido oficial y protocolos nuevos     | Equipo de Cuidadores | —          |
+
+Si no hay acuerdo en 10 minutos, se elige la opción más simple que cumpla la historia y se anota.
+
+**Los agentes de IA proponen y ejecutan; no deciden ni aprueban.** Quien encarga el trabajo responde por el resultado.
+
+## Dónde vive la verdad
+
+| Pregunta                             | Manda                                                       |
+| ------------------------------------ | ----------------------------------------------------------- |
+| Qué se construye y cuándo está listo | [backlog/historias.md](backlog/historias.md)                |
+| Qué hacer con un ciudadano           | Manual V3, resumido en [casos](casos/1-casos-del-manual.md) |
+| De dónde sale un dato                | [producto/fuentes.md](producto/fuentes.md)                  |
+| Cómo se escribe el código            | [conventions.md](conventions.md)                            |
+| Por qué se eligió una tecnología     | [adr/](adr/0001-stack.md)                                   |
+| Cómo trabajar con agentes            | [trabajo-con-agentes.md](trabajo-con-agentes.md)            |
+
+Si dos documentos se contradicen, se avisa y se corrige en el mismo pull request.
+
+## Cómo cambia algo
+
+1. Una historia, una rama, un pull request. Nombres: `feat/hu-02-dona-gloria`, `fix/...`, `docs/...`.
+2. Nada directo a `main`.
+3. `bun run check` pasa. Si cambia la interfaz, también se prueba en el navegador.
+4. Revisa la otra persona. Si tarda más de 30 minutos y el cambio no toca seguridad, datos, contrato ni infraestructura, puede integrarlo quien lo hizo.
+5. `main` siempre debe poder mostrarse.
+
+**Alcance:** si entra una historia, sale otra del mismo tamaño. Propuesta: no agregar funciones desde el 13 de diciembre a las 9:00 AM; la entrega es a la 1:00 PM.
+
+## Lo que no se negocia
+
+- **Repositorio público:** sin llaves, datos personales, documentos internos ni fuentes que no sean públicas.
+- **Llaves:** solo en variables secretas del servidor. Nunca en el navegador, el chat ni un commit. Si se filtra una, se anula de inmediato; borrar el commit no basta.
+- **Gasto de IA:** con tope en la cuenta y límite de uso, porque el enlace es público.
+- **Resultado individual:** solo lo ve el servidor.
+- **Datos no reales:** dicen "datos de demostración".
+
+## Gobernanza de la IA del producto
+
+| Qué                                       | Regla                                                                                                                                                |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Personajes**                            | Se editan en `casos/usuarios.json`. El ánimo depende de la situación, nunca del grupo poblacional                                                    |
+| **Instrucciones de la IA**                | Viven en el repositorio y cambian por pull request, como el código                                                                                   |
+| **Antes de cambiarlas**                   | Se repiten las mismas conversaciones de prueba: una respuesta buena, una fría, una con jerga, un "no" bien explicado y los casos borde `E32` a `E37` |
+| **Feedback**                              | Cita lo que escribió el servidor y el Manual. Sin evidencia, lo dice                                                                                 |
+| **Casos graves**                          | Son decisiones con texto fijo; la IA no actúa                                                                                                        |
+| **Contenido nuevo**                       | Lo aprueba una persona antes de publicarse                                                                                                           |
+| **Antes de usarlo con servidores reales** | Revisión jurídica, del equipo de Cuidadores y de personas de los grupos representados                                                                |
+
+## Decisiones abiertas
+
+| Decisión                              | Propuesta                                         | Estado      |
+| ------------------------------------- | ------------------------------------------------- | ----------- |
+| Dónde se publica la demo              | Cloudflare; Azure como propuesta para la Alcaldía | Por acordar |
+| Quién pone la llave de Claude         | —                                                 | Por acordar |
+| Dónde se guardan los datos de la demo | En el navegador de cada persona                   | Por acordar |
+| Alcance de la entrega                 | HU-01, HU-02, HU-03 y HU-19; luego HU-14 y HU-17  | Por acordar |
+
+Al cerrar una, se actualiza esta tabla con fecha. Si es técnica y difícil de revertir, se escribe un ADR.
