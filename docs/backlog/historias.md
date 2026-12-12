@@ -8,27 +8,28 @@ Pertenecen a la [épica](epica.md). Prioridades y tamaños son una propuesta del
 
 ## Resumen
 
-| ID    | Historia                            | Bloque                   | Prioridad | Tamaño |
-| ----- | ----------------------------------- | ------------------------ | --------- | ------ |
-| HU-01 | Primera práctica guiada             | A. Practicar             | Debe      | S      |
-| HU-02 | Conversar con doña Gloria por texto | A. Practicar             | Debe      | L      |
-| HU-03 | Feedback por competencia con cita   | A. Practicar             | Debe      | M      |
-| HU-04 | Practicar por voz                   | A. Practicar             | Debería   | L      |
-| HU-05 | Elegir personaje e intensidad       | A. Practicar             | Podría    | M      |
-| HU-06 | Racha semanal y niveles             | A. Practicar             | Podría    | S      |
-| HU-07 | Revisar una respuesta escrita       | B. Copiloto              | Debería   | M      |
-| HU-08 | Analizar una atención hablada       | B. Copiloto              | Podría    | L      |
-| HU-09 | Consultar con fuente                | C. Cerebro               | Podría    | M      |
-| HU-10 | Compartir y aprobar un caso         | C. Cerebro               | Después   | M      |
-| HU-11 | Ruta para quien llega nuevo         | C. Cerebro               | Después   | M      |
-| HU-12 | Reportar "No supe qué hacer"        | D. Situaciones difíciles | Debería   | M      |
-| HU-13 | Responder los reportes              | D. Situaciones difíciles | Después   | L      |
-| HU-14 | Necesito ayuda ahora                | D. Situaciones difíciles | Debería   | S      |
-| HU-15 | ¿Cómo quedaste?                     | D. Situaciones difíciles | Podría    | S      |
-| HU-16 | Resumen y charla semanal            | E. Acompañar y medir     | Después   | M      |
-| HU-17 | Panel de avance                     | E. Acompañar y medir     | Debería   | M      |
-| HU-18 | Aviso por WhatsApp                  | E. Acompañar y medir     | Podría    | M      |
-| HU-19 | Control de mis datos                | F. Privacidad            | Debe      | M      |
+| ID    | Historia                                | Bloque                   | Prioridad  | Tamaño |
+| ----- | --------------------------------------- | ------------------------ | ---------- | ------ |
+| HU-01 | Primera práctica guiada                 | A. Practicar             | Debe       | S      |
+| HU-02 | Conversar con doña Gloria por texto     | A. Practicar             | Debe       | L      |
+| HU-03 | Feedback por competencia con cita       | A. Practicar             | Debe       | M      |
+| HU-04 | Practicar por voz                       | A. Practicar             | Debería    | L      |
+| HU-05 | Elegir personaje e intensidad           | A. Practicar             | Podría     | M      |
+| HU-06 | Racha semanal y niveles                 | A. Practicar             | Podría     | S      |
+| HU-07 | Revisar una respuesta escrita           | B. Copiloto              | Debería    | M      |
+| HU-08 | Analizar una atención hablada           | B. Copiloto              | Descartada | —      |
+| HU-09 | Consultar con fuente                    | C. Cerebro               | Podría     | M      |
+| HU-10 | Compartir y aprobar un caso             | C. Cerebro               | Después    | M      |
+| HU-11 | Ruta para quien llega nuevo             | C. Cerebro               | Después    | M      |
+| HU-12 | Reportar "No supe qué hacer"            | D. Situaciones difíciles | Debería    | M      |
+| HU-13 | Responder los reportes                  | D. Situaciones difíciles | Después    | L      |
+| HU-14 | Necesito ayuda ahora                    | D. Situaciones difíciles | Debería    | S      |
+| HU-15 | ¿Cómo quedaste?                         | D. Situaciones difíciles | Podría     | S      |
+| HU-16 | Resumen y charla semanal                | E. Acompañar y medir     | Después    | M      |
+| HU-17 | Panel de avance                         | E. Acompañar y medir     | Debería    | M      |
+| HU-18 | Aviso por WhatsApp                      | E. Acompañar y medir     | Podría     | M      |
+| HU-19 | Control de mis datos                    | F. Privacidad            | Debe       | M      |
+| HU-20 | Medir con las encuestas de satisfacción | E. Acompañar y medir     | Debería    | M      |
 
 ## Orden sugerido de construcción
 
@@ -86,7 +87,7 @@ Como **servidor**, quiero saber qué hice bien y qué mejorar, para hacerlo mejo
 
 ### HU-04 · Practicar por voz
 
-**Prioridad:** Debería · **Tamaño:** L · **Diseño:** [Azure y costos](../producto/azure-y-costos.md)
+**Prioridad:** Debería · **Tamaño:** L · **Diseño:** [transcripción y encuestas](../producto/transcripcion-y-avisos.md), [Azure y costos](../producto/azure-y-costos.md)
 
 Como **servidor**, quiero hablarle a doña Gloria y escucharla, para practicar como en una atención real.
 
@@ -137,16 +138,9 @@ Como **servidor**, quiero revisar mi respuesta antes de enviarla, para que la pe
 
 ### HU-08 · Analizar una atención hablada
 
-**Prioridad:** Podría · **Tamaño:** L · **Diseño:** [datos e indicadores](../producto/datos-e-indicadores.md)
+**Prioridad:** Descartada · **Diseño:** [transcripción y encuestas](../producto/transcripcion-y-avisos.md)
 
-Como **servidor**, quiero recibir feedback privado de una atención, para mejorar con situaciones de mi trabajo.
-
-**Criterios de aceptación**
-
-1. Dado que el ciudadano no da permiso, cuando intento iniciar, entonces el micrófono no se activa.
-2. Dado que hay permiso, cuando termina la atención, entonces veo motivo, sensación estimada y feedback.
-3. Dado que se muestra la sensación, cuando la leo, entonces aparece como estimación y no afecta mi resultado.
-4. Dado que es el hackathon, cuando se demuestra, entonces se usa una atención actuada y rotulada.
+La atención real no se graba ni se transcribe: cruza con la política de servicio a la ciudadanía, con las reglas 1 y 2 y exigiría la autorización de habeas data en cada atención. La atención real se mide con las encuestas de satisfacción (HU-20) y lo difícil se cuenta en "No supe qué hacer" (HU-12).
 
 ## Bloque C. Cerebro
 
@@ -265,7 +259,7 @@ Como **Alcaldía**, quiero ver uso y avance por competencia, para saber si el en
 
 ### HU-18 · Aviso por WhatsApp
 
-**Prioridad:** Podría · **Tamaño:** M · **Diseño:** [Azure y costos](../producto/azure-y-costos.md)
+**Prioridad:** Podría · **Tamaño:** M · **Diseño:** [transcripción y encuestas](../producto/transcripcion-y-avisos.md), [Azure y costos](../producto/azure-y-costos.md)
 
 Como **servidor**, quiero recibir un aviso con enlace a mi práctica, para acordarme sin instalar otra aplicación.
 
@@ -274,6 +268,20 @@ Como **servidor**, quiero recibir un aviso con enlace a mi práctica, para acord
 1. Dado que acepté recibir avisos, cuando toca practicar, entonces llega un mensaje con enlace.
 2. Dado que no quiero más avisos, cuando lo indico, entonces dejan de llegar.
 3. Dado que se envía el mensaje, cuando lo leo, entonces no incluye resultados ni detalles de mi atención.
+
+### HU-20 · Medir con las encuestas de satisfacción
+
+**Prioridad:** Debería · **Tamaño:** M · **Diseño:** [transcripción y encuestas](../producto/transcripcion-y-avisos.md)
+
+Como **Alcaldía**, quiero ver los resultados de las encuestas de satisfacción que ya hacen las entidades junto al avance del entrenamiento, para saber si la atención mejora sin grabar a nadie.
+
+**Criterios de aceptación**
+
+1. Dado que una entidad entrega sus resultados del mes, cuando se cargan, entonces solo entran cifras agregadas por punto, canal y mes (trato bajo y solicitud resuelta), sin respuestas individuales, datos del ciudadano ni del servidor.
+2. Dado que un resultado tiene menos de 10 respuestas, cuando se carga, entonces se rechaza.
+3. Dado que veo el panel, cuando comparo, entonces veo la satisfacción antes y después, sin nombres de servidores ni ranking.
+4. Dado que la encuesta trae respuestas abiertas o quejas sobre un funcionario, cuando la entidad entrega resultados, entonces no entran al entrenador: siguen con Talento Humano y Control Interno.
+5. Dado que hay datos inventados, cuando se muestran, entonces dicen "datos de demostración".
 
 ## Bloque F. Privacidad
 

@@ -2,19 +2,19 @@
 
 ## Indicadores
 
-| Indicador                  | Qué responde                 | Cómo se mide                                                                                                     |
-| -------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Uso activo mensual**     | ¿Lo usan?                    | Servidores con al menos 1 práctica o atención analizada en el mes ÷ servidores con acceso                        |
-| **Cuidadores recurrentes** | ¿Se vuelve hábito?           | Servidores que practican en 3 o más semanas del mes ÷ activos del mes                                            |
-| **Satisfacción laboral**   | ¿Les ayuda a trabajar mejor? | Pregunta mensual, anónima y voluntaria, de 1 a 5: "Me siento preparado y tranquilo para atender casos difíciles" |
-| **Mejora por competencia** | ¿Aprenden?                   | Puntaje de la primera práctica frente al del último mes                                                          |
-| **Cambio en la atención**  | ¿Atienden mejor?             | Porcentaje de atenciones que cierran diciendo qué sigue, antes y después, certificados frente a no certificados  |
+| Indicador                  | Qué responde                 | Cómo se mide                                                                                                                                      |
+| -------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Uso activo mensual**     | ¿Lo usan?                    | Servidores con al menos 1 práctica en el mes ÷ servidores con acceso                                                                              |
+| **Cuidadores recurrentes** | ¿Se vuelve hábito?           | Servidores que practican en 3 o más semanas del mes ÷ activos del mes                                                                             |
+| **Satisfacción laboral**   | ¿Les ayuda a trabajar mejor? | Pregunta mensual, anónima y voluntaria, de 1 a 5: "Me siento preparado y tranquilo para atender casos difíciles"                                  |
+| **Mejora por competencia** | ¿Aprenden?                   | Puntaje de la primera práctica frente al del último mes                                                                                           |
+| **Cambio en la atención**  | ¿Atienden mejor?             | Resultados de las encuestas de satisfacción que ya aplican las entidades (HU-20), antes y después, y entre entidades con más y menos certificados |
 
 El umbral de 3 semanas y la pregunta son propuestas del equipo. No hay línea base: se fijaría en el primer mes de un piloto.
 
 ## Reglas de datos (propuesta, por validar con la parte jurídica)
 
-1. **Permiso primero.** Sin permiso del ciudadano no se activa el micrófono.
+1. **La atención real no se graba.** El micrófono solo se usa para practicar con ciudadanos simulados.
 2. **El audio no se guarda.** Se procesa y se descarta. Vale también para el proveedor de voz: hay que elegir uno que no lo conserve.
 3. **Se ocultan los datos personales** (nombre, cédula, teléfono, dirección) antes de analizar o guardar el texto.
 4. **El texto es temporal.** Se borra al entregar el feedback, salvo que el servidor decida conservarlo para sí.
@@ -29,7 +29,7 @@ El umbral de 3 semanas y la pregunta son propuestas del equipo. No hay línea ba
 | Resultado y progreso       | PostgreSQL                      | Servidor                                      | Mientras use la herramienta; puede borrarlo |
 | Eventos con seudónimo      | PostgreSQL                      | Solo cifras agregadas: coordinador y Alcaldía | 12 meses (por validar)                      |
 
-En el hackathon: solo atenciones actuadas y datos de demostración.
+En el hackathon: solo datos de demostración.
 
 ## Dónde encaja cada patrocinador
 

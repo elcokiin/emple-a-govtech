@@ -1,0 +1,84 @@
+# Transcripción en la práctica, encuestas y avisos por WhatsApp
+
+**Estado:** propuesta, por aprobar en el PR. Cubre [HU-04](../backlog/historias.md) (voz en la práctica), [HU-18](../backlog/historias.md) (aviso por WhatsApp) y [HU-20](../backlog/historias.md) (encuestas de satisfacción), y deja descartada [HU-08](../backlog/historias.md) (analizar una atención hablada).
+
+## Resumen
+
+| Idea                                        | Decisión                                                                   |
+| ------------------------------------------- | -------------------------------------------------------------------------- |
+| Transcripción en tiempo real en la práctica | **Sí.** Solo con ciudadanos simulados, como doña Gloria                    |
+| Calidad (QA)                                | **Sí, del entrenador, no del servidor.** Se revisa el feedback, no a nadie |
+| Grabar o transcribir la atención real       | **No.** Ni grabadoras ni el PC del puesto                                  |
+| Medir la atención real                      | **Con las encuestas de satisfacción que las entidades ya hacen hoy**       |
+| WhatsApp                                    | **Sí, para servidores.** Avisa con un enlace; la práctica sigue en la web  |
+
+## 1. Transcripción en vivo en la práctica (HU-04)
+
+Con doña Gloria no hay ciudadano real, así que no hay datos de terceros. Es el único lugar donde se usa el micrófono.
+
+1. El servidor toca el micrófono y da permiso. Si lo niega, sigue por texto (HU-04, criterio 2).
+2. Mientras habla aparece el texto **parcial**, en gris. Cuando hace una pausa, el texto queda **final**, en negro.
+3. Antes de enviar a la IA, el texto final pasa por `ocultarDatosPersonales`: correos, teléfonos, documentos y direcciones se cambian por `[correo]`, `[teléfono]`, `[documento]` y `[dirección]`, por si el servidor los dice al practicar.
+4. Doña Gloria responde con voz y **subtítulos** (criterio 3).
+5. El audio vive en memoria mientras se transcribe y se descarta (regla 2). No se sube ni se guarda.
+
+**Contrato:** `SegmentoTranscripcion` en `packages/domain` y `fusionarSegmento` en `packages/utils`. Un segmento parcial se reemplaza por el siguiente con el mismo `id`; nunca se duplica.
+
+**Proveedor:** Azure Speech en tiempo real, que no guarda audio ni texto (ver [Azure y costos](azure-y-costos.md)). El contrato no depende del proveedor.
+
+## 2. Calidad: del entrenador, no del servidor
+
+El resultado individual es privado (regla 1), así que la calidad no se mide mirando las prácticas de las personas.
+
+- **Cada mejora cita una frase literal** de la práctica (HU-03, criterio 2). Si la IA no encuentra la frase en el texto, el feedback no se muestra.
+- **Banco de pruebas con usuarios sintéticos.** Los 26 usuarios de [casos/3](../casos/3-usuarios-sinteticos.md) se pasan por el evaluador cada vez que cambia un prompt o el modelo. El equipo de Cuidadores revisa una muestra y marca si el feedback es justo.
+- **Indicador:** porcentaje de feedback que el equipo considera justo. Se mide con datos de demostración, nunca con prácticas reales.
+
+## 3. La atención real no se graba ni se transcribe
+
+Se evaluó grabar con aparatos y transcribir desde el PC de cada puesto. **Las dos opciones quedan descartadas:**
+
+- Cruzan con la política de servicio a la ciudadanía y con nuestras reglas 1 y 2.
+- Exigirían la autorización formal de habeas data de cada ciudadano en cada atención (Ley 1581 de 2012).
+- Se sienten como vigilancia y bajan el uso.
+
+Por eso HU-08 queda descartada. Lo difícil de una atención se cuenta después, por voz o texto, en ["No supe qué hacer"](mecanismo-de-feedback.md) (HU-12). La IA no se entrena con conversaciones reales.
+
+## 4. Encuestas de satisfacción, como hoy (HU-20)
+
+La atención real se mide con las encuestas de satisfacción que las entidades ya aplican. El entrenador no crea un canal nuevo ni le pide datos al ciudadano.
+
+1. **Se usan los resultados agregados** de los tres canales que ya se encuestan (presencial por QR, telefónico 195 y SMS, virtual), por punto, canal y mes, con al menos 10 respuestas. Las encuestas no identifican al servidor y nunca se cruzan por persona. `ResultadoEncuesta` no acepta grupos más pequeños ni guarda respuestas individuales.
+2. **Métricas:** porcentaje de trato bajo (calificación 1 o 2) y porcentaje de solicitud resuelta, contra la línea base sep-dic 2026. En presencial el trato alto ya supera el 97 %, así que se mide el trato bajo; el telefónico tiene 10,4 % de trato bajo frente a 1,2 % presencial.
+3. **Sugerencia para la encuesta:** si la entidad puede agregar una pregunta, proponemos "¿Te quedó claro qué sigue?", que conecta con lo que se practica.
+4. **La respuesta abierta se queda en la entidad.** Si trae una queja sobre un funcionario, la atienden Talento Humano y Control Interno con sus protocolos. El entrenador no la recibe ni la analiza.
+5. **No medimos** negligencia, olvido de protocolos ni la emoción del ciudadano: hoy no hay cómo, más allá de esas encuestas.
+
+**Cómo se conecta:** alimenta el indicador "Cambio en la atención", antes y después, y entre puntos con más y menos servidores certificados (diferencias en diferencias) ([datos e indicadores](datos-e-indicadores.md)).
+
+**Por validar:** qué encuestas tiene cada entidad, en qué formato entrega los resultados y cada cuánto.
+
+## 5. WhatsApp para servidores (HU-18)
+
+WhatsApp avisa y la web entrena, como ya se decidió en [Azure y costos](azure-y-costos.md).
+
+- **Permiso primero.** El servidor activa los avisos en la app. Sin permiso no llega nada.
+- **El mensaje es fijo:** saludo, una invitación a practicar y el enlace. `textoDeAviso` no recibe resultados, así que no puede filtrarlos (criterio 3). El esquema `AvisoPractica` descarta cualquier campo extra.
+- **Baja con una palabra:** "SALIR", "BAJA", "STOP" o "no más avisos" apagan los avisos (`esPedidoDeBaja`, criterio 2).
+- **Máximo 1 aviso al día,** en horario laboral.
+- **Plantilla de utilidad aprobada por Meta,** porque el aviso sale fuera de la ventana de 24 horas.
+
+**Proveedor:** para la demo, el sandbox de Kapso (sus guías ya están en el repo, PR #3). Para la Alcaldía, Azure Communication Services. Queda como [decisión abierta](../gobernanza.md#decisiones-abiertas).
+
+## Qué trae este PR
+
+- Este documento, HU-08 descartada, HU-20 nueva y ajustes en la propuesta, las reglas, los indicadores, la épica y la [gobernanza](../gobernanza.md).
+- `packages/domain`: `SegmentoTranscripcion`, `ResultadoEncuesta` y `CanalEncuesta`, `PreferenciaAvisos` y `AvisoPractica`, con pruebas.
+- `packages/utils`: `ocultarDatosPersonales`, `fusionarSegmento`, `textoDeAviso` y `esPedidoDeBaja`, con pruebas.
+
+## Qué no trae
+
+- Pantallas ni conexión con Azure Speech o Kapso: esperan a HU-02.
+- La carga de resultados de encuestas: espera a conocer el formato de cada entidad.
+- Detección de nombres propios: una expresión regular no los reconoce con seguridad. Se propone Azure Language para eso (ver [Azure y costos](azure-y-costos.md)).
+- Recalcular [Azure y costos](azure-y-costos.md): aún supone 4 atenciones analizadas al mes por servidor.

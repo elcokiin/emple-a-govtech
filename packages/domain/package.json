@@ -7,7 +7,10 @@
     ".": "./src/index.ts",
     "./api": "./src/api.ts",
     "./hello": "./src/hello.ts",
-    "./routes": "./src/routes.ts"
+    "./routes": "./src/routes.ts",
+    "./avisos": "./src/avisos.ts",
+    "./transcripcion": "./src/transcripcion.ts",
+    "./encuesta": "./src/encuesta.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
