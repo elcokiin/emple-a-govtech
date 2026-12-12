@@ -19,15 +19,18 @@
 ## Bloqueos
 
 - Falta acordar quién pone la llave de Claude.
+- Falta acordar quién responde por los datos de la demo.
 
 ## Novedades
 
 La más reciente arriba. Una línea por cambio.
 
-| Fecha      | Qué cambió                                                       | PR  |
-| ---------- | ---------------------------------------------------------------- | --- |
-| 2026-12-12 | Regla de notas de estado para personas y agentes                 | #5  |
-| 2026-12-12 | Guías de Kapso (WhatsApp) para agentes; no cambian la aplicación | #3  |
-| 2026-12-12 | Gobernanza, fuentes, guía de agentes y el "no" bien explicado    | #4  |
-| 2026-12-12 | Seis comportamientos del feedback y reporte de trámites          | #2  |
-| 2026-12-12 | Propuesta, historias y casos                                     | #1  |
+| Fecha      | Qué cambió                                                                | PR  |
+| ---------- | ------------------------------------------------------------------------- | --- |
+| 2026-12-12 | README del proyecto y normas que aplican (MIPG, Ley 1581, CONPES D.C. 42) | —   |
+| 2026-12-12 | Reglas de negocio en un solo documento y `AGENTS.md` más corto            | #6  |
+| 2026-12-12 | Regla de notas de estado para personas y agentes                          | #5  |
+| 2026-12-12 | Guías de Kapso (WhatsApp) para agentes; no cambian la aplicación          | #3  |
+| 2026-12-12 | Gobernanza, fuentes, guía de agentes y el "no" bien explicado             | #4  |
+| 2026-12-12 | Seis comportamientos del feedback y reporte de trámites                   | #2  |
+| 2026-12-12 | Propuesta, historias y casos                                              | #1  |

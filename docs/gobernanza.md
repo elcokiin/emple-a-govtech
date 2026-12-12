@@ -72,14 +72,32 @@ Un pull request sin su nota de estado no está terminado.
 | **Contenido nuevo**                       | Lo aprueba una persona antes de publicarse                                                                                                           |
 | **Antes de usarlo con servidores reales** | Revisión jurídica, del equipo de Cuidadores y de personas de los grupos representados                                                                |
 
+## Normas que aplican
+
+Lo que pide cada norma sale de [fuentes oficiales](producto/fuentes.md#fuentes-oficiales). Cómo la aplicamos es propuesta nuestra: **falta la validación jurídica.**
+
+| Norma                                | Qué pide                                                                                                 | Cómo la aplicamos                                                                                   |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **MIPG, versión 7** (agosto de 2026) | Capacitar en servicio y lenguaje claro, tener protocolos, compartir buenas prácticas y hacer seguimiento | Práctica con feedback que cita el Manual, "No supe qué hacer" y panel de avance                     |
+| **Ley 1581 de 2012**                 | Permiso previo e informado, uso solo para lo informado, y consulta, corrección y borrado                 | Aviso antes de guardar datos, audio que no se guarda, texto temporal y "Borrar mis datos" (`HU-19`) |
+| **CONPES D.C. 42** (2026-2035)       | Medir habilidades técnicas y socioemocionales, con resultados validados por el equipo formador           | El feedback separa las dos. La IA propone; una persona valida lo que cuente para certificar         |
+
+1. **Antes de guardar un dato de una persona**, se le dice qué se guarda, para qué, quién responde y cuáles son sus derechos. La casilla no viene marcada.
+2. **La voz es opcional** y se trata como dato sensible. Siempre se puede practicar por texto.
+3. **En el chat se avisa:** "Conversas con una IA. No escribas datos reales de ciudadanos".
+4. **La demo no pide registro** ni usa datos reales.
+5. **No decimos** que cumplimos la Ley 1581, que certificamos servidores ni que certificamos en MIPG.
+
 ## Decisiones abiertas
 
-| Decisión                              | Propuesta                                         | Estado      |
-| ------------------------------------- | ------------------------------------------------- | ----------- |
-| Roles de los nuevos integrantes       | Agregarlos a "Quién decide"                       | Por acordar |
-| Dónde se publica la demo              | Cloudflare; Azure como propuesta para la Alcaldía | Por acordar |
-| Quién pone la llave de Claude         | —                                                 | Por acordar |
-| Dónde se guardan los datos de la demo | En el navegador de cada persona                   | Por acordar |
-| Alcance de la entrega                 | HU-01, HU-02, HU-03 y HU-19; luego HU-14 y HU-17  | Por acordar |
+| Decisión                                | Propuesta                                         | Estado      |
+| --------------------------------------- | ------------------------------------------------- | ----------- |
+| Roles de los nuevos integrantes         | Agregarlos a "Quién decide"                       | Por acordar |
+| Dónde se publica la demo                | Cloudflare; Azure como propuesta para la Alcaldía | Por acordar |
+| Quién pone la llave de Claude           | —                                                 | Por acordar |
+| Dónde se guardan los datos de la demo   | En el navegador de cada persona                   | Por acordar |
+| Permiso para usar datos                 | Agregarlo como historia "Debe", junto a HU-19     | Por acordar |
+| Quién responde por los datos de la demo | Una persona del equipo, con un contacto público   | Por acordar |
+| Alcance de la entrega                   | HU-01, HU-02, HU-03 y HU-19; luego HU-14 y HU-17  | Por acordar |
 
 Al cerrar una, se actualiza esta tabla con fecha. Si es técnica y difícil de revertir, se escribe un ADR.
