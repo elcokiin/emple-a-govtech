@@ -18,7 +18,7 @@ const server = Bun.serve({
 console.log(`API listening on ${server.url.href}`);
 Option.match(resolvedClickHouse, {
   onNone: () => {
-    console.log("ClickHouse: offline (set CLICKHOUSE_* or run with `infisical run --env=dev --`)");
+    console.log("ClickHouse: offline (set CLICKHOUSE_* in .env to connect)");
   },
   onSome: (config) => {
     console.log(`ClickHouse: connected to ${config.database} (${config.url})`);

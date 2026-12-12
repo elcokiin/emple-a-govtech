@@ -14,7 +14,7 @@ export interface ClickHouseConfig {
   readonly password: Redacted.Redacted<string>;
 }
 
-/** Effect Config definition resolved from Infisical, Alchemy bindings or `.env`. */
+/** Effect Config definition resolved from `.env`, environment variables or Alchemy bindings. */
 export const clickHouseConfig = Config.all({
   url: Config.String("CLICKHOUSE_URL"),
   database: Config.String("CLICKHOUSE_DATABASE"),
@@ -252,7 +252,7 @@ const makeClickHouseService = (config: ClickHouseConfig): ClickHouseService => {
 };
 
 const unconfiguredMessage =
-  "ClickHouse is not configured. Provide CLICKHOUSE_URL, CLICKHOUSE_DATABASE, CLICKHOUSE_USER and CLICKHOUSE_PASSWORD (e.g. via `infisical run --env=dev -- bun run dev`).";
+  "ClickHouse is not configured. Set CLICKHOUSE_URL, CLICKHOUSE_DATABASE, CLICKHOUSE_USER and CLICKHOUSE_PASSWORD in `.env` or your environment.";
 
 const makeUnconfiguredService = (): ClickHouseService => ({
   database: Option.none(),

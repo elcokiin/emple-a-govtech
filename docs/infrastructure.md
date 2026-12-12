@@ -46,55 +46,53 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
 handlers, the domain schemas and the platform layers. No `wrangler.jsonc` is required.
 
 Any `effect/Config` yielded inside the Worker construction effect (`CLICKHOUSE_URL`,
-`CLICKHOUSE_DATABASE`, `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`) is read from Infisical for the
-active stage at deploy time and bound to the Worker as a `secret_text` binding.
+`CLICKHOUSE_DATABASE`, `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`) is read from `.env` / environment
+variables at deploy time and bound to the Worker as a `secret_text` binding.
 
-## Secrets with Infisical and ClickHouse
+## Environment variables and ClickHouse
 
-`packages/infra/src/stack.ts` configures `@alchemy.run/infisical` as the stack secret provider for
-project `emple-a-govtech` (override with `INFISICAL_PROJECT` if using a project UUID or custom
-slug):
+`packages/infra/src/stack.ts` automatically loads root dotenv files in order when present:
 
-| Alchemy stage           | Infisical environment | ClickHouse database |
-| ----------------------- | --------------------- | ------------------- |
-| `prod`                  | `prod`                | `govtech_prod`      |
-| `staging`               | `staging`             | `govtech_staging`   |
-| `dev`, `pr-*`, personal | `dev`                 | `govtech_dev`       |
+1. `.env`
+2. `.env.<stage>` (for example `.env.dev`, `.env.prod`)
+3. `.env.local`
+4. Shell environment variables (`process.env`, highest priority — used in CI)
 
 One shared ClickHouse Cloud service hosts all environments, isolated by database name so every
-participant shares the same schema and demo datasets without provisioning separate clusters.
+participant shares the same schema and demo datasets without provisioning separate clusters:
 
-### Team onboarding (local dev and deploys)
+| Stage                   | Env file (optional) | ClickHouse database |
+| ----------------------- | ------------------- | ------------------- |
+| `dev`, `pr-*`, personal | `.env` / `.env.dev` | `govtech_dev`       |
+| `prod`                  | `.env.prod`         | `govtech_prod`      |
 
-1. **Local dev with shared ClickHouse:**
+### Team onboarding
+
+1. **Copy `.env.example` to `.env`** and fill in the shared ClickHouse credentials:
 
    ```bash
-   infisical login
-   infisical init        # select project emple-a-govtech
-   infisical run --env=dev -- bun run dev
+   cp .env.example .env
+   bun run dev
    ```
 
-   Local `bun run dev` still works offline without Infisical or ClickHouse credentials.
+   Local `bun run dev` also works offline without ClickHouse credentials.
 
 2. **Bootstrap database and tables (idempotent):**
 
    ```bash
-   infisical run --env=dev -- bun run db:bootstrap
-   infisical run --env=prod -- bun run db:bootstrap
+   bun run db:bootstrap
+   CLICKHOUSE_DATABASE=govtech_prod bun run db:bootstrap
    ```
 
    This creates `CLICKHOUSE_DATABASE` if missing and applies `sql/*.sql`.
 
-3. **Alchemy deploys with Infisical:**
+3. **Alchemy deploys:**
 
    ```bash
-   bunx alchemy profile edit --add Infisical
    bun run infra:plan -- --stage dev
    bun run infra:deploy -- --stage dev
+   bun run infra:deploy -- --stage prod
    ```
-
-   In CI, set `INFISICAL_TOKEN` or `INFISICAL_IDENTITY_ID` (OIDC). Shell environment variables still
-   override Infisical values when set explicitly.
 
 ## Stages
 

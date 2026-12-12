@@ -1,25 +1,26 @@
+import { existsSync } from "node:fs";
+import nodePath from "node:path";
 import * as Cloudflare from "@alchemy.run/cloudflare";
-import * as Infisical from "@alchemy.run/infisical";
 import * as Alchemy from "alchemy";
 import * as Effect from "effect/Effect";
 import { Path } from "effect/Path";
 import ApiWorker from "./api-worker.ts";
 
-const infisicalProject = process.env.INFISICAL_PROJECT ?? "emple-a-govtech";
+const repoRoot = nodePath.resolve(import.meta.dirname, "../../..");
 
-const infisicalEnvironmentForStage = (stage: string): "dev" | "staging" | "prod" => {
-  if (stage === "prod") return "prod";
-  if (stage === "staging") return "staging";
-  return "dev";
-};
+const existingDotEnvFiles = (stage: string): ReadonlyArray<string> =>
+  [
+    nodePath.join(repoRoot, ".env"),
+    nodePath.join(repoRoot, `.env.${stage}`),
+    nodePath.join(repoRoot, ".env.local"),
+  ].filter((file) => existsSync(file));
 
 /**
  * One stack owns both deployments:
- * - `Api` is a Worker running the Effect HTTP app with ClickHouse secrets from Infisical.
+ * - `Api` is a Worker running the Effect HTTP app with ClickHouse bindings from `.env` / env vars.
  * - `Web` is the Vite SPA uploaded as Worker static assets.
  *
- * Infisical supplies stage secrets (`prod` -> `prod`, `staging` -> `staging`,
- * any dev or preview stage -> `dev`). Shell env vars still override Infisical.
+ * Loads root `.env`, `.env.<stage>` and `.env.local` when present; shell env vars override files.
  */
 export default Alchemy.Stack(
   "Govtech",
@@ -27,9 +28,8 @@ export default Alchemy.Stack(
     providers: Cloudflare.providers(),
     state: Cloudflare.state(),
     secrets: [
-      Infisical.Secrets(({ stage }) => ({
-        project: infisicalProject,
-        environment: infisicalEnvironmentForStage(stage),
+      Alchemy.Secrets.DotEnv(({ stage }) => ({
+        path: existingDotEnvFiles(stage),
       })),
     ],
   },
