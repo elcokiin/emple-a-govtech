@@ -28,19 +28,73 @@ const web =
 
 `packages/infra/src/api-worker.ts` wraps the same `ApiLive` layer that the Bun dev server serves.
 The Bun adapter uses `createWebHandler()` (`HttpRouter.toWebHandler`); the Worker adapter uses
-`ApiFetch` (`HttpRouter.toHttpEffect`). Handlers, schemas and CORS are identical; only the adapter
-differs.
+`createApiFetch()` (`HttpRouter.toHttpEffect`). Handlers, schemas and CORS are identical; only the
+adapter differs.
 
 ```ts
 export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
   "Api",
   { main: import.meta.url },
-  Effect.succeed({ fetch: ApiFetch }),
+  Effect.gen(function* () {
+    const clickHouse = yield* clickHouseConfig;
+    return { fetch: createApiFetch(clickHouse) };
+  }),
 ) {}
 ```
 
 `main: import.meta.url` tells Alchemy which module to bundle. The bundle contains the Effect HTTP
 handlers, the domain schemas and the platform layers. No `wrangler.jsonc` is required.
+
+Any `effect/Config` yielded inside the Worker construction effect (`CLICKHOUSE_URL`,
+`CLICKHOUSE_DATABASE`, `CLICKHOUSE_USER`, `CLICKHOUSE_PASSWORD`) is read from Infisical for the
+active stage at deploy time and bound to the Worker as a `secret_text` binding.
+
+## Secrets with Infisical and ClickHouse
+
+`packages/infra/src/stack.ts` configures `@alchemy.run/infisical` as the stack secret provider for
+project `emple-a-govtech` (override with `INFISICAL_PROJECT` if using a project UUID or custom
+slug):
+
+| Alchemy stage           | Infisical environment | ClickHouse database |
+| ----------------------- | --------------------- | ------------------- |
+| `prod`                  | `prod`                | `govtech_prod`      |
+| `staging`               | `staging`             | `govtech_staging`   |
+| `dev`, `pr-*`, personal | `dev`                 | `govtech_dev`       |
+
+One shared ClickHouse Cloud service hosts all environments, isolated by database name so every
+participant shares the same schema and demo datasets without provisioning separate clusters.
+
+### Team onboarding (local dev and deploys)
+
+1. **Local dev with shared ClickHouse:**
+
+   ```bash
+   infisical login
+   infisical init        # select project emple-a-govtech
+   infisical run --env=dev -- bun run dev
+   ```
+
+   Local `bun run dev` still works offline without Infisical or ClickHouse credentials.
+
+2. **Bootstrap database and tables (idempotent):**
+
+   ```bash
+   infisical run --env=dev -- bun run db:bootstrap
+   infisical run --env=prod -- bun run db:bootstrap
+   ```
+
+   This creates `CLICKHOUSE_DATABASE` if missing and applies `sql/*.sql`.
+
+3. **Alchemy deploys with Infisical:**
+
+   ```bash
+   bunx alchemy profile edit --add Infisical
+   bun run infra:plan -- --stage dev
+   bun run infra:deploy -- --stage dev
+   ```
+
+   In CI, set `INFISICAL_TOKEN` or `INFISICAL_IDENTITY_ID` (OIDC). Shell environment variables still
+   override Infisical values when set explicitly.
 
 ## Stages
 

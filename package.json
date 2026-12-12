@@ -19,6 +19,7 @@
     "fmt:check": "oxfmt --check .",
     "test": "bun run --filter @govtech/domain test && bun run --filter @govtech/utils test && bun run --filter @govtech/api test",
     "check": "bun run lint && bun run typecheck && bun run test && bun run build",
+    "db:bootstrap": "bun run --filter @govtech/api db:bootstrap",
     "infra:plan": "bun run --filter @govtech/infra plan",
     "infra:deploy": "bun run --filter @govtech/infra deploy",
     "infra:destroy": "bun run --filter @govtech/infra destroy"

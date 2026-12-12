@@ -9,6 +9,7 @@ import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
+import { ClickHouse, type ClickHouseConfig } from "./clickhouse.ts";
 
 const startedAt = Date.now();
 
@@ -33,18 +34,23 @@ const SystemLive = HttpApiBuilder.group(GovtechApi, "System", (handlers) =>
 );
 
 /**
- * The complete HTTP application: handlers and platform services.
+ * Builds the complete HTTP application layer with the given ClickHouse layer.
  *
  * It is runtime-agnostic. Bun serves it through `toWebHandler`; Alchemy serves
  * it on Cloudflare Workers through `toHttpEffect`.
  */
-export const ApiLive = HttpApiBuilder.layer(GovtechApi).pipe(
-  Layer.provide(SystemLive),
-  Layer.provide(Etag.layer),
-  Layer.provide(HttpPlatform.layer),
-  Layer.provide(FileSystem.layerNoop({})),
-  Layer.provide(Path.layer),
-);
+export const createApiLive = (clickHouseLayer: Layer.Layer<ClickHouse> = ClickHouse.unconfigured) =>
+  HttpApiBuilder.layer(GovtechApi).pipe(
+    Layer.provide(SystemLive),
+    Layer.provide(clickHouseLayer),
+    Layer.provide(Etag.layer),
+    Layer.provide(HttpPlatform.layer),
+    Layer.provide(FileSystem.layerNoop({})),
+    Layer.provide(Path.layer),
+  );
+
+/** Default offline-capable HTTP application layer. */
+export const ApiLive = createApiLive();
 
 const cors = HttpMiddleware.cors({
   allowedMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
@@ -52,7 +58,20 @@ const cors = HttpMiddleware.cors({
 });
 
 /** Builds a standard `Request`/`Response` handler for local development and tests. */
-export const createWebHandler = () => HttpRouter.toWebHandler(ApiLive, { middleware: cors });
+export const createWebHandler = (clickHouseConfig?: ClickHouseConfig) =>
+  HttpRouter.toWebHandler(
+    clickHouseConfig ? createApiLive(ClickHouse.layer(clickHouseConfig)) : ApiLive,
+    { middleware: cors },
+  );
 
-/** The HTTP effect consumed by the Cloudflare Worker runtime. */
-export const ApiFetch = Effect.map(HttpRouter.toHttpEffect(ApiLive), cors);
+/** Builds the HTTP effect consumed by the Cloudflare Worker runtime. */
+export const createApiFetch = (clickHouseConfig?: ClickHouseConfig) =>
+  Effect.map(
+    HttpRouter.toHttpEffect(
+      clickHouseConfig ? createApiLive(ClickHouse.layer(clickHouseConfig)) : ApiLive,
+    ),
+    cors,
+  );
+
+/** Default offline-capable HTTP effect. */
+export const ApiFetch = createApiFetch();

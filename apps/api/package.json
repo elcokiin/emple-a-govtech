@@ -4,11 +4,13 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/app.ts"
+    ".": "./src/app.ts",
+    "./clickhouse": "./src/clickhouse.ts"
   },
   "scripts": {
     "dev": "bun run --watch src/dev.ts",
     "start": "bun run src/dev.ts",
+    "db:bootstrap": "bun run src/clickhouse-bootstrap.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
