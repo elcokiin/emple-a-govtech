@@ -1,6 +1,6 @@
 # Gobernanza
 
-Cómo decidimos, quién aprueba y qué no se negocia. **Estado: propuesta; queda vigente al aceptar el pull request que la agrega.**
+Cómo decidimos, quién aprueba y qué no se negocia. **Vigente desde el 12 de diciembre de 2026 (PR #4).**
 
 ## Quién decide
 
@@ -24,6 +24,7 @@ Si no hay acuerdo en 10 minutos, se elige la opción más simple que cumpla la h
 | De dónde sale un dato                | [producto/fuentes.md](producto/fuentes.md)                  |
 | Cómo se escribe el código            | [conventions.md](conventions.md)                            |
 | Por qué se eligió una tecnología     | [adr/](adr/0001-stack.md)                                   |
+| Dónde vamos y qué cambió             | [ESTADO.md](ESTADO.md)                                      |
 | Cómo trabajar con agentes            | [trabajo-con-agentes.md](trabajo-con-agentes.md)            |
 
 Si dos documentos se contradicen, se avisa y se corrige en el mismo pull request.
@@ -37,6 +38,19 @@ Si dos documentos se contradicen, se avisa y se corrige en el mismo pull request
 5. `main` siempre debe poder mostrarse.
 
 **Alcance:** si entra una historia, sale otra del mismo tamaño. Propuesta: no agregar funciones desde el 13 de diciembre a las 9:00 AM; la entrega es a la 1:00 PM.
+
+## Notas de estado
+
+**Obligatorio para toda persona y todo agente que trabaje en el repositorio.** El estado vive en [ESTADO.md](ESTADO.md).
+
+1. **Al empezar:** trae lo último de `main` y lee el estado.
+2. **Al terminar o pausar:** actualiza la fecha, qué sigue y los bloqueos, y agrega una línea en Novedades. Va en el mismo pull request que el cambio.
+3. **Corrige lo viejo:** el estado describe el presente. Lo resuelto se quita; queda en Novedades.
+4. **Di qué tan seguro es:** separa hecho, probado y sin probar.
+5. **Si hay conflicto al integrar**, se conservan las novedades de ambos lados.
+6. **Es público:** sin llaves, datos personales ni información interna.
+
+Un pull request sin su nota de estado no está terminado.
 
 ## Lo que no se negocia
 

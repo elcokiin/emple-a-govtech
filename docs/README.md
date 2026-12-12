@@ -6,6 +6,7 @@
 - [Infrastructure](infrastructure.md) — Alchemy stack, stages, credentials and bindings.
 - [ADR 0001](adr/0001-stack.md) — why this stack and which alternatives were rejected.
 - [Producto](producto/README.md) — what we are building: proposal, data rules, backlog and citizen cases (in Spanish).
+- [Estado](ESTADO.md) — current status and changelog; read first, update before finishing.
 - [Gobernanza](gobernanza.md) — who decides, sources of truth, rules and open decisions.
 - [Trabajo con agentes](trabajo-con-agentes.md) — how to brief, parallelize and verify agents.
 - [Fuentes](producto/fuentes.md) — where each fact comes from.
