@@ -11,5 +11,6 @@
 - [Gobernanza](gobernanza.md) — who decides, sources of truth, rules and open decisions.
 - [Trabajo con agentes](trabajo-con-agentes.md) — how to brief, parallelize and verify agents.
 - [Fuentes](producto/fuentes.md) — where each fact comes from.
+- [Manual de Servicio V3](research/manual-servicio-v3.md) — condensed summary of the official citizen-service manual.
 
 Agent instructions live at the repository root in [`AGENTS.md`](../AGENTS.md).
