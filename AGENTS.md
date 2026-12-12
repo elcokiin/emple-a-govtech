@@ -36,6 +36,9 @@ Full guide: [`docs/trabajo-con-agentes.md`](docs/trabajo-con-agentes.md).
 4. Stop and ask before changing scope, contract, privacy or dependencies, and before spending,
    publishing or deleting.
 5. Report what you verified and what you did not.
+6. **Status notes are mandatory.** Read [`docs/ESTADO.md`](docs/ESTADO.md) before starting. Before you
+   finish or pause, update it in the same pull request: date, next steps, blockers and one line under
+   "Novedades". Rules: [`docs/gobernanza.md`](docs/gobernanza.md#notas-de-estado).
 
 ## Verify before declaring done
 

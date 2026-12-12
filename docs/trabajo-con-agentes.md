@@ -5,9 +5,10 @@ La idea: **poco contexto, una tarea cerrada y una prueba de que funciona.**
 ## Qué leer
 
 1. [`AGENTS.md`](../AGENTS.md), siempre.
-2. La historia asignada en [historias](backlog/historias.md).
-3. El documento de **Diseño** que enlaza esa historia.
-4. El código que se va a tocar.
+2. [`ESTADO.md`](ESTADO.md): dónde vamos y qué cambió.
+3. La historia asignada en [historias](backlog/historias.md).
+4. El documento de **Diseño** que enlaza esa historia.
+5. El código que se va a tocar.
 
 No hace falta leer toda la carpeta `docs`. Para un personaje no abras el JSON completo; pide solo una variante: `python docs/casos/variantes.py U26 --semilla 7`.
 
@@ -64,12 +65,13 @@ Usa un modelo rápido para tareas cerradas y uno más capaz para planear, integr
 2. `bun run check` pasa.
 3. Se probó en la pantalla, no solo con pruebas automáticas.
 4. El pull request dice qué cambió, cómo se comprobó y **qué falta**.
+5. [`ESTADO.md`](ESTADO.md) está al día, según la [regla de notas de estado](gobernanza.md#notas-de-estado).
 
 Si algo no se probó, se dice. "Debería funcionar" no cuenta.
 
 ## Al pausar o entregar a otra persona
 
-Deja en el pull request: qué quedó hecho, qué falta, el siguiente paso y los problemas encontrados. El chat se pierde; el repositorio no.
+Actualiza [`ESTADO.md`](ESTADO.md) y deja en el pull request: qué quedó hecho, qué falta, el siguiente paso y los problemas encontrados. El chat se pierde; el repositorio no.
 
 ## Errores que cuestan tiempo
 
