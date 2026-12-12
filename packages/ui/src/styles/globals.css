@@ -3,7 +3,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/figtree";
 
 @source "../";
 @source "../../../../apps/web/src";
@@ -11,8 +11,30 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-control: var(--control);
+  --color-sunken: var(--sunken);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-good: var(--good);
+  --color-good-foreground: var(--good-foreground);
+  --color-good-border: var(--good-border);
+  --color-improve: var(--improve);
+  --color-improve-foreground: var(--improve-foreground);
+  --color-improve-border: var(--improve-border);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-border: var(--danger-border);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-info-border: var(--info-border);
+  --color-bubble: var(--bubble);
+  --color-bubble-own: var(--bubble-own);
+  --color-stamp: var(--stamp);
   --font-heading: var(--font-sans);
-  --font-sans: "Geist Variable", sans-serif;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -44,82 +66,140 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-sm: calc(var(--radius) * 0.4);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: calc(var(--radius) * 1.2);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-3xl: calc(var(--radius) * 2.4);
+  --radius-4xl: calc(var(--radius) * 4);
 }
 
+/* Bogotá brand yellow and red over warm neutrals. Components use roles, never raw values. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  --background: oklch(0.9942 0.0069 88.64);
+  --foreground: oklch(0.2075 0.028 88.28);
+  --card: oklch(0.9705 0.018 89.36);
+  --card-foreground: oklch(0.2075 0.028 88.28);
+  --popover: oklch(0.9942 0.0069 88.64);
+  --popover-foreground: oklch(0.2075 0.028 88.28);
+  --primary: oklch(0.5803 0.2335 23.4);
+  --primary-foreground: oklch(1 0 89.88);
+  --secondary: oklch(0.9297 0.0242 85.79);
+  --secondary-foreground: oklch(0.2075 0.028 88.28);
+  --muted: oklch(0.9297 0.0242 85.79);
+  --muted-foreground: oklch(0.4377 0.0346 87.5);
+  --accent: oklch(0.9221 0.1139 93.24);
+  --accent-foreground: oklch(0.2075 0.028 88.28);
+  --destructive: oklch(0.4161 0.16 21.14);
+  --destructive-foreground: oklch(1 0 89.88);
+  --border: oklch(0.868 0.0366 89.46);
+  --input: oklch(0.5331 0.036 89.19);
+  --ring: oklch(0.5411 0.1321 256.25);
+  --chart-1: oklch(0.8192 0.1588 79.24);
+  --chart-2: oklch(0.4731 0.1864 22.13);
+  --chart-3: oklch(0.5411 0.1321 256.25);
+  --chart-4: oklch(0.6158 0.0354 87.3);
+  --chart-5: oklch(0.4435 0.0989 154.71);
+  --sidebar: oklch(0.9705 0.018 89.36);
+  --sidebar-foreground: oklch(0.2075 0.028 88.28);
+  --sidebar-primary: oklch(0.8192 0.1588 79.24);
+  --sidebar-primary-foreground: oklch(0.2075 0.028 88.28);
+  --sidebar-accent: oklch(0.9221 0.1139 93.24);
+  --sidebar-accent-foreground: oklch(0.2075 0.028 88.28);
+  --sidebar-border: oklch(0.868 0.0366 89.46);
+  --sidebar-ring: oklch(0.5411 0.1321 256.25);
+  --brand: oklch(0.8192 0.1588 79.24);
+  --brand-foreground: oklch(0.2075 0.028 88.28);
+  --control: oklch(0.2075 0.028 88.28);
+  --sunken: oklch(0.9297 0.0242 85.79);
+  --primary-hover: oklch(0.5281 0.2123 22.7);
+  --primary-active: oklch(0.4161 0.16 21.14);
+  --good: oklch(0.9723 0.0238 155.16);
+  --good-foreground: oklch(0.4435 0.0989 154.71);
+  --good-border: oklch(0.8161 0.1077 156.3);
+  --improve: oklch(0.9519 0.0663 93.34);
+  --improve-foreground: oklch(0.4094 0.0848 79.99);
+  --improve-border: oklch(0.8733 0.1344 86.49);
+  --danger: oklch(0.9725 0.0119 23.7);
+  --danger-foreground: oklch(0.4731 0.1864 22.13);
+  --danger-border: oklch(0.7806 0.1259 23.29);
+  --info: oklch(0.9736 0.0113 252.09);
+  --info-foreground: oklch(0.4475 0.1193 256.33);
+  --info-border: oklch(0.8021 0.1008 256.52);
+  --bubble: oklch(0.9942 0.0069 88.64);
+  --bubble-own: oklch(0.9221 0.1139 93.24);
+  --stamp: oklch(0.4161 0.16 21.14);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: oklch(0.2075 0.028 88.28);
+  --foreground: oklch(0.9705 0.018 89.36);
+  --card: oklch(0.2796 0.0304 88.01);
+  --card-foreground: oklch(0.9705 0.018 89.36);
+  --popover: oklch(0.2796 0.0304 88.01);
+  --popover-foreground: oklch(0.9705 0.018 89.36);
+  --primary: oklch(0.5803 0.2335 23.4);
+  --primary-foreground: oklch(1 0 89.88);
+  --secondary: oklch(0.3589 0.0325 87.76);
+  --secondary-foreground: oklch(0.9705 0.018 89.36);
+  --muted: oklch(0.3589 0.0325 87.76);
+  --muted-foreground: oklch(0.7936 0.036 88.8);
+  --accent: oklch(0.4094 0.0848 79.99);
+  --accent-foreground: oklch(0.9705 0.018 89.36);
+  --destructive: oklch(0.4161 0.16 21.14);
+  --destructive-foreground: oklch(1 0 89.88);
+  --border: oklch(0.3589 0.0325 87.76);
+  --input: oklch(0.711 0.0356 88.08);
+  --ring: oklch(0.8021 0.1008 256.52);
+  --chart-1: oklch(0.8192 0.1588 79.24);
+  --chart-2: oklch(0.6874 0.2018 23.48);
+  --chart-3: oklch(0.8021 0.1008 256.52);
+  --chart-4: oklch(0.711 0.0356 88.08);
+  --chart-5: oklch(0.8161 0.1077 156.3);
+  --sidebar: oklch(0.2796 0.0304 88.01);
+  --sidebar-foreground: oklch(0.9705 0.018 89.36);
+  --sidebar-primary: oklch(0.8192 0.1588 79.24);
+  --sidebar-primary-foreground: oklch(0.2075 0.028 88.28);
+  --sidebar-accent: oklch(0.4094 0.0848 79.99);
+  --sidebar-accent-foreground: oklch(0.9705 0.018 89.36);
+  --sidebar-border: oklch(0.3589 0.0325 87.76);
+  --sidebar-ring: oklch(0.8021 0.1008 256.52);
+  --brand: oklch(0.8192 0.1588 79.24);
+  --brand-foreground: oklch(0.2075 0.028 88.28);
+  --control: oklch(0.868 0.0366 89.46);
+  --sunken: oklch(0.2796 0.0304 88.01);
+  --primary-hover: oklch(0.5281 0.2123 22.7);
+  --primary-active: oklch(0.4161 0.16 21.14);
+  --good: oklch(0.3627 0.0817 154.99);
+  --good-foreground: oklch(0.8836 0.0741 156.62);
+  --good-border: oklch(0.728 0.1056 155.95);
+  --improve: oklch(0.4094 0.0848 79.99);
+  --improve-foreground: oklch(0.9221 0.1139 93.24);
+  --improve-border: oklch(0.8192 0.1588 79.24);
+  --danger: oklch(0.4161 0.16 21.14);
+  --danger-foreground: oklch(0.8628 0.0719 22.88);
+  --danger-border: oklch(0.6874 0.2018 23.48);
+  --info: oklch(0.3652 0.0986 256.1);
+  --info-foreground: oklch(0.8753 0.0615 257.52);
+  --info-border: oklch(0.7184 0.1264 256.34);
+  --bubble: oklch(0.4377 0.0346 87.5);
+  --bubble-own: oklch(0.4094 0.0848 79.99);
+  --stamp: oklch(0.7806 0.1259 23.29);
+}
+
+@theme {
+  --animate-voice: voice 1s ease-in-out infinite alternate;
+
+  @keyframes voice {
+    from {
+      transform: scaleY(0.35);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
 }
 
 @layer base {
@@ -132,4 +212,37 @@
   html {
     @apply font-sans;
   }
+}
+
+/* Keyboard focus: one solid outline everywhere. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Paper grain for colored surfaces only. Never on the page, cards, bubbles or controls. */
+@utility grain {
+  background-image: url("../assets/grain.png");
+  background-size: 128px 128px;
+}
+
+/* Colored surfaces re-map the roles their children read, so contrast holds in both themes. */
+@utility surface-brand {
+  --foreground: var(--brand-foreground);
+  --muted-foreground: var(--brand-foreground);
+  --control: var(--brand-foreground);
+  --ring: var(--brand-foreground);
+  background-color: var(--brand);
+  color: var(--brand-foreground);
+}
+
+@utility surface-urgent {
+  --foreground: var(--destructive-foreground);
+  --muted-foreground: var(--destructive-foreground);
+  --control: var(--destructive-foreground);
+  --ring: var(--destructive-foreground);
+  background-color: var(--destructive);
+  color: var(--destructive-foreground);
 }
