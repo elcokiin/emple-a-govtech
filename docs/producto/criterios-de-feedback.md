@@ -18,6 +18,8 @@ Seis comportamientos que se pueden ver en el texto de una conversación. Cada un
 - El trato pesa más que el resultado: se puede hacer bien aunque el trámite no proceda.
 - No se premia sonreír, sonar alegre ni conceder lo que la norma no permite.
 
+Guía para los comportamientos 3 y 4: [el "no" bien explicado](el-no-bien-explicado.md).
+
 ## En qué se apoya
 
 | Idea                                                                                | Evidencia                                                                                                      | Solidez                                         |
