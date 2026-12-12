@@ -8,13 +8,17 @@ El nombre es solo para la app. Frente al ciudadano, el Manual pide evitar la fra
 
 ## El recorrido
 
-1. **Contar.** Botón siempre visible: "No supe qué hacer". Por voz o texto: qué pasó, qué hizo y qué le faltó. La app pide no incluir datos del ciudadano y oculta los que detecte.
+1. **Contar.** Botón siempre visible: "No supe qué hacer". Por voz o texto: qué pasó, qué hizo y qué le faltó. Escoge el motivo: "No hay un proceso", "No lo conocía" o "El trámite está mal diseñado". La app pide no incluir datos del ciudadano y oculta los que detecte.
 2. **Orientar al instante.** El copiloto busca en el cerebro:
    - Si hay un proceso, lo muestra con su fuente.
    - Si no, lo dice: "No encontré un proceso definido". Ofrece lo más parecido y a quién acudir. No inventa procedimientos.
 3. **Revisar.** El equipo de Cuidadores ve los casos agrupados por tema y urgencia, y los envía a la entidad responsable si hace falta.
 4. **Responder.** Quien reportó recibe: "Tu caso ya tiene respuesta".
 5. **Compartir.** Con aprobación, entra al cerebro y se vuelve práctica en el simulador.
+
+## Cuando el trámite está mal diseñado
+
+Entrenar a la persona no arregla un requisito confuso o una vuelta innecesaria. Estos reportes se agrupan por trámite y van a la entidad responsable de mejorarlo. Reportar es una señal valiosa, no una falta de quien atiende.
 
 ## Estados que ve el servidor
 
@@ -37,6 +41,7 @@ Recibido → En revisión → Con respuesta → Ya es práctica para todos
 
 - Días hasta la primera respuesta (meta propuesta: 5 días hábiles, por acordar con el equipo de 6).
 - Situaciones sin proceso, por tema.
+- Trámites más reportados como mal diseñados y cuántos se corrigieron.
 - Casos que terminaron en protocolo o práctica.
 
 ## Para el hackathon

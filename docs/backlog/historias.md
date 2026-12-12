@@ -81,6 +81,8 @@ Como **servidor**, quiero saber qué hice bien y qué mejorar, para hacerlo mejo
 1. Dado que termino, cuando veo el resultado, entonces aparece una fortaleza, una mejora y una frase sugerida.
 2. Dado que recibo una mejora, cuando la leo, entonces cita lo que escribí y la sección del Manual.
 3. Dado que no hay información suficiente sobre una competencia, cuando veo el resultado, entonces dice "sin evidencia" y no inventa un puntaje.
+4. Dado que la respuesta al trámite era "no", cuando la explico con respeto y digo por qué, entonces cuenta como logro aunque el trámite no proceda.
+5. Dado que se evalúa la conversación, cuando se genera el feedback, entonces usa los [seis comportamientos](../producto/criterios-de-feedback.md).
 
 ### HU-04 · Practicar por voz
 
@@ -197,6 +199,7 @@ Como **servidor**, quiero contar una situación sin proceso definido, para recib
 2. Dado que envié un reporte, cuando vuelvo, entonces veo su estado.
 3. Dado que no quiero identificarme, cuando envío, entonces recibo un código para consultarlo.
 4. Dado que hay peligro, cuando abro el formulario, entonces veo primero cómo pedir ayuda urgente.
+5. Dado que el problema es el trámite y no la falta de un proceso, cuando reporto, entonces puedo marcar "El trámite está mal diseñado" y decir qué lo complica.
 
 ### HU-13 · Responder los reportes
 
