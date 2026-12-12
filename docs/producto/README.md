@@ -1,0 +1,18 @@
+# Producto: Entrenador de Cuidadores
+
+Cada servidor practica con ciudadanos simulados por IA, recibe feedback privado y la Alcaldía ve solo totales. El primer personaje es **doña Gloria**.
+
+**Estado:** definido, sin construir. Se empieza por [HU-02](../backlog/historias.md).
+
+| Documento                                                            | Contenido                                               |
+| -------------------------------------------------------------------- | ------------------------------------------------------- |
+| [propuesta.md](propuesta.md)                                         | Solución completa, riesgos y alcance                    |
+| [datos-e-indicadores.md](datos-e-indicadores.md)                     | Indicadores, privacidad y patrocinadores                |
+| [gamificacion.md](gamificacion.md)                                   | Mecánicas y reglas                                      |
+| [cerebro-de-conocimiento.md](cerebro-de-conocimiento.md)             | Base de conocimiento con fuentes                        |
+| [mecanismo-de-feedback.md](mecanismo-de-feedback.md)                 | "No supe qué hacer"                                     |
+| [apoyo-situaciones-estresantes.md](apoyo-situaciones-estresantes.md) | Antes, durante y después de algo difícil                |
+| [capacitacion-de-uso.md](capacitacion-de-uso.md)                     | Cómo se aprende a usar                                  |
+| [azure-y-costos.md](azure-y-costos.md)                               | Despliegue propuesto y costos (`costos.py`)             |
+| [../backlog/epica.md](../backlog/epica.md)                           | Épica e [historias de usuario](../backlog/historias.md) |
+| [../casos/README.md](../casos/README.md)                             | 25 casos del Manual, casos borde y usuarios sintéticos  |

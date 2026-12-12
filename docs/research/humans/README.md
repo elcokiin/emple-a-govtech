@@ -22,6 +22,4 @@ cero.
 
 ## Índice
 
-| Persona                | Rol                                                                                            | Archivo                                                | Confianza global |
-| ---------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------- |
-| Ana María Pérez Vargas | Directora Distrital de Calidad del Servicio, Secretaría General de la Alcaldía Mayor de Bogotá | [perez-vargas-ana-maria.md](perez-vargas-ana-maria.md) | alta             |
+Todavía no hay fichas.

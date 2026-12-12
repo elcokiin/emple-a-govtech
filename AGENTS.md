@@ -11,6 +11,28 @@ the document that matches the task.
 - [`docs/infrastructure.md`](docs/infrastructure.md) — Alchemy, stages and deploys.
 - [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md) — why these libraries and versions.
 
+## Product context
+
+We are building a trainer for public servants of Bogotá: they practice with AI-simulated citizens and
+get private feedback. Product docs and all user-facing text are in Spanish.
+
+- [`docs/producto/README.md`](docs/producto/README.md) — start here.
+- [`docs/backlog/historias.md`](docs/backlog/historias.md) — stories `HU-01`–`HU-19` with acceptance criteria.
+- [`docs/casos/README.md`](docs/casos/README.md) — cases `C01`–`C25`, edge cases `E01`–`E37`, synthetic
+  users `U01`–`U26`. Edit `docs/casos/usuarios.json`, then run `python docs/casos/variantes.py` and
+  `bun run fmt`.
+
+Product rules:
+
+1. Individual results are visible only to the public servant. No rankings, no performance evaluation.
+2. Audio is never stored, and the microphone needs the citizen's permission.
+3. The AI never invents procedures: it cites a source or says it found none.
+4. A citizen's mood comes from the situation, never from their population group.
+5. Violence, emergencies and death are fixed decision exercises, not AI role-play.
+6. Urgent-help cards are fixed text and must open even if the AI fails.
+7. Label anything that is not real as "datos de demostración".
+8. This repository is public: never commit personal data or internal notes.
+
 ## Verify before declaring done
 
 Run the narrowest command that proves the change, then the full gate:
