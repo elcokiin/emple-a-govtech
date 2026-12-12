@@ -6,8 +6,9 @@ cambio las contradice, el cambio está mal, no la regla.
 1. **El resultado individual es privado.** Solo lo ve el servidor que practicó. No hay rankings, ni
    comparaciones entre personas, ni evaluación de desempeño. La Alcaldía y los coordinadores ven
    únicamente totales agregados.
-2. **El audio no se guarda.** Se procesa y se descarta, también en el proveedor de voz. El micrófono
-   solo se activa con permiso del ciudadano.
+2. **El audio no se guarda.** Se procesa y se descarta, también en el proveedor de voz. En una
+   atención real, el micrófono solo se activa después de que el ciudadano acepta formalmente la
+   autorización de tratamiento de datos (habeas data). Sin esa aceptación no hay transcripción.
 3. **La IA no inventa procedimientos.** Cita una fuente oficial o dice que no encontró ninguna. Un
    trámite, requisito o plazo sin fuente no se muestra.
 4. **El ánimo del ciudadano viene de la situación, nunca de su grupo poblacional.** La edad, el

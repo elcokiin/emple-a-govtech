@@ -90,17 +90,18 @@ Lo que pide cada norma sale de [fuentes oficiales](producto/fuentes.md#fuentes-o
 
 ## Decisiones abiertas
 
-| Decisión                                | Propuesta                                                                              | Estado      |
-| --------------------------------------- | -------------------------------------------------------------------------------------- | ----------- |
-| Roles de los nuevos integrantes         | Agregarlos a "Quién decide"                                                            | Por acordar |
-| Dónde se publica la demo                | Cloudflare; Azure como propuesta para la Alcaldía                                      | Por acordar |
-| Quién pone la llave de Claude           | —                                                                                      | Por acordar |
-| Dónde se guardan los datos de la demo   | En el navegador de cada persona                                                        | Por acordar |
-| Permiso para usar datos                 | Agregarlo como historia "Debe", junto a HU-19                                          | Por acordar |
-| Quién responde por los datos de la demo | Una persona del equipo, con un contacto público                                        | Por acordar |
-| Alcance de la entrega                   | HU-01, HU-02, HU-03 y HU-19; luego HU-14 y HU-17                                       | Por acordar |
-| Transcribir atenciones reales           | Desde el PC del puesto, con permiso del ciudadano; sin guardar audio ni entrenar la IA | Por acordar |
-| Micrófono en los puestos                | Confirmar cuántos tienen; diadema USB donde falte                                      | Por acordar |
-| Proveedor de WhatsApp                   | Kapso en la demo; Azure Communication Services para la Alcaldía                        | Por acordar |
+| Decisión                                | Propuesta                                                                                                                 | Estado      |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Roles de los nuevos integrantes         | Agregarlos a "Quién decide"                                                                                               | Por acordar |
+| Dónde se publica la demo                | Cloudflare; Azure como propuesta para la Alcaldía                                                                         | Por acordar |
+| Quién pone la llave de Claude           | —                                                                                                                         | Por acordar |
+| Dónde se guardan los datos de la demo   | En el navegador de cada persona                                                                                           | Por acordar |
+| Permiso para usar datos                 | Agregarlo como historia "Debe", junto a HU-19                                                                             | Por acordar |
+| Quién responde por los datos de la demo | Una persona del equipo, con un contacto público                                                                           | Por acordar |
+| Alcance de la entrega                   | HU-01, HU-02, HU-03 y HU-19; luego HU-14 y HU-17                                                                          | Por acordar |
+| Transcribir atenciones reales           | Probablemente no: puede chocar con la política de servicio y las reglas 1 y 2; si se aprueba, solo con habeas data formal | Por acordar |
+| Encuesta al ciudadano                   | Código QR al cerrar, 3 preguntas, anónima; usar la de la entidad si ya existe                                             | Por acordar |
+| Micrófono en los puestos                | Confirmar cuántos tienen; diadema USB donde falte                                                                         | Por acordar |
+| Proveedor de WhatsApp                   | Kapso en la demo; Azure Communication Services para la Alcaldía                                                           | Por acordar |
 
 Al cerrar una, se actualiza esta tabla con fecha. Si es técnica y difícil de revertir, se escribe un ADR.

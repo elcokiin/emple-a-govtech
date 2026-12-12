@@ -29,6 +29,7 @@ Pertenecen a la [épica](epica.md). Prioridades y tamaños son una propuesta del
 | HU-17 | Panel de avance                     | E. Acompañar y medir     | Debería   | M      |
 | HU-18 | Aviso por WhatsApp                  | E. Acompañar y medir     | Podría    | M      |
 | HU-19 | Control de mis datos                | F. Privacidad            | Debe      | M      |
+| HU-20 | Encuesta al ciudadano               | E. Acompañar y medir     | Debería   | M      |
 
 ## Orden sugerido de construcción
 
@@ -137,16 +138,18 @@ Como **servidor**, quiero revisar mi respuesta antes de enviarla, para que la pe
 
 ### HU-08 · Analizar una atención hablada
 
-**Prioridad:** Podría · **Tamaño:** L · **Diseño:** [datos e indicadores](../producto/datos-e-indicadores.md)
+**Prioridad:** Podría · **Tamaño:** L · **Diseño:** [transcripción y avisos](../producto/transcripcion-y-avisos.md), [datos e indicadores](../producto/datos-e-indicadores.md)
 
 Como **servidor**, quiero recibir feedback privado de una atención, para mejorar con situaciones de mi trabajo.
 
 **Criterios de aceptación**
 
-1. Dado que el ciudadano no da permiso, cuando intento iniciar, entonces el micrófono no se activa.
-2. Dado que hay permiso, cuando termina la atención, entonces veo motivo, sensación estimada y feedback.
-3. Dado que se muestra la sensación, cuando la leo, entonces aparece como estimación y no afecta mi resultado.
-4. Dado que es el hackathon, cuando se demuestra, entonces se usa una atención actuada y rotulada.
+1. Dado que el ciudadano no ha aceptado formalmente la autorización de habeas data, cuando quiero transcribir, entonces el botón no aparece y el micrófono no se activa.
+2. Dado que el ciudadano lee el aviso, cuando él mismo marca "Acepto" o firma el formato, entonces queda la prueba de la autorización (versión del aviso, medio y fecha).
+3. Dado que el ciudadano no acepta, cuando sigo, entonces la atención continúa igual, sin transcripción.
+4. Dado que hay autorización, cuando termina la atención, entonces veo motivo, sensación estimada y feedback.
+5. Dado que se muestra la sensación, cuando la leo, entonces aparece como estimación y no afecta mi resultado.
+6. Dado que es el hackathon, cuando se demuestra, entonces se usa una atención actuada y rotulada, con su pantalla de autorización.
 
 ## Bloque C. Cerebro
 
@@ -274,6 +277,20 @@ Como **servidor**, quiero recibir un aviso con enlace a mi práctica, para acord
 1. Dado que acepté recibir avisos, cuando toca practicar, entonces llega un mensaje con enlace.
 2. Dado que no quiero más avisos, cuando lo indico, entonces dejan de llegar.
 3. Dado que se envía el mensaje, cuando lo leo, entonces no incluye resultados ni detalles de mi atención.
+
+### HU-20 · Encuesta al ciudadano
+
+**Prioridad:** Debería · **Tamaño:** M · **Diseño:** [transcripción y avisos](../producto/transcripcion-y-avisos.md)
+
+Como **Alcaldía**, quiero saber qué opina el ciudadano al salir, para medir si la atención mejora sin grabar a nadie.
+
+**Criterios de aceptación**
+
+1. Dado que termina la atención, cuando el ciudadano escanea el código QR, entonces responde 3 preguntas en menos de 30 segundos, sin dar su nombre ni su documento.
+2. Dado que llegan datos de más, cuando se guarda la respuesta, entonces solo quedan las 3 respuestas, la fecha y el seudónimo del servidor.
+3. Dado que tengo menos de 5 respuestas, cuando abro mi resumen, entonces no veo cifras.
+4. Dado que el coordinador o la Alcaldía ven el panel, cuando lo revisan, entonces ven totales sin nombres, sin ranking y sin grupos de menos de 5.
+5. Dado que hay datos inventados, cuando se muestran, entonces dicen "datos de demostración".
 
 ## Bloque F. Privacidad
 

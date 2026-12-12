@@ -2,13 +2,13 @@
 
 ## Indicadores
 
-| Indicador                  | Qué responde                 | Cómo se mide                                                                                                     |
-| -------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| **Uso activo mensual**     | ¿Lo usan?                    | Servidores con al menos 1 práctica o atención analizada en el mes ÷ servidores con acceso                        |
-| **Cuidadores recurrentes** | ¿Se vuelve hábito?           | Servidores que practican en 3 o más semanas del mes ÷ activos del mes                                            |
-| **Satisfacción laboral**   | ¿Les ayuda a trabajar mejor? | Pregunta mensual, anónima y voluntaria, de 1 a 5: "Me siento preparado y tranquilo para atender casos difíciles" |
-| **Mejora por competencia** | ¿Aprenden?                   | Puntaje de la primera práctica frente al del último mes                                                          |
-| **Cambio en la atención**  | ¿Atienden mejor?             | Porcentaje de atenciones que cierran diciendo qué sigue, antes y después, certificados frente a no certificados  |
+| Indicador                  | Qué responde                 | Cómo se mide                                                                                                                                             |
+| -------------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Uso activo mensual**     | ¿Lo usan?                    | Servidores con al menos 1 práctica o atención analizada en el mes ÷ servidores con acceso                                                                |
+| **Cuidadores recurrentes** | ¿Se vuelve hábito?           | Servidores que practican en 3 o más semanas del mes ÷ activos del mes                                                                                    |
+| **Satisfacción laboral**   | ¿Les ayuda a trabajar mejor? | Pregunta mensual, anónima y voluntaria, de 1 a 5: "Me siento preparado y tranquilo para atender casos difíciles"                                         |
+| **Mejora por competencia** | ¿Aprenden?                   | Puntaje de la primera práctica frente al del último mes                                                                                                  |
+| **Cambio en la atención**  | ¿Atienden mejor?             | Porcentaje de ciudadanos a quienes les quedó claro qué sigue, según la encuesta al salir (HU-20), antes y después, certificados frente a no certificados |
 
 El umbral de 3 semanas y la pregunta son propuestas del equipo. No hay línea base: se fijaría en el primer mes de un piloto.
 
