@@ -39,6 +39,12 @@ describe("textos", () => {
     }
   });
 
+  it("trato orienta en lugar de acusar", () => {
+    expect(textoDe("trato").mejora).toBe(
+      "Un tono cercano ayuda a que la persona se sienta atendida.",
+    );
+  });
+
   it("only behaviors have a strength text", () => {
     for (const clave of Clave.literals) {
       const esComportamiento = COMPORTAMIENTOS.some((c) => c === clave);

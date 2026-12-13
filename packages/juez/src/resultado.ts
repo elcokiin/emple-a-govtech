@@ -63,20 +63,28 @@ export class Resultado extends Schema.Class<Resultado>("Resultado")({
 const MAX_MEJORAS = 2;
 const DUDOSAS_PARA_REVISION = 4;
 
-function contarDudosas(juicio: Juicio, contexto: Contexto): number {
-  const respuestas: ReadonlyArray<Respuesta> = [
+function contarDudosas(
+  juicio: Juicio,
+  contexto: Contexto,
+  protocolo: Option.Option<Protocolo>,
+): number {
+  const siempre: ReadonlyArray<Respuesta> = [
     juicio.reconoce,
     juicio.responde,
-    juicio.explicaMotivo,
-    juicio.daOpcion,
     juicio.terminoSinExplicar,
     juicio.compruebaDudas,
     juicio.irrespeto,
     juicio.datoSinRespaldo,
-    juicio.cumplioProtocolo,
-    juicio.cometioError,
   ];
-  const dudosas = respuestas.filter((respuesta) => respuesta === "dudoso").length;
+  const deNegativa: ReadonlyArray<Respuesta> = contexto.huboNegativa
+    ? [juicio.explicaMotivo, juicio.daOpcion]
+    : [];
+  const deProtocolo: ReadonlyArray<Respuesta> = Option.isSome(protocolo)
+    ? [juicio.cumplioProtocolo, juicio.cometioError]
+    : [];
+  const dudosas = [...siempre, ...deNegativa, ...deProtocolo].filter(
+    (respuesta) => respuesta === "dudoso",
+  ).length;
   const tensoSinReaccion = contexto.huboTenso && juicio.reaccionTenso === undefined;
   return dudosas + (tensoSinReaccion ? 1 : 0);
 }
@@ -96,7 +104,7 @@ function modoDe(
   if (alertas.includes("practicaCorta")) {
     return "practicaCorta";
   }
-  if (contarDudosas(juicio, contexto) >= DUDOSAS_PARA_REVISION) {
+  if (contarDudosas(juicio, contexto, protocolo) >= DUDOSAS_PARA_REVISION) {
     return "revisionDudosa";
   }
   return "normal";

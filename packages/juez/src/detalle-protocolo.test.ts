@@ -29,6 +29,25 @@ describe("detalleDelProtocolo", () => {
     expect(detalle.pagina).toBeUndefined();
   });
 
+  it("la etiqueta sale del protocolo y no del punto: C10 con citaManual true es Orientación", () => {
+    const punto = new Punto({
+      citaManual: true,
+      clave: "errorDelProtocolo",
+      pagina: 99,
+      protocoloId: "C10",
+    });
+    const detalle = Option.getOrThrow(detalleDelProtocolo(punto));
+    expect(detalle.etiqueta).toBe("Orientación");
+    expect(detalle.pagina).toBeUndefined();
+  });
+
+  it("la página sale del protocolo: C14 con citaManual false cita el Manual", () => {
+    const punto = new Punto({ citaManual: false, clave: "errorDelProtocolo", protocoloId: "C14" });
+    const detalle = Option.getOrThrow(detalleDelProtocolo(punto));
+    expect(detalle.etiqueta).toBe("Qué advierte el Manual");
+    expect(detalle.pagina).toBe(43);
+  });
+
   it("faltoLoPropio muestra qué pide el Manual con página", () => {
     const punto = new Punto({
       citaManual: true,

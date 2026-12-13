@@ -129,7 +129,7 @@ describe("armarResultado", () => {
         reconoce: DUDOSO,
         responde: DUDOSO,
         compruebaDudas: DUDOSO,
-        cumplioProtocolo: DUDOSO,
+        terminoSinExplicar: DUDOSO,
       }),
       CONTEXTO,
       SIN_PROTOCOLO,
@@ -258,7 +258,7 @@ describe("armarResultado", () => {
       reconoce: DUDOSO,
       responde: DUDOSO,
       compruebaDudas: DUDOSO,
-      cumplioProtocolo: DUDOSO,
+      terminoSinExplicar: DUDOSO,
     });
     expect(armarResultado(dudoso, CONTEXTO, SIN_PROTOCOLO, ["juezNoDisponible"]).modo).toBe(
       "juezNoDisponible",
@@ -266,6 +266,58 @@ describe("armarResultado", () => {
     expect(armarResultado(dudoso, CONTEXTO, SIN_PROTOCOLO, ["practicaCorta"]).modo).toBe(
       "practicaCorta",
     );
+  });
+});
+
+describe("armarResultado: dudas que no aplican no cuentan", () => {
+  it("sin negativa, explicaMotivo y daOpcion dudosos no suman a la revisión dudosa", () => {
+    const r = armarResultado(
+      juicio({ explicaMotivo: DUDOSO, daOpcion: DUDOSO, reconoce: DUDOSO, responde: DUDOSO }),
+      new Contexto({ huboNegativa: false, huboTenso: false }),
+      SIN_PROTOCOLO,
+      [],
+    );
+    expect(r.modo).toBe("normal");
+  });
+
+  it("con negativa, explicaMotivo y daOpcion dudosos sí suman", () => {
+    const r = armarResultado(
+      juicio({ explicaMotivo: DUDOSO, daOpcion: DUDOSO, reconoce: DUDOSO, responde: DUDOSO }),
+      CONTEXTO,
+      SIN_PROTOCOLO,
+      [],
+    );
+    expect(r.modo).toBe("revisionDudosa");
+  });
+
+  it("sin protocolo, cumplioProtocolo y cometioError dudosos no suman", () => {
+    const r = armarResultado(
+      juicio({
+        cumplioProtocolo: DUDOSO,
+        cometioError: DUDOSO,
+        reconoce: DUDOSO,
+        responde: DUDOSO,
+      }),
+      CONTEXTO,
+      SIN_PROTOCOLO,
+      [],
+    );
+    expect(r.modo).toBe("normal");
+  });
+
+  it("con protocolo, cumplioProtocolo y cometioError dudosos sí suman", () => {
+    const r = armarResultado(
+      juicio({
+        cumplioProtocolo: DUDOSO,
+        cometioError: DUDOSO,
+        reconoce: DUDOSO,
+        responde: DUDOSO,
+      }),
+      CONTEXTO,
+      protocoloPorId("C03"),
+      [],
+    );
+    expect(r.modo).toBe("revisionDudosa");
   });
 });
 

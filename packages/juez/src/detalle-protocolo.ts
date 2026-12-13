@@ -23,13 +23,13 @@ export function detalleDelProtocolo(punto: Punto): Option.Option<DetalleProtocol
     return Option.none();
   }
   if (punto.clave === "errorDelProtocolo") {
-    const { errorAEvitar } = protocolo.value;
-    if (punto.citaManual) {
+    const { errorAEvitar, errorSalDelManual, pagina } = protocolo.value;
+    if (errorSalDelManual) {
       return Option.some(
         new DetalleProtocolo({
           etiqueta: "Qué advierte el Manual",
           texto: errorAEvitar,
-          pagina: punto.pagina,
+          pagina,
         }),
       );
     }
@@ -40,7 +40,7 @@ export function detalleDelProtocolo(punto: Punto): Option.Option<DetalleProtocol
       new DetalleProtocolo({
         etiqueta: "Qué pide el Manual",
         texto: protocolo.value.queSePide,
-        pagina: punto.pagina,
+        pagina: protocolo.value.pagina,
       }),
     );
   }

@@ -54,7 +54,7 @@ const PUNTOS: Readonly<Record<Clave, TextoPunto>> = {
     otraForma: "¿Quedó claro? Si le queda alguna duda, pregúnteme.",
   },
   trato: {
-    mejora: "Cuida cómo te diriges a la persona.",
+    mejora: "Un tono cercano ayuda a que la persona se sienta atendida.",
     otraForma: "Con gusto le ayudo, cuénteme qué necesita.",
   },
   datoSinRespaldo: {
