@@ -1,4 +1,6 @@
 import {
+  AlmacenArchivos,
+  AlmacenLive,
   CatarsisServicio,
   CatarsisServicioLive,
   ContenidoRepoLive,
@@ -109,7 +111,9 @@ export const DatosDemoLive = Layer.effectDiscard(
   }).pipe(Effect.orDie),
 ).pipe(
   Layer.provide(
-    Layer.mergeAll(SesionesServicioLive, LiderServicioLive).pipe(Layer.provide(ContenidoRepoLive)),
+    Layer.mergeAll(SesionesServicioLive, LiderServicioLive).pipe(
+      Layer.provideMerge(ContenidoRepoLive),
+    ),
   ),
 );
 
@@ -123,7 +127,11 @@ export const crearServidor = <E>(
   configConsola: Layer.Layer<ConfigConsola> = ConfigConsolaLive,
   capaSimulador: Layer.Layer<SimuladorServicio, never, ContenidoRepo> = SimuladorLive,
   capaAuth: Layer.Layer<AuthServicio, never, SqlClient.SqlClient> = AuthSqlLive(),
-  capaDemo: Layer.Layer<never, never, AuthServicio | SqlClient.SqlClient> = Layer.empty,
+  capaDemo: Layer.Layer<
+    never,
+    never,
+    AuthServicio | SqlClient.SqlClient | AlmacenArchivos
+  > = Layer.empty,
   capaApi?: Layer.Layer<never, never, HttpRouter.HttpRouter | SqlClient.SqlClient>,
 ) =>
   HttpRouter.toWebHandler(
@@ -134,6 +142,11 @@ export const crearServidor = <E>(
       crearSimuladorApiLive(capaSimulador).pipe(Layer.provide(PlataformaHttpLive)),
       capaCatalogoMcp().pipe(Layer.provide(FuenteCatalogoPostgresLive)),
       capaDemo,
-    ).pipe(Layer.provide(capaAuth), Layer.provide(baseDatos), Layer.provide(configConsola)),
+    ).pipe(
+      Layer.provide(capaAuth),
+      Layer.provide(baseDatos),
+      Layer.provide(AlmacenLive),
+      Layer.provide(configConsola),
+    ),
     { middleware: corsServidor },
   );

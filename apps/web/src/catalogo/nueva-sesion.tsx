@@ -2,8 +2,12 @@ import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import {
   type Contenido,
   type EjeConTemas,
+  type FormatoExportacion,
   MAX_CONTENIDOS_SESION,
   type Modalidad,
+  type ProveedorPersonalizacion,
+  esMaterialPersonalizable,
+  formatoSugeridoPara,
 } from "@govtech/domain/catalogo";
 import {
   Badge,
@@ -31,6 +35,7 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
+  SourceNote,
   Textarea,
   buttonVariants,
 } from "@govtech/ui";
@@ -39,7 +44,7 @@ import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { CalendarPlus, ChevronDown, Sparkles } from "lucide-react";
+import { CalendarPlus, ChevronDown, FileText, Sparkles } from "lucide-react";
 import type { FormEvent } from "react";
 import { avisarExit } from "../avisos.ts";
 import type { UsuarioPrueba } from "./api.ts";
@@ -48,6 +53,7 @@ import {
   type Gestion,
   contenidosLiderAtom,
   ejesAtom,
+  personalizarMaterialAtom,
   programarSesionAtom,
   publicadosAtom,
   recomendarAtom,
@@ -55,14 +61,17 @@ import {
 import { NOMBRE_TIPO, Resultado, Titulo } from "./comunes.tsx";
 import { NombreTema, useEnlace } from "./navegacion.tsx";
 import {
+  type BorradorEditable,
   type CampoSesion,
   type NuevaSesionContext,
   type NuevaSesionEvent,
   type PasoSesion,
+  adaptacionesDeLaSesion,
   datosDeLaSesion,
   faltaEnAgenda,
   faltaEnContenidoSesion,
   faltaEnModalidad,
+  formatoElegidoPara,
   nuevaSesionMachine,
 } from "./nueva-sesion-machine.ts";
 import { NOMBRE_MODALIDAD } from "./sesiones.tsx";
@@ -441,6 +450,344 @@ function PasoAgenda({
   );
 }
 
+function EditorBorrador({
+  borrador,
+  ocupado,
+  onRegenerar,
+  enviar,
+}: {
+  readonly borrador: BorradorEditable;
+  readonly ocupado: boolean;
+  readonly onRegenerar: () => void;
+  readonly enviar: Enviar;
+}) {
+  const id = borrador.contenidoId;
+  return (
+    <div className="grid gap-4 rounded-xl border border-border bg-background p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant={borrador.origen === "ia" ? "info" : "secondary"}>
+          {borrador.origen === "ia"
+            ? borrador.proveedorIa === "claude"
+              ? "Sugerido por IA (Claude)"
+              : "Sugerido por IA (Azure AI Foundry)"
+            : "Adaptado por reglas"}
+        </Badge>
+        <Badge variant="outline">Exportar como {borrador.formatoExportacion.toUpperCase()}</Badge>
+        {borrador.extractoOriginalUsado ? (
+          <Badge variant="good">Basado en el archivo original</Badge>
+        ) : null}
+      </div>
+      <Field>
+        <Label htmlFor={`adapt-titulo-${id}`}>Título adaptado para tu entidad</Label>
+        <Input
+          id={`adapt-titulo-${id}`}
+          maxLength={180}
+          value={borrador.tituloAdaptado}
+          onChange={(evento) =>
+            enviar({
+              type: "editarBorrador",
+              contenidoId: id,
+              campo: "tituloAdaptado",
+              valor: evento.target.value,
+            })
+          }
+        />
+      </Field>
+      <Field>
+        <Label htmlFor={`adapt-resumen-${id}`}>Resumen contextual</Label>
+        <Textarea
+          id={`adapt-resumen-${id}`}
+          rows={3}
+          maxLength={1200}
+          value={borrador.resumenContextual}
+          onChange={(evento) =>
+            enviar({
+              type: "editarBorrador",
+              contenidoId: id,
+              campo: "resumenContextual",
+              valor: evento.target.value,
+            })
+          }
+        />
+      </Field>
+      <Collapsible>
+        <CollapsibleTrigger>
+          <span>
+            Revisar ejemplos ({borrador.ejemplosEntidad.length}), diapositivas (
+            {borrador.diapositivas.length}) y pautas ({borrador.notasPracticas.length})
+          </span>
+          <ChevronDown aria-hidden="true" />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="grid gap-4 pt-3">
+          {borrador.ejemplosEntidad.map((ejemplo, indice) => (
+            <div key={indice} className="grid gap-2 rounded-lg border border-border bg-card p-3">
+              <strong className="text-sm">Ejemplo {indice + 1} de tu entidad</strong>
+              <Field>
+                <Label htmlFor={`adapt-sit-${id}-${indice}`}>Situación frecuente</Label>
+                <Textarea
+                  id={`adapt-sit-${id}-${indice}`}
+                  rows={2}
+                  value={ejemplo.situacion}
+                  onChange={(evento) =>
+                    enviar({
+                      type: "editarEjemplo",
+                      contenidoId: id,
+                      indice,
+                      campo: "situacion",
+                      valor: evento.target.value,
+                    })
+                  }
+                />
+              </Field>
+              <Field>
+                <Label htmlFor={`adapt-apl-${id}-${indice}`}>Cómo aplicar el material</Label>
+                <Textarea
+                  id={`adapt-apl-${id}-${indice}`}
+                  rows={2}
+                  value={ejemplo.aplicacion}
+                  onChange={(evento) =>
+                    enviar({
+                      type: "editarEjemplo",
+                      contenidoId: id,
+                      indice,
+                      campo: "aplicacion",
+                      valor: evento.target.value,
+                    })
+                  }
+                />
+              </Field>
+            </div>
+          ))}
+          {borrador.notasPracticas.length > 0 ? (
+            <div className="grid gap-2">
+              <strong className="text-sm">Pautas prácticas para el equipo</strong>
+              {borrador.notasPracticas.map((nota, indice) => (
+                <Input
+                  key={indice}
+                  aria-label={`Pauta práctica ${indice + 1}`}
+                  value={nota}
+                  onChange={(evento) =>
+                    enviar({
+                      type: "editarNota",
+                      contenidoId: id,
+                      indice,
+                      valor: evento.target.value,
+                    })
+                  }
+                />
+              ))}
+            </div>
+          ) : null}
+          {borrador.diapositivas.length > 0 ? (
+            <div className="grid gap-2">
+              <strong className="text-sm">Estructura del archivo a generar</strong>
+              <ol className="grid gap-2 text-sm">
+                {borrador.diapositivas.map((diapositiva, indice) => (
+                  <li key={indice} className="rounded-lg border border-border bg-card p-3">
+                    <strong>
+                      {indice + 1}. {diapositiva.titulo}
+                    </strong>
+                    <ul className="mt-1 list-disc pl-5 text-muted-foreground">
+                      {diapositiva.puntos.map((punto, j) => (
+                        <li key={j}>{punto}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
+        </CollapsibleContent>
+      </Collapsible>
+      <SourceNote>
+        Fuente oficial sin modificaciones: {borrador.fuenteOficial}. Al programar se genera el{" "}
+        {borrador.formatoExportacion.toUpperCase()} personalizado y el archivo original del catálogo
+        permanece intacto.
+      </SourceNote>
+      <div className="flex flex-wrap gap-2">
+        <Button type="button" variant="outline" size="sm" disabled={ocupado} onClick={onRegenerar}>
+          <Sparkles aria-hidden="true" className="size-4" />
+          Volver a generar
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => enviar({ type: "quitarBorrador", contenidoId: id })}
+        >
+          Usar solo el original
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+const PROVEEDORES_IA: ReadonlyArray<{
+  readonly valor: ProveedorPersonalizacion;
+  readonly etiqueta: string;
+}> = [
+  { valor: "auto", etiqueta: "Automático" },
+  { valor: "claude", etiqueta: "Claude" },
+  { valor: "foundry", etiqueta: "Azure AI Foundry" },
+];
+
+/**
+ * Detects selected PDF, PPTX or DOCX materials and lets the leader preview, edit and attach an
+ * entity-personalized version before publishing the session or course.
+ */
+function PersonalizarMateriales({
+  contexto,
+  contenidos,
+  enviar,
+}: {
+  readonly contexto: NuevaSesionContext;
+  readonly contenidos: ReadonlyArray<Contenido>;
+  readonly enviar: Enviar;
+}) {
+  const personalizar = useAtomSet(personalizarMaterialAtom, { mode: "promiseExit" });
+  const personalizables = contexto.contenidoIds
+    .map((id) => contenidos.find((item) => item.id === id))
+    .filter((item): item is Contenido => item !== undefined && esMaterialPersonalizable(item));
+  if (personalizables.length === 0) {
+    return null;
+  }
+
+  const generar = (contenido: Contenido, formato: FormatoExportacion) => {
+    enviar({ type: "iniciarPersonalizacion", contenidoId: contenido.id });
+    const objetivo = [contexto.titulo.trim(), contexto.descripcion.trim()]
+      .filter((parte) => parte !== "")
+      .join(" — ");
+    void personalizar({
+      contenidoId: contenido.id,
+      objetivo,
+      formatoExportacion: formato,
+      proveedor: contexto.proveedorPersonalizacion,
+    }).then((exit) => {
+      if (Exit.isSuccess(exit)) {
+        enviar({ type: "guardarBorrador", borrador: exit.value });
+        avisarExit(exit, {
+          exito: "Borrador personalizado listo para revisar",
+          error: "No se pudo personalizar",
+        });
+      } else {
+        enviar({ type: "terminarPersonalizacion" });
+        avisarExit(exit, { exito: "", error: "No se pudo personalizar el material" });
+      }
+    });
+  };
+
+  return (
+    <Card className="border-2 border-primary">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <FileText aria-hidden="true" className="size-5" />
+          Personalizar PDF y presentaciones para tu entidad
+        </CardTitle>
+        <CardDescription>
+          Detectamos{" "}
+          {personalizables.length === 1 ? "1 material" : `${personalizables.length} materiales`} de
+          tipo documento o presentación. Puedes generar una versión contextualizada con los trámites
+          y canales de tu entidad sin cambiar el procedimiento oficial.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="grid gap-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-bold text-muted-foreground">Motor de IA:</span>
+          {PROVEEDORES_IA.map((opcion) => (
+            <Button
+              key={opcion.valor}
+              type="button"
+              size="sm"
+              variant={contexto.proveedorPersonalizacion === opcion.valor ? "default" : "outline"}
+              onClick={() => enviar({ type: "elegirProveedor", proveedor: opcion.valor })}
+            >
+              {opcion.etiqueta}
+            </Button>
+          ))}
+        </div>
+        {personalizables.map((contenido) => {
+          const borrador = contexto.adaptaciones.find((item) => item.contenidoId === contenido.id);
+          const formato =
+            borrador?.formatoExportacion ??
+            formatoElegidoPara(contexto, contenido.id) ??
+            formatoSugeridoPara(contenido);
+          const ocupado = contexto.personalizandoId === contenido.id;
+          return (
+            <div
+              key={contenido.id}
+              className="grid gap-3 rounded-xl border border-border bg-card p-4"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="grid gap-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="secondary">{NOMBRE_TIPO[contenido.tipo]}</Badge>
+                    <span className="text-xs font-bold text-muted-foreground">
+                      {contenido.codigo}
+                    </span>
+                  </div>
+                  <strong>{contenido.titulo}</strong>
+                  <span className="text-xs text-muted-foreground">
+                    Fuente oficial: {contenido.fuenteRef}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={formato === "pdf" ? "default" : "outline"}
+                    onClick={() =>
+                      enviar({
+                        type: "elegirFormato",
+                        contenidoId: contenido.id,
+                        formato: "pdf",
+                      })
+                    }
+                  >
+                    PDF
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={formato === "pptx" ? "default" : "outline"}
+                    onClick={() =>
+                      enviar({
+                        type: "elegirFormato",
+                        contenidoId: contenido.id,
+                        formato: "pptx",
+                      })
+                    }
+                  >
+                    PPTX
+                  </Button>
+                  {borrador === undefined ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={ocupado}
+                      onClick={() => generar(contenido, formato)}
+                    >
+                      <Sparkles aria-hidden="true" className="size-4" />
+                      {ocupado ? "Personalizando…" : "Personalizar para mi entidad"}
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+              {borrador === undefined ? null : (
+                <EditorBorrador
+                  borrador={borrador}
+                  ocupado={ocupado}
+                  onRegenerar={() => generar(contenido, formato)}
+                  enviar={enviar}
+                />
+              )}
+            </div>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
+}
+
 function PasoContenidos({
   contexto,
   ejes,
@@ -462,13 +809,24 @@ function PasoContenidos({
   const faltantes = faltaEnContenidoSesion(contexto);
   const lleno = contexto.contenidoIds.length >= MAX_CONTENIDOS_SESION;
   const esperaAprobacion = gestion === "lider" && contexto.modalidad === "presencial";
+  const adaptaciones = adaptacionesDeLaSesion(contexto);
   const publicar = () => {
-    void programar({ datos: datosDeLaSesion(contexto), usuario, gestion }).then((exit) =>
-      avisarExit(exit, {
-        exito: esperaAprobacion ? "Enviada a aprobación" : "Sesión programada",
-        error: "No se pudo programar la sesión",
-      }),
-    );
+    const exito = esperaAprobacion ? "Enviada a aprobación" : "Sesión programada";
+    const error = "No se pudo programar la sesión";
+    const mensajes =
+      adaptaciones.length > 0
+        ? {
+            exito,
+            descripcionExito: `Se ${adaptaciones.length === 1 ? "generó 1 material personalizado" : `generaron ${adaptaciones.length} materiales personalizados`} para tu entidad.`,
+            error,
+          }
+        : { exito, error };
+    void programar({
+      datos: datosDeLaSesion(contexto),
+      adaptaciones: gestion === "lider" ? adaptaciones : [],
+      usuario,
+      gestion,
+    }).then((exit) => avisarExit(exit, mensajes));
   };
   return (
     <MarcoAsistente
@@ -538,6 +896,9 @@ function PasoContenidos({
             </Collapsible>
           );
         })}
+      {gestion === "lider" ? (
+        <PersonalizarMateriales contexto={contexto} contenidos={contenidos} enviar={enviar} />
+      ) : null}
       {AsyncResult.isSuccess(resultado) && !AsyncResult.isWaiting(resultado) ? (
         <Notice
           variant="good"

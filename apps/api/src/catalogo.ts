@@ -1,4 +1,6 @@
 import {
+  AdaptacionesServicio,
+  AdaptacionesServicioLive,
   CatarsisServicio,
   CatarsisServicioLive,
   ContenidoRepo,
@@ -7,7 +9,6 @@ import {
   FlujoContenidoLive,
   MatrizRepo,
   MatrizRepoLive,
-  AlmacenLive,
   ArchivosServicio,
   ArchivosServicioLive,
   CifradoLive,
@@ -28,6 +29,7 @@ import {
   AsignacionEntidad,
   HabilitacionLider,
   type Inscripcion,
+  MIME_POR_FORMATO,
   Participante,
   ResumenEntidad,
   RolNoAutorizado,
@@ -36,17 +38,22 @@ import {
   UsuarioNoIdentificado,
   verificarLenguajeClaro,
 } from "@govtech/domain/catalogo";
-import { CatalogoApi, type UsuarioPrueba } from "@govtech/domain/catalogo/api";
+import { CatalogoApi, UsuarioPrueba } from "@govtech/domain/catalogo/api";
+import { catalogoRoutes } from "@govtech/domain/routes";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as Headers from "effect/http/Headers";
+import * as HttpRouter from "effect/http/HttpRouter";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import { AuthServicio, type ServicioAuth } from "./auth.ts";
+import { Personalizador, PersonalizadorLive } from "./personalizador.ts";
 import { Recomendador, RecomendadorLive } from "./recomendador.ts";
 
 /**
@@ -589,7 +596,9 @@ const LiderLive = HttpApiBuilder.group(CatalogoApi, "Lider", (handlers) =>
   Effect.gen(function* () {
     const sesiones = yield* SesionesServicio;
     const lider = yield* LiderServicio;
+    const adaptaciones = yield* AdaptacionesServicio;
     const recomendador = yield* Recomendador;
+    const personalizador = yield* Personalizador;
     const auth = yield* AuthServicio;
     const sql = yield* SqlClient.SqlClient;
     const { usuariosPrueba } = yield* ConfigConsola;
@@ -680,6 +689,35 @@ const LiderLive = HttpApiBuilder.group(CatalogoApi, "Lider", (handlers) =>
             sesiones.cancelar(params.id, payload.motivo, usuario, entidad),
           ),
         ),
+      )
+      .handle("personalizar", ({ headers, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.gen(function* () {
+            const { entidad } = yield* comoLider(headers);
+            const contexto = yield* adaptaciones.contextoParaPersonalizar(
+              payload.contenidoId,
+              entidad,
+            );
+            return yield* personalizador.personalizar(
+              {
+                contenido: contexto.contenido,
+                entidad: contexto.entidad,
+                objetivo: payload.objetivo,
+                formatoExportacion: payload.formatoExportacion,
+                temasPorReforzar: yield* temasPorReforzar(entidad),
+                extractoOriginal: contexto.extractoOriginal,
+              },
+              payload.proveedor,
+            );
+          }),
+        ),
+      )
+      .handle("guardarAdaptacion", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoLider(headers), ({ usuario, entidad }) =>
+            adaptaciones.guardarParaSesion(params.id, payload, usuario, entidad),
+          ),
+        ),
       );
   }),
 );
@@ -753,26 +791,94 @@ const ConsolaLideresLive = HttpApiBuilder.group(CatalogoApi, "ConsolaLideres", (
   }),
 );
 
+const leerUsuarioPrueba = Schema.decodeUnknownOption(UsuarioPrueba);
+
 /**
- * The catalog HTTP API. It needs a `SqlClient`: the caller decides which database (PGlite locally
- * and in tests, HorizonDB in Azure).
+ * `GET /api/catalogo/adaptaciones/:id/archivo` streams the generated PDF or PPTX binary. Only the
+ * EHS team or a member of the adaptation's entity may download it.
  */
-export const CatalogoApiLive = HttpApiBuilder.layer(CatalogoApi).pipe(
-  Layer.provide(
-    Layer.mergeAll(
-      CatalogoLecturaLive,
-      CatalogoRegistroLive,
-      CatalogoCuidadorLive,
-      SesionesConsolaLive,
-      SesionesCuidadorLive,
-      MiRutaLive,
-      CuentameConsolaLive,
-      LiderLive,
-      ConsolaLideresLive,
+const RutaAdaptacionesLive = Layer.effectDiscard(
+  Effect.gen(function* () {
+    const router = yield* HttpRouter.HttpRouter;
+    const adaptaciones = yield* AdaptacionesServicio;
+    const lider = yield* LiderServicio;
+    const auth = yield* AuthServicio;
+    const { usuariosPrueba } = yield* ConfigConsola;
+    yield* router.add("GET", `${catalogoRoutes.adaptaciones}/:id/archivo`, (request) =>
+      Effect.gen(function* () {
+        const params = yield* HttpRouter.params;
+        const id = params["id"] ?? "";
+        const sesion = yield* auth.sesion(request.headers);
+        let usuario: UsuarioCatalogo | undefined;
+        if (Option.isSome(sesion)) {
+          usuario = new UsuarioCatalogo({
+            id: sesion.value.id,
+            roles: aRolesCatalogo(sesion.value.role),
+          });
+        } else if (usuariosPrueba) {
+          const cabecera = Option.getOrUndefined(Headers.get(request.headers, "x-usuario-prueba"));
+          const codigo = leerUsuarioPrueba(cabecera);
+          if (Option.isSome(codigo)) {
+            usuario = USUARIOS_PRUEBA[codigo.value];
+          }
+        }
+        if (usuario === undefined) {
+          return HttpServerResponse.text("Inicia sesión para ver este archivo", { status: 401 });
+        }
+        const esEquipo = usuario.roles.includes("autor") || usuario.roles.includes("revisor");
+        const entidad = Option.getOrNull(yield* lider.entidadDe(usuario.id));
+        const descarga = yield* adaptaciones.descargar(id, entidad, esEquipo);
+        const disposicion = descarga.mime === MIME_POR_FORMATO.pdf ? "inline" : "attachment";
+        return HttpServerResponse.uint8Array(descarga.bytes, {
+          contentType: descarga.mime,
+          headers: {
+            "content-disposition": `${disposicion}; filename="${descarga.nombreArchivo}"`,
+            "cache-control": "private, max-age=300",
+          },
+        });
+      }).pipe(
+        Effect.catchTag("AdaptacionNoEncontrada", () =>
+          Effect.succeed(
+            HttpServerResponse.text("Archivo adaptado no encontrado", { status: 404 }),
+          ),
+        ),
+        Effect.catchTags({ SqlError: Effect.die, SchemaError: Effect.die }),
+      ),
+    );
+  }),
+);
+
+/**
+ * The catalog HTTP API. It needs a `SqlClient` and `AlmacenArchivos`: the caller decides which
+ * database (PGlite locally and in tests, HorizonDB in Azure) and storage layer to share.
+ */
+export const CatalogoApiLive = Layer.mergeAll(
+  HttpApiBuilder.layer(CatalogoApi).pipe(
+    Layer.provide(
+      Layer.mergeAll(
+        CatalogoLecturaLive,
+        CatalogoRegistroLive,
+        CatalogoCuidadorLive,
+        SesionesConsolaLive,
+        SesionesCuidadorLive,
+        MiRutaLive,
+        CuentameConsolaLive,
+        LiderLive,
+        ConsolaLideresLive,
+      ),
     ),
   ),
+  RutaAdaptacionesLive,
+).pipe(
   Layer.provide(
-    Layer.mergeAll(RutaServicioLive, LiderServicioLive, CatarsisServicioLive, RecomendadorLive),
+    Layer.mergeAll(
+      RutaServicioLive,
+      LiderServicioLive,
+      CatarsisServicioLive,
+      RecomendadorLive,
+      PersonalizadorLive,
+      AdaptacionesServicioLive.pipe(Layer.provide(LiderServicioLive)),
+    ),
   ),
   Layer.provide(
     Layer.mergeAll(
@@ -781,7 +887,7 @@ export const CatalogoApiLive = HttpApiBuilder.layer(CatalogoApi).pipe(
       ProgresoServicioLive,
       SesionesServicioLive,
     ).pipe(
-      Layer.provideMerge(Layer.mergeAll(AlmacenLive, CifradoLive)),
+      Layer.provideMerge(CifradoLive),
       Layer.provideMerge(FlujoContenidoLive),
       Layer.provideMerge(Layer.mergeAll(ContenidoRepoLive, MatrizRepoLive)),
     ),

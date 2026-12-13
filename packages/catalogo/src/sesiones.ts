@@ -25,6 +25,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
+import { listarAdaptacionesDeSesion } from "./adaptaciones.ts";
 import { ContenidoRepo } from "./contenido-repo.ts";
 import { TEMAS } from "./maestros.ts";
 import { encolarEvento } from "./outbox.ts";
@@ -378,7 +379,8 @@ export const crearSesiones = Effect.gen(function* () {
         encontrado.sesion.contenidoIds,
         (contenidoId) => repo.obtener(contenidoId),
       );
-      return new SesionDetalle({ resumen: encontrado, contenidos });
+      const adaptaciones = yield* conSql(listarAdaptacionesDeSesion(id));
+      return new SesionDetalle({ resumen: encontrado, contenidos, adaptaciones });
     }).pipe(
       Effect.catchTag("ContenidoNoEncontrado", (error: ContenidoNoEncontrado) => Effect.die(error)),
     );
