@@ -35,10 +35,10 @@ param secretosActivos array = []
 param habilitarJobVencimientos bool = false
 
 @description('Azure AI Foundry OpenAI v1 endpoint.')
-param azureFoundryEndpoint string = 'https://govtech-ai-foundry.services.ai.azure.com/openai/v1'
+param azureFoundryEndpoint string = 'https://aifoundryhack.services.ai.azure.com/openai/v1'
 
 @description('Azure AI Foundry deployment name.')
-param azureFoundryDeployment string = 'asistente'
+param azureFoundryDeployment string = 'gpt-4.1-mini'
 
 @description('Kapso WhatsApp API base URL.')
 param kapsoApiBaseUrl string = 'https://api.kapso.ai'
