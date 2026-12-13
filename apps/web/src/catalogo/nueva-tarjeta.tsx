@@ -1,103 +1,76 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { type EjeConTemas, verificarLenguajeClaro } from "@govtech/domain/catalogo";
 import {
-  CodigoCompetencia,
-  type EjeConTemas,
-  verificarLenguajeClaro,
-} from "@govtech/domain/catalogo";
-import {
+  Badge,
   Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-  Choice,
-  ChoiceGroup,
   Field,
   FieldNote,
   Input,
   Label,
-  NativeSelect,
-  NativeSelectOption,
   Notice,
+  RadioGroup,
+  RadioGroupItem,
   SourceNote,
-  Steps,
   Textarea,
 } from "@govtech/ui";
 import { useMachine } from "@xstate/react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import type { ReactNode } from "react";
+import { Check, Plus, Send } from "lucide-react";
 import type { UsuarioPrueba } from "./api.ts";
+import {
+  BotonContinuar,
+  MarcoAsistente,
+  SelectorCompetencias,
+  SelectorTemaYSubtema,
+} from "./asistente-forma.tsx";
 import { crearYEnviarAtom, ejesAtom } from "./atoms.ts";
-import { NOMBRE_CICLO, NOMBRE_COMPETENCIA, Resultado, Titulo } from "./comunes.tsx";
+import { Resultado, Titulo } from "./comunes.tsx";
+import { useEnlace } from "./navegacion.tsx";
 import {
   type CampoTexto,
   MAX_EXPLICACION,
   MAX_OPCIONES,
   type NuevaTarjetaContext,
   type NuevaTarjetaEvent,
+  type PasoTarjeta,
   datosDeLaTarjeta,
   faltaEnClasificacion,
   faltaEnContenido,
   nuevaTarjetaMachine,
 } from "./nueva-tarjeta-machine.ts";
-import { useEnlace } from "./navegacion.tsx";
 
 type Enviar = (evento: NuevaTarjetaEvent) => void;
 
-const PASOS = ["Clasificación", "Contenido", "Revisar y enviar"];
-const ESTADOS = ["clasificacion", "contenido", "revision"] as const;
-const COMPETENCIAS = CodigoCompetencia.literals;
+const PASOS = ["Clasificación", "Contenido", "Revisar y enviar"] as const;
+const ESTADOS: ReadonlyArray<PasoTarjeta> = ["clasificacion", "contenido", "revision"];
 
-function Faltantes({ lista }: { lista: ReadonlyArray<string> }) {
-  if (lista.length === 0) {
-    return null;
+function irAPaso(enviar: Enviar, indice: number) {
+  const paso = ESTADOS[indice];
+  if (paso !== undefined) {
+    enviar({ type: "irA", paso });
   }
-  return (
-    <Notice variant="hint" title="Para seguir falta">
-      <ul className="grid gap-1">
-        {lista.map((item) => (
-          <li key={item}>• {item}</li>
-        ))}
-      </ul>
-    </Notice>
-  );
-}
-
-function Navegacion({
-  atras,
-  siguiente,
-  enviar,
-}: {
-  atras: boolean;
-  siguiente: ReactNode;
-  enviar: Enviar;
-}) {
-  return (
-    <div className="flex flex-wrap gap-3">
-      {atras ? (
-        <Button variant="outline" onClick={() => enviar({ type: "atras" })}>
-          Atrás
-        </Button>
-      ) : null}
-      {siguiente}
-    </div>
-  );
 }
 
 function CampoDeTexto({
   campo,
   etiqueta,
+  placeholder,
   nota,
   valor,
   enviar,
   largo = false,
 }: {
-  campo: CampoTexto;
-  etiqueta: string;
-  nota?: string;
-  valor: string;
-  enviar: Enviar;
-  largo?: boolean;
+  readonly campo: CampoTexto;
+  readonly etiqueta: string;
+  readonly placeholder: string;
+  readonly nota?: string;
+  readonly valor: string;
+  readonly enviar: Enviar;
+  readonly largo?: boolean;
 }) {
   const id = `tarjeta-${campo}`;
   const cambiar = (texto: string) => enviar({ type: "texto", campo, valor: texto });
@@ -105,9 +78,19 @@ function CampoDeTexto({
     <Field>
       <Label htmlFor={id}>{etiqueta}</Label>
       {largo ? (
-        <Textarea id={id} value={valor} onChange={(evento) => cambiar(evento.target.value)} />
+        <Textarea
+          id={id}
+          placeholder={placeholder}
+          value={valor}
+          onChange={(evento) => cambiar(evento.target.value)}
+        />
       ) : (
-        <Input id={id} value={valor} onChange={(evento) => cambiar(evento.target.value)} />
+        <Input
+          id={id}
+          placeholder={placeholder}
+          value={valor}
+          onChange={(evento) => cambiar(evento.target.value)}
+        />
       )}
       {nota === undefined ? null : <FieldNote>{nota}</FieldNote>}
     </Field>
@@ -119,134 +102,150 @@ function PasoClasificacion({
   ejes,
   enviar,
 }: {
-  contexto: NuevaTarjetaContext;
-  ejes: ReadonlyArray<EjeConTemas>;
-  enviar: Enviar;
+  readonly contexto: NuevaTarjetaContext;
+  readonly ejes: ReadonlyArray<EjeConTemas>;
+  readonly enviar: Enviar;
 }) {
-  const temas = ejes.flatMap((eje) => eje.temas);
-  const subtemas = temas.find((tema) => tema.codigo === contexto.tema)?.subtemas ?? [];
   const faltan = faltaEnClasificacion(contexto);
   return (
-    <div className="grid gap-6">
-      <Field>
-        <Label htmlFor="tarjeta-tema">Tema de la matriz 2026</Label>
-        <NativeSelect
-          id="tarjeta-tema"
-          value={contexto.tema}
-          onChange={(evento) => enviar({ type: "tema", tema: evento.target.value })}
-        >
-          <NativeSelectOption value="">Elige un tema</NativeSelectOption>
-          {ejes.map((eje) => (
-            <optgroup key={eje.codigo} label={eje.nombre}>
-              {eje.temas.map((tema) => (
-                <NativeSelectOption key={tema.codigo} value={tema.codigo}>
-                  {tema.nombre}
-                </NativeSelectOption>
-              ))}
-            </optgroup>
-          ))}
-        </NativeSelect>
-      </Field>
-      <Field>
-        <Label htmlFor="tarjeta-subtema">Subtema y ciclo</Label>
-        <NativeSelect
-          id="tarjeta-subtema"
-          value={contexto.subtemaId}
-          disabled={subtemas.length === 0}
-          onChange={(evento) => {
-            const subtema = subtemas.find((item) => item.id === evento.target.value);
-            if (subtema !== undefined) {
-              enviar({ type: "subtema", subtemaId: subtema.id, ciclo: subtema.ciclo });
-            }
-          }}
-        >
-          <NativeSelectOption value="">Elige un subtema</NativeSelectOption>
-          {subtemas.map((subtema) => (
-            <NativeSelectOption key={subtema.id} value={subtema.id}>
-              {NOMBRE_CICLO[subtema.ciclo]} · {subtema.nombre}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
-      <ChoiceGroup legend="¿Qué competencias desarrolla?" note="Elige de una a tres.">
-        {COMPETENCIAS.map((codigo) => (
-          <Choice
-            key={codigo}
-            type="checkbox"
-            checked={contexto.competencias.includes(codigo)}
-            onChange={() => enviar({ type: "competencia", codigo })}
-          >
-            {NOMBRE_COMPETENCIA[codigo]}
-          </Choice>
-        ))}
-      </ChoiceGroup>
-      <Faltantes lista={faltan} />
-      <Navegacion
-        atras={false}
-        enviar={enviar}
-        siguiente={
-          <Button disabled={faltan.length > 0} onClick={() => enviar({ type: "siguiente" })}>
-            Seguir
-          </Button>
-        }
+    <MarcoAsistente
+      pasos={PASOS}
+      pasoActual={0}
+      etiquetaPasos="Pasos para registrar la tarjeta"
+      tituloPaso="Ubica la tarjeta en la matriz 2026"
+      descripcionPaso="Selecciona el tema, subtema y competencias que evalúa esta tarjeta del Reto Diario."
+      faltantes={faltan}
+      puedeVolver={false}
+      onVolver={() => enviar({ type: "atras" })}
+      accionPrincipal={
+        <BotonContinuar
+          deshabilitado={faltan.length > 0}
+          onClick={() => enviar({ type: "siguiente" })}
+        />
+      }
+    >
+      <SelectorTemaYSubtema
+        prefijoId="tarjeta"
+        ejes={ejes}
+        tema={contexto.tema}
+        subtemaId={contexto.subtemaId}
+        onTema={(tema) => enviar({ type: "tema", tema })}
+        onSubtema={(subtemaId, ciclo) => enviar({ type: "subtema", subtemaId, ciclo })}
       />
-    </div>
+      <SelectorCompetencias
+        elegidas={contexto.competencias}
+        onAlternar={(codigo) => enviar({ type: "competencia", codigo })}
+      />
+    </MarcoAsistente>
   );
 }
 
-function PasoContenido({ contexto, enviar }: { contexto: NuevaTarjetaContext; enviar: Enviar }) {
+function PasoContenido({
+  contexto,
+  enviar,
+}: {
+  readonly contexto: NuevaTarjetaContext;
+  readonly enviar: Enviar;
+}) {
   const faltan = faltaEnContenido(contexto);
   return (
-    <div className="grid gap-6">
+    <MarcoAsistente
+      pasos={PASOS}
+      pasoActual={1}
+      etiquetaPasos="Pasos para registrar la tarjeta"
+      tituloPaso="Redacta la situación y sus opciones"
+      descripcionPaso="Usa lenguaje claro, una pregunta breve y entre 2 y 4 opciones con su explicación."
+      onElegirPaso={(indice) => irAPaso(enviar, indice)}
+      faltantes={faltan}
+      puedeVolver
+      onVolver={() => enviar({ type: "atras" })}
+      accionPrincipal={
+        <BotonContinuar
+          texto="Revisar"
+          deshabilitado={faltan.length > 0}
+          onClick={() => enviar({ type: "siguiente" })}
+        />
+      }
+    >
       <div className="grid gap-5 sm:grid-cols-2">
         <CampoDeTexto
           campo="codigo"
           etiqueta="Código"
-          nota="Por ejemplo, T-0100."
+          placeholder="Ej. T-0100"
+          nota="Prefijo T- seguido de 4 dígitos."
           valor={contexto.codigo}
           enviar={enviar}
         />
-        <CampoDeTexto campo="titulo" etiqueta="Título" valor={contexto.titulo} enviar={enviar} />
+        <CampoDeTexto
+          campo="titulo"
+          etiqueta="Título"
+          placeholder="Ej. Qué decir a una persona alterada"
+          valor={contexto.titulo}
+          enviar={enviar}
+        />
       </div>
       <CampoDeTexto
         campo="descripcion"
         etiqueta="Descripción corta"
+        placeholder="Ej. Identificar frases que validan la emoción y bajan la tensión en ventanilla."
         nota="Para qué sirve la tarjeta, en una frase."
         valor={contexto.descripcion}
         enviar={enviar}
+        largo
       />
       <CampoDeTexto
         campo="enunciado"
-        etiqueta="Pregunta"
+        etiqueta="Pregunta o situación"
+        placeholder="Ej. Un ciudadano alza la voz porque su trámite lleva dos semanas sin respuesta. ¿Cuál es la mejor respuesta inicial?"
         valor={contexto.enunciado}
         enviar={enviar}
         largo
       />
       <fieldset className="grid gap-3">
-        <legend className="mb-1 font-extrabold">Opciones (marca la correcta)</legend>
-        {contexto.opciones.map((texto, indice) => (
-          <div key={`opcion-${String(indice)}`} className="flex items-center gap-3">
-            <input
-              type="radio"
-              name="tarjeta-correcta"
-              className="size-5 accent-primary"
-              aria-label={`La opción ${String(indice + 1)} es la correcta`}
-              checked={contexto.correcta === indice}
-              onChange={() => enviar({ type: "correcta", indice })}
-            />
-            <Input
-              aria-label={`Opción ${String(indice + 1)}`}
-              value={texto}
-              onChange={(evento) => enviar({ type: "opcion", indice, valor: evento.target.value })}
-            />
-          </div>
-        ))}
+        <legend className="text-sm font-bold text-foreground">
+          Opciones de respuesta (marca la correcta)
+        </legend>
+        <RadioGroup
+          value={String(contexto.correcta)}
+          onValueChange={(valor) => {
+            if (valor !== null) {
+              const indice = Number(valor);
+              if (Number.isInteger(indice)) {
+                enviar({ type: "correcta", indice });
+              }
+            }
+          }}
+          className="grid gap-2.5"
+        >
+          {contexto.opciones.map((texto, indice) => (
+            <div
+              key={`opcion-${String(indice)}`}
+              className="flex items-center gap-3 rounded-xl border border-border bg-background p-2.5"
+            >
+              <RadioGroupItem
+                value={String(indice)}
+                aria-label={`La opción ${String(indice + 1)} es la correcta`}
+              />
+              <Input
+                aria-label={`Opción ${String(indice + 1)}`}
+                placeholder={`Opción ${String(indice + 1)}: escribe una posible respuesta`}
+                value={texto}
+                onChange={(evento) =>
+                  enviar({ type: "opcion", indice, valor: evento.target.value })
+                }
+              />
+            </div>
+          ))}
+        </RadioGroup>
         {contexto.opciones.length < MAX_OPCIONES ? (
           <Button
-            variant="link"
+            type="button"
+            variant="outline"
+            size="sm"
             className="justify-self-start"
             onClick={() => enviar({ type: "agregarOpcion" })}
           >
+            <Plus aria-hidden="true" className="size-4" />
             Agregar otra opción
           </Button>
         ) : null}
@@ -254,6 +253,7 @@ function PasoContenido({ contexto, enviar }: { contexto: NuevaTarjetaContext; en
       <CampoDeTexto
         campo="explicacion"
         etiqueta="Explicación"
+        placeholder="Explica por qué esa respuesta es la correcta según el Manual V3..."
         nota={`Por qué es la respuesta correcta. ${String(contexto.explicacion.length)} de ${String(MAX_EXPLICACION)} caracteres.`}
         valor={contexto.explicacion}
         enviar={enviar}
@@ -262,21 +262,12 @@ function PasoContenido({ contexto, enviar }: { contexto: NuevaTarjetaContext; en
       <CampoDeTexto
         campo="fuenteRef"
         etiqueta="Fuente"
+        placeholder="Ej. Manual V3, Cap. III §2.7, p. 60"
         nota="Capítulo, sección y página del Manual V3."
         valor={contexto.fuenteRef}
         enviar={enviar}
       />
-      <Faltantes lista={faltan} />
-      <Navegacion
-        atras
-        enviar={enviar}
-        siguiente={
-          <Button disabled={faltan.length > 0} onClick={() => enviar({ type: "siguiente" })}>
-            Revisar
-          </Button>
-        }
-      />
-    </div>
+    </MarcoAsistente>
   );
 }
 
@@ -285,9 +276,9 @@ function PasoRevision({
   usuario,
   enviar,
 }: {
-  contexto: NuevaTarjetaContext;
-  usuario: UsuarioPrueba;
-  enviar: Enviar;
+  readonly contexto: NuevaTarjetaContext;
+  readonly usuario: UsuarioPrueba;
+  readonly enviar: Enviar;
 }) {
   const crear = useAtomSet(crearYEnviarAtom);
   const resultado = useAtomValue(crearYEnviarAtom);
@@ -310,28 +301,66 @@ function PasoRevision({
   const correcta = contexto.opciones[contexto.correcta] ?? "";
 
   return (
-    <div className="grid gap-6">
-      <Card>
+    <MarcoAsistente
+      pasos={PASOS}
+      pasoActual={2}
+      etiquetaPasos="Pasos para registrar la tarjeta"
+      tituloPaso="Vista previa y lenguaje claro"
+      descripcionPaso="Comprueba cómo la verá el cuidador y corrige cualquier hallazgo de lenguaje claro antes de enviar."
+      onElegirPaso={(indice) => irAPaso(enviar, indice)}
+      puedeVolver
+      onVolver={() => enviar({ type: "atras" })}
+      accionPrincipal={
+        <Button
+          type="button"
+          disabled={hayErrores || AsyncResult.isWaiting(resultado)}
+          onClick={() => crear({ datos: JSON.stringify(datosDeLaTarjeta(contexto)), usuario })}
+        >
+          <Send aria-hidden="true" className="size-4" />
+          Guardar y enviar a revisión
+        </Button>
+      }
+    >
+      <Card className="bg-background">
         <CardHeader>
-          <CardTitle className="text-lg">{contexto.enunciado}</CardTitle>
+          <div className="flex flex-wrap gap-2">
+            <Badge variant="outline">{contexto.codigo}</Badge>
+            <Badge variant="secondary">{contexto.titulo}</Badge>
+          </div>
+          <CardTitle className="mt-1 text-lg">{contexto.enunciado}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3">
-          <ul className="grid gap-1">
+          <ul className="grid gap-2 text-sm">
             {contexto.opciones
               .filter((texto) => texto.trim() !== "")
-              .map((texto) => (
-                <li key={texto}>
-                  {texto === correcta ? "✓" : "•"} {texto}
-                </li>
-              ))}
+              .map((texto) => {
+                const esCorrecta = texto === correcta;
+                return (
+                  <li
+                    key={texto}
+                    className={
+                      esCorrecta
+                        ? "flex items-center gap-2 rounded-lg border border-good-border bg-good px-3 py-2 font-bold text-good-foreground"
+                        : "flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-foreground"
+                    }
+                  >
+                    {esCorrecta ? (
+                      <Check aria-hidden="true" className="size-4 shrink-0" strokeWidth={3} />
+                    ) : (
+                      <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-border" />
+                    )}
+                    <span>{texto}</span>
+                  </li>
+                );
+              })}
           </ul>
-          <p>{contexto.explicacion}</p>
+          <p className="text-sm text-foreground">{contexto.explicacion}</p>
           <SourceNote>{contexto.fuenteRef}</SourceNote>
         </CardContent>
       </Card>
 
       <section className="grid gap-3">
-        <h2 className="text-lg font-extrabold">Lenguaje claro</h2>
+        <h2 className="text-base font-extrabold">Verificación de lenguaje claro</h2>
         {hallazgos.length === 0 ? (
           <Notice variant="good" title="Todo en orden">
             No encontramos problemas de lenguaje claro.
@@ -352,6 +381,13 @@ function PasoRevision({
         )}
       </section>
 
+      {hayErrores ? (
+        <p className="text-sm font-semibold text-danger-foreground">
+          Vuelve al paso «Contenido» para corregir los errores de lenguaje claro y habilitar el
+          envío.
+        </p>
+      ) : null}
+
       {AsyncResult.match(resultado, {
         onInitial: () => null,
         onFailure: () => (
@@ -365,7 +401,7 @@ function PasoRevision({
             variant="good"
             title="Enviada a revisión"
             action={
-              <Button variant="outline" onClick={() => enviar({ type: "reiniciar" })}>
+              <Button type="button" variant="outline" onClick={() => enviar({ type: "reiniciar" })}>
                 Crear otra
               </Button>
             }
@@ -375,46 +411,27 @@ function PasoRevision({
           </Notice>
         ),
       })}
-
-      <Navegacion
-        atras
-        enviar={enviar}
-        siguiente={
-          <Button
-            disabled={hayErrores}
-            onClick={() => crear({ datos: JSON.stringify(datosDeLaTarjeta(contexto)), usuario })}
-          >
-            Guardar y enviar a revisión
-          </Button>
-        }
-      />
-      {hayErrores ? (
-        <p className="text-sm text-muted-foreground">
-          Corrige los errores de lenguaje claro para poder enviarla.
-        </p>
-      ) : null}
-    </div>
+    </MarcoAsistente>
   );
 }
 
 /** The card wizard of the EHS console (scope §3.7, steps adapted to cards). */
-export function NuevaTarjeta({ usuario }: { usuario: UsuarioPrueba }) {
+export function NuevaTarjeta({ usuario }: { readonly usuario: UsuarioPrueba }) {
   const [snapshot, enviar] = useMachine(nuevaTarjetaMachine);
   const ejes = useAtomValue(ejesAtom);
-  const paso = ESTADOS.findIndex((estado) => snapshot.matches(estado));
-
   const enlace = useEnlace();
+
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-6">
       <Titulo
         migas={[
           { texto: "Registrar contenido", href: enlace({ vista: "registrar" }) },
           { texto: "Tarjeta" },
         ]}
+        descripcion="Crea una situación breve de práctica con verificación automática de lenguaje claro."
       >
         Nueva tarjeta del Reto Diario
       </Titulo>
-      <Steps steps={PASOS} current={paso} aria-label="Pasos para registrar la tarjeta" />
       <Resultado resultado={ejes}>
         {(lista) => (
           <>

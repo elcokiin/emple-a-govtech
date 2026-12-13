@@ -21,7 +21,7 @@ interface Pedido {
 const mensajeDe = (estado: number): string => {
   switch (estado) {
     case 401:
-      return "La consola necesita los usuarios de prueba encendidos en el servidor.";
+      return "Tu sesión venció o no has iniciado sesión. Vuelve a entrar.";
     case 403:
       return "Tu usuario no puede hacer esto.";
     case 404:
@@ -45,7 +45,11 @@ export const pedir = <A, I>(ruta: string, esquema: Schema.Codec<A, I>, pedido: P
     if (pedido.usuario !== undefined) {
       headers.set("x-usuario-prueba", pedido.usuario);
     }
-    const init: RequestInit = { method: pedido.metodo ?? "GET", headers };
+    const init: RequestInit = {
+      method: pedido.metodo ?? "GET",
+      headers,
+      credentials: "include",
+    };
     if (pedido.cuerpo !== undefined) {
       init.body = pedido.cuerpo;
     }
