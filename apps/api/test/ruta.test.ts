@@ -1,9 +1,9 @@
 import { BaseDatosLocal } from "@govtech/catalogo";
 import {
-  CuentameGuardado,
-  type NuevoCuentame,
+  EntradaCatarsisGuardada,
+  type NuevaEntradaCatarsis,
   ParadaDetalle,
-  ResumenCuentame,
+  ResumenCatarsis,
   RutaAprendizaje,
 } from "@govtech/domain/catalogo";
 import { catalogoRoutes } from "@govtech/domain/routes";
@@ -23,7 +23,7 @@ const pedir = (
   metodo: string,
   ruta: string,
   usuario: "revisor" | "cuidador",
-  cuerpo?: typeof NuevoCuentame.Encoded,
+  cuerpo?: typeof NuevaEntradaCatarsis.Encoded,
 ): Promise<Response> => {
   const headers = new Headers({ "content-type": "application/json", "x-usuario-prueba": usuario });
   const init: RequestInit = { method: metodo, headers };
@@ -67,20 +67,22 @@ describe("learning route API", () => {
     expect((await pedir("GET", catalogoRoutes.miRuta, "revisor")).status).toBe(403);
   });
 
-  it("takes a Cuéntame entry and shows the team only what is anonymous", async () => {
-    const guardado = await pedir("POST", catalogoRoutes.cuentame, "cuidador", {
+  it("takes a Catarsis entry and shows the team only what is anonymous", async () => {
+    const guardado = await pedir("POST", catalogoRoutes.miRutaCatarsisEntradas, "cuidador", {
       tipo: "mejora",
       contenidoId: null,
       comentario: "Quisiera más ejemplos con personas mayores",
     });
-    expect(Schema.decodeUnknownSync(CuentameGuardado)(await guardado.json()).datosOcultos).toBe(0);
+    expect(
+      Schema.decodeUnknownSync(EntradaCatarsisGuardada)(await guardado.json()).datosOcultos,
+    ).toBe(0);
 
-    const resumen = Schema.decodeUnknownSync(ResumenCuentame)(
-      await (await pedir("GET", catalogoRoutes.consolaCuentame, "revisor")).json(),
+    const resumen = Schema.decodeUnknownSync(ResumenCatarsis)(
+      await (await pedir("GET", catalogoRoutes.consolaCatarsis, "revisor")).json(),
     );
     expect(resumen.mejoras.map((mejora) => mejora.comentario)).toContain(
       "Quisiera más ejemplos con personas mayores",
     );
-    expect((await pedir("GET", catalogoRoutes.consolaCuentame, "cuidador")).status).toBe(403);
+    expect((await pedir("GET", catalogoRoutes.consolaCatarsis, "cuidador")).status).toBe(403);
   });
 });

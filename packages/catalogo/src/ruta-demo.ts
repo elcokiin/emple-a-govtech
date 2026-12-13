@@ -51,7 +51,7 @@ const diasDeRacha = (cantidad: number) => {
 
 /**
  * Demo data for the learning route, local development only ("datos de demostración"): progress and
- * streak days for `cuidadorId`, and anonymous Cuéntame entries from made-up caregivers.
+ * streak days for `cuidadorId`, and anonymous Catarsis entries from made-up caregivers.
  */
 export const sembrarRutaDemo = (cuidadorId: string) =>
   Effect.gen(function* () {
@@ -83,7 +83,7 @@ export const sembrarRutaDemo = (cuidadorId: string) =>
     const otro = () => crypto.randomUUID();
     for (const sensacion of SENSACIONES) {
       yield* sql`
-      INSERT INTO catalogo.cuentame (id, cuidador_id, tipo, entrada)
+      INSERT INTO catalogo.catarsis_entrada (id, cuidador_id, tipo, entrada)
       VALUES (${crypto.randomUUID()}, ${otro()}, 'sensacion', ${JSON.stringify({
         tipo: "sensacion",
         sensacion,
@@ -93,7 +93,7 @@ export const sembrarRutaDemo = (cuidadorId: string) =>
     }
     for (const comentario of MEJORAS) {
       yield* sql`
-      INSERT INTO catalogo.cuentame (id, cuidador_id, tipo, entrada)
+      INSERT INTO catalogo.catarsis_entrada (id, cuidador_id, tipo, entrada)
       VALUES (${crypto.randomUUID()}, ${otro()}, 'mejora', ${JSON.stringify({
         tipo: "mejora",
         contenidoId: null,
@@ -102,7 +102,7 @@ export const sembrarRutaDemo = (cuidadorId: string) =>
     }
     for (const situacion of SITUACIONES) {
       yield* sql`
-      INSERT INTO catalogo.cuentame (id, cuidador_id, tipo, entrada)
+      INSERT INTO catalogo.catarsis_entrada (id, cuidador_id, tipo, entrada)
       VALUES (${crypto.randomUUID()}, ${otro()}, 'situacion', ${JSON.stringify({
         tipo: "situacion",
         ...situacion,

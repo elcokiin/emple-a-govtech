@@ -10,7 +10,7 @@ export class PreguntaAsistente extends Schema.Class<PreguntaAsistente>("Pregunta
 /** Web views available to the `servidor` role that the Jev router can target. */
 export const RutaServidor = Schema.Literals([
   "practicar",
-  "cuentame",
+  "catarsis",
   "temas",
   "ruta",
   "sesiones",
@@ -47,7 +47,7 @@ export class DecisionEnrutamiento extends Schema.Class<DecisionEnrutamiento>(
 /**
  * The answer the model returned. `modelo` is the deployment name, so the app can tell
  * which one produced the text while models are being compared. When the Jev router identifies
- * an actionable `servidor` screen (e.g. simulator or Cuéntame), `mensajeSeguimiento` holds the
+ * an actionable `servidor` screen (e.g. simulator or Catarsis), `mensajeSeguimiento` holds the
  * second message sent in WhatsApp and `enrutamiento` captures the routing decision.
  */
 export class RespuestaAsistente extends Schema.Class<RespuestaAsistente>("RespuestaAsistente")({

@@ -4,7 +4,7 @@ import { useEnlace } from "../catalogo/navegacion.tsx";
 const PESTANAS = [
   { vista: "ruta", texto: "Mapa" },
   { vista: "insignias", texto: "Insignias" },
-  { vista: "cuentame", texto: "Cuéntame" },
+  { vista: "catarsis", texto: "Catarsis" },
   { vista: "sesiones", texto: "Sesiones" },
 ] as const;
 

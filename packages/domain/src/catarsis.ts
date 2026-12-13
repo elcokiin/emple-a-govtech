@@ -1,9 +1,13 @@
 import * as Schema from "effect/Schema";
 import { Telefono } from "./avisos.ts";
-import { MINIMO_PARA_TOTALES, Sensacion } from "./catalogo/cuentame.ts";
+import { MINIMO_PARA_TOTALES, Sensacion } from "./catalogo/catarsis.ts";
 
 /** Minimum authorized entries required before showing aggregated sentiment breakdowns. */
 export const MINIMO_PARA_SENTIMIENTOS = MINIMO_PARA_TOTALES;
+
+/** Maximum lifetime (hours) for an unanswered pending voice catharsis before auto-purge. */
+export const TTL_PENDIENTE_CATARSIS_HORAS = 24;
+export const TTL_PENDIENTE_CATARSIS_MS = TTL_PENDIENTE_CATARSIS_HORAS * 60 * 60 * 1000;
 
 /** Explicit opt-in consent state for using a voice catharsis in sentiment and satisfaction analytics. */
 export const EstadoConsentimientoCatarsis = Schema.Literals([
@@ -97,7 +101,7 @@ export const ConteoSentimiento = Schema.Struct({
   cantidad: Schema.Int,
 });
 
-/** Aggregated feeling count aligned with Cuéntame (`bien`, `regular`, `cargado`, `necesito_hablar`). */
+/** Aggregated feeling count aligned with Catarsis (`bien`, `regular`, `cargado`, `necesito_hablar`). */
 export const ConteoSensacion = Schema.Struct({
   sensacion: Sensacion,
   cantidad: Schema.Int,

@@ -149,6 +149,6 @@ describe("AnalizadorSentimiento (Jev + respaldo)", () => {
     );
     const mensaje = construirRespuestaPersonalizadaCatarsis(urgente, "https://cuidadores.example");
     expect(mensaje).toContain(TARJETA_AYUDA_URGENTE_WHATSAPP);
-    expect(mensaje).toContain("https://cuidadores.example/?vista=cuentame");
+    expect(mensaje).toContain("https://cuidadores.example/?vista=catarsis");
   });
 });

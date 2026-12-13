@@ -1,8 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
-import { MINIMO_PARA_TOTALES, type ResumenCuentame } from "@govtech/domain/catalogo";
+import { MINIMO_PARA_TOTALES, type ResumenCatarsis } from "@govtech/domain/catalogo";
 import { Badge, Notice } from "@govtech/ui";
 import type { UsuarioPrueba } from "./api.ts";
-import { cuentameConsolaAtom } from "./atoms.ts";
+import { catarsisConsolaAtom } from "./atoms.ts";
 import { Resultado, Titulo } from "./comunes.tsx";
 import { EsqueletoPanel } from "./esqueletos.tsx";
 import { NombreTema } from "./navegacion.tsx";
@@ -21,7 +21,7 @@ const FECHA = new Intl.DateTimeFormat("es-CO", {
   timeZone: "America/Bogota",
 });
 
-function Sensaciones({ resumen }: { resumen: ResumenCuentame }) {
+function Sensaciones({ resumen }: { resumen: ResumenCatarsis }) {
   const sensaciones = resumen.sensaciones;
   return (
     <section
@@ -70,22 +70,22 @@ function Sensaciones({ resumen }: { resumen: ResumenCuentame }) {
   );
 }
 
-/** Cuéntame for the EHS team: totals of feelings, voice catharsis sentiments, and anonymous texts. */
-export function CuentameConsola({ usuario }: { usuario: UsuarioPrueba }) {
-  const resumen = useAtomValue(cuentameConsolaAtom(usuario));
+/** Catarsis for the EHS team: totals of feelings, voice catharsis sentiments, and anonymous texts. */
+export function CatarsisConsola({ usuario }: { usuario: UsuarioPrueba }) {
+  const resumen = useAtomValue(catarsisConsolaAtom(usuario));
   return (
     <div className="grid gap-8">
       <Titulo
         raiz="Inicio"
-        migas={[{ texto: "Cuéntame" }]}
-        descripcion="Lo que cuentan los Cuidadores desde su ruta y sus catarsis autorizadas por WhatsApp. Sin nombres ni identificadores."
+        migas={[{ texto: "Catarsis" }]}
+        descripcion="Registros anónimos de catarsis desde la ruta y catarsis autorizadas por voz en WhatsApp. Sin nombres ni identificadores."
       >
-        Cuéntame
+        Catarsis
       </Titulo>
       <PanelSentimientos usuario={usuario} />
       <Resultado
         resultado={resumen}
-        cargando={<EsqueletoPanel etiqueta="Cargando respuestas de Cuéntame…" />}
+        cargando={<EsqueletoPanel etiqueta="Cargando respuestas de Catarsis…" />}
       >
         {(valor) => (
           <>

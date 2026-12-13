@@ -16,7 +16,7 @@ Secretaría General, con cinco servidores de prueba en la misma entidad.
      insignias, y los temas por reforzar. **Solo desde 5 servidores**; con menos no se muestran.
    - En las sesiones y cursos que él creó: nombre de cada persona y su participación (inscrita,
      en espera, asistió, no asistió).
-   - **Nunca** resultados del simulador, Cuéntame, racha ni avance individual en la ruta.
+   - **Nunca** resultados del simulador, Catarsis, racha ni avance individual en la ruta.
 3. **Contenido:** solo el publicado que el equipo EHS habilita para líderes en **Contenido para
    líderes**. Si un contenido se retira del catálogo, deja de estar disponible.
 4. **Qué crea:** sesiones presenciales, sesiones virtuales en vivo y **cursos de autoestudio**. Un

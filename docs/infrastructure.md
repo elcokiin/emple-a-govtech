@@ -166,9 +166,9 @@ passwords and does not change an existing user.
 key for the whole team. Leave `CATALOGO_DATABASE_URL` empty to fall back to local in-memory PGlite.
 
 - Never edit a migration that already ran in HorizonDB; add a new migration with the next number
-  (`12_...` onward, since migrations `1` through `11_avisos_preferencias` exist in
+  (`13_...` onward, since migrations `1` through `12_catarsis_entradas` exist in
   `packages/catalogo/src/migraciones/index.ts`).
 
 **Demo data:** `bun --env-file=.env packages/catalogo/scripts/cargar-demo.ts` loads the demo
-sessions, learning route and Cuéntame entries for the demo `servidor` account. Simulator practices
+sessions, learning route and Catarsis entries for the demo `servidor` account. Simulator practices
 are kept in memory, not in the database.

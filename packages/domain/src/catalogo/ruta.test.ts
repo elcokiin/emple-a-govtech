@@ -1,6 +1,6 @@
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vitest";
-import { NuevoCuentame, ocultarDatosPersonales } from "./cuentame.ts";
+import { NuevaEntradaCatarsis, ocultarDatosPersonales } from "./catarsis.ts";
 import {
   type Actividad,
   armarNiveles,
@@ -158,7 +158,7 @@ describe("evaluarInsignias", () => {
   });
 });
 
-describe("Cuéntame", () => {
+describe("Catarsis", () => {
   it("hides emails, addresses and long numbers before saving", () => {
     const { texto, ocultos } = ocultarDatosPersonales(
       "El señor dio su cédula 1.023.456.789, su correo pepe@correo.com y vive en Calle 26 # 13-45.",
@@ -175,7 +175,7 @@ describe("Cuéntame", () => {
   });
 
   it("asks a situation for what happened and how it was handled", () => {
-    const decodificar = Schema.decodeUnknownSync(NuevoCuentame);
+    const decodificar = Schema.decodeUnknownSync(NuevaEntradaCatarsis);
     const situacion = {
       tipo: "situacion",
       quePaso: "Una persona gritó porque el sistema estaba caído",

@@ -65,7 +65,7 @@ export const EstadoParticipacion = Schema.Literals([
 
 /**
  * One person in a session the leader scheduled: name and participation only. Never practice
- * results, Cuéntame or streaks (rule 1).
+ * results, Catarsis or streaks (rule 1).
  */
 export class Participante extends Schema.Class<Participante>("Participante")({
   cuidadorId: Schema.NonEmptyString,

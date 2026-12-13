@@ -535,14 +535,16 @@ const MiRutaLive = HttpApiBuilder.group(CatalogoApi, "MiRuta", (handlers) =>
           ),
         ),
       )
-      .handle("contar", ({ headers, payload }) =>
+      .handle("registrarEntradaCatarsis", ({ headers, payload }) =>
         sinFallasDeInfraestructura(
-          Effect.flatMap(comoCuidador(headers), (usuario) => rutas.contar(usuario.id, payload)),
+          Effect.flatMap(comoCuidador(headers), (usuario) =>
+            rutas.registrarCatarsis(usuario.id, payload),
+          ),
         ),
       )
-      .handle("loQueConte", ({ headers }) =>
+      .handle("misEntradasCatarsis", ({ headers }) =>
         sinFallasDeInfraestructura(
-          Effect.flatMap(comoCuidador(headers), (usuario) => rutas.loQueConte(usuario.id)),
+          Effect.flatMap(comoCuidador(headers), (usuario) => rutas.misEntradasCatarsis(usuario.id)),
         ),
       )
       .handle("misCatarsis", ({ headers }) =>
@@ -572,7 +574,7 @@ const MiRutaLive = HttpApiBuilder.group(CatalogoApi, "MiRuta", (handlers) =>
   }),
 );
 
-const CuentameConsolaLive = HttpApiBuilder.group(CatalogoApi, "CuentameConsola", (handlers) =>
+const CatarsisConsolaLive = HttpApiBuilder.group(CatalogoApi, "CatarsisConsola", (handlers) =>
   Effect.gen(function* () {
     const rutas = yield* RutaServicio;
     const catarsis = yield* CatarsisServicio;
@@ -581,7 +583,7 @@ const CuentameConsolaLive = HttpApiBuilder.group(CatalogoApi, "CuentameConsola",
     return handlers
       .handle("resumen", ({ headers }) =>
         sinFallasDeInfraestructura(
-          Effect.flatMap(identificar(auth, usuariosPrueba, headers), rutas.resumen),
+          Effect.flatMap(identificar(auth, usuariosPrueba, headers), rutas.resumenCatarsis),
         ),
       )
       .handle("sentimientos", ({ headers }) =>
@@ -862,7 +864,7 @@ export const CatalogoApiLive = Layer.mergeAll(
         SesionesConsolaLive,
         SesionesCuidadorLive,
         MiRutaLive,
-        CuentameConsolaLive,
+        CatarsisConsolaLive,
         LiderLive,
         ConsolaLideresLive,
       ),

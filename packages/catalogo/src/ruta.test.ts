@@ -1,6 +1,6 @@
 import {
   AvanceContenido,
-  NuevoCuentame,
+  NuevaEntradaCatarsis,
   RolNoAutorizado,
   UsuarioCatalogo,
 } from "@govtech/domain/catalogo";
@@ -36,7 +36,7 @@ const conContenido = Effect.gen(function* () {
   yield* repo.insertar(protocoloMayores);
 });
 
-const cuentame = Schema.decodeUnknownSync(NuevoCuentame);
+const entradaCatarsis = Schema.decodeUnknownSync(NuevaEntradaCatarsis);
 
 const eventos = (tipo: string) =>
   Effect.gen(function* () {
@@ -104,14 +104,14 @@ describe("RutaServicio", () => {
   });
 });
 
-describe("Cuéntame", () => {
+describe("Catarsis", () => {
   it("hides personal data, keeps the entry for its author and offers support when asked", async () => {
     const resultado = await ejecutar(
       Effect.gen(function* () {
         const rutas = yield* RutaServicio;
-        const situacion = yield* rutas.contar(
+        const situacion = yield* rutas.registrarCatarsis(
           ANA,
-          cuentame({
+          entradaCatarsis({
             tipo: "situacion",
             quePaso: "Un ciudadano me dejó su número 3001234567 para que lo llamara",
             comoLaGestione: "Le expliqué que la respuesta llega por el canal oficial",
@@ -119,16 +119,16 @@ describe("Cuéntame", () => {
             autorizaCompartir: true,
           }),
         );
-        const sensacion = yield* rutas.contar(
+        const sensacion = yield* rutas.registrarCatarsis(
           ANA,
-          cuentame({
+          entradaCatarsis({
             tipo: "sensacion",
             sensacion: "necesito_hablar",
             sobre: "atencion_real",
             comentario: "",
           }),
         );
-        return { situacion, sensacion, mias: yield* rutas.loQueConte(ANA) };
+        return { situacion, sensacion, mias: yield* rutas.misEntradasCatarsis(ANA) };
       }),
     );
 
@@ -146,26 +146,31 @@ describe("Cuéntame", () => {
       Effect.gen(function* () {
         const rutas = yield* RutaServicio;
         const sentir = (sensacion: "bien" | "cargado") =>
-          rutas.contar(
+          rutas.registrarCatarsis(
             ANA,
-            cuentame({ tipo: "sensacion", sensacion, sobre: "practica", comentario: "privado" }),
+            entradaCatarsis({
+              tipo: "sensacion",
+              sensacion,
+              sobre: "practica",
+              comentario: "privado",
+            }),
           );
-        yield* rutas.contar(
+        yield* rutas.registrarCatarsis(
           ANA,
-          cuentame({
+          entradaCatarsis({
             tipo: "mejora",
             contenidoId: null,
             comentario: "Más casos de atención telefónica",
           }),
         );
         yield* sentir("bien");
-        const conPocas = yield* rutas.resumen(EQUIPO);
+        const conPocas = yield* rutas.resumenCatarsis(EQUIPO);
         yield* sentir("bien");
         yield* sentir("cargado");
         yield* sentir("bien");
         yield* sentir("cargado");
-        const conCinco = yield* rutas.resumen(EQUIPO);
-        const cuidador = yield* Effect.flip(rutas.resumen(CUIDADOR));
+        const conCinco = yield* rutas.resumenCatarsis(EQUIPO);
+        const cuidador = yield* Effect.flip(rutas.resumenCatarsis(CUIDADOR));
         return { conPocas, conCinco, cuidador };
       }),
     );
