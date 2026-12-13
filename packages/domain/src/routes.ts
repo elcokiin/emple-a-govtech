@@ -1,12 +1,23 @@
 const API_PREFIX = "/api";
+const AUTH_PREFIX = "/api/auth";
 const HELLO_PATH = "/hello";
 const HEALTH_PATH = "/health";
 const CATALOGO_PREFIX = "/api/catalogo";
+const SIMULADOR_PREFIX = "/api/simulador";
 
 /** Paths callers can use without re-typing route strings. */
 export const apiRoutes = {
   hello: `${API_PREFIX}${HELLO_PATH}`,
   health: `${API_PREFIX}${HEALTH_PATH}`,
+} as const;
+
+/** Better Auth base path mounted on the API server. */
+export const authRoutes = {
+  base: AUTH_PREFIX,
+  getSession: `${AUTH_PREFIX}/get-session`,
+  signInEmail: `${AUTH_PREFIX}/sign-in/email`,
+  signUpEmail: `${AUTH_PREFIX}/sign-up/email`,
+  signOut: `${AUTH_PREFIX}/sign-out`,
 } as const;
 
 /** Catalog paths (scope §5.1). Detail paths take the id or code at the end. */
@@ -27,4 +38,14 @@ export const catalogoRoutes = {
   consolaImportar: `${CATALOGO_PREFIX}/consola/importar`,
 } as const;
 
-export { API_PREFIX, CATALOGO_PREFIX, HEALTH_PATH, HELLO_PATH };
+/** Simulator paths: cases, practice attempts and voice. Detail paths take the id at the end. */
+export const simuladorRoutes = {
+  casos: `${SIMULADOR_PREFIX}/casos`,
+  practicas: `${SIMULADOR_PREFIX}/practicas`,
+  iniciar: `${SIMULADOR_PREFIX}/practicas/iniciar`,
+  vozSesion: `${SIMULADOR_PREFIX}/voz/sesion`,
+  vozTranscribir: `${SIMULADOR_PREFIX}/voz/transcribir`,
+  vozAudio: `${SIMULADOR_PREFIX}/voz/audio`,
+} as const;
+
+export { API_PREFIX, AUTH_PREFIX, CATALOGO_PREFIX, HEALTH_PATH, HELLO_PATH, SIMULADOR_PREFIX };

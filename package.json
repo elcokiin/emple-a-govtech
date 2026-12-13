@@ -17,7 +17,7 @@
     "lint:fix": "oxlint --type-aware --fix",
     "fmt": "oxfmt .",
     "fmt:check": "oxfmt --check .",
-    "test": "bun run --filter @govtech/domain test && bun run --filter @govtech/utils test && bun run --filter @govtech/api test && bun run --filter @govtech/catalogo test && bun run --filter @govtech/web test",
+    "test": "bun run --filter @govtech/domain test && bun run --filter @govtech/utils test && bun run --filter @govtech/simulador test && bun run --filter @govtech/api test && bun run --filter @govtech/catalogo test && bun run --filter @govtech/web test",
     "check": "bun run lint && bun run typecheck && bun run test && bun run build",
     "catalogo:verificar-lenguaje": "bun run --filter @govtech/catalogo verificar-lenguaje",
     "catalogo:vencimientos": "bun --env-file=.env run --filter @govtech/catalogo vencimientos",
