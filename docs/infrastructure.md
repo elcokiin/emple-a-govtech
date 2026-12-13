@@ -149,8 +149,8 @@ password.
 2. In the Azure portal, open the cluster, then **Networking → Public access**, add a firewall rule
    with that IP as start and end, and save. Repeat it when you change networks. Do not open the whole
    internet (`0.0.0.0`–`255.255.255.255`).
-3. Ask a teammate for the `HORIZON_APP_URL` line over a private channel and add it to the root
-   `.env`.
+3. Ask a teammate for the `CATALOGO_DATABASE_URL` and `CATALOGO_CLAVE_CIFRADO` lines over a
+   private channel and add them to the root `.env`.
 4. Test it from the repository root:
 
    ```bash
@@ -165,12 +165,17 @@ password.
 the password, run the same command without `probar`, then delete that line. The script never prints
 passwords and does not change an existing user.
 
-**Using it from the app:** the catalog tables and the Manual content were loaded on 2026-12-13. To
-point `bun run dev` and `bun run catalogo:cargar` at HorizonDB, copy the value of `HORIZON_APP_URL`
-into `CATALOGO_DATABASE_URL` and set `CATALOGO_CLAVE_CIFRADO` (see `.env.example`) to the same key
-for the whole team. Leave `CATALOGO_DATABASE_URL` empty to go back to the local database. Then:
+**Using it from the app:** the catalog tables and the Manual content were loaded on 2026-12-13. With
+`CATALOGO_DATABASE_URL` in `.env`, `bun run dev` and `bun run catalogo:cargar` use HorizonDB.
+`CATALOGO_CLAVE_CIFRADO` (see `.env.example`) must be the same key for the whole team. Empty
+`CATALOGO_DATABASE_URL` to go back to the local database. With HorizonDB:
 
 - On start, the API also creates the login tables there and the test accounts shown on the login
   screen, whose passwords are public. Use demo data only.
 - Migrations `5_sesiones` and `6_ruta_cuentame` (#20 and #22) already ran there. Never edit a
   migration that ran; a new one starts at number 7, or HorizonDB silently skips it.
+
+**Demo data:** `bun --env-file=.env packages/catalogo/scripts/cargar-demo.ts` loads the demo
+sessions, learning route and Cuéntame entries for the demo `servidor` account. It was run on
+2026-12-13, does nothing if there are sessions already, and everyone connected sees the data. Session
+dates are relative to the day it ran. Simulator practices are kept in memory, not in the database.

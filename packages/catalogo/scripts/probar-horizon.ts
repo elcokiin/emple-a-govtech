@@ -5,8 +5,8 @@
  *   bun --env-file=.env packages/catalogo/scripts/probar-horizon.ts probar   (only test)
  *
  * `HORIZON_ADMIN_URL` is the administrator connection (only needed to create). The new user's
- * connection is saved in `.env` as `HORIZON_APP_URL`; passwords are never printed. It is not
- * `CATALOGO_DATABASE_URL` on purpose, so `bun run dev` keeps using the local database.
+ * connection is saved in `.env` as `CATALOGO_DATABASE_URL`, the variable the app reads, so from then
+ * on `bun run dev` uses HorizonDB. Passwords are never printed.
  */
 import { appendFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -62,21 +62,21 @@ const crear = (urlAdmin: string) =>
     url.username = USUARIO;
     url.password = clave;
     url.pathname = `/${encodeURIComponent(base)}`;
-    yield* Effect.promise(() => appendFile(archivoEnv, `\nHORIZON_APP_URL=${url.href}\n`));
-    console.log("La conexión del usuario quedó en .env como HORIZON_APP_URL.");
+    yield* Effect.promise(() => appendFile(archivoEnv, `\nCATALOGO_DATABASE_URL=${url.href}\n`));
+    console.log("La conexión del usuario quedó en .env como CATALOGO_DATABASE_URL.");
     yield* probar(url.href);
   });
 
 const soloProbar = process.argv[2] === "probar";
-const nombre = soloProbar ? "HORIZON_APP_URL" : "HORIZON_ADMIN_URL";
+const nombre = soloProbar ? "CATALOGO_DATABASE_URL" : "HORIZON_ADMIN_URL";
 const url = process.env[nombre] ?? "";
 
 if (url === "") {
   console.error(`Falta ${nombre} en .env.`);
   process.exit(1);
 }
-if (!soloProbar && (process.env["HORIZON_APP_URL"] ?? "") !== "") {
-  console.error('Ya hay HORIZON_APP_URL en .env. Para probarla agrega "probar" al comando.');
+if (!soloProbar && (process.env["CATALOGO_DATABASE_URL"] ?? "") !== "") {
+  console.error('Ya hay CATALOGO_DATABASE_URL en .env. Para probarla agrega "probar" al comando.');
   process.exit(1);
 }
 
