@@ -52,6 +52,9 @@ export const catalogoRoutes = {
   miRutaParadas: `${CATALOGO_PREFIX}/mi-ruta/paradas`,
   cuentame: `${CATALOGO_PREFIX}/mi-ruta/cuentame`,
   consolaCuentame: `${CATALOGO_PREFIX}/consola/cuentame`,
+  lider: `${CATALOGO_PREFIX}/lider`,
+  consolaContenidosLideres: `${CATALOGO_PREFIX}/consola/contenidos-lideres`,
+  consolaEntidades: `${CATALOGO_PREFIX}/consola/entidades`,
 } as const;
 
 /** Simulator paths: cases, practice attempts and voice. Detail paths take the id at the end. */

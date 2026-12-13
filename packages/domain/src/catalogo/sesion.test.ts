@@ -5,6 +5,7 @@ import {
   DatosSesion,
   Sesion,
   estadoAlInscribirse,
+  estadoInicialDeLider,
   fechaDeLaSesion,
   motivoSinAsistencia,
   motivoSinInscripcion,
@@ -41,13 +42,15 @@ const decodificar = Schema.decodeUnknownSync(DatosSesion);
 
 const sesion = (
   agenda: typeof AgendaSesion.Encoded,
-  estado: "programada" | "cancelada" = "programada",
+  estado: "programada" | "pendiente" | "rechazada" | "cancelada" = "programada",
 ) =>
   Schema.decodeUnknownSync(Sesion)({
     id: "11111111-1111-4111-8111-111111111111",
     ...datos(agenda),
     estado,
     motivoCancelacion: estado === "cancelada" ? "Sin sala disponible" : null,
+    entidad: null,
+    motivoRechazo: null,
     creadaPor: "22222222-2222-4222-8222-222222222222",
     creadaEn: "2026-12-13T05:00:00.000Z",
   });
@@ -142,5 +145,19 @@ describe("registration rules", () => {
   it("dates a session by its start, or by the end of the self-study window", () => {
     expect(fechaDeLaSesion(sesion(presencial).agenda)).toBe("2026-12-15");
     expect(fechaDeLaSesion(sesion(autoestudio).agenda)).toBe("2026-12-20");
+  });
+
+  it("keeps a leader's in-person session closed until it is approved", () => {
+    expect(estadoInicialDeLider(sesion(presencial).agenda)).toBe("pendiente");
+    expect(estadoInicialDeLider(sesion(autoestudio).agenda)).toBe("programada");
+    expect(motivoSinInscripcion(sesion(presencial, "pendiente"), antes)).toBe(
+      "La sesión espera aprobación",
+    );
+    expect(motivoSinInscripcion(sesion(presencial, "rechazada"), antes)).toBe(
+      "La sesión no fue aprobada",
+    );
+    expect(motivoSinAsistencia(sesion(presencial, "pendiente"), despues)).toBe(
+      "La sesión no está programada",
+    );
   });
 });

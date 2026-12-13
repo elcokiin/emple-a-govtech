@@ -39,7 +39,15 @@ export type NuevaSesionEvent =
   | { readonly type: "siguiente" }
   | { readonly type: "atras" }
   | { readonly type: "irA"; readonly paso: PasoSesion }
-  | { readonly type: "reiniciar" };
+  | { readonly type: "reiniciar" }
+  | {
+      readonly type: "aplicarPropuesta";
+      readonly modalidad: Modalidad;
+      readonly titulo: string;
+      readonly descripcion: string;
+      readonly tema: string;
+      readonly contenidoIds: ReadonlyArray<string>;
+    };
 
 const lleno = (texto: string) => texto.trim() !== "";
 
@@ -162,6 +170,17 @@ export const nuevaSesionMachine = setup<NuevaSesionContext, NuevaSesionEvent>({}
       }),
     },
     reiniciar: { target: ".modalidad", actions: assign(() => INICIAL) },
+    /** A recommendation fills title, topic and content; the person still sets when and where. */
+    aplicarPropuesta: {
+      target: ".agenda",
+      actions: assign(({ event }) => ({
+        modalidad: event.modalidad,
+        titulo: event.titulo,
+        descripcion: event.descripcion,
+        tema: event.tema,
+        contenidoIds: event.contenidoIds.slice(0, MAX_CONTENIDOS_SESION),
+      })),
+    },
   },
   states: {
     modalidad: {

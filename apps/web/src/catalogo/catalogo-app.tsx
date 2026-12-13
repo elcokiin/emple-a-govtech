@@ -3,6 +3,7 @@ import {
   NOMBRE_ROL,
   type RolUsuario,
   type UsuarioAutenticado,
+  esLider,
   puedeGestionarCatalogo,
   puedeGestionarUsuarios,
   puedeVerPanelEntrenador,
@@ -22,6 +23,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   Award,
   BellRing,
+  Building2,
   CalendarDays,
   CheckCheck,
   GraduationCap,
@@ -34,6 +36,7 @@ import {
   MessageCircleHeart,
   Plus,
   Search,
+  Sparkles,
   ShieldCheck,
   Users,
 } from "lucide-react";
@@ -43,6 +46,7 @@ import { AvisosPanel } from "../app/avisos-panel.tsx";
 import { cerrarSesionAtom, sesionAtom } from "../auth/atoms.ts";
 import { PantallaLogin } from "../auth/login.tsx";
 import { PanelEntrenador } from "../entrenador/panel-entrenador.tsx";
+import { PanelLider } from "../lider/panel-lider.tsx";
 import { cicloAtom } from "../ruta/atoms.ts";
 import { Cuentame } from "../ruta/cuentame.tsx";
 import { Insignias } from "../ruta/insignias.tsx";
@@ -65,6 +69,7 @@ import {
   vistaAtom,
 } from "./atoms.ts";
 import { Consola } from "./consola.tsx";
+import { ContenidoLideres } from "./contenido-lideres.tsx";
 import { CuentameConsola } from "./cuentame-consola.tsx";
 import { Curso } from "./curso.tsx";
 import { Explorar } from "./explorar.tsx";
@@ -76,7 +81,7 @@ import { NuevoMaterial } from "./nuevo-material.tsx";
 import { Protocolo } from "./protocolo.tsx";
 import { Registrar } from "./registrar.tsx";
 import { Revision } from "./revision.tsx";
-import { SesionVista, Sesiones } from "./sesiones.tsx";
+import { type Audiencia, SesionVista, Sesiones } from "./sesiones.tsx";
 import { Tema } from "./tema.tsx";
 
 /** Explorer screens: the matrix as a side menu on wide screens, the content beside it. */
@@ -121,6 +126,47 @@ function seccionesPorRol(
       active: en("historial", "devolucion"),
     },
   ];
+
+  if (rol === "lider") {
+    const entidad: ReadonlyArray<AppShellNavItem> = [
+      {
+        id: "inicio",
+        label: "Mi entidad",
+        href: enlace(),
+        icon: Building2,
+        mobilePrimary: true,
+        active: vista === "",
+      },
+      {
+        id: "nueva-sesion",
+        label: "Crear sesión o curso",
+        shortLabel: "Crear",
+        href: enlace({ vista: "nueva-sesion" }),
+        icon: Sparkles,
+        mobilePrimary: true,
+        active: en("nueva-sesion"),
+      },
+      {
+        id: "sesiones",
+        label: "Sesiones y cursos",
+        shortLabel: "Sesiones",
+        href: enlace({ vista: "sesiones" }),
+        icon: CalendarDays,
+        mobilePrimary: true,
+        active: en("sesiones", "sesion-detalle"),
+      },
+      {
+        id: "temas",
+        label: "Explorar catálogo",
+        shortLabel: "Catálogo",
+        href: enlace({ vista: "temas" }),
+        icon: Search,
+        mobilePrimary: true,
+        active: en("temas", "tema", "protocolo", "material", "curso"),
+      },
+    ];
+    return [{ id: "lider", title: "Mi entidad", items: entidad }];
+  }
 
   if (rol === "servidor") {
     const rutaServidor: ReadonlyArray<AppShellNavItem> = [
@@ -238,6 +284,14 @@ function seccionesPorRol(
       active: en("sesiones", "sesion-detalle", "nueva-sesion"),
     },
     {
+      id: "contenido-lideres",
+      label: "Contenido para líderes",
+      shortLabel: "Líderes",
+      href: enlace({ vista: "contenido-lideres" }),
+      icon: Building2,
+      active: en("contenido-lideres"),
+    },
+    {
       id: "cuentame-equipo",
       label: "Cuéntame",
       href: enlace({ vista: "cuentame-equipo" }),
@@ -292,6 +346,14 @@ function seccionesPorRol(
     { id: "simulador", title: "Simulador", items: simulador },
   ];
 }
+
+/** Who is looking at the sessions screens. */
+const audienciaDe = (rol: RolUsuario): Audiencia => {
+  if (esLider(rol)) {
+    return "lider";
+  }
+  return puedeGestionarCatalogo(rol) ? "equipo" : "cuidador";
+};
 
 function SinAcceso({ rolRequerido }: { rolRequerido: string }) {
   const enlace = useEnlace();
@@ -400,21 +462,26 @@ function Vista({ actual }: { actual: UsuarioAutenticado }) {
       <SinAcceso rolRequerido="Entrenador o Administrador" />
     );
   }
+  const audiencia = audienciaDe(actual.role);
   if (vista === "sesiones") {
-    return <Sesiones cuidador={!puedeGestionarCatalogo(actual.role)} usuario={usuarioConsola} />;
+    return <Sesiones audiencia={audiencia} usuario={usuarioConsola} />;
   }
   if (vista === "sesion-detalle" && id !== "") {
-    return (
-      <SesionVista
-        id={id}
-        cuidador={!puedeGestionarCatalogo(actual.role)}
-        usuario={usuarioConsola}
-      />
-    );
+    return <SesionVista id={id} audiencia={audiencia} usuario={usuarioConsola} />;
   }
   if (vista === "nueva-sesion") {
+    if (esLider(actual.role)) {
+      return <NuevaSesion usuario={usuarioConsola} gestion="lider" />;
+    }
     return puedeGestionarCatalogo(actual.role) ? (
-      <NuevaSesion usuario={usuarioConsola} />
+      <NuevaSesion usuario={usuarioConsola} gestion="consola" />
+    ) : (
+      <SinAcceso rolRequerido="Entrenador, Administrador o Líder de entidad" />
+    );
+  }
+  if (vista === "contenido-lideres") {
+    return puedeGestionarCatalogo(actual.role) ? (
+      <ContenidoLideres />
     ) : (
       <SinAcceso rolRequerido="Entrenador o Administrador" />
     );
@@ -470,6 +537,9 @@ function Vista({ actual }: { actual: UsuarioAutenticado }) {
   }
   if (actual.role === "entrenador") {
     return <PanelEntrenador usuario={actual} />;
+  }
+  if (actual.role === "lider") {
+    return <PanelLider />;
   }
   return <InicioServidor usuario={actual} />;
 }

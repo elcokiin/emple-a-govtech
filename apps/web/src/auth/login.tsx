@@ -29,6 +29,7 @@ interface AccesoDemo {
 
 const ACCESOS_DEMO: ReadonlyArray<AccesoDemo> = [
   { rol: "servidor", correo: "servidor@bogota.gov.co", contrasena: "Cuidadores2026!" },
+  { rol: "lider", correo: "lider@bogota.gov.co", contrasena: "Cuidadores2026!" },
   { rol: "entrenador", correo: "entrenador@bogota.gov.co", contrasena: "Cuidadores2026!" },
   { rol: "admin", correo: "admin@bogota.gov.co", contrasena: "Cuidadores2026!" },
 ];

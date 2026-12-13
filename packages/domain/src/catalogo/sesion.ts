@@ -79,7 +79,11 @@ export class DatosSesion extends Schema.Class<DatosSesion>("DatosSesion")(
   ),
 ) {}
 
-export const EstadoSesion = Schema.Literals(["programada", "cancelada"]);
+/**
+ * `pendiente`: an in-person session a leader scheduled, waiting for a trainer or admin.
+ * `rechazada`: a pending session that was not approved. Neither takes registrations.
+ */
+export const EstadoSesion = Schema.Literals(["programada", "pendiente", "rechazada", "cancelada"]);
 export type EstadoSesion = typeof EstadoSesion.Type;
 
 export class Sesion extends Schema.Class<Sesion>("Sesion")({
@@ -87,6 +91,9 @@ export class Sesion extends Schema.Class<Sesion>("Sesion")({
   ...camposDatos,
   estado: EstadoSesion,
   motivoCancelacion: Schema.NullOr(Schema.NonEmptyString),
+  /** Entity whose servers can see it; null when it is open to everyone. */
+  entidad: Schema.NullOr(Schema.NonEmptyString),
+  motivoRechazo: Schema.NullOr(Schema.NonEmptyString),
   creadaPor: Id,
   creadaEn: Instante,
 }) {}
@@ -170,6 +177,12 @@ export const motivoSinInscripcion = (sesion: Sesion, ahora: Date): string | unde
   if (sesion.estado === "cancelada") {
     return "La sesión fue cancelada";
   }
+  if (sesion.estado === "pendiente") {
+    return "La sesión espera aprobación";
+  }
+  if (sesion.estado === "rechazada") {
+    return "La sesión no fue aprobada";
+  }
   const agenda = sesion.agenda;
   if (agenda.modalidad === "virtual_asincronica") {
     return diasEntre(hoy(ahora), agenda.disponibleHasta) < 0
@@ -184,8 +197,8 @@ export const motivoSinInscripcion = (sesion: Sesion, ahora: Date): string | unde
  * started. Self-study is marked as attended when the caregiver completes its content.
  */
 export const motivoSinAsistencia = (sesion: Sesion, ahora: Date): string | undefined => {
-  if (sesion.estado === "cancelada") {
-    return "La sesión fue cancelada";
+  if (sesion.estado !== "programada") {
+    return "La sesión no está programada";
   }
   const agenda = sesion.agenda;
   if (agenda.modalidad === "virtual_asincronica") {
@@ -193,6 +206,10 @@ export const motivoSinAsistencia = (sesion: Sesion, ahora: Date): string | undef
   }
   return Date.parse(agenda.inicio) > ahora.getTime() ? "La sesión todavía no empieza" : undefined;
 };
+
+/** In-person sessions of a leader need a trainer's or admin's approval; the rest open at once. */
+export const estadoInicialDeLider = (agenda: AgendaSesion): "programada" | "pendiente" =>
+  agenda.modalidad === "presencial" ? "pendiente" : "programada";
 
 /** Seats of a session, or null for self-study, which takes everyone. */
 export const cupoDe = (agenda: AgendaSesion): number | null =>

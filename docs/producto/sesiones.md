@@ -18,6 +18,9 @@ Son las tres de la Matriz de eje temático 2026.
 | Virtual sincrónica  | Fecha, horas y enlace `https://`               | Sí, con lista de espera | Igual que la presencial                                                         |
 | Virtual asincrónica | Ventana de fechas, sin hora (autoestudio)      | No                      | Se marca sola cuando la persona completa todo el contenido dentro de las fechas |
 
+Los líderes de entidad también crean sesiones y cursos para su entidad; sus sesiones presenciales
+necesitan aprobación. Ver [lideres.md](lideres.md).
+
 ## Reglas
 
 1. **Quién programa:** solo entrenadores y administradores. El servidor solo se inscribe.

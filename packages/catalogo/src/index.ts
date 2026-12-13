@@ -33,3 +33,5 @@ export { SesionesServicio, SesionesServicioLive, cerrarAutoestudios } from "./se
 export { sembrarSesionesDemo } from "./sesiones-demo.ts";
 export { RutaServicio, RutaServicioLive } from "./ruta.ts";
 export { sembrarRutaDemo } from "./ruta-demo.ts";
+export { LiderServicio, LiderServicioLive, propuestaPorReglas } from "./lider.ts";
+export { sembrarLideresDemo } from "./lideres-demo.ts";

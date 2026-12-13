@@ -15,6 +15,7 @@ import {
   type UsuarioCatalogo,
   cupoDe,
   estadoAlInscribirse,
+  estadoInicialDeLider,
   fechaDeLaSesion,
   motivoSinAsistencia,
   motivoSinInscripcion,
@@ -52,6 +53,8 @@ const DOCUMENTO_SESION = `jsonb_build_object(
     '[]'::jsonb),
   'estado', s.estado,
   'motivoCancelacion', s.motivo_cancelacion,
+  'entidad', s.entidad_codigo,
+  'motivoRechazo', s.motivo_rechazo,
   'creadaPor', s.creada_por,
   'creadaEn', to_char(s.creada_en AT TIME ZONE 'UTC', ${INSTANTE})
 )`;
@@ -85,6 +88,31 @@ const verificarEquipo = (usuario: UsuarioCatalogo) =>
   usuario.roles.some((rol) => EQUIPO.some((equipo) => equipo === rol))
     ? Effect.void
     : Effect.fail(new RolNoAutorizado({ rolRequerido: "autor" }));
+
+/** Approving a leader's session needs a reviewer: trainers and admins. */
+const verificarRevisor = (usuario: UsuarioCatalogo) =>
+  usuario.roles.includes("revisor")
+    ? Effect.void
+    : Effect.fail(new RolNoAutorizado({ rolRequerido: "revisor" }));
+
+const esLider = (usuario: UsuarioCatalogo) => usuario.roles.includes("lider");
+
+/**
+ * The EHS team manages every session; a leader only the ones of their own entity. Anyone else gets
+ * "not found", so a leader cannot learn about other entities' sessions.
+ */
+const verificarGestion = (usuario: UsuarioCatalogo, entidad: string | null, sesion: Sesion) => {
+  if (esLider(usuario)) {
+    return entidad !== null && sesion.entidad === entidad
+      ? Effect.void
+      : Effect.fail(new SesionNoEncontrada({ id: sesion.id }));
+  }
+  return verificarEquipo(usuario);
+};
+
+/** Sessions of another entity do not exist for a caregiver, unless they registered before. */
+const visibleParaCuidador = (sesion: Sesion, entidad: string | null) =>
+  sesion.entidad === null || sesion.entidad === entidad;
 
 const ejeDe = (tema: string) => TEMAS.find((item) => item.codigo === tema)?.eje;
 
@@ -238,9 +266,19 @@ export const crearSesiones = Effect.gen(function* () {
         ),
     );
 
-  const programar = (datos: DatosSesion, usuario: UsuarioCatalogo) =>
+  /**
+   * Schedules a session. A leader schedules for their entity, with content enabled for leaders, and
+   * an in-person session waits for approval; the EHS team schedules sessions open to everyone.
+   */
+  const programar = (datos: DatosSesion, usuario: UsuarioCatalogo, entidad: string | null = null) =>
     Effect.gen(function* () {
-      yield* verificarEquipo(usuario);
+      const deLider = esLider(usuario);
+      if (deLider && entidad === null) {
+        return yield* new SesionInvalida({ motivo: "No tienes una entidad asignada" });
+      }
+      if (!deLider) {
+        yield* verificarEquipo(usuario);
+      }
       if (ejeDe(datos.tema) === undefined) {
         return yield* new SesionInvalida({ motivo: `El tema ${datos.tema} no está en la matriz` });
       }
@@ -254,6 +292,10 @@ export const crearSesiones = Effect.gen(function* () {
         return yield* new SesionInvalida({ motivo: "La fecha de la sesión ya pasó" });
       }
       yield* verificarContenidos(datos.contenidoIds);
+      if (deLider) {
+        yield* verificarHabilitados(datos.contenidoIds);
+      }
+      const estado = deLider ? estadoInicialDeLider(agenda) : "programada";
       const id = crypto.randomUUID();
       const vivo = agenda.modalidad === "virtual_asincronica" ? null : agenda;
       const autoestudio = agenda.modalidad === "virtual_asincronica" ? agenda : null;
@@ -262,7 +304,7 @@ export const crearSesiones = Effect.gen(function* () {
           yield* sql`
             INSERT INTO catalogo.sesion (
               id, titulo, descripcion, tema_codigo, modalidad, inicio, fin, lugar, enlace, cupo,
-              disponible_desde, disponible_hasta, creada_por)
+              disponible_desde, disponible_hasta, creada_por, estado, entidad_codigo)
             VALUES (
               ${id}, ${datos.titulo}, ${datos.descripcion}, ${datos.tema}, ${agenda.modalidad},
               ${vivo?.inicio ?? null}, ${vivo?.fin ?? null},
@@ -270,7 +312,7 @@ export const crearSesiones = Effect.gen(function* () {
               ${agenda.modalidad === "virtual_sincronica" ? agenda.enlace : null},
               ${vivo?.cupo ?? null},
               ${autoestudio?.disponibleDesde ?? null}, ${autoestudio?.disponibleHasta ?? null},
-              ${usuario.id})`;
+              ${usuario.id}, ${estado}, ${deLider ? entidad : null})`;
           for (const [indice, contenidoId] of datos.contenidoIds.entries()) {
             yield* sql`
               INSERT INTO catalogo.sesion_contenido (sesion_id, contenido_id, orden)
@@ -281,15 +323,34 @@ export const crearSesiones = Effect.gen(function* () {
       return (yield* resumen(id, null)).sesion;
     });
 
+  /** Content a leader may use: published and enabled by the EHS team. */
+  const verificarHabilitados = (ids: ReadonlyArray<string>) =>
+    Effect.gen(function* () {
+      for (const id of ids) {
+        const filas = yield* sql`SELECT 1 FROM catalogo.contenido_lider WHERE contenido_id = ${id}`;
+        if (filas.length === 0) {
+          return yield* new SesionInvalida({
+            motivo: "Uno de los contenidos no está habilitado para líderes",
+          });
+        }
+      }
+    });
+
+  /** Every session of an entity, for its leader. */
+  const listarDeEntidad = (entidad: string) =>
+    resumenes(sql.and([sql`s.entidad_codigo = ${entidad}`]), null);
+
   const listar = (usuario: UsuarioCatalogo) =>
     Effect.flatMap(verificarEquipo(usuario), () => resumenes(sql.and([sql`true`]), null));
 
   /** What a caregiver can join, plus every session they are or were registered in. */
-  const disponibles = (cuidadorId: string) =>
+  const disponibles = (cuidadorId: string, entidad: string | null = null) =>
     resumenes(
       sql.and([
         sql`(
-          (s.estado = 'programada' AND (s.inicio > now() OR s.disponible_hasta >= current_date))
+          (s.estado = 'programada'
+            AND (s.entidad_codigo IS NULL OR s.entidad_codigo = ${entidad})
+            AND (s.inicio > now() OR s.disponible_hasta >= current_date))
           OR EXISTS (
             SELECT 1 FROM catalogo.inscripcion i
             WHERE i.sesion_id = s.id AND i.cuidador_id = ${cuidadorId} AND i.estado <> 'cancelado'
@@ -299,9 +360,20 @@ export const crearSesiones = Effect.gen(function* () {
       cuidadorId,
     );
 
-  const detalle = (id: string, cuidadorId: string | null) =>
+  /**
+   * A session with its content. For a caregiver (`cuidadorId` set) a session of another entity is
+   * not found unless they were registered in it.
+   */
+  const detalle = (id: string, cuidadorId: string | null, entidad: string | null = null) =>
     Effect.gen(function* () {
       const encontrado = yield* resumen(id, cuidadorId);
+      if (
+        cuidadorId !== null &&
+        encontrado.miInscripcion === null &&
+        !visibleParaCuidador(encontrado.sesion, entidad)
+      ) {
+        return yield* new SesionNoEncontrada({ id });
+      }
       const contenidos: ReadonlyArray<Contenido> = yield* Effect.forEach(
         encontrado.sesion.contenidoIds,
         (contenidoId) => repo.obtener(contenidoId),
@@ -311,10 +383,13 @@ export const crearSesiones = Effect.gen(function* () {
       Effect.catchTag("ContenidoNoEncontrado", (error: ContenidoNoEncontrado) => Effect.die(error)),
     );
 
-  const inscribirse = (sesionId: string, cuidadorId: string) =>
+  const inscribirse = (sesionId: string, cuidadorId: string, entidad: string | null = null) =>
     sql.withTransaction(
       Effect.gen(function* () {
         const sesion = yield* bloquear(sesionId);
+        if (!visibleParaCuidador(sesion, entidad)) {
+          return yield* new SesionNoEncontrada({ id: sesionId });
+        }
         const motivo = motivoSinInscripcion(sesion, new Date());
         if (motivo !== undefined) {
           return yield* new InscripcionNoPermitida({ motivo });
@@ -376,16 +451,21 @@ export const crearSesiones = Effect.gen(function* () {
       }),
     );
 
-  const cancelar = (sesionId: string, motivo: string, usuario: UsuarioCatalogo) =>
+  const cancelar = (
+    sesionId: string,
+    motivo: string,
+    usuario: UsuarioCatalogo,
+    entidad: string | null = null,
+  ) =>
     sql.withTransaction(
       Effect.gen(function* () {
-        yield* verificarEquipo(usuario);
         const sesion = yield* bloquear(sesionId);
+        yield* verificarGestion(usuario, entidad, sesion);
         if (sesion.estado === "cancelada") {
           return yield* new InscripcionNoPermitida({ motivo: "La sesión ya estaba cancelada" });
         }
         const sinInscripcion = motivoSinInscripcion(sesion, new Date());
-        if (sinInscripcion !== undefined) {
+        if (sinInscripcion !== undefined && sesion.estado === "programada") {
           return yield* new InscripcionNoPermitida({
             motivo: `No se puede cancelar: ${sinInscripcion.toLowerCase()}`,
           });
@@ -397,19 +477,27 @@ export const crearSesiones = Effect.gen(function* () {
       }),
     );
 
-  const inscripciones = (sesionId: string, usuario: UsuarioCatalogo) =>
+  const inscripciones = (
+    sesionId: string,
+    usuario: UsuarioCatalogo,
+    entidad: string | null = null,
+  ) =>
     Effect.gen(function* () {
-      yield* verificarEquipo(usuario);
-      yield* resumen(sesionId, null);
+      yield* verificarGestion(usuario, entidad, (yield* resumen(sesionId, null)).sesion);
       return yield* inscripcionesDe(sql.and([sql`i.sesion_id = ${sesionId}`]));
     });
 
   /** Takes attendance of a live session; attending queues `AsistenciaRegistrada`. */
-  const marcarAsistencia = (sesionId: string, marca: MarcaAsistencia, usuario: UsuarioCatalogo) =>
+  const marcarAsistencia = (
+    sesionId: string,
+    marca: MarcaAsistencia,
+    usuario: UsuarioCatalogo,
+    entidad: string | null = null,
+  ) =>
     sql.withTransaction(
       Effect.gen(function* () {
-        yield* verificarEquipo(usuario);
         const sesion = yield* bloquear(sesionId);
+        yield* verificarGestion(usuario, entidad, sesion);
         const motivo = motivoSinAsistencia(sesion, new Date());
         if (motivo !== undefined) {
           return yield* new InscripcionNoPermitida({ motivo });
@@ -453,9 +541,45 @@ export const crearSesiones = Effect.gen(function* () {
       }),
     );
 
+  /** A trainer or admin approves a leader's pending session: registration opens. */
+  const aprobar = (sesionId: string, usuario: UsuarioCatalogo) =>
+    sql.withTransaction(
+      Effect.gen(function* () {
+        yield* verificarRevisor(usuario);
+        const sesion = yield* bloquear(sesionId);
+        if (sesion.estado !== "pendiente") {
+          return yield* new InscripcionNoPermitida({ motivo: "La sesión no espera aprobación" });
+        }
+        yield* sql`
+          UPDATE catalogo.sesion SET estado = 'programada', revisada_por = ${usuario.id}
+          WHERE id = ${sesionId}`;
+        return (yield* resumen(sesionId, null)).sesion;
+      }),
+    );
+
+  /** A trainer or admin turns down a pending session, with a reason the leader sees. */
+  const rechazar = (sesionId: string, motivo: string, usuario: UsuarioCatalogo) =>
+    sql.withTransaction(
+      Effect.gen(function* () {
+        yield* verificarRevisor(usuario);
+        const sesion = yield* bloquear(sesionId);
+        if (sesion.estado !== "pendiente") {
+          return yield* new InscripcionNoPermitida({ motivo: "La sesión no espera aprobación" });
+        }
+        yield* sql`
+          UPDATE catalogo.sesion
+          SET estado = 'rechazada', motivo_rechazo = ${motivo}, revisada_por = ${usuario.id}
+          WHERE id = ${sesionId}`;
+        return (yield* resumen(sesionId, null)).sesion;
+      }),
+    );
+
   return {
     programar,
     listar,
+    listarDeEntidad,
+    aprobar,
+    rechazar,
     disponibles,
     detalle,
     inscribirse,

@@ -15,6 +15,14 @@ import {
   SesionConCupo,
   SesionDetalle,
   ResumenCuentame,
+  AsignacionEntidad,
+  Entidad,
+  HabilitacionLider,
+  MiembroEntidad,
+  Participante,
+  PedidoRecomendacion,
+  PropuestaSesion,
+  ResumenEntidad,
 } from "@govtech/domain/catalogo";
 import { catalogoRoutes } from "@govtech/domain/routes";
 import * as Effect from "effect/Effect";
@@ -390,6 +398,25 @@ export const sesionAtom = Atom.family((clave: string) => {
   ).pipe(Atom.withLabel(`sesion/${clave}`));
 });
 
+/** Who manages a session: the EHS team through the console, or the entity's leader. */
+export type Gestion = "consola" | "lider";
+
+const baseDeGestion = (gestion: Gestion) =>
+  gestion === "lider" ? `${catalogoRoutes.lider}/sesiones` : catalogoRoutes.consolaSesiones;
+
+const gestionDe = (valor: string): Gestion => (valor === "lider" ? "lider" : "consola");
+
+/** People in a session with their name and participation only; key `gestion|id`. */
+export const participantesAtom = Atom.family((clave: string) => {
+  const [gestion = "consola", id = ""] = clave.split("|");
+  return Atom.make(
+    pedir(
+      `${baseDeGestion(gestionDe(gestion))}/${encodeURIComponent(id)}/participantes`,
+      Schema.Array(Participante),
+    ),
+  ).pipe(Atom.withLabel(`participantes/${clave}`));
+});
+
 /** Who registered in a session, for the EHS team; key `usuario|id`. */
 export const inscripcionesAtom = Atom.family((clave: string) => {
   const [usuario = "revisor", id = ""] = clave.split("|");
@@ -413,6 +440,7 @@ export interface NuevaSesion {
   /** What the form collected, before validation. */
   readonly datos: unknown;
   readonly usuario: UsuarioPrueba;
+  readonly gestion: Gestion;
 }
 
 /** Validates the form with the contract's schema, schedules the session and refreshes the list. */
@@ -421,12 +449,13 @@ export const programarSesionAtom = Atom.fn<NuevaSesion>()((entrada, get) =>
     const datos = yield* Schema.decodeUnknownEffect(DatosSesion)(entrada.datos).pipe(
       Effect.mapError(primerProblema),
     );
-    const sesion = yield* pedir(catalogoRoutes.consolaSesiones, Sesion, {
+    const sesion = yield* pedir(baseDeGestion(entrada.gestion), Sesion, {
       metodo: "POST",
       usuario: entrada.usuario,
       cuerpo: JSON.stringify(Schema.encodeSync(DatosSesion)(datos)),
     });
     get.refresh(sesionesConsolaAtom(entrada.usuario));
+    get.refresh(resumenLiderAtom);
     get.refresh(sesionesCuidadorAtom);
     return sesion;
   }),
@@ -456,13 +485,14 @@ export interface Asistencia {
   readonly cuidadorId: string;
   readonly asistio: boolean;
   readonly usuario: UsuarioPrueba;
+  readonly gestion: Gestion;
 }
 
 /** Takes one person's attendance and refreshes the list of registrations. */
 export const asistenciaAtom = Atom.fn<Asistencia>()((entrada, get) =>
   Effect.gen(function* () {
     const resultado = yield* pedir(
-      `${catalogoRoutes.consolaSesiones}/${encodeURIComponent(entrada.sesionId)}/asistencia`,
+      `${baseDeGestion(entrada.gestion)}/${encodeURIComponent(entrada.sesionId)}/asistencia`,
       Inscripcion,
       {
         metodo: "POST",
@@ -470,7 +500,7 @@ export const asistenciaAtom = Atom.fn<Asistencia>()((entrada, get) =>
         cuerpo: JSON.stringify({ cuidadorId: entrada.cuidadorId, asistio: entrada.asistio }),
       },
     );
-    get.refresh(inscripcionesAtom(`${entrada.usuario}|${entrada.sesionId}`));
+    get.refresh(participantesAtom(`${entrada.gestion}|${entrada.sesionId}`));
     get.refresh(sesionAtom(`${entrada.usuario}|${entrada.sesionId}`));
     return resultado;
   }),
@@ -480,13 +510,14 @@ export interface CancelacionSesion {
   readonly sesionId: string;
   readonly motivo: string;
   readonly usuario: UsuarioPrueba;
+  readonly gestion: Gestion;
 }
 
 /** Cancels a session with a reason; registration closes for everyone. */
 export const cancelarSesionAtom = Atom.fn<CancelacionSesion>()((entrada, get) =>
   Effect.gen(function* () {
     const resultado = yield* pedir(
-      `${catalogoRoutes.consolaSesiones}/${encodeURIComponent(entrada.sesionId)}/cancelar`,
+      `${baseDeGestion(entrada.gestion)}/${encodeURIComponent(entrada.sesionId)}/cancelar`,
       Sesion,
       {
         metodo: "POST",
@@ -497,6 +528,7 @@ export const cancelarSesionAtom = Atom.fn<CancelacionSesion>()((entrada, get) =>
     get.refresh(sesionesConsolaAtom(entrada.usuario));
     get.refresh(sesionAtom(`${entrada.usuario}|${entrada.sesionId}`));
     get.refresh(sesionesCuidadorAtom);
+    get.refresh(resumenLiderAtom);
     return resultado;
   }),
 );
@@ -509,4 +541,97 @@ export const cuentameConsolaAtom = Atom.family((usuario: UsuarioPrueba) =>
   Atom.make(pedir(catalogoRoutes.consolaCuentame, ResumenCuentame, { usuario })).pipe(
     Atom.withLabel(`consola/cuentame/${usuario}`),
   ),
+);
+
+/** The leader's home: their entity, its totals (from 5 people) and its sessions. */
+export const resumenLiderAtom = Atom.make(
+  pedir(`${catalogoRoutes.lider}/resumen`, ResumenEntidad),
+).pipe(Atom.withLabel("lider/resumen"));
+
+/** Published content the EHS team enabled for leaders. */
+export const contenidosLiderAtom = Atom.make(
+  pedir(`${catalogoRoutes.lider}/contenidos`, Schema.Array(Contenido)),
+).pipe(Atom.withLabel("lider/contenidos"));
+
+/** Asks the recommender for a session or course; the AI model when it is available. */
+export const recomendarAtom = Atom.fn<typeof PedidoRecomendacion.Encoded>()((pedido) =>
+  Effect.map(
+    pedir(`${catalogoRoutes.lider}/recomendacion`, PropuestaSesion, {
+      metodo: "POST",
+      cuerpo: JSON.stringify(pedido),
+    }),
+    (propuesta) => ({ propuesta, modalidad: pedido.modalidad }),
+  ),
+);
+
+export interface DecisionAprobacion {
+  readonly sesionId: string;
+  readonly aprobar: boolean;
+  readonly motivo: string;
+  readonly usuario: UsuarioPrueba;
+}
+
+/** A trainer or admin approves or turns down a leader's in-person session. */
+export const aprobacionAtom = Atom.fn<DecisionAprobacion>()((entrada, get) =>
+  Effect.gen(function* () {
+    const ruta = `${catalogoRoutes.consolaSesiones}/${encodeURIComponent(entrada.sesionId)}`;
+    const resultado = entrada.aprobar
+      ? yield* pedir(`${ruta}/aprobar`, Sesion, { metodo: "POST", usuario: entrada.usuario })
+      : yield* pedir(`${ruta}/rechazar`, Sesion, {
+          metodo: "POST",
+          usuario: entrada.usuario,
+          cuerpo: JSON.stringify({ motivo: entrada.motivo }),
+        });
+    get.refresh(sesionesConsolaAtom(entrada.usuario));
+    get.refresh(sesionAtom(`${entrada.usuario}|${entrada.sesionId}`));
+    return resultado;
+  }),
+);
+
+/** Ids of the content enabled for leaders, for the EHS team's switches. */
+export const habilitadosLiderAtom = Atom.make(
+  pedir(catalogoRoutes.consolaContenidosLideres, Schema.Array(Schema.String)),
+).pipe(Atom.withLabel("consola/contenidos-lideres"));
+
+export interface Habilitacion {
+  readonly contenidoId: string;
+  readonly habilitado: boolean;
+}
+
+export const habilitarAtom = Atom.fn<Habilitacion>()((entrada, get) =>
+  Effect.gen(function* () {
+    const resultado = yield* pedir(
+      `${catalogoRoutes.consolaContenidosLideres}/${encodeURIComponent(entrada.contenidoId)}`,
+      HabilitacionLider,
+      { metodo: "PUT", cuerpo: JSON.stringify({ habilitado: entrada.habilitado }) },
+    );
+    get.refresh(habilitadosLiderAtom);
+    return resultado;
+  }),
+);
+
+export const entidadesAtom = Atom.make(
+  pedir(catalogoRoutes.consolaEntidades, Schema.Array(Entidad)),
+).pipe(Atom.withLabel("consola/entidades"));
+
+/** Which entity each user belongs to; only an administrator can read it. */
+export const miembrosEntidadAtom = Atom.make(
+  pedir(`${catalogoRoutes.consolaEntidades}/miembros`, Schema.Array(MiembroEntidad)),
+).pipe(Atom.withLabel("consola/miembros"));
+
+export interface Asignacion {
+  readonly usuarioId: string;
+  readonly entidad: string | null;
+}
+
+export const asignarEntidadAtom = Atom.fn<Asignacion>()((entrada, get) =>
+  Effect.gen(function* () {
+    const resultado = yield* pedir(
+      `${catalogoRoutes.consolaEntidades}/miembros/${encodeURIComponent(entrada.usuarioId)}`,
+      AsignacionEntidad,
+      { metodo: "PUT", cuerpo: JSON.stringify({ entidad: entrada.entidad }) },
+    );
+    get.refresh(miembrosEntidadAtom);
+    return resultado;
+  }),
 );

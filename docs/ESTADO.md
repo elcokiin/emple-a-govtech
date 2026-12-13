@@ -1,32 +1,34 @@
 # Estado y novedades
 
-**Actualizado:** 2026-12-13, mañana (sesiones, ruta y HorizonDB fusionados) · **Entrega:** 13 de diciembre, 1:00 PM (Bogotá)
+**Actualizado:** 2026-12-13, madrugada (líderes de entidad en `feat/lider-entidad`) · **Entrega:** 13 de diciembre, 1:00 PM (Bogotá)
 
 ## Dónde vamos
 
-| Parte                                     | Estado                                                                                                                                                                                   |
-| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Propuesta, historias, casos y gobernanza  | Hecho                                                                                                                                                                                    |
-| Base técnica (web, API, contrato)         | Hecho: app React unificada (Catálogo + Simulador), API y contrato                                                                                                                        |
-| Sistema de diseño (tema y componentes)    | Hecho: incluye `AppShell` lateral y `ScoreBar`                                                                                                                                           |
-| Catálogo de contenidos                    | C1 a C10 hechos: contrato, base, semilla, API, consola, permisos, archivos en Azure, microcursos y la app React servida en `/` (`apps/web/src/catalogo/`); falta C11 (contenido de demo) |
-| Sesiones (programación e inscripción)     | Hecho, en `main` (#20): 3 modalidades, contenido del catálogo, lista de espera y asistencia; ver [`producto/sesiones.md`](producto/sesiones.md)                                          |
-| Ruta de aprendizaje                       | Hecho, en `main` (#22): mapa, racha, insignias y Cuéntame; ver [`producto/ruta-de-aprendizaje.md`](producto/ruta-de-aprendizaje.md)                                                      |
-| Producto (`HU-01` a `HU-21`)              | HU-18 y base de HU-21 en paquetes propios (`@govtech/whatsapp`, `@govtech/asistente`) con Azure Foundry y soporte MCP; falta conectar el MCP del corpus                                  |
-| Simulador de práctica (`HU-02` a `HU-05`) | Hecho en modo local: contrato, motor Effect, API en `/api/simulador/*` y práctica por chat y voz con devolución privada. Las llaves de Claude y ElevenLabs activan el modo real          |
-| Base de datos compartida (HorizonDB)      | App conectada y probada con `catalogo_app`; contenido del Manual y datos de demostración cargados. Pasos en [`infrastructure.md`](infrastructure.md#connecting-to-horizondb)             |
-| Publicación en Cloudflare                 | Hecho: API y web en `workers.dev` y en `live_cokiin`                                                                                                                                     |
+| Parte                                     | Estado                                                                                                                                                                                                  |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Propuesta, historias, casos y gobernanza  | Hecho                                                                                                                                                                                                   |
+| Base técnica (web, API, contrato)         | Hecho: app React unificada (Catálogo + Simulador), API y contrato                                                                                                                                       |
+| Sistema de diseño (tema y componentes)    | Hecho: incluye `AppShell` lateral y `ScoreBar`                                                                                                                                                          |
+| Catálogo de contenidos                    | C1 a C10 hechos: contrato, base, semilla, API, consola, permisos, archivos en Azure, microcursos y la app React servida en `/` (`apps/web/src/catalogo/`); falta C11 (contenido de demo)                |
+| Sesiones (programación e inscripción)     | Hecho, en `main` (#20): 3 modalidades, contenido del catálogo, lista de espera y asistencia; ver [`producto/sesiones.md`](producto/sesiones.md)                                                         |
+| Ruta de aprendizaje                       | Hecho, en `main` (#22): mapa, racha, insignias y Cuéntame; ver [`producto/ruta-de-aprendizaje.md`](producto/ruta-de-aprendizaje.md)                                                                     |
+| Líderes de entidad                        | En `feat/lider-entidad`: rol `lider`, totales de la entidad desde 5 personas, sesiones y cursos con recomendación por IA y aprobación de presenciales; ver [`producto/lideres.md`](producto/lideres.md) |
+| Producto (`HU-01` a `HU-21`)              | HU-18 y base de HU-21 en paquetes propios (`@govtech/whatsapp`, `@govtech/asistente`) con Azure Foundry y soporte MCP; falta conectar el MCP del corpus                                                 |
+| Simulador de práctica (`HU-02` a `HU-05`) | Hecho en modo local: contrato, motor Effect, API en `/api/simulador/*` y práctica por chat y voz con devolución privada. Las llaves de Claude y ElevenLabs activan el modo real                         |
+| Base de datos compartida (HorizonDB)      | App conectada y probada con `catalogo_app`; contenido del Manual y datos de demostración cargados. Pasos en [`infrastructure.md`](infrastructure.md#connecting-to-horizondb)                            |
+| Publicación en Cloudflare                 | Hecho: API y web en `workers.dev` y en `live_cokiin`                                                                                                                                                    |
 
 ## Qué sigue
 
-1. Antes de la entrega: probar contra HorizonDB el simulador, la carga de archivos y el registro de contenido. Las prácticas del simulador se guardan en memoria y se pierden al reiniciar.
-2. Cerrar las [decisiones abiertas](gobernanza.md#decisiones-abiertas), incluidas las nuevas: encuestas de satisfacción, proveedor de WhatsApp, alcance de WhatsApp, consumo de la base documental e historial.
-3. Terminar HU-18: esperar la aprobación de la plantilla `recordatorio_practica` y probar el aviso real con un servidor.
-4. Conectar llaves de Claude y ElevenLabs en el entorno compartido y completar C11 (contenido de demo).
-5. Definir cómo se ingiere y se consulta el corpus de Cuidadores de la Confianza (`../govtech-docs`) para que [HU-21](backlog/historias.md) responda con fuente. El alcance está en [`producto/whatsapp.md`](producto/whatsapp.md).
-6. Construir [HU-02](backlog/historias.md), doña Gloria por texto.
-7. Deseables si hay tiempo: editar una sesión programada y arreglar los campos de fecha y hora ([detalle](producto/sesiones.md#deseables-si-nos-da-el-tiempo)).
-8. Ruta: rutas diseñadas por el equipo, "Borrar mis datos" en Cuéntame y validar los festivos ([detalle](producto/ruta-de-aprendizaje.md#pendiente)).
+1. Revisar y fusionar `feat/lider-entidad`; luego aplicar la migración 7 en HorizonDB (`bun run catalogo:cargar`) y cargar los datos del líder (`cargar-demo.ts`).
+2. Antes de la entrega: probar contra HorizonDB el simulador, la carga de archivos y el registro de contenido. Las prácticas del simulador se guardan en memoria y se pierden al reiniciar.
+3. Cerrar las [decisiones abiertas](gobernanza.md#decisiones-abiertas), incluidas las nuevas: encuestas de satisfacción, proveedor de WhatsApp, alcance de WhatsApp, consumo de la base documental e historial.
+4. Terminar HU-18: esperar la aprobación de la plantilla `recordatorio_practica` y probar el aviso real con un servidor.
+5. Conectar llaves de Claude y ElevenLabs en el entorno compartido y completar C11 (contenido de demo).
+6. Definir cómo se ingiere y se consulta el corpus de Cuidadores de la Confianza (`../govtech-docs`) para que [HU-21](backlog/historias.md) responda con fuente. El alcance está en [`producto/whatsapp.md`](producto/whatsapp.md).
+7. Construir [HU-02](backlog/historias.md), doña Gloria por texto.
+8. Deseables si hay tiempo: editar una sesión programada y arreglar los campos de fecha y hora ([detalle](producto/sesiones.md#deseables-si-nos-da-el-tiempo)).
+9. Ruta: rutas diseñadas por el equipo, "Borrar mis datos" en Cuéntame y validar los festivos ([detalle](producto/ruta-de-aprendizaje.md#pendiente)).
 
 ## Bloqueos
 
@@ -49,6 +51,7 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                                                                                                                          | PR  |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-13 | Líderes de entidad: rol nuevo con entidad asignada por el administrador, panel con totales (desde 5 personas), sesiones y cursos con contenido habilitado por EHS, recomendación por IA con respaldo de reglas y aprobación de sesiones presenciales                                | —   |
 | 2026-12-13 | La app usa HorizonDB con `CATALOGO_DATABASE_URL` (el script de conexión guarda ese nombre) y se cargan allí los datos de demostración                                                                                                                                               | #25 |
 | 2026-12-13 | Ruta de aprendizaje: mapa, días de racha, 12 insignias y Cuéntame, dentro del menú del servidor y con inicio de sesión                                                                                                                                                              | #22 |
 | 2026-12-13 | Sesiones: programación con contenido del catálogo, inscripción con lista de espera y asistencia para el PIN, dentro del menú por rol y con inicio de sesión                                                                                                                         | #20 |

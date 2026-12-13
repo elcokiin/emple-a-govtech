@@ -1,7 +1,9 @@
 import {
   ContenidoRepoLive,
+  LiderServicioLive,
   SesionesServicioLive,
   prepararCatalogo,
+  sembrarLideresDemo,
   sembrarRutaDemo,
   sembrarSesionesDemo,
 } from "@govtech/catalogo";
@@ -55,14 +57,26 @@ export const DatosDemoLive = Layer.effectDiscard(
   Effect.gen(function* () {
     yield* AuthServicio;
     const sql = yield* SqlClient.SqlClient;
-    const filas = yield* sql<{ readonly id: string }>`
-      SELECT id FROM "user" WHERE email = 'servidor@bogota.gov.co'`;
-    const cuidador = filas[0]?.id ?? CUIDADOR_PRUEBA;
+    const cuentas = yield* sql<{ readonly id: string; readonly email: string }>`
+      SELECT id, email FROM "user" WHERE email LIKE '%@bogota.gov.co'`;
+    const idDe = (correo: string) => cuentas.find((cuenta) => cuenta.email === correo)?.id;
+    const cuidador = idDe("servidor@bogota.gov.co") ?? CUIDADOR_PRUEBA;
     yield* sembrarSesionesDemo(cuidador);
     yield* sembrarRutaDemo(cuidador);
+    const lider = idDe("lider@bogota.gov.co");
+    if (lider !== undefined) {
+      const servidores = cuentas
+        .filter((cuenta) => /^servidor\d*@/u.test(cuenta.email))
+        .map((cuenta) => cuenta.id);
+      yield* sembrarLideresDemo(lider, servidores);
+    }
     yield* Effect.logInfo("Datos de demostración listos");
   }).pipe(Effect.orDie),
-).pipe(Layer.provide(SesionesServicioLive.pipe(Layer.provide(ContenidoRepoLive))));
+).pipe(
+  Layer.provide(
+    Layer.mergeAll(SesionesServicioLive, LiderServicioLive).pipe(Layer.provide(ContenidoRepoLive)),
+  ),
+);
 
 /**
  * The full server: the system API (also served by the Cloudflare Worker), Better Auth under

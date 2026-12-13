@@ -25,7 +25,7 @@ export class RevisorEsAutor extends Schema.TaggedError<RevisorEsAutor>()(
 /** The user does not have the role the action needs (autor or revisor). */
 export class RolNoAutorizado extends Schema.TaggedError<RolNoAutorizado>()(
   "RolNoAutorizado",
-  { rolRequerido: Schema.Literals(["autor", "revisor", "cuidador"]) },
+  { rolRequerido: Schema.Literals(["autor", "revisor", "cuidador", "lider", "admin"]) },
   { httpApiStatus: 403 },
 ) {}
 

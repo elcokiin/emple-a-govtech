@@ -24,6 +24,7 @@ const statement = {
 export const controlAcceso = createAccessControl(statement);
 
 export const rolServidor = controlAcceso.newRole({});
+export const rolLider = controlAcceso.newRole({});
 export const rolEntrenador = controlAcceso.newRole({});
 export const rolAdmin = controlAcceso.newRole({
   ...adminAc.statements,
@@ -48,6 +49,12 @@ export const CUENTAS_DEMO: ReadonlyArray<CuentaDemo> = [
     rol: "servidor",
   },
   {
+    nombre: "Andrés Molina (Demo)",
+    correo: "lider@bogota.gov.co",
+    contrasena: "Cuidadores2026!",
+    rol: "lider",
+  },
+  {
     nombre: "Mateo Ríos (Demo)",
     correo: "entrenador@bogota.gov.co",
     contrasena: "Cuidadores2026!",
@@ -64,6 +71,30 @@ export const CUENTAS_DEMO: ReadonlyArray<CuentaDemo> = [
     correo: "admin@bogota.gov.co",
     contrasena: "Cuidadores2026!",
     rol: "admin",
+  },
+  {
+    nombre: "Paula Gómez (Demo)",
+    correo: "servidor2@bogota.gov.co",
+    contrasena: "Cuidadores2026!",
+    rol: "servidor",
+  },
+  {
+    nombre: "Jorge Castillo (Demo)",
+    correo: "servidor3@bogota.gov.co",
+    contrasena: "Cuidadores2026!",
+    rol: "servidor",
+  },
+  {
+    nombre: "Natalia Ruiz (Demo)",
+    correo: "servidor4@bogota.gov.co",
+    contrasena: "Cuidadores2026!",
+    rol: "servidor",
+  },
+  {
+    nombre: "Diego Herrera (Demo)",
+    correo: "servidor5@bogota.gov.co",
+    contrasena: "Cuidadores2026!",
+    rol: "servidor",
   },
 ];
 
@@ -105,6 +136,7 @@ const crearInstanciaAuth = (database: BetterAuthOptions["database"]) =>
         ac: controlAcceso,
         roles: {
           servidor: rolServidor,
+          lider: rolLider,
           entrenador: rolEntrenador,
           admin: rolAdmin,
         },

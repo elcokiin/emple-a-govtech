@@ -17,16 +17,21 @@ describe("auth domain rules", () => {
     expect(normalizarRolUsuario(undefined)).toBe("servidor");
     expect(normalizarRolUsuario(null)).toBe("servidor");
     expect(normalizarRolUsuario("desconocido")).toBe("servidor");
+    expect(normalizarRolUsuario("lider")).toBe("lider");
+    expect(normalizarRolUsuario("lider,entrenador")).toBe("entrenador");
   });
 
   it("maps application roles to catalog workflow roles", () => {
     expect(aRolesCatalogo("servidor")).toEqual(["cuidador"]);
+    expect(aRolesCatalogo("lider")).toEqual(["lider"]);
     expect(aRolesCatalogo("entrenador")).toEqual(["autor", "revisor", "cuidador"]);
     expect(aRolesCatalogo("admin")).toEqual(["autor", "revisor", "cuidador"]);
   });
 
   it("enforces screen access boundaries by role", () => {
     expect(puedeGestionarCatalogo("servidor")).toBe(false);
+    expect(puedeGestionarCatalogo("lider")).toBe(false);
+    expect(puedeGestionarUsuarios("lider")).toBe(false);
     expect(puedeGestionarCatalogo("entrenador")).toBe(true);
     expect(puedeGestionarCatalogo("admin")).toBe(true);
 

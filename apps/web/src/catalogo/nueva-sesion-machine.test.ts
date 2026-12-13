@@ -65,4 +65,23 @@ describe("nuevaSesionMachine", () => {
       contenidoIds: ["b"],
     });
   });
+
+  it("takes a recommendation and goes on to when and where", () => {
+    const actor = iniciar();
+    actor.send({
+      type: "aplicarPropuesta",
+      modalidad: "virtual_asincronica",
+      titulo: "Curso: personas mayores",
+      descripcion: "Propuesta",
+      tema: "TEC-PRO",
+      contenidoIds: ["a", "b"],
+    });
+
+    expect(actor.getSnapshot().value).toBe("agenda");
+    expect(actor.getSnapshot().context).toMatchObject({
+      modalidad: "virtual_asincronica",
+      tema: "TEC-PRO",
+      contenidoIds: ["a", "b"],
+    });
+  });
 });

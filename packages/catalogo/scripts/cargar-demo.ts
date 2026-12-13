@@ -5,7 +5,8 @@
  *
  *   bun --env-file=.env packages/catalogo/scripts/cargar-demo.ts
  *
- * It does nothing if the database already has sessions.
+ * Sessions and route are skipped if the database already has sessions; the leaders' data if any
+ * entity already has members.
  */
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
@@ -14,6 +15,8 @@ import * as Layer from "effect/Layer";
 import * as SqlClient from "effect/sql/SqlClient";
 import { BaseDatosAzure } from "../src/base-datos.ts";
 import { ContenidoRepoLive } from "../src/contenido-repo.ts";
+import { LiderServicioLive } from "../src/lider.ts";
+import { sembrarLideresDemo } from "../src/lideres-demo.ts";
 import { sembrarRutaDemo } from "../src/ruta-demo.ts";
 import { sembrarSesionesDemo } from "../src/sesiones-demo.ts";
 import { SesionesServicioLive } from "../src/sesiones.ts";
@@ -25,28 +28,44 @@ if ((process.env["CATALOGO_DATABASE_URL"] ?? "") === "") {
 
 const programa = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
-  const sesiones = yield* sql`SELECT 1 FROM catalogo.sesion LIMIT 1`;
-  if (sesiones.length > 0) {
-    console.log("La base ya tiene sesiones. No se cargó nada.");
-    return;
-  }
-  const [cuenta] = yield* sql<{ readonly id: string }>`
-    SELECT id FROM "user" WHERE email = 'servidor@bogota.gov.co'`;
-  if (cuenta === undefined) {
+  const cuentas = yield* sql<{ readonly id: string; readonly email: string }>`
+    SELECT id, email FROM "user" WHERE email LIKE '%@bogota.gov.co'`;
+  const idDe = (correo: string) => cuentas.find((cuenta) => cuenta.email === correo)?.id;
+  const cuidador = idDe("servidor@bogota.gov.co");
+  if (cuidador === undefined) {
     return yield* Effect.die(
-      new Error("No existe la cuenta de prueba. Inicia la app una vez contra esta base."),
+      new Error("No existen las cuentas de prueba. Inicia la app una vez contra esta base."),
     );
   }
-  yield* sql.withTransaction(
-    Effect.andThen(sembrarSesionesDemo(cuenta.id), sembrarRutaDemo(cuenta.id)),
+  const sesiones = yield* sql`SELECT 1 FROM catalogo.sesion LIMIT 1`;
+  if (sesiones.length > 0) {
+    console.log("Ya hay sesiones: no se cargaron sesiones, ruta ni Cuéntame.");
+  } else {
+    yield* sql.withTransaction(
+      Effect.andThen(sembrarSesionesDemo(cuidador), sembrarRutaDemo(cuidador)),
+    );
+    console.log("Sesiones, ruta y Cuéntame de demostración cargados.");
+  }
+  const lider = idDe("lider@bogota.gov.co");
+  if (lider === undefined) {
+    console.log("No existe la cuenta del líder: inicia la app una vez con esta versión.");
+    return;
+  }
+  const servidores = cuentas
+    .filter((cuenta) => /^servidor\d*@/u.test(cuenta.email))
+    .map((cuenta) => cuenta.id);
+  const cargados = yield* sql.withTransaction(sembrarLideresDemo(lider, servidores, false));
+  console.log(
+    cargados
+      ? "Datos del líder cargados: entidad y contenido habilitado."
+      : "Ya hay miembros en las entidades: no se cargaron los datos del líder.",
   );
-  console.log("Datos de demostración cargados: sesiones, ruta y Cuéntame.");
 });
 
 const salida = await Effect.runPromiseExit(
   programa.pipe(
     Effect.provide(
-      SesionesServicioLive.pipe(
+      Layer.mergeAll(SesionesServicioLive, LiderServicioLive).pipe(
         Layer.provide(ContenidoRepoLive),
         Layer.provideMerge(BaseDatosAzure),
       ),
