@@ -7,3 +7,4 @@ param grupo = 'rg-cuidadores-prod'
 param origenesAdicionales = []
 param habilitarJobVencimientos = true
 param sembrarCuentasDemo = false
+param activarJuezDemo = false

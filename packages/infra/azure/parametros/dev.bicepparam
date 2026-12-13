@@ -10,3 +10,4 @@ param origenesAdicionales = [
 ]
 param habilitarJobVencimientos = false
 param sembrarCuentasDemo = true
+param activarJuezDemo = true

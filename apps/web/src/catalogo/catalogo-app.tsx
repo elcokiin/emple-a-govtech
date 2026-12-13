@@ -28,6 +28,7 @@ import {
   Search,
   Sparkles,
   Users,
+  Zap,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { PanelAdmin } from "../admin/panel-admin.tsx";
@@ -42,6 +43,7 @@ import { Cuentame } from "../ruta/cuentame.tsx";
 import { Insignias } from "../ruta/insignias.tsx";
 import { Mapa } from "../ruta/mapa.tsx";
 import { ParadaVista } from "../ruta/parada.tsx";
+import { RetoDiario } from "../ruta/reto-diario.tsx";
 import { InicioServidor } from "../servidor/inicio-servidor.tsx";
 import { casoParamAtom, intentoParamAtom, modoParamAtom } from "../simulador/atoms.ts";
 import { Devolucion } from "../simulador/devolucion.tsx";
@@ -171,6 +173,14 @@ function seccionesPorRol(
         href: enlace({ vista: "ruta" }),
         icon: MapIcon,
         active: en("ruta", "ruta-parada"),
+      },
+      {
+        id: "reto-diario",
+        label: "Reto diario",
+        href: enlace({ vista: "reto-diario" }),
+        icon: Zap,
+        badge: "3 min",
+        active: vista === "reto-diario",
       },
       {
         id: "temas",
@@ -455,6 +465,9 @@ function Vista({ actual }: { actual: UsuarioAutenticado }) {
   }
   if (vista === "ruta") {
     return <Mapa />;
+  }
+  if (vista === "reto-diario") {
+    return <RetoDiario />;
   }
   if (vista === "ruta-parada" && tema !== "") {
     return <ParadaVista tema={tema} ciclo={ciclo === "" ? "1" : ciclo} />;
