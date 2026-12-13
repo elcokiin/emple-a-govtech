@@ -13,6 +13,7 @@ import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import * as SqlClient from "effect/sql/SqlClient";
+import { AlmacenLive } from "../src/almacen.ts";
 import { BaseDatosAzure } from "../src/base-datos.ts";
 import { ContenidoRepoLive } from "../src/contenido-repo.ts";
 import { LiderServicioLive } from "../src/lider.ts";
@@ -66,7 +67,7 @@ const salida = await Effect.runPromiseExit(
   programa.pipe(
     Effect.provide(
       Layer.mergeAll(SesionesServicioLive, LiderServicioLive).pipe(
-        Layer.provide(ContenidoRepoLive),
+        Layer.provideMerge(Layer.mergeAll(ContenidoRepoLive, AlmacenLive)),
         Layer.provideMerge(BaseDatosAzure),
       ),
     ),

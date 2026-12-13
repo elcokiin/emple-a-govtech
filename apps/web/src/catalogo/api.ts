@@ -5,6 +5,9 @@ import * as Schema from "effect/Schema";
 
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? "";
 
+/** Full URL for a catalog API path (same origin in dev, `VITE_API_URL` in production). */
+export const urlCatalogo = (ruta: string) => joinUrl(apiBaseUrl, ruta);
+
 /** The catalog API did not answer, or answered something the contract does not describe. */
 export class ErrorCatalogo extends Schema.TaggedError<ErrorCatalogo>()("ErrorCatalogo", {
   estado: Schema.Number,

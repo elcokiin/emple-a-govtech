@@ -18,6 +18,7 @@ const MAX_TOKENS_SALIDA = 800;
  */
 export function crearCapaModeloAzure(
   config: ConfiguracionAsistente,
+  maxTokensSalida = MAX_TOKENS_SALIDA,
 ): Effect.Effect<Layer.Layer<LanguageModel.LanguageModel>, AsistenteNoConfigurado> {
   const apiKey = config.apiKey;
   if (apiKey === undefined) {
@@ -37,7 +38,7 @@ export function crearCapaModeloAzure(
   // calls the tools normally, so the assistant keeps its Croma queries.
   const modelo = OpenAiLanguageModel.layer({
     model: config.deployment,
-    config: { max_output_tokens: MAX_TOKENS_SALIDA, strictJsonSchema: false },
+    config: { max_output_tokens: maxTokensSalida, strictJsonSchema: false },
   }).pipe(Layer.provide(cliente));
 
   return Effect.succeed(modelo);

@@ -21,6 +21,8 @@ import {
   PreferenciaNoEncontrada,
 } from "@govtech/domain/avisos";
 import { Health, Hello } from "@govtech/domain/hello";
+import { ProtocoloDesconocido } from "@govtech/domain/resultado";
+import { armarResultado, protocoloPorId } from "@govtech/juez";
 import {
   AvisosStore,
   AvisosStoreLive,
@@ -176,6 +178,20 @@ const AsistenteLiveGroup = HttpApiBuilder.group(GovtechApi, "Asistente", (handle
     ),
 );
 
+const ResultadoLive = HttpApiBuilder.group(GovtechApi, "Resultado", (handlers) =>
+  handlers.handle("calcularResultado", ({ payload }) => {
+    const { juicio, contexto, protocoloId, alertas } = payload;
+    if (protocoloId === undefined) {
+      return Effect.succeed(armarResultado(juicio, contexto, Option.none(), alertas));
+    }
+    const protocolo = protocoloPorId(protocoloId);
+    if (Option.isNone(protocolo)) {
+      return Effect.fail(new ProtocoloDesconocido({ protocoloId }));
+    }
+    return Effect.succeed(armarResultado(juicio, contexto, protocolo, alertas));
+  }),
+);
+
 export type ApiDeps =
   | WhatsAppConfig
   | AvisosStore
@@ -187,14 +203,15 @@ export type ApiDeps =
   | RegistroConsultasMcp;
 
 /**
- * Builds the live dependencies layer, allowing the server to plug in a PostgreSQL-backed
- * `CatarsisStore` while standalone and Worker runtimes swap in memory or KV.
+ * Builds the live dependencies layer, allowing the server to plug in PostgreSQL-backed
+ * `CatarsisStore` and `AvisosStore` layers while unit tests use in-memory defaults.
  */
-export const createLiveDeps = <R = never>(
-  catarsisStore: Layer.Layer<CatarsisStore, never, R> = CatarsisStoreMemoriaLive,
-): Layer.Layer<ApiDeps, never, R> =>
+export const createLiveDeps = <RC = never, RA = never>(
+  catarsisStore: Layer.Layer<CatarsisStore, never, RC> = CatarsisStoreMemoriaLive,
+  avisosStore: Layer.Layer<AvisosStore, never, RA> = AvisosStoreLive,
+): Layer.Layer<ApiDeps, never, RC | RA> =>
   Layer.mergeAll(
-    AvisosStoreLive,
+    avisosStore,
     catarsisStore,
     WhatsAppLive.pipe(Layer.provideMerge(WhatsAppConfigLive)),
     Layer.mergeAll(AsistenteLive, AnalizadorSentimientoLive).pipe(
@@ -203,14 +220,13 @@ export const createLiveDeps = <R = never>(
     ),
   );
 
-/** Live dependencies: environment configs, in-process store, Kapso transport and Azure AI assistant. */
+/** Live dependencies: environment configs, in-process stores, Kapso transport and Azure AI assistant. */
 const LiveDeps: Layer.Layer<ApiDeps> = createLiveDeps();
 
 /**
  * The complete HTTP application: handlers and platform services.
  *
- * It is runtime-agnostic. Bun serves it through `toWebHandler`; Alchemy serves
- * it on Cloudflare Workers through `toHttpEffect`.
+ * Served by Bun through `HttpRouter.toWebHandler` locally and in Azure Container Apps.
  */
 export const createApiLive = <R = never>(
   deps: Layer.Layer<ApiDeps, never, R> = LiveDeps,
@@ -219,6 +235,7 @@ export const createApiLive = <R = never>(
     Layer.provide(SystemLive),
     Layer.provide(AvisosLive),
     Layer.provide(AsistenteLiveGroup),
+    Layer.provide(ResultadoLive),
     HttpRouter.provideRequest(deps),
     Layer.provide(Etag.layer),
     Layer.provide(HttpPlatform.layer),
@@ -239,13 +256,6 @@ export const cors = HttpMiddleware.cors({
   allowedHeaders: ["content-type", "authorization", "x-usuario-prueba", "x-avisos-token"],
 });
 
-/** Builds a standard `Request`/`Response` handler for local development and tests. */
+/** Builds a standard `Request`/`Response` handler for local development, Azure Container Apps, and tests. */
 export const createWebHandler = (deps: Layer.Layer<ApiDeps> = LiveDeps) =>
   HttpRouter.toWebHandler(createApiLive(deps), { middleware: cors });
-
-/** Builds the fetch effect for a runtime that injects its own store (Cloudflare KV). */
-export const createApiFetch = (deps: Layer.Layer<ApiDeps> = LiveDeps) =>
-  Effect.map(HttpRouter.toHttpEffect(createApiLive(deps)), cors);
-
-/** The HTTP effect consumed by the Cloudflare Worker runtime with the default layers. */
-export const ApiFetch = createApiFetch();

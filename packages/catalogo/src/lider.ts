@@ -136,7 +136,11 @@ export const crearLider = Effect.gen(function* () {
   const repo = yield* ContenidoRepo;
 
   const entidades = Effect.gen(function* () {
-    const filas = yield* sql`SELECT codigo, nombre FROM catalogo.entidad ORDER BY nombre`;
+    const filas = yield* sql`
+      SELECT codigo, nombre, descripcion, tramites_frecuentes, canales_principales,
+             poblacion_frecuente, color_primario
+      FROM catalogo.entidad
+      ORDER BY nombre`;
     return yield* Schema.decodeUnknownEffect(Schema.Array(Entidad))(filas);
   });
 
@@ -157,8 +161,11 @@ export const crearLider = Effect.gen(function* () {
 
   const entidad = (codigo: string) =>
     Effect.gen(function* () {
-      const filas =
-        yield* sql`SELECT codigo, nombre FROM catalogo.entidad WHERE codigo = ${codigo}`;
+      const filas = yield* sql`
+        SELECT codigo, nombre, descripcion, tramites_frecuentes, canales_principales,
+               poblacion_frecuente, color_primario
+        FROM catalogo.entidad
+        WHERE codigo = ${codigo}`;
       const [encontrada] = yield* Schema.decodeUnknownEffect(Schema.Array(Entidad))(filas);
       return encontrada ?? (yield* new SinEntidad({ motivo: `La entidad ${codigo} no existe` }));
     });

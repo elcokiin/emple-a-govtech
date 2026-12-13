@@ -1,4 +1,14 @@
-import { MAX_CONTENIDOS_SESION, type Modalidad } from "@govtech/domain/catalogo";
+import {
+  type BorradorAdaptacion,
+  type DiapositivaAdaptada,
+  type EjemploEntidad,
+  type FormatoExportacion,
+  MAX_CONTENIDOS_SESION,
+  type Modalidad,
+  type OrigenAdaptacion,
+  type ProveedorIa,
+  type ProveedorPersonalizacion,
+} from "@govtech/domain/catalogo";
 import { assign, setup } from "xstate";
 
 export type CampoSesion =
@@ -14,6 +24,26 @@ export type CampoSesion =
   | "desde"
   | "hasta";
 
+/** Editable draft of one material's entity personalization inside the session wizard. */
+export interface BorradorEditable {
+  readonly contenidoId: string;
+  readonly formatoExportacion: FormatoExportacion;
+  readonly tituloAdaptado: string;
+  readonly resumenContextual: string;
+  readonly ejemplosEntidad: ReadonlyArray<EjemploEntidad>;
+  readonly notasPracticas: ReadonlyArray<string>;
+  readonly diapositivas: ReadonlyArray<DiapositivaAdaptada>;
+  readonly fuenteOficial: string;
+  readonly origen: OrigenAdaptacion;
+  readonly extractoOriginalUsado: boolean;
+  readonly proveedorIa: ProveedorIa | null;
+}
+
+export interface PreferenciaFormato {
+  readonly contenidoId: string;
+  readonly formato: FormatoExportacion;
+}
+
 export interface NuevaSesionContext {
   readonly modalidad: Modalidad | "";
   readonly titulo: string;
@@ -28,6 +58,10 @@ export interface NuevaSesionContext {
   readonly desde: string;
   readonly hasta: string;
   readonly contenidoIds: ReadonlyArray<string>;
+  readonly adaptaciones: ReadonlyArray<BorradorEditable>;
+  readonly formatos: ReadonlyArray<PreferenciaFormato>;
+  readonly proveedorPersonalizacion: ProveedorPersonalizacion;
+  readonly personalizandoId: string | null;
 }
 
 export type PasoSesion = "modalidad" | "agenda" | "contenido";
@@ -47,6 +81,35 @@ export type NuevaSesionEvent =
       readonly descripcion: string;
       readonly tema: string;
       readonly contenidoIds: ReadonlyArray<string>;
+    }
+  | {
+      readonly type: "elegirFormato";
+      readonly contenidoId: string;
+      readonly formato: FormatoExportacion;
+    }
+  | { readonly type: "elegirProveedor"; readonly proveedor: ProveedorPersonalizacion }
+  | { readonly type: "iniciarPersonalizacion"; readonly contenidoId: string }
+  | { readonly type: "terminarPersonalizacion" }
+  | { readonly type: "guardarBorrador"; readonly borrador: BorradorAdaptacion }
+  | { readonly type: "quitarBorrador"; readonly contenidoId: string }
+  | {
+      readonly type: "editarBorrador";
+      readonly contenidoId: string;
+      readonly campo: "tituloAdaptado" | "resumenContextual";
+      readonly valor: string;
+    }
+  | {
+      readonly type: "editarEjemplo";
+      readonly contenidoId: string;
+      readonly indice: number;
+      readonly campo: "situacion" | "aplicacion";
+      readonly valor: string;
+    }
+  | {
+      readonly type: "editarNota";
+      readonly contenidoId: string;
+      readonly indice: number;
+      readonly valor: string;
     };
 
 const lleno = (texto: string) => texto.trim() !== "";
@@ -91,10 +154,18 @@ export const faltaEnAgenda = (contexto: NuevaSesionContext): ReadonlyArray<strin
 ];
 
 /** Self-study needs at least one content; live sessions can go without. */
-export const faltaEnContenidoSesion = (contexto: NuevaSesionContext): ReadonlyArray<string> =>
-  contexto.modalidad === "virtual_asincronica" && contexto.contenidoIds.length === 0
+export const faltaEnContenidoSesion = (contexto: NuevaSesionContext): ReadonlyArray<string> => [
+  ...(contexto.modalidad === "virtual_asincronica" && contexto.contenidoIds.length === 0
     ? ["Marca al menos un contenido"]
-    : [];
+    : []),
+  ...contexto.adaptaciones
+    .filter((item) => contexto.contenidoIds.includes(item.contenidoId))
+    .flatMap((item) =>
+      lleno(item.tituloAdaptado) && lleno(item.resumenContextual)
+        ? []
+        : ["Completa el título y el resumen de cada material personalizado"],
+    ),
+];
 
 /** A date and time typed in Bogotá (UTC-5 all year), as an instant in UTC. */
 const instante = (fecha: string, hora: string) => {
@@ -130,6 +201,26 @@ export const datosDeLaSesion = (contexto: NuevaSesionContext) => ({
   contenidoIds: contexto.contenidoIds,
 });
 
+/** Confirmed entity adaptations in the wire shape of `DatosAdaptacion`, for selected content only. */
+export const adaptacionesDeLaSesion = (contexto: NuevaSesionContext) =>
+  contexto.adaptaciones
+    .filter((item) => contexto.contenidoIds.includes(item.contenidoId))
+    .map((item) => ({
+      contenidoId: item.contenidoId,
+      formatoExportacion: item.formatoExportacion,
+      tituloAdaptado: item.tituloAdaptado.trim(),
+      resumenContextual: item.resumenContextual.trim(),
+      ejemplosEntidad: item.ejemplosEntidad
+        .map((ejemplo) => ({
+          situacion: ejemplo.situacion.trim(),
+          aplicacion: ejemplo.aplicacion.trim(),
+        }))
+        .filter((ejemplo) => ejemplo.situacion !== "" && ejemplo.aplicacion !== ""),
+      notasPracticas: item.notasPracticas.map((nota) => nota.trim()).filter((nota) => nota !== ""),
+      diapositivas: item.diapositivas,
+      origen: item.origen,
+    }));
+
 const INICIAL: NuevaSesionContext = {
   modalidad: "",
   titulo: "",
@@ -144,7 +235,27 @@ const INICIAL: NuevaSesionContext = {
   desde: "",
   hasta: "",
   contenidoIds: [],
+  adaptaciones: [],
+  formatos: [],
+  proveedorPersonalizacion: "auto",
+  personalizandoId: null,
 };
+
+/** Selected export format for a content id, if the leader picked one. */
+export const formatoElegidoPara = (
+  contexto: NuevaSesionContext,
+  contenidoId: string,
+): FormatoExportacion | undefined =>
+  contexto.formatos.find((item) => item.contenidoId === contenidoId)?.formato;
+
+const guardarFormato = (
+  formatos: ReadonlyArray<PreferenciaFormato>,
+  contenidoId: string,
+  formato: FormatoExportacion,
+): ReadonlyArray<PreferenciaFormato> => [
+  ...formatos.filter((item) => item.contenidoId !== contenidoId),
+  { contenidoId, formato },
+];
 
 const alternar = (ids: ReadonlyArray<string>, id: string): ReadonlyArray<string> => {
   if (ids.includes(id)) {
@@ -153,9 +264,30 @@ const alternar = (ids: ReadonlyArray<string>, id: string): ReadonlyArray<string>
   return ids.length >= MAX_CONTENIDOS_SESION ? ids : [...ids, id];
 };
 
+const actualizarBorrador = (
+  lista: ReadonlyArray<BorradorEditable>,
+  contenidoId: string,
+  cambio: (actual: BorradorEditable) => BorradorEditable,
+): ReadonlyArray<BorradorEditable> =>
+  lista.map((item) => (item.contenidoId === contenidoId ? cambio(item) : item));
+
+const aEditable = (borrador: BorradorAdaptacion): BorradorEditable => ({
+  contenidoId: borrador.contenidoId,
+  formatoExportacion: borrador.formatoExportacion,
+  tituloAdaptado: borrador.tituloAdaptado,
+  resumenContextual: borrador.resumenContextual,
+  ejemplosEntidad: borrador.ejemplosEntidad,
+  notasPracticas: borrador.notasPracticas,
+  diapositivas: borrador.diapositivas,
+  fuenteOficial: borrador.fuenteOficial,
+  origen: borrador.origen,
+  extractoOriginalUsado: borrador.extractoOriginalUsado,
+  proveedorIa: borrador.proveedorIa,
+});
+
 /**
- * The session wizard: modality → when and where → content. Every field lives in this machine, so
- * the form needs no React state, and each step only moves forward when it is complete.
+ * The session wizard: modality → when and where → content (and optional entity personalization of
+ * PDF/PPTX/DOCX materials). Every field lives in this machine, so the form needs no React state.
  */
 export const nuevaSesionMachine = setup<NuevaSesionContext, NuevaSesionEvent>({}).createMachine({
   id: "nuevaSesion",
@@ -165,8 +297,14 @@ export const nuevaSesionMachine = setup<NuevaSesionContext, NuevaSesionEvent>({}
     modalidad: { actions: assign(({ event }) => ({ modalidad: event.modalidad })) },
     texto: { actions: assign(({ event }) => ({ [event.campo]: event.valor })) },
     contenido: {
-      actions: assign({
-        contenidoIds: ({ context, event }) => alternar(context.contenidoIds, event.id),
+      actions: assign(({ context, event }) => {
+        const siguientes = alternar(context.contenidoIds, event.id);
+        return {
+          contenidoIds: siguientes,
+          adaptaciones: context.adaptaciones.filter((item) =>
+            siguientes.includes(item.contenidoId),
+          ),
+        };
       }),
     },
     reiniciar: { target: ".modalidad", actions: assign(() => INICIAL) },
@@ -179,6 +317,77 @@ export const nuevaSesionMachine = setup<NuevaSesionContext, NuevaSesionEvent>({}
         descripcion: event.descripcion,
         tema: event.tema,
         contenidoIds: event.contenidoIds.slice(0, MAX_CONTENIDOS_SESION),
+        adaptaciones: [],
+      })),
+    },
+    elegirFormato: {
+      actions: assign(({ context, event }) => ({
+        formatos: guardarFormato(context.formatos, event.contenidoId, event.formato),
+        adaptaciones: actualizarBorrador(context.adaptaciones, event.contenidoId, (item) => ({
+          ...item,
+          formatoExportacion: event.formato,
+        })),
+      })),
+    },
+    elegirProveedor: {
+      actions: assign(({ event }) => ({ proveedorPersonalizacion: event.proveedor })),
+    },
+    iniciarPersonalizacion: {
+      actions: assign(({ event }) => ({ personalizandoId: event.contenidoId })),
+    },
+    terminarPersonalizacion: {
+      actions: assign(() => ({ personalizandoId: null })),
+    },
+    guardarBorrador: {
+      actions: assign(({ context, event }) => {
+        const editable = aEditable(event.borrador);
+        const existe = context.adaptaciones.some(
+          (item) => item.contenidoId === editable.contenidoId,
+        );
+        return {
+          personalizandoId: null,
+          formatos: guardarFormato(
+            context.formatos,
+            editable.contenidoId,
+            editable.formatoExportacion,
+          ),
+          adaptaciones: existe
+            ? actualizarBorrador(context.adaptaciones, editable.contenidoId, () => editable)
+            : [...context.adaptaciones, editable],
+        };
+      }),
+    },
+    quitarBorrador: {
+      actions: assign(({ context, event }) => ({
+        adaptaciones: context.adaptaciones.filter((item) => item.contenidoId !== event.contenidoId),
+      })),
+    },
+    editarBorrador: {
+      actions: assign(({ context, event }) => ({
+        adaptaciones: actualizarBorrador(context.adaptaciones, event.contenidoId, (item) => ({
+          ...item,
+          [event.campo]: event.valor,
+        })),
+      })),
+    },
+    editarEjemplo: {
+      actions: assign(({ context, event }) => ({
+        adaptaciones: actualizarBorrador(context.adaptaciones, event.contenidoId, (item) => ({
+          ...item,
+          ejemplosEntidad: item.ejemplosEntidad.map((ejemplo, indice) =>
+            indice === event.indice ? { ...ejemplo, [event.campo]: event.valor } : ejemplo,
+          ),
+        })),
+      })),
+    },
+    editarNota: {
+      actions: assign(({ context, event }) => ({
+        adaptaciones: actualizarBorrador(context.adaptaciones, event.contenidoId, (item) => ({
+          ...item,
+          notasPracticas: item.notasPracticas.map((nota, indice) =>
+            indice === event.indice ? event.valor : nota,
+          ),
+        })),
       })),
     },
   },

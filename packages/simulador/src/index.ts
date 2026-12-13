@@ -1,5 +1,5 @@
 export { construirCasoSimulador } from "./catalogo-adaptador.ts";
-export { SimuladorLive, SimuladorMockLive } from "./capa.ts";
+export { SimuladorLive, SimuladorMockLive, SimuladorMockSinJuezLive } from "./capa.ts";
 export {
   MAX_TURNOS_CIUDADANO,
   crearClaudeCiudadanoLive,
@@ -9,6 +9,17 @@ export type { ConfigClaude } from "./claude.ts";
 export { emocionAjustada, guionParaCaso } from "./guiones.ts";
 export type { GuionCaso, LineaGuion } from "./guiones.ts";
 export { RepositorioIntentosMemoriaLive } from "./intentos-memoria.ts";
+export {
+  EMOCION_TENSA,
+  JuezDePractica,
+  JuezDemoLive,
+  JuezNoDisponible,
+  JuezNoDisponibleLive,
+  casoImplicaNegativa,
+  contextoDe,
+  juicioDeDemostracion,
+} from "./juez.ts";
+export type { EntradaJuez, VeredictoJuez } from "./juez.ts";
 export { MockCiudadanoLive } from "./mock-ciudadano.ts";
 export { MODELO_MOCK, MockEvaluadorLive } from "./mock-evaluador.ts";
 export { SimuladorServicio, SimuladorServicioLive } from "./motor.ts";

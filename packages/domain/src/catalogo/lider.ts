@@ -1,17 +1,25 @@
 import * as Schema from "effect/Schema";
-import { Id } from "./comunes.ts";
-import { CodigoTema, Modalidad } from "./matriz.ts";
+import { CodigoEntidad, ColorHex, Id } from "./comunes.ts";
+import { Canal, CodigoTema, Modalidad } from "./matriz.ts";
 import { SesionConCupo } from "./sesion.ts";
 
 /** Groups under this size show no totals, so nobody can be singled out (rule 1). */
 export const MINIMO_PERSONAS_ENTIDAD = 5;
 
-export const CodigoEntidad = Schema.String.pipe(Schema.check(Schema.isPattern(/^[A-Z]{2,10}$/u)));
+export { CodigoEntidad };
 
-/** A district entity. Its leaders see totals and schedule sessions for its servers. */
+/**
+ * A district entity with its service context and visual identity. Leaders see totals, schedule
+ * sessions and personalize catalog documents/presentations for their entity's reality.
+ */
 export class Entidad extends Schema.Class<Entidad>("Entidad")({
   codigo: CodigoEntidad,
   nombre: Schema.NonEmptyString,
+  descripcion: Schema.String,
+  tramitesFrecuentes: Schema.Array(Schema.NonEmptyString),
+  canalesPrincipales: Schema.Array(Canal),
+  poblacionFrecuente: Schema.String,
+  colorPrimario: ColorHex,
 }) {}
 
 /** Which entity a user belongs to; set by an administrator. */
