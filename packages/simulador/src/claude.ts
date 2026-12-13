@@ -44,11 +44,12 @@ const MODELO_CIUDADANO = "claude-haiku-4-5";
 const MODELO_EVALUADOR = "claude-haiku-5-5";
 
 /**
- * Static Web Apps cuts the request around 10 s and the browser then sees a 500 while the API logs
- * a 499. The evaluation is only a proposal, so when it takes longer the practice still closes,
- * without the AI evaluation, instead of failing.
+ * Static Web Apps cuts the request when the API has been working for about 9.3 s (measured: the
+ * API logs a 499 and the browser sees a 500), so the limit must be well under that. The evaluation
+ * is only a proposal: when it takes longer the practice still closes, without the AI evaluation,
+ * instead of failing.
  */
-export const TIMEOUT_EVALUADOR_MS = 10_000;
+export const TIMEOUT_EVALUADOR_MS = 7_000;
 
 const CITIZEN_START = "(El servidor está listo para atenderte. Empiezas tú.)";
 
@@ -312,8 +313,13 @@ const intentarRegistrado = (
       : resultado.failure instanceof PropuestaInvalida
         ? "propuesta_invalida"
         : "claude_no_disponible";
+    // Only the kind of reason (the text before the colon), never the detail: it can quote the talk.
+    const motivos =
+      Result.isFailure(resultado) && resultado.failure instanceof PropuestaInvalida
+        ? ` motivos=${resultado.failure.motivos.map((motivo) => motivo.split(":")[0]).join(" | ")}`
+        : "";
     yield* Effect.logInfo(
-      `Evaluador: modelo=${config.modeloEvaluador ?? MODELO_EVALUADOR} intento=${numero} duracion_ms=${Date.now() - inicio} resultado=${desenlace}`,
+      `Evaluador: modelo=${config.modeloEvaluador ?? MODELO_EVALUADOR} intento=${numero} duracion_ms=${Date.now() - inicio} resultado=${desenlace}${motivos}`,
     );
     return resultado;
   });
