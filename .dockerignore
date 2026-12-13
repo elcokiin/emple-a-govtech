@@ -1,0 +1,18 @@
+.git
+.gitignore
+.vscode
+.alchemy
+.datos
+.env
+.env.*
+!.env.example
+node_modules
+**/node_modules
+dist
+**/dist
+coverage
+docs
+repos
+*.log
+*.tsbuildinfo
+Prototipo del catálogo.html

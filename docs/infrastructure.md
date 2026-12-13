@@ -1,141 +1,126 @@
 # Infrastructure
 
-## What the stack owns
+## What the Azure stack owns
 
-`packages/infra` declares one Alchemy stack with two resources:
+`packages/infra/azure/main.bicep` declares the full Azure deployment (subscription scope, Bicep IaC,
+aligned with [ADR 0002](adr/0002-catalogo-postgres-azure.md) and
+[azure-y-costos.md](producto/azure-y-costos.md)):
 
-| Resource | Kind                      | Source                             |
-| -------- | ------------------------- | ---------------------------------- |
-| `Api`    | Cloudflare Worker         | `packages/infra/src/api-worker.ts` |
-| `Web`    | `Cloudflare.Website.Vite` | `apps/web`                         |
+| Module                                                                 | Azure resource                                 | Purpose                                                                          |
+| ---------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| [`identidad.bicep`](../packages/infra/azure/identidad.bicep)           | User-Assigned Managed Identity                 | Passwordless RBAC (`AcrPull` + `Key Vault Secrets User`) for ACA and Jobs        |
+| [`registro.bicep`](../packages/infra/azure/registro.bicep)             | Azure Container Registry (Basic)               | Hosts the Bun API OCI image (`Dockerfile`), built via `az acr build`             |
+| [`secretos.bicep`](../packages/infra/azure/secretos.bicep)             | Azure Key Vault (RBAC)                         | Stores all API keys, DB URLs and auth secrets; never in `.env` or Docker image   |
+| [`almacenamiento.bicep`](../packages/infra/azure/almacenamiento.bicep) | Storage Account (`material`, `evidencias`)     | Private Blob Storage with 15-min SAS URLs and CORS for the Static Web App        |
+| [`web.bicep`](../packages/infra/azure/web.bicep)                       | Azure Static Web Apps (Standard)               | Serves `apps/web/dist` with SPA fallback (`staticwebapp.config.json`)            |
+| [`api.bicep`](../packages/infra/azure/api.bicep)                       | Log Analytics + Container Apps + scheduled Job | Runs `apps/api/src/produccion.ts` (Bun 1.3.10) + `/mcp` + daily permit check     |
+| [`web-backend.bicep`](../packages/infra/azure/web-backend.bicep)       | Static Web App Linked Backend (`/api/*`)       | Routes `/api/*` from the SPA to ACA on the **same origin** (first-party cookies) |
 
-The stack returns `apiUrl` and `webUrl`. Alchemy injects `apiUrl` into the Vite build as
-`VITE_API_URL`, which is the only environment variable the browser needs.
+The existing **HorizonDB** PostgreSQL 17 cluster (`AIFoundryHack`) and **Azure AI Foundry**
+(`govtech-ai-foundry`) stay in their existing resource groups and are referenced via configuration
+and Key Vault.
 
-```ts
-const api = yield * ApiWorker;
+## Regions and scaling
 
-const web =
-  yield *
-  Cloudflare.Website.Vite("Web", {
-    rootDir: path.resolve(import.meta.dirname, "../../../apps/web"),
-    env: { VITE_API_URL: api.url.as<string>() },
-    assets: { notFoundHandling: "single-page-application" },
-  });
-```
+- **Primary region (`ubicacion`):** `eastus` — next to HorizonDB and AI Foundry (`eastus2` is
+  blocked by policy on `Azure for Students`).
+- **Static Web Apps region (`ubicacionWeb`):** `centralus` (Azure Static Web Apps is only available
+  in `westus2`, `centralus`, `eastus2`, `westeurope`, `eastasia`).
+- **Container Apps replicas:** pinned to `minReplicas: 1` / `maxReplicas: 1` while simulator
+  attempts and MCP query counts live in memory. WhatsApp opt-in preferences (`AvisosStore`),
+  catarsis, catalog and Better Auth sessions all persist in PostgreSQL.
 
-## The Worker runtime
+## Deployment workflow
 
-`packages/infra/src/api-worker.ts` wraps the same `ApiLive` layer that the Bun dev server serves.
-The Bun adapter uses `createWebHandler()` (`HttpRouter.toWebHandler`); the Worker adapter uses
-`ApiFetch` (`HttpRouter.toHttpEffect`). Handlers, schemas and CORS are identical; only the adapter
-differs.
-
-```ts
-export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
-  "Api",
-  { main: import.meta.url },
-  Effect.succeed({ fetch: ApiFetch }),
-) {}
-```
-
-`main: import.meta.url` tells Alchemy which module to bundle. The bundle contains the Effect HTTP
-handlers, the domain schemas and the platform layers. No `wrangler.jsonc` is required.
-
-## Stages
-
-Stages isolate state and physical names:
+### 1. Preview and bootstrap infrastructure (`what-if` first)
 
 ```bash
-bun run infra:deploy -- --stage dev
-bun run infra:deploy -- --stage pr-42
-bun run infra:destroy -- --stage pr-42
+az login
+bun run infra:azure:plan     # dev (what-if, changes nothing)
+bun run infra:azure:deploy   # dev (provisions RG, Identity, ACR, Key Vault, Storage, SWA, ACA)
 ```
 
-Use one stage per developer or preview environment. Production is the stage you protect in CI.
+For production, use `bun run infra:azure:plan:prod` and `bun run infra:azure:deploy:prod`
+(parameters live in `packages/infra/azure/parametros/dev.bicepparam` and `prod.bicepparam`).
 
-## Credentials
+On day 0, `api.bicep` boots with a placeholder image (`mcr.microsoft.com/k8se/quickstart:latest`)
+so ACR and Key Vault can be created before the first image build and secret upload.
 
-Alchemy reads Cloudflare credentials from its profile or the environment:
+### 2. Upload secrets to Key Vault (zero plaintext keys in `.env` or Docker)
+
+Grant your own user `Key Vault Secrets Officer` on the new vault (or `Key Vault Secrets User` for
+read-only local dev), then migrate existing keys out of `.env` into Key Vault:
 
 ```bash
-export CLOUDFLARE_API_TOKEN=...
-export CLOUDFLARE_ACCOUNT_ID=...
+bun run infra:azure:secretos:subir -- --vault <keyVaultNombre>
+bun run infra:azure:secretos:listar -- --vault <keyVaultNombre>
 ```
 
-Do not commit credentials. `.env` and `.env.*` are ignored; start from `.env.example` if you prefer a
-file. Provider-specific setup is documented at <https://alchemy.run/cloudflare/setup>.
-
-## Commands
-
-| Command                               | Effect                                       |
-| ------------------------------------- | -------------------------------------------- |
-| `bun run infra:plan`                  | Compute and display the plan, change nothing |
-| `bun run infra:deploy`                | Apply the plan                               |
-| `bun run infra:destroy`               | Delete every resource in the stage           |
-| `bun run --filter @govtech/infra dev` | Alchemy dev mode (local Worker emulation)    |
-
-`infra:dev` is optional. The normal local loop uses `bun run dev`, which is faster and offline. Use
-Alchemy dev when you need to exercise bindings or Worker-specific behavior.
-
-## Adding a binding
-
-1. Declare the resource inside the stack, for example `const bucket = yield* Cloudflare.R2.Bucket("Assets")`.
-2. Pass it to the Worker through `env`, for example `env: { BUCKET: bucket }`.
-3. Extend the Worker's construction effect so the binding exists at plan time and at runtime.
-4. Return any new output from the stack.
-5. Run `bun run infra:plan` before `infra:deploy`.
-
-Bindings belong in `packages/infra`, not in the API package. The API stays runtime-agnostic; the
-adapter supplies capabilities.
-
-## State
-
-Alchemy stores stack state in the configured state store (Cloudflare state by default). Do not edit
-state by hand. Use `alchemy state` and `alchemy drift` to inspect or repair. See
-<https://alchemy.run/state-store>.
-
-This stack uses a named store, `Cloudflare.state({ workerName: "govtech-state" })`, instead of the
-account-wide `alchemy-state-store`. The store format is versioned: an Alchemy upgrade that migrates
-it can lock out older CLIs still reading it. Keeping our own store means an upgrade here never
-affects other projects on the same account, and their upgrades never block our deploys.
-
-If the CLI reports that the state store schema is out of date, bootstrap it from the profile that
-owns it before deploying:
+Once uploaded, **delete the secret values from your local `.env`**. To run locally with real
+credentials without putting them back into `.env`, set `AZURE_KEY_VAULT_NAME=<keyVaultNombre>` and
+run:
 
 ```bash
-bunx alchemy state bootstrap --backend cloudflare --profile <profile>
+bun run dev:azure
 ```
 
-## Cost and cleanup
+`dev:azure` reads the enabled secrets from Key Vault via Azure CLI into process memory only and
+starts `bun run dev` without touching disk.
 
-Preview stages create real resources. Destroy them when a branch closes:
+### 3. Build and publish the Bun API container
+
+No local Docker daemon is required; ACR builds the Linux `amd64` image from the root `Dockerfile`:
 
 ```bash
-bun run infra:destroy -- --stage pr-42
+az acr build --registry <registroContenedores> --image govtech-api:latest .
 ```
 
-`bun run infra:destroy` without a stage targets the default stage. Read the plan before confirming a
-destroy.
+### 4. Activate the API image and Key Vault bindings in ACA
 
-## Azure resources of the catalog
-
-The content catalog uses Azure (ADR 0002). `packages/infra/azure/main.bicep` creates the resource
-group `rg-cuidadores-dev` in East US and a private Storage Account with two containers, `material`
-and `evidencias`. Nothing is public: the API hands out signed URLs that expire in 15 minutes. CORS
-allows browser uploads from `localhost:3000`; add the web domain to `origenesPermitidos` before
-publishing it.
+Pass the built image and the `secretosActivos` list printed by `infra:azure:secretos:listar`:
 
 ```bash
-bun run infra:azure:plan     # what-if: shows the changes, creates nothing
-bun run infra:azure:deploy   # applies them
+az deployment sub create \
+  --location eastus \
+  --template-file packages/infra/azure/main.bicep \
+  --parameters packages/infra/azure/parametros/dev.bicepparam \
+  --parameters imagenApi=<registroLoginServer>/govtech-api:latest \
+  --parameters 'secretosActivos=["catalogo-database-url","catalogo-clave-cifrado","catalogo-storage-connection-string","better-auth-secret"]' \
+  --name cuidadores-dev
 ```
 
-Put the connection string in the root `.env` as `CATALOGO_STORAGE_CONNECTION_STRING` (see
-`.env.example`). `bun run dev` loads that file. The database is the existing HorizonDB cluster and is
-not part of this template. Delete everything with `az group delete -n rg-cuidadores-dev`.
+### 5. Build and deploy the web frontend (`apps/web`)
 
-### Connecting to HorizonDB
+Because Static Web Apps proxies `/api/*` via Linked Backend on the same origin, build `apps/web`
+with `VITE_API_URL` empty (the default):
+
+```bash
+bun run build
+npx @azure/static-web-apps-cli deploy apps/web/dist --deployment-token <SWA_DEPLOYMENT_TOKEN> --env production
+```
+
+Retrieve `<SWA_DEPLOYMENT_TOKEN>` with:
+
+```bash
+az staticwebapp secrets list -g rg-cuidadores-dev -n swa-cuidador-dev --query properties.apiKey -o tsv
+```
+
+### 6. Update external integrations
+
+- **HorizonDB firewall:** allow Azure services (or configure VNet / Private Endpoint) so the
+  Container App can reach `database.rw.bb2e8deadf35.eastus.horizondb.azure.com:5432`.
+- **Kapso webhook:** point the webhook URL to `https://<webUrl>/api/avisos/webhook` (same origin via
+  SWA Linked Backend, or directly to `https://<apiUrl>/api/avisos/webhook`).
+
+### Cleanup
+
+Delete every resource in an environment by deleting its resource group:
+
+```bash
+az group delete -n rg-cuidadores-dev
+```
+
+## Connecting to HorizonDB
 
 The cluster is `database` (resource group `AIFoundryHack`). Its read-write endpoint is
 `database.rw.bb2e8deadf35.eastus.horizondb.azure.com:5432`, database `postgres`, TLS required.
@@ -149,8 +134,8 @@ password.
 2. In the Azure portal, open the cluster, then **Networking → Public access**, add a firewall rule
    with that IP as start and end, and save. Repeat it when you change networks. Do not open the whole
    internet (`0.0.0.0`–`255.255.255.255`).
-3. Ask a teammate for the `CATALOGO_DATABASE_URL` and `CATALOGO_CLAVE_CIFRADO` lines over a
-   private channel and add them to the root `.env`.
+3. Ensure your Azure account has `Key Vault Secrets User` on `kv-cuid-dev-*` and use
+   `bun run dev:azure`, or (temporarily) set `CATALOGO_DATABASE_URL` and `CATALOGO_CLAVE_CIFRADO`.
 4. Test it from the repository root:
 
    ```bash
@@ -165,17 +150,14 @@ password.
 the password, run the same command without `probar`, then delete that line. The script never prints
 passwords and does not change an existing user.
 
-**Using it from the app:** the catalog tables and the Manual content were loaded on 2026-12-13. With
-`CATALOGO_DATABASE_URL` in `.env`, `bun run dev` and `bun run catalogo:cargar` use HorizonDB.
-`CATALOGO_CLAVE_CIFRADO` (see `.env.example`) must be the same key for the whole team. Empty
-`CATALOGO_DATABASE_URL` to go back to the local database. With HorizonDB:
+**Using it from the app:** with `CATALOGO_DATABASE_URL` set, `bun run dev` and
+`bun run catalogo:cargar` use HorizonDB. `CATALOGO_CLAVE_CIFRADO` must be the same 32-byte base64
+key for the whole team. Leave `CATALOGO_DATABASE_URL` empty to fall back to local in-memory PGlite.
 
-- On start, the API also creates the login tables there and the test accounts shown on the login
-  screen, whose passwords are public. Use demo data only.
-- Migrations `5_sesiones` and `6_ruta_cuentame` (#20 and #22) already ran there. Never edit a
-  migration that ran; a new one starts at number 7, or HorizonDB silently skips it.
+- Never edit a migration that already ran in HorizonDB; add a new migration with the next number
+  (`11_...` onward, since migrations `1` through `10_avisos_preferencias` exist in
+  `packages/catalogo/src/migraciones/index.ts`).
 
 **Demo data:** `bun --env-file=.env packages/catalogo/scripts/cargar-demo.ts` loads the demo
-sessions, learning route and Cuéntame entries for the demo `servidor` account. It was run on
-2026-12-13, does nothing if there are sessions already, and everyone connected sees the data. Session
-dates are relative to the day it ran. Simulator practices are kept in memory, not in the database.
+sessions, learning route and Cuéntame entries for the demo `servidor` account. Simulator practices
+are kept in memory, not in the database.

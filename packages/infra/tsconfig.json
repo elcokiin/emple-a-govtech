@@ -1,8 +1,8 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["alchemy.run.ts", "src/**/*.ts"],
+  "include": ["src/**/*.ts"],
   "compilerOptions": {
     "lib": ["ESNext"],
-    "types": ["node", "@cloudflare/workers-types"]
+    "types": ["bun", "node"]
   }
 }

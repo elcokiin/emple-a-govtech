@@ -1,6 +1,7 @@
 // Private Blob Storage for teaching material and permit evidence (scope §3.7, §3.8). Nothing is
 // public: the app reads and writes through short-lived signed URLs (SAS).
 param ubicacion string
+param entorno string = 'dev'
 param origenesPermitidos array
 
 // Globally unique, lowercase, at most 24 characters, stable for this resource group.
@@ -15,7 +16,7 @@ resource cuenta 'Microsoft.Storage/storageAccounts@2023-05-01' = {
   kind: 'StorageV2'
   tags: {
     proyecto: 'ruta-del-cuidador'
-    entorno: 'dev'
+    entorno: entorno
   }
   properties: {
     accessTier: 'Hot'
@@ -73,3 +74,4 @@ resource evidencias 'Microsoft.Storage/storageAccounts/blobServices/containers@2
 }
 
 output nombre string = cuenta.name
+output id string = cuenta.id

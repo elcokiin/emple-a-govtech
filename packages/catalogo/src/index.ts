@@ -55,3 +55,8 @@ export {
 } from "./documentos.ts";
 export { CatarsisServicio, CatarsisServicioLive, type EntradaGuardarCatarsis } from "./catarsis.ts";
 export { sembrarCatarsisDemo } from "./catarsis-demo.ts";
+export {
+  PreferenciasAvisosServicio,
+  PreferenciasAvisosServicioLive,
+  type ServicioPreferenciasAvisos,
+} from "./avisos.ts";
