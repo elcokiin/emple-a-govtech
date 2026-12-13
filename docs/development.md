@@ -152,6 +152,23 @@ TypeScript graph.
 Run `bun install` at the repository root. Workspace packages are linked by Bun; installing inside
 `apps/web` alone is not supported.
 
+### Vite says `Found another Vite dev process for this project`
+
+Vite 8 writes a lock per project under `apps/web/node_modules/.vite/lock` and refuses to start while
+another dev server for the same root is alive. A previous `bun run dev` that was killed without its
+children (closed terminal, crashed agent run, `SIGKILL`) leaves its Vite process holding port 3000 and
+the lock.
+
+Stop the leftover process, then start again:
+
+```bash
+lsof -ti:3000          # PID of the old Vite
+kill <PID>             # also kill its parent `bun run dev` if it is still listed
+```
+
+A lock whose process is gone is deleted automatically on the next start. Do not pass `--bypass-lock`:
+two dev servers for the same project would then fight for port 3000 and for the HMR websocket.
+
 ### Port already in use
 
 Change `PORT` for the API and the proxy target in `apps/web/vite.config.ts`. For the web port, use

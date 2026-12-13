@@ -34,7 +34,10 @@ The product is a single React app. The HTML file is only the Vite mount shell:
 - `apps/web/index.html` → `src/main.tsx` → `CatalogoApp`, served at `/`.
 - `apps/web/muestra.html` → `src/showcase/main.tsx`, the design-system showcase. Dev only.
 
-The catalog navigates with URL search params (`Atom.searchParam`), so it needs no router.
+The catalog navigates with URL search params (`Atom.searchParam`). A delegated click listener
+(`apps/web/src/navegacion-cliente.ts`) pushes the new URL and notifies the atoms, so screens change
+without reloading the document and the shell, the atom cache and the scroll position survive. It
+needs no router.
 
 ## Request lifecycle
 
