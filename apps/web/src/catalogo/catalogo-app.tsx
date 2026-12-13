@@ -4,6 +4,7 @@ import { BookOpen, ClipboardCheck } from "lucide-react";
 import { codigoAtom, temaAtom, usuarioAtom, usuarioPrueba, vistaAtom } from "./atoms.ts";
 import { Consola } from "./consola.tsx";
 import { Explorar } from "./explorar.tsx";
+import { NuevaTarjeta } from "./nueva-tarjeta.tsx";
 import { Protocolo } from "./protocolo.tsx";
 import { Tema } from "./tema.tsx";
 
@@ -24,6 +25,9 @@ function Vista() {
   if (vista === "protocolo" && codigo !== "") {
     return <Protocolo codigo={codigo} />;
   }
+  if (vista === "nueva-tarjeta") {
+    return <NuevaTarjeta usuario={usuarioPrueba(usuario)} />;
+  }
   if (vista === "consola") {
     return <Consola usuario={usuarioPrueba(usuario)} />;
   }
@@ -39,7 +43,9 @@ export function CatalogoApp() {
         <strong className="text-lg font-extrabold">Ruta del Cuidador · Catálogo</strong>
         <AppNav
           items={nav}
-          current={vista === "consola" ? "Consola EHS" : "Explorar temas"}
+          current={
+            vista === "consola" || vista === "nueva-tarjeta" ? "Consola EHS" : "Explorar temas"
+          }
           placement="top"
         />
       </AppHeader>

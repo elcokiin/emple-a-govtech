@@ -188,6 +188,14 @@ export function Consola({ usuario }: { usuario: UsuarioPrueba }) {
     <div className="grid gap-8">
       <Titulo>Consola del catálogo</Titulo>
       <SelectorUsuario usuario={usuario} />
+      <div className="flex flex-wrap gap-3">
+        <a
+          href={`?vista=nueva-tarjeta&usuario=${usuario}`}
+          className="inline-flex min-h-12 items-center rounded-full bg-primary px-5 font-extrabold text-primary-foreground focus-ring"
+        >
+          Registrar una tarjeta
+        </a>
+      </div>
       <UltimaAccion />
 
       <section className="grid gap-4" aria-labelledby="por-atender">

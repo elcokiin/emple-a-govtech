@@ -92,3 +92,31 @@ export const revisarAtom = Atom.fn<AccionRevision>()((entrada, get) =>
     return resultado;
   }),
 );
+
+export interface NuevoBorrador {
+  /** The draft in the contract's wire shape (see `datosDeLaTarjeta`). */
+  readonly datos: string;
+  readonly usuario: UsuarioPrueba;
+}
+
+/**
+ * Saves a new draft and sends it to review in one go. If the checklist stops it, the draft stays
+ * saved and the error explains what is missing.
+ */
+export const crearYEnviarAtom = Atom.fn<NuevoBorrador>()((entrada, get) =>
+  Effect.gen(function* () {
+    const borrador = yield* pedir(catalogoRoutes.consolaContenidos, Contenido, {
+      metodo: "POST",
+      usuario: entrada.usuario,
+      cuerpo: entrada.datos,
+    });
+    const enviado = yield* pedir(
+      `${catalogoRoutes.consolaContenidos}/${borrador.id}/enviar-revision`,
+      Contenido,
+      { metodo: "POST", usuario: entrada.usuario },
+    );
+    get.refresh(enRevisionAtom("revisor"));
+    get.refresh(enRevisionAtom("autor"));
+    return enviado;
+  }),
+);

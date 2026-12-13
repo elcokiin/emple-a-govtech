@@ -94,6 +94,18 @@ se intercalan.
   de la API.
 - La cita "Ley 1755 de 2025" del P-2.7 no se cargó: el alcance pide confirmarla con la DDCS.
 
+### Avance de C10
+
+- Hecho: `apps/web/catalogo.html`, separada de la página de inicio de ejemplo. Navegación con
+  parámetros de la URL (`Atom.searchParam`), sin router nuevo.
+  - Persona servidora: explorar los 3 ejes y 8 temas, el contenido de un tema (tarjetas con la
+    respuesta detrás de "Ver la respuesta") y el protocolo con qué hacer, frases, casos y normas.
+  - Consola EHS: lo que está en revisión con su lista de chequeo, aprobar o devolver, cobertura de la
+    matriz por tema, selector de usuario de prueba y el asistente de 3 pasos para registrar una
+    tarjeta (clasificación, contenido, revisión con el verificador de lenguaje claro).
+- Pendiente: asistente para material (espera C7 y C8), armar microcursos (espera C9) y la bandeja de
+  permisos (C7).
+
 ### Avance de C4
 
 - Hecho: `verificarLenguajeClaro` en `packages/domain/src/catalogo/lenguaje-claro.ts` (no en
