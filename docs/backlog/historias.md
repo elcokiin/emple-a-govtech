@@ -97,6 +97,7 @@ Como **servidor**, quiero hablarle a doña Gloria y escucharla, para practicar c
 2. Dado que niego el permiso, cuando practico, entonces puedo seguir por texto.
 3. Dado que doña Gloria habla, cuando suena el audio, entonces hay subtítulos.
 4. Dado que termina la transcripción, cuando se procesa, entonces el audio no queda guardado.
+5. Dado que silencio el micrófono a mitad de frase, cuando lo vuelvo a activar, entonces lo que ya dije sigue en pantalla y se envía junto con lo que diga después.
 
 ### HU-05 · Elegir personaje e intensidad
 

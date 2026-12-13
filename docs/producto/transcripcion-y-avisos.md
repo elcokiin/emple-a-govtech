@@ -21,8 +21,9 @@ Con doña Gloria no hay ciudadano real, así que no hay datos de terceros. Es el
 3. Antes de enviar a la IA, el texto final pasa por `ocultarDatosPersonales`: correos, teléfonos, documentos y direcciones se cambian por `[correo]`, `[teléfono]`, `[documento]` y `[dirección]`, por si el servidor los dice al practicar.
 4. Doña Gloria responde con voz y **subtítulos** (criterio 3).
 5. El audio vive en memoria mientras se transcribe y se descarta (regla 2). No se sube ni se guarda.
+6. Si el servidor **silencia el micrófono** a mitad de frase, lo dicho no se borra: el texto parcial pasa a final (`pausarTurno`) y queda a la vista. Al reactivarlo, lo nuevo se suma y todo va en un solo turno (`textoDelTurno`). Colgar o pasar a texto sí lo descarta.
 
-**Contrato:** `SegmentoTranscripcion` en `packages/domain` y `fusionarSegmento` en `packages/utils`. Un segmento parcial se reemplaza por el siguiente con el mismo `id`; nunca se duplica.
+**Contrato:** `SegmentoTranscripcion` en `packages/domain`; `fusionarSegmento`, `pausarTurno` y `textoDelTurno` en `packages/utils`. Un segmento parcial se reemplaza por el siguiente con el mismo `id`; nunca se duplica.
 
 **Proveedor:** Azure Speech en tiempo real, que no guarda audio ni texto (ver [Azure y costos](azure-y-costos.md)). El contrato no depende del proveedor.
 
