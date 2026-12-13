@@ -65,6 +65,14 @@ const responder = (entrada: EntradaCiudadano): RespuestaCiudadano => {
   );
 };
 
+/** The scripted opening, used when the real citizen cannot answer. */
+export const aperturaConGuion = (caso: EntradaCiudadano["caso"]): RespuestaCiudadano =>
+  abrir(guionParaCaso(caso));
+
+/** The scripted next line, used when the real citizen cannot answer. */
+export const respuestaConGuion = (entrada: EntradaCiudadano): RespuestaCiudadano =>
+  responder(entrada);
+
 /** Offline, deterministic citizen. */
 export const MockCiudadanoLive = Layer.succeed(SimuladorCiudadano, {
   abrir: (caso) => Effect.succeed(abrir(guionParaCaso(caso))),
