@@ -46,6 +46,8 @@ export const catalogoRoutes = {
   consolaPermisos: `${CATALOGO_PREFIX}/consola/permisos`,
   consolaVencimientos: `${CATALOGO_PREFIX}/consola/vencimientos`,
   consolaImportar: `${CATALOGO_PREFIX}/consola/importar`,
+  sesiones: `${CATALOGO_PREFIX}/sesiones`,
+  consolaSesiones: `${CATALOGO_PREFIX}/consola/sesiones`,
 } as const;
 
 /** Simulator paths: cases, practice attempts and voice. Detail paths take the id at the end. */

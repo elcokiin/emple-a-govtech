@@ -13,6 +13,8 @@ import {
   PermisosServicioLive,
   ProgresoServicio,
   ProgresoServicioLive,
+  SesionesServicio,
+  SesionesServicioLive,
   importarSemilla,
 } from "@govtech/catalogo";
 import { aRolesCatalogo } from "@govtech/domain/auth";
@@ -315,14 +317,114 @@ const CatalogoCuidadorLive = HttpApiBuilder.group(CatalogoApi, "CatalogoCuidador
   }),
 );
 
+type Encabezados = { readonly "x-usuario-prueba"?: typeof UsuarioPrueba.Type };
+
+const SesionesConsolaLive = HttpApiBuilder.group(CatalogoApi, "SesionesConsola", (handlers) =>
+  Effect.gen(function* () {
+    const sesiones = yield* SesionesServicio;
+    const auth = yield* AuthServicio;
+    const { usuariosPrueba } = yield* ConfigConsola;
+    const quien = (headers: Encabezados) => identificar(auth, usuariosPrueba, headers);
+    return handlers
+      .handle("listar", ({ headers }) =>
+        sinFallasDeInfraestructura(Effect.flatMap(quien(headers), sesiones.listar)),
+      )
+      .handle("programar", ({ headers, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) => sesiones.programar(payload, usuario)),
+        ),
+      )
+      .handle("obtener", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), () => sesiones.detalle(params.id, null)),
+        ),
+      )
+      .handle("cancelar", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) =>
+            sesiones.cancelar(params.id, payload.motivo, usuario),
+          ),
+        ),
+      )
+      .handle("inscripciones", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) => sesiones.inscripciones(params.id, usuario)),
+        ),
+      )
+      .handle("marcarAsistencia", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) =>
+            sesiones.marcarAsistencia(params.id, payload, usuario),
+          ),
+        ),
+      );
+  }),
+);
+
+const SesionesCuidadorLive = HttpApiBuilder.group(CatalogoApi, "SesionesCuidador", (handlers) =>
+  Effect.gen(function* () {
+    const sesiones = yield* SesionesServicio;
+    const auth = yield* AuthServicio;
+    const { usuariosPrueba } = yield* ConfigConsola;
+    const comoCuidador = (headers: Encabezados) =>
+      Effect.gen(function* () {
+        const usuario = yield* identificar(auth, usuariosPrueba, headers);
+        if (!usuario.roles.includes("cuidador")) {
+          return yield* new RolNoAutorizado({ rolRequerido: "cuidador" });
+        }
+        return usuario;
+      });
+    return handlers
+      .handle("disponibles", ({ headers }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) => sesiones.disponibles(usuario.id)),
+        ),
+      )
+      .handle("detalle", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) =>
+            sesiones.detalle(params.id, usuario.id),
+          ),
+        ),
+      )
+      .handle("inscribirse", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) =>
+            sesiones.inscribirse(params.id, usuario.id),
+          ),
+        ),
+      )
+      .handle("cancelarInscripcion", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) =>
+            sesiones.cancelarInscripcion(params.id, usuario.id),
+          ),
+        ),
+      );
+  }),
+);
+
 /**
  * The catalog HTTP API. It needs a `SqlClient`: the caller decides which database (PGlite locally
  * and in tests, HorizonDB in Azure).
  */
 export const CatalogoApiLive = HttpApiBuilder.layer(CatalogoApi).pipe(
-  Layer.provide(Layer.mergeAll(CatalogoLecturaLive, CatalogoRegistroLive, CatalogoCuidadorLive)),
   Layer.provide(
-    Layer.mergeAll(PermisosServicioLive, ArchivosServicioLive, ProgresoServicioLive).pipe(
+    Layer.mergeAll(
+      CatalogoLecturaLive,
+      CatalogoRegistroLive,
+      CatalogoCuidadorLive,
+      SesionesConsolaLive,
+      SesionesCuidadorLive,
+    ),
+  ),
+  Layer.provide(
+    Layer.mergeAll(
+      PermisosServicioLive,
+      ArchivosServicioLive,
+      ProgresoServicioLive,
+      SesionesServicioLive,
+    ).pipe(
       Layer.provideMerge(Layer.mergeAll(AlmacenLive, CifradoLive)),
       Layer.provideMerge(FlujoContenidoLive),
       Layer.provideMerge(Layer.mergeAll(ContenidoRepoLive, MatrizRepoLive)),

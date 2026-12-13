@@ -2,7 +2,7 @@ import * as Schema from "effect/Schema";
 import { CodigoCompetencia } from "./competencia.ts";
 import { Fecha, Id, Instante } from "./comunes.ts";
 import { CodigoContenido, TipoContenido } from "./contenido.ts";
-import { Ciclo, CodigoEje, CodigoTema } from "./matriz.ts";
+import { Ciclo, CodigoEje, CodigoTema, Modalidad } from "./matriz.ts";
 import { EstadoArchivo } from "./archivo.ts";
 
 /**
@@ -64,6 +64,20 @@ export const ContenidoCompletado = Schema.TaggedStruct("ContenidoCompletado", {
   completadoEn: Instante,
 });
 
+/**
+ * A caregiver attended a session, or completed a self-study one (scope §5.2). Mi Ruta counts it as
+ * a session for the PIN when `valida` is true. Only the caregiver's id travels.
+ */
+export const AsistenciaRegistrada = Schema.TaggedStruct("AsistenciaRegistrada", {
+  cuidadorId: Id,
+  sesionId: Id,
+  eje: CodigoEje,
+  tema: CodigoTema,
+  modalidad: Modalidad,
+  fecha: Fecha,
+  valida: Schema.Boolean,
+});
+
 export const EventoCatalogo = Schema.Union([
   ContenidoPublicado,
   ProtocoloActualizado,
@@ -72,5 +86,6 @@ export const EventoCatalogo = Schema.Union([
   PermisoPorVencer,
   ReglaPinCambiada,
   ContenidoCompletado,
+  AsistenciaRegistrada,
 ]);
 export type EventoCatalogo = typeof EventoCatalogo.Type;

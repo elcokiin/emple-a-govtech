@@ -27,9 +27,16 @@ export interface Miga {
 }
 
 /** Breadcrumb trail that always starts at the catalog home: `Catálogo / … / current page`. */
-export function Migas({ migas }: { migas: ReadonlyArray<Miga> }) {
+export function Migas({
+  migas,
+  raiz = "Catálogo",
+}: {
+  migas: ReadonlyArray<Miga>;
+  /** Name of the home crumb; screens outside the catalog call it "Inicio". */
+  raiz?: string | undefined;
+}) {
   const enlace = useEnlace();
-  const todas: ReadonlyArray<Miga> = [{ texto: "Catálogo", href: enlace() }, ...migas];
+  const todas: ReadonlyArray<Miga> = [{ texto: raiz, href: enlace() }, ...migas];
   return (
     <nav aria-label="Ubicación" className="text-sm">
       <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-muted-foreground">

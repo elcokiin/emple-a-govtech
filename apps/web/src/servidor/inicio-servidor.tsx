@@ -3,7 +3,14 @@ import type { UsuarioAutenticado } from "@govtech/domain/auth";
 import type { Contenido, EjeConTemas } from "@govtech/domain/catalogo";
 import { Badge, Card, CardContent, CardHeader, CardTitle, Notice, cn } from "@govtech/ui";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { History, type LucideIcon, MessageCircle, Search, ShieldCheck } from "lucide-react";
+import {
+  CalendarDays,
+  History,
+  type LucideIcon,
+  MessageCircle,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { ejesAtom, publicadosAtom } from "../catalogo/atoms.ts";
 import { Resultado, Titulo } from "../catalogo/comunes.tsx";
@@ -144,7 +151,7 @@ export function InicioServidor({ usuario }: { usuario: UsuarioAutenticado }) {
         Hola, {usuario.name}
       </Titulo>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <TarjetaAccion
           href={enlace({ vista: "practicar" })}
           icono={MessageCircle}
@@ -163,6 +170,14 @@ export function InicioServidor({ usuario }: { usuario: UsuarioAutenticado }) {
           {totalContenidos === null || totalTemas === null
             ? "Consulta protocolos, tarjetas, material de apoyo y microcursos publicados."
             : `${String(totalContenidos)} contenidos publicados en ${String(totalTemas)} temas de la matriz 2026.`}
+        </TarjetaAccion>
+
+        <TarjetaAccion
+          href={enlace({ vista: "sesiones" })}
+          icono={CalendarDays}
+          titulo="Inscribirme en sesiones"
+        >
+          Presenciales, en vivo y de autoestudio. Asistir suma a tu PIN.
         </TarjetaAccion>
 
         <TarjetaAccion

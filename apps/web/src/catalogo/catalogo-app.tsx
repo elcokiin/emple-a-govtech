@@ -21,6 +21,7 @@ import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
   BellRing,
+  CalendarDays,
   CheckCheck,
   GraduationCap,
   History,
@@ -60,11 +61,13 @@ import { Curso } from "./curso.tsx";
 import { Explorar } from "./explorar.tsx";
 import { Material } from "./material.tsx";
 import { MatrizLateral, useEnlace } from "./navegacion.tsx";
+import { NuevaSesion } from "./nueva-sesion.tsx";
 import { NuevaTarjeta } from "./nueva-tarjeta.tsx";
 import { NuevoMaterial } from "./nuevo-material.tsx";
 import { Protocolo } from "./protocolo.tsx";
 import { Registrar } from "./registrar.tsx";
 import { Revision } from "./revision.tsx";
+import { SesionVista, Sesiones } from "./sesiones.tsx";
 import { Tema } from "./tema.tsx";
 
 /** Explorer screens: the matrix as a side menu on wide screens, the content beside it. */
@@ -130,6 +133,14 @@ function seccionesPorRol(
         active: en("temas", "tema", "protocolo", "material", "curso"),
       },
       {
+        id: "sesiones",
+        label: "Sesiones",
+        href: enlace({ vista: "sesiones" }),
+        icon: CalendarDays,
+        mobilePrimary: true,
+        active: en("sesiones", "sesion-detalle"),
+      },
+      {
         id: "avisos",
         label: "Avisos por WhatsApp",
         shortLabel: "Avisos",
@@ -184,6 +195,15 @@ function seccionesPorRol(
       icon: CheckCheck,
       mobilePrimary: true,
       active: en("revision"),
+    },
+    {
+      id: "sesiones",
+      label: "Programar sesiones",
+      shortLabel: "Sesiones",
+      href: enlace({ vista: "sesiones" }),
+      icon: CalendarDays,
+      mobilePrimary: true,
+      active: en("sesiones", "sesion-detalle", "nueva-sesion"),
     },
   ];
 
@@ -336,6 +356,25 @@ function Vista({ actual }: { actual: UsuarioAutenticado }) {
   if (vista === "revision") {
     return puedeGestionarCatalogo(actual.role) ? (
       <Revision usuario={usuarioConsola} />
+    ) : (
+      <SinAcceso rolRequerido="Entrenador o Administrador" />
+    );
+  }
+  if (vista === "sesiones") {
+    return <Sesiones cuidador={!puedeGestionarCatalogo(actual.role)} usuario={usuarioConsola} />;
+  }
+  if (vista === "sesion-detalle" && id !== "") {
+    return (
+      <SesionVista
+        id={id}
+        cuidador={!puedeGestionarCatalogo(actual.role)}
+        usuario={usuarioConsola}
+      />
+    );
+  }
+  if (vista === "nueva-sesion") {
+    return puedeGestionarCatalogo(actual.role) ? (
+      <NuevaSesion usuario={usuarioConsola} />
     ) : (
       <SinAcceso rolRequerido="Entrenador o Administrador" />
     );
