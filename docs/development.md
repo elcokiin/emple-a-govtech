@@ -13,8 +13,9 @@ bun install
 bun run dev
 ```
 
-Open <http://localhost:3000>. The page calls the API and shows the response. If the API is down, the
-card explains how to start it.
+Open <http://localhost:3000> for the catalog: explore themes and protocols, the EHS console and the
+review queue. The API must be running for the data to load. The component showcase lives at
+<http://localhost:3000/muestra.html> and is not part of the production build.
 
 Ports:
 
@@ -34,9 +35,17 @@ bun run dev:web      # Vite only
 bun run typecheck    # every workspace
 bun run lint         # Oxlint + anti-slop
 bun run fmt          # Oxfmt
-bun run test         # domain, utils, api
+bun run test         # every workspace
 bun run build        # production web build
 bun run check        # the full gate
+```
+
+Catalog commands:
+
+```bash
+bun run catalogo:cargar              # load the Manual V3 seed
+bun run catalogo:verificar-lenguaje  # plain-language check
+bun run catalogo:vencimientos        # daily permit expiry check
 ```
 
 Run a single test file:
@@ -80,7 +89,7 @@ bun run --filter @govtech/web typecheck
 
 ## Recipe: add an interaction flow
 
-1. Create `apps/web/src/app/<flow>-machine.ts`.
+1. Create `apps/web/src/catalogo/<flow>-machine.ts`.
 2. Type the context and events with `setup<Context, Event>({})`.
 3. Use `createMachine` with named states, guards and `assign` actions.
 4. Render it with `useMachine` and send events. Do not mirror machine state into React state.

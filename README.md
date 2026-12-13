@@ -4,7 +4,7 @@
 
 Quien atiende a la ciudadanía practica dos minutos con una persona simulada por IA y recibe feedback que nadie más ve. La Alcaldía ve totales, sin nombres. La primera persona simulada es **doña Gloria**: le rechazaron un trámite y nadie le explicó por qué. El reto es [explicarle bien un "no"](docs/producto/el-no-bien-explicado.md).
 
-> **Estado:** propuesta, historias y casos listos; el producto todavía no está construido. Hoy la aplicación es un ejemplo técnico. Lo último está en [docs/ESTADO.md](docs/ESTADO.md).
+> **Estado:** propuesta e historias listas; el catálogo de contenidos ya tiene app React, API y consola. Lo último está en [docs/ESTADO.md](docs/ESTADO.md).
 >
 > Es un proyecto de equipo, no una página oficial de la Alcaldía.
 
@@ -47,9 +47,9 @@ Falta la validación jurídica. Cómo aplicamos cada una: [gobernanza](docs/gobe
 A typed monorepo with clear boundaries: **Effect** for application logic, **React + UI SDK** for the
 interface, **XState** for flows, and **Alchemy** for infrastructure.
 
-The current app is a working hello world: the web app calls the API, validates the response with a
-shared Effect Schema, renders it through an Effect Atom, and drives an interactive counter with an
-XState machine. There is no `useState` or `useEffect` anywhere.
+The product is the content catalog served at `/`: a React app that reads the API through Effect
+Atoms, decodes every payload with the shared Effect Schema, and drives each wizard with an XState
+machine. There is no `useState` or `useEffect` anywhere.
 
 ### Quick start
 
@@ -58,7 +58,7 @@ bun install
 bun run dev
 ```
 
-- Web: <http://localhost:3000>
+- Web (catálogo): <http://localhost:3000>
 - API: <http://localhost:3001/api/hello>
 - Health: <http://localhost:3001/api/health>
 
@@ -70,8 +70,9 @@ bun run dev
 govtech/
 ├── apps/
 │   ├── api/                 Effect HTTP API + Bun dev server
-│   └── web/                 React SPA (Vite, Tailwind, UI SDK, Atom, XState)
+│   └── web/                 React app (Vite, Tailwind, UI SDK, Atom, XState)
 ├── packages/
+│   ├── catalogo/            content catalog: migrations, repositories, seed, CLI
 │   ├── domain/              Effect Schema contracts + HttpApi description
 │   ├── infra/               Alchemy stack (Cloudflare Worker + Vite site)
 │   ├── ui/                  shadcn/ui components with the UI SDK base
@@ -116,20 +117,17 @@ Versions are pinned exactly on purpose. Two entries are the latest published rel
 carry prerelease labels upstream: Alchemy v2 (`beta`) and UI SDK (`@ui-sdk/*`, `beta`). Effect itself
 is the stable 4.x line. See [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md).
 
-### How the hello world works
+### How the app works
 
-1. `packages/domain/src/hello.ts` declares `Hello` and `Health` with Effect Schema.
-2. `packages/domain/src/routes.ts` owns the paths, and `packages/domain/src/api.ts` declares the
-   HTTP API with `HttpApi`, `HttpApiGroup` and `HttpApiEndpoint` (`GET /api/hello`,
-   `GET /api/health`).
-3. `apps/api/src/app.ts` implements the handlers and builds a runtime-agnostic `ApiLive` layer.
-4. Bun serves `ApiLive` locally through `HttpRouter.toWebHandler`.
-5. `packages/infra/src/api-worker.ts` serves the same layer on Cloudflare through
-   `HttpRouter.toHttpEffect`.
-6. `apps/web/src/app/hello-atom.ts` fetches the endpoint and decodes it with the shared schema.
-7. `apps/web/src/app/app.tsx` renders the atom with `useAtomValue` and the counter with
-   `useMachine`.
-8. `packages/infra/src/stack.ts` deploys both the Worker and the Vite site with one command.
+1. `packages/domain/src/catalogo/api.ts` declares `CatalogoApi` with Effect Schema.
+2. `packages/domain/src/routes.ts` owns the paths used by the web client and the tests.
+3. `apps/api/src/catalogo.ts` implements the handlers, and `apps/api/src/servidor.ts` merges the
+   catalog API with `ApiLive` for Bun.
+4. `apps/web/src/catalogo/atoms.ts` reads the API with Effect Atoms and decodes each payload with the
+   shared schema.
+5. `apps/web/src/catalogo/catalogo-app.tsx` picks the screen from URL search params; each wizard is
+   an XState machine (`*-machine.ts`) and each screen renders atom values and machine snapshots.
+6. `packages/infra/src/stack.ts` deploys the Worker and the Vite site with one command.
 
 ### Scripts
 
@@ -143,7 +141,7 @@ is the stable 4.x line. See [`docs/adr/0001-stack.md`](docs/adr/0001-stack.md).
 | `bun run lint`              | Oxlint with type-aware rules and anti-slop |
 | `bun run lint:fix`          | Oxlint with fixes                          |
 | `bun run fmt` / `fmt:check` | Oxfmt write / check                        |
-| `bun run test`              | Domain, utils and API tests                |
+| `bun run test`              | Tests of every workspace                   |
 | `bun run check`             | Lint + typecheck + tests + build           |
 | `bun run infra:plan`        | Alchemy dry run                            |
 | `bun run infra:deploy`      | Deploy Worker + site                       |

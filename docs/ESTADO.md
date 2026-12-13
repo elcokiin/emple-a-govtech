@@ -1,17 +1,17 @@
 # Estado y novedades
 
-**Actualizado:** 2026-12-12, noche · **Entrega:** 13 de diciembre, 1:00 PM (Bogotá)
+**Actualizado:** 2026-12-13, mañana · **Entrega:** 13 de diciembre, 1:00 PM (Bogotá)
 
 ## Dónde vamos
 
-| Parte                                    | Estado                                                                                                                                                                                        |
-| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Propuesta, historias, casos y gobernanza | Hecho                                                                                                                                                                                         |
-| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial                                                                                                                                                                |
-| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                                                                                                                              |
-| Catálogo de contenidos                   | C1 a C10 hechos: contrato, base, semilla, API, consola, permisos, archivos en Azure, microcursos y pantallas en `catalogo.html`; falta C11 (contenido de demo), en `feat/catalogo-contenidos` |
-| Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio                                                                                                                                                               |
-| Publicación en Cloudflare                | Hecho: demo en `workers.dev`                                                                                                                                                                  |
+| Parte                                    | Estado                                                                                                                                                                                   |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Propuesta, historias, casos y gobernanza | Hecho                                                                                                                                                                                    |
+| Base técnica (web, API, contrato)        | Hecho: app React del catálogo, API y contrato                                                                                                                                            |
+| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                                                                                                                         |
+| Catálogo de contenidos                   | C1 a C10 hechos: contrato, base, semilla, API, consola, permisos, archivos en Azure, microcursos y la app React servida en `/` (`apps/web/src/catalogo/`); falta C11 (contenido de demo) |
+| Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio                                                                                                                                                          |
+| Publicación en Cloudflare                | Hecho: demo en `workers.dev`                                                                                                                                                             |
 
 ## Qué sigue
 
@@ -31,6 +31,7 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                                                        | PR  |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-13 | Web: el catálogo se sirve en `/`; el ejemplo inicial en inglés sale del proyecto y `catalogo.html` deja de existir. Docs alineados con la app React real                                                          | —   |
 | 2026-12-12 | Tiempo de respuesta de la voz: meta de menos de 2 s hasta que suena doña Gloria (HU-04, criterio 6) y reglas para lograrlo                                                                                        | #16 |
 | 2026-12-12 | Silenciar el micrófono a mitad de frase ya no borra lo dicho: se suma a lo que se diga al reactivarlo (HU-04, criterio 5)                                                                                         | #15 |
 | 2026-12-12 | Personaje animado para la práctica por voz (HU-04): cara ilustrada que habla, escucha, piensa y parpadea, en la página de muestra                                                                                 | #14 |
@@ -41,7 +42,7 @@ La más reciente arriba. Una línea por cambio.
 | 2026-12-12 | Catálogo: microcursos con lecciones publicadas, progreso del cuidador sin duplicados y con reglas de completado, regla del PIN vigente y videos de YouTube validados                                              | —   |
 | 2026-12-12 | Catálogo: archivos de material con carga directa a Azure Blob por enlace firmado, procesamiento (tipo real, tamaño, SHA-256, páginas) y lectura firmada; cuenta de almacenamiento creada en East US               | —   |
 | 2026-12-12 | Catálogo: permisos de uso con evidencia, renovación y revocación como versiones, titular de autorización de imagen cifrado y revisión diaria de vencimientos                                                      | —   |
-| 2026-12-12 | Catálogo: pantallas en `/catalogo.html` para explorar temas y protocolos, revisar en la consola y registrar tarjetas con un asistente de 3 pasos                                                                  | —   |
+| 2026-12-12 | Catálogo: pantallas para explorar temas y protocolos, revisar en la consola y registrar tarjetas con un asistente de 3 pasos                                                                                      | —   |
 | 2026-12-12 | Catálogo: verificador de lenguaje claro (sección 6.4) en la lista de chequeo, en `POST /api/catalogo/lenguaje-claro/verificar` y en `bun run catalogo:verificar-lenguaje`                                         | —   |
 | 2026-12-12 | Catálogo: consola con borradores, lista de chequeo, revisión, publicación, retiro, historial e importación; usuarios de prueba solo con `CATALOGO_USUARIOS_PRUEBA=true`                                           | —   |
 | 2026-12-12 | Catálogo: API de lectura (`CatalogoApi`): ejes, competencias, contenidos con filtros, detalle, protocolo con casos y casos; `bun run dev` la sirve con la semilla                                                 | —   |
