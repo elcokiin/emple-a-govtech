@@ -6,7 +6,7 @@ function Label({ className, ...props }: ComponentProps<"label">) {
     <label
       data-slot="label"
       className={cn(
-        "flex items-center gap-3 text-base leading-snug font-semibold has-disabled:cursor-not-allowed has-disabled:text-muted-foreground",
+        "flex items-center gap-2 text-sm leading-snug font-bold text-foreground has-disabled:cursor-not-allowed has-disabled:text-muted-foreground",
         className,
       )}
       {...props}
