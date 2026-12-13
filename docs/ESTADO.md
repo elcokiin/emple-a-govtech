@@ -21,7 +21,7 @@
 ## Qué sigue
 
 1. Fusionar #29 (personalización de PDF/PPTX por entidad; incluye migración 9 en HorizonDB al fusionar).
-2. Antes de la entrega: probar contra HorizonDB el simulador, la carga de archivos y el registro de contenido. Las prácticas del simulador se guardan en memoria y se pierden al reiniciar.
+2. Juez: la migración 10 está lista; falta el repositorio que guarde juicio, resultado y cola de mentora, y persistir los intentos del simulador para añadir la llave foránea de `intento_id`. Antes de la entrega: probar contra HorizonDB el simulador, la carga de archivos y el registro de contenido. Las prácticas del simulador se guardan en memoria y se pierden al reiniciar.
 3. Cerrar las [decisiones abiertas](gobernanza.md#decisiones-abiertas), incluidas las nuevas: encuestas de satisfacción, proveedor de WhatsApp, alcance de WhatsApp, consumo de la base documental e historial.
 4. Terminar HU-18: esperar la aprobación de la plantilla `recordatorio_practica` y probar el aviso real con un servidor.
 5. Conectar llaves de Claude y ElevenLabs en el entorno compartido y completar C11 (contenido de demo).
@@ -55,6 +55,7 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                                                                                                                                                                                                                        | PR  |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-13 | Migración 10 del catálogo (`feat/hu-03-tablas-juez`): tablas `juicio_practica`, `resultado_practica`, `cola_mentora` y `etiqueta_calibracion` para lo que produce el juez, con restricciones y pruebas; aún sin repositorio que las use | —   |
 | 2026-12-13 | Juez conectado al final de la práctica (`feat/hu-03-integracion`): `terminar` arma `resultadoServidor` (fortaleza, mejoras, mentora) y la devolución del servidor ya no muestra nota ni barras; sin proveedor real el resultado sale como «revisión no disponible» (`JUEZ_DEMO=1` activa el juez de demostración local). La nota numérica queda para la mentora. |
 | 2026-12-13 | Paquete `@govtech/juez` (HU-03): resultado del servidor, 63 pruebas; ya conectado a `POST /api/resultado` y a la pantalla de muestra «Resultado de la práctica» en `/muestra.html` (datos de demostración), aún no al recorrido real de práctica | #21 |
 | 2026-12-13 | Personalización de materiales por entidad (`feat/personalizacion-entidad`): perfil de contexto por entidad (migración 9), borrador estructurado editable (Claude o Azure AI Foundry seleccionables con respaldo de reglas) y exportación a PDF/PPTX descargable sin modificar el material oficial, integrado al crear sesiones/cursos                                             | #29 |
