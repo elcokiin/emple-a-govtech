@@ -107,6 +107,9 @@ field.
 - Re-export public components from `packages/ui/src/index.ts`.
 - App-specific composition belongs in `apps/web/src/catalogo` (product screens) or
   `apps/web/src/showcase` (design-system samples).
+- `packages/ui/src/components/canvasui/` es una copia de terceros (`@canvas-ui/cloth-react`). No se
+  edita; usa `useState` y `useEffect` internamente y por eso queda fuera de Oxlint. La interfaz
+  tipada está en `packages/ui/src/components/ui/cloth.tsx`; ver `canvasui/LEEME.md`.
 - Tailwind scans `packages/ui/src` and `apps/web/src`; see `packages/ui/src/styles/globals.css`.
 
 ## HTTP API

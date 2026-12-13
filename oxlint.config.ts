@@ -6,6 +6,9 @@ export default defineConfig({
     "dist",
     ".alchemy",
     "tools/oxlint/anti-slop",
+    // Copia de @canvas-ui/cloth-react (canvas-ui): código de terceros con useState/useEffect y
+    // refs locales de React. No se edita desde aquí; ver canvasui/LEEME.md.
+    "packages/ui/src/components/canvasui",
     ".agents",
     ".claude",
     ".codex",

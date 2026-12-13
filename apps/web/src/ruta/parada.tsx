@@ -5,6 +5,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { CheckCircle2, Circle } from "lucide-react";
 import { ejesAtom } from "../catalogo/atoms.ts";
 import { NOMBRE_TIPO, Resultado, Titulo } from "../catalogo/comunes.tsx";
+import { EsqueletoDetalle } from "../catalogo/esqueletos.tsx";
 import { useEnlace } from "../catalogo/navegacion.tsx";
 import { paradaAtom } from "./atoms.ts";
 
@@ -39,7 +40,14 @@ export function ParadaVista({ tema, ciclo }: { tema: string; ciclo: string }) {
   const ejes = useAtomValue(ejesAtom);
   const enlace = useEnlace();
   return (
-    <Resultado resultado={detalle}>
+    <Resultado
+      resultado={detalle}
+      cargando={
+        <div className="mx-auto w-full max-w-2xl">
+          <EsqueletoDetalle etiqueta="Cargando parada de tu ruta…" />
+        </div>
+      }
+    >
       {(valor) => {
         const { parada } = valor;
         const nombre = AsyncResult.isSuccess(ejes)

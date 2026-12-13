@@ -11,10 +11,12 @@ import {
   type CharacterState,
   Conversation,
   Input,
+  LoadingState,
   MicButton,
   MoodMeter,
   Notice,
   SourceNote,
+  Spinner,
   Steps,
   TypingBubble,
   VoiceWave,
@@ -29,17 +31,7 @@ import {
   RUBRICA_VIGENTE,
 } from "@govtech/domain/simulador";
 import { useMachine } from "@xstate/react";
-import {
-  Keyboard,
-  Lightbulb,
-  LoaderCircle,
-  Mic,
-  MicOff,
-  PhoneOff,
-  Send,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { Keyboard, Lightbulb, Mic, MicOff, PhoneOff, Send, Volume2, VolumeX } from "lucide-react";
 import type { SnapshotFrom } from "xstate";
 import { Migas, useEnlace } from "../catalogo/navegacion.tsx";
 import { PASOS_DE_PRACTICA, VistaDevolucion } from "./devolucion.tsx";
@@ -59,12 +51,25 @@ const edadDelCaso = (persona: string): { readonly age?: number } => {
 const relojDe = (segundos: number): string =>
   `${dosDigitos(Math.floor(segundos / 60))}:${dosDigitos(segundos % 60)}`;
 
-function Cargando({ mensaje }: { mensaje: string }) {
+function CargandoPractica({
+  titulo,
+  descripcion,
+  paso,
+}: {
+  titulo: string;
+  descripcion: string;
+  paso: number;
+}) {
   return (
-    <p role="status" className="flex items-center gap-2 text-muted-foreground">
-      <LoaderCircle aria-hidden="true" className="size-5 motion-safe:animate-spin" />
-      {mensaje}
-    </p>
+    <div className="mx-auto grid w-full max-w-2xl gap-6 py-4">
+      <Steps steps={PASOS_DE_PRACTICA} current={paso} aria-label="Pasos de la práctica" />
+      <LoadingState
+        variant="card"
+        eyebrow="Simulador de práctica"
+        title={titulo}
+        description={descripcion}
+      />
+    </div>
   );
 }
 
@@ -354,10 +359,11 @@ function Conversacion({
             <Button
               type="submit"
               size="icon"
-              aria-label="Enviar respuesta"
+              aria-label={enviando ? "Enviando respuesta" : "Enviar respuesta"}
+              aria-busy={enviando}
               disabled={context.borrador.trim() === "" || enviando || context.listo}
             >
-              <Send aria-hidden="true" />
+              {enviando ? <Spinner size="sm" /> : <Send aria-hidden="true" />}
             </Button>
             <Button
               type="button"
@@ -427,7 +433,7 @@ function Llamada({
     ? "talking"
     : escuchando
       ? "listening"
-      : procesando
+      : procesando || enviando
         ? "thinking"
         : "idle";
 
@@ -490,7 +496,8 @@ function Llamada({
             <p className="text-sm text-muted-foreground">
               {rol === "citizen-woman" ? "Ciudadana" : "Ciudadano"} simulada · práctica por voz
             </p>
-            <p role="status" className="font-bold">
+            <p role="status" className="inline-flex items-center gap-2 font-bold">
+              {procesando || enviando ? <Spinner size="xs" /> : null}
               {situacion}
             </p>
             <p className="font-extrabold tabular-nums">{relojDe(context.segundosLlamada)}</p>
@@ -633,10 +640,22 @@ export function Sesion({
   const { context } = estado;
 
   if (estado.matches("iniciando")) {
-    return <Cargando mensaje="Preparando el caso y la primera línea de la conversación…" />;
+    return (
+      <CargandoPractica
+        paso={0}
+        titulo="Preparando el caso de práctica…"
+        descripcion="Estamos organizando el contexto y la primera línea de la conversación."
+      />
+    );
   }
   if (estado.matches("finalizando")) {
-    return <Cargando mensaje="Preparando tu devolución privada…" />;
+    return (
+      <CargandoPractica
+        paso={2}
+        titulo="Preparando tu devolución privada…"
+        descripcion="Estamos evaluando tu práctica con la rúbrica. Solo tú podrás ver este resultado."
+      />
+    );
   }
   if (estado.matches("errorInicio")) {
     return (
@@ -657,11 +676,23 @@ export function Sesion({
     );
   }
   if (context.caso === null) {
-    return <Cargando mensaje="Un momento, estamos cargando el caso…" />;
+    return (
+      <CargandoPractica
+        paso={0}
+        titulo="Cargando el caso…"
+        descripcion="Un momento mientras traemos el detalle de la práctica."
+      />
+    );
   }
   if (estado.matches("devolucion")) {
     if (context.intento === null) {
-      return <Cargando mensaje="Cargando tu devolución privada…" />;
+      return (
+        <CargandoPractica
+          paso={2}
+          titulo="Cargando tu devolución privada…"
+          descripcion="Ya casi está listo el resumen de fortalezas y puntos para mejorar."
+        />
+      );
     }
     return (
       <VistaDevolucion

@@ -14,6 +14,7 @@ import {
 import { Check } from "lucide-react";
 import { cursoAtom } from "./atoms.ts";
 import { NOMBRE_TIPO, Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoDetalle } from "./esqueletos.tsx";
 import { NombreTema, useEnlace } from "./navegacion.tsx";
 
 /** Where a lesson opens: protocols in their page, material in the viewer, with the way back. */
@@ -94,5 +95,12 @@ function Detalle({ datos }: { datos: CursoConAvance }) {
 /** A micro-course with its lessons and the caregiver's progress. */
 export function Curso({ id }: { id: string }) {
   const resultado = useAtomValue(cursoAtom(id));
-  return <Resultado resultado={resultado}>{(datos) => <Detalle datos={datos} />}</Resultado>;
+  return (
+    <Resultado
+      resultado={resultado}
+      cargando={<EsqueletoDetalle etiqueta="Cargando microcurso…" />}
+    >
+      {(datos) => <Detalle datos={datos} />}
+    </Resultado>
+  );
 }

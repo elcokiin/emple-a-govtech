@@ -14,6 +14,7 @@ import {
 import { ChevronDown } from "lucide-react";
 import { contenidosDelTema } from "./atoms.ts";
 import { EtiquetasContenido, Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoTarjetas } from "./esqueletos.tsx";
 import { EjeDelTema, NombreTema, useEnlace } from "./navegacion.tsx";
 
 function Tarjeta({ contenido }: { contenido: Contenido }) {
@@ -236,7 +237,10 @@ export function Tema({ codigo }: { codigo: string }) {
       >
         <NombreTema codigo={codigo} />
       </Titulo>
-      <Resultado resultado={contenidos}>
+      <Resultado
+        resultado={contenidos}
+        cargando={<EsqueletoTarjetas cantidad={4} etiqueta="Cargando contenidos del tema…" />}
+      >
         {(lista) => <ContenidoDelTema codigo={codigo} contenidos={lista} />}
       </Resultado>
     </div>

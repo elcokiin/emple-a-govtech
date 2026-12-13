@@ -27,10 +27,13 @@ import {
   FieldNote,
   Input,
   Label,
+  LoadingBar,
+  LoadingState,
   LockedCase,
   MicButton,
   MoodMeter,
   Notice,
+  PasswordInput,
   Progress,
   ProgressLabel,
   ProgressValue,
@@ -42,7 +45,9 @@ import {
   SelectTrigger,
   SelectValue,
   Separator,
+  Skeleton,
   SourceNote,
+  Spinner,
   Steps,
   Switch,
   Textarea,
@@ -57,7 +62,6 @@ import {
   ChevronDown,
   House,
   Info,
-  LoaderCircle,
   MessageCircleQuestionMark,
   Send,
   TriangleAlert,
@@ -105,7 +109,7 @@ function Components({ theme }: { theme: "claro" | "oscuro" }) {
             Necesito ayuda ahora
           </Button>
           <Button aria-busy="true">
-            <LoaderCircle className="motion-safe:animate-spin" />
+            <Spinner size="sm" />
             Preparando
           </Button>
           <Button disabled>Desactivado</Button>
@@ -182,6 +186,14 @@ function Components({ theme }: { theme: "claro" | "oscuro" }) {
               aria-describedby={`${theme}-relato-nota`}
             />
             <FieldNote id={`${theme}-relato-nota`}>No incluyas datos del ciudadano.</FieldNote>
+          </Field>
+          <Field>
+            <Label htmlFor={`${theme}-clave`}>Clave</Label>
+            <PasswordInput
+              id={`${theme}-clave`}
+              defaultValue="Cuidadores2026!"
+              autoComplete="current-password"
+            />
           </Field>
           <Field>
             <Label htmlFor={`${theme}-entidad`}>Entidad</Label>
@@ -357,6 +369,45 @@ function Components({ theme }: { theme: "claro" | "oscuro" }) {
             <CharacterAvatar name="Rosa Amaya" size={96} />
             <figcaption className="text-sm font-extrabold">En reposo</figcaption>
           </figure>
+        </div>
+      </Section>
+
+      <Section title="Estados de carga">
+        <div className="flex flex-wrap items-center gap-4">
+          <Spinner size="xs" />
+          <Spinner size="sm" />
+          <Spinner size="default" />
+          <Spinner size="lg" />
+          <Spinner size="xl" />
+          <Spinner label="Cargando módulo" />
+        </div>
+        <div className="grid max-w-md gap-3">
+          <LoadingBar label="Progreso de verificación" />
+          <LoadingBar variant="primary" label="Progreso de envío" />
+          <LoadingBar variant="default" label="Progreso general" />
+        </div>
+        <LoadingState
+          variant="inline"
+          title="Subiendo archivo al catálogo…"
+          description="Validamos el documento antes de publicarlo."
+        />
+        <LoadingState
+          variant="card"
+          eyebrow="Práctica"
+          title="Preparando tu práctica…"
+          description="Estamos armando la situación para que practiques paso a paso."
+          showBar
+        />
+        <div className="grid gap-3 rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center gap-3">
+            <Skeleton className="size-10 rounded-full" />
+            <div className="grid flex-1 gap-2">
+              <Skeleton className="h-4 w-48" />
+              <Skeleton className="h-3 w-32" />
+            </div>
+          </div>
+          <Skeleton className="h-3 w-full" />
+          <Skeleton className="h-3 w-5/6" />
         </div>
       </Section>
 

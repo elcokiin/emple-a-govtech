@@ -11,6 +11,7 @@ import {
   Input,
   Label,
   Notice,
+  Spinner,
 } from "@govtech/ui";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -19,6 +20,7 @@ import type { FormEvent } from "react";
 import type { UsuarioPrueba } from "./api.ts";
 import { chequeoAtom, enRevisionAtom, revisarAtom } from "./atoms.ts";
 import { EtiquetasContenido, Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoListaCompacta, EsqueletoTarjetas } from "./esqueletos.tsx";
 import { BandejaPermisos } from "./permisos.tsx";
 
 /** The comment typed in the form, trimmed; none when it is empty. */
@@ -29,7 +31,10 @@ const leerComentario = Schema.decodeUnknownOption(
 function ListaDeChequeo({ id, usuario }: { id: string; usuario: UsuarioPrueba }) {
   const chequeo = useAtomValue(chequeoAtom(`${usuario}|${id}`));
   return (
-    <Resultado resultado={chequeo}>
+    <Resultado
+      resultado={chequeo}
+      cargando={<EsqueletoListaCompacta filas={3} etiqueta="Cargando lista de chequeo…" />}
+    >
       {(resultado) => (
         <ul className="grid gap-1 text-sm">
           {resultado.items
@@ -47,6 +52,7 @@ function ListaDeChequeo({ id, usuario }: { id: string; usuario: UsuarioPrueba })
 
 function PorRevisar({ contenido, usuario }: { contenido: Contenido; usuario: UsuarioPrueba }) {
   const revisar = useAtomSet(revisarAtom);
+  const revisando = AsyncResult.isWaiting(useAtomValue(revisarAtom));
   const devolver = (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
     const comentario = leerComentario(new FormData(evento.currentTarget).get("comentario"));
@@ -68,9 +74,12 @@ function PorRevisar({ contenido, usuario }: { contenido: Contenido; usuario: Usu
       </CardContent>
       <CardFooter className="grid gap-3">
         <Button
+          disabled={revisando}
+          aria-busy={revisando}
           onClick={() => revisar({ id: contenido.id, accion: "publicar", usuario, comentario: "" })}
         >
-          Aprobar y publicar
+          {revisando ? <Spinner size="sm" /> : null}
+          {revisando ? "Procesando…" : "Aprobar y publicar"}
         </Button>
         <form className="grid gap-2" onSubmit={devolver}>
           <Label htmlFor={`comentario-${contenido.id}`}>Devolver con un comentario</Label>
@@ -79,9 +88,11 @@ function PorRevisar({ contenido, usuario }: { contenido: Contenido; usuario: Usu
               id={`comentario-${contenido.id}`}
               name="comentario"
               placeholder="Qué debe corregir"
+              disabled={revisando}
               required
             />
-            <Button type="submit" variant="outline">
+            <Button type="submit" variant="outline" disabled={revisando} aria-busy={revisando}>
+              {revisando ? <Spinner size="sm" /> : null}
               Devolver
             </Button>
           </div>
@@ -124,7 +135,10 @@ export function Revision({ usuario }: { usuario: UsuarioPrueba }) {
       </Titulo>
       <UltimaAccion />
       <section className="grid gap-4" aria-labelledby="para-revisar">
-        <Resultado resultado={enRevision}>
+        <Resultado
+          resultado={enRevision}
+          cargando={<EsqueletoTarjetas cantidad={2} etiqueta="Cargando contenidos en revisión…" />}
+        >
           {(lista) => (
             <>
               <h2 id="para-revisar" className="text-xl font-extrabold">

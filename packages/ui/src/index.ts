@@ -7,6 +7,15 @@ export {
   type AppShellSection,
 } from "./components/ui/app-shell.tsx";
 export { Badge, badgeVariants } from "./components/ui/badge.tsx";
+export {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "./components/ui/breadcrumb.tsx";
 export { Button, buttonVariants } from "./components/ui/button.tsx";
 export {
   Card,
@@ -28,6 +37,12 @@ export {
 export { Checkbox } from "./components/ui/checkbox.tsx";
 export { Choice, ChoiceGroup } from "./components/ui/choice-group.tsx";
 export {
+  Cloth,
+  type ClothOptions,
+  type ClothPin,
+  type ClothProps,
+} from "./components/ui/cloth.tsx";
+export {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
@@ -46,9 +61,12 @@ export {
   formatFileSize,
 } from "./components/ui/file-input.tsx";
 export { Input } from "./components/ui/input.tsx";
+export { Kbd, KbdGroup } from "./components/ui/kbd.tsx";
 export { Label } from "./components/ui/label.tsx";
+export { LoadingBar, LoadingState } from "./components/ui/loading.tsx";
 export { NativeSelect, NativeSelectOption } from "./components/ui/native-select.tsx";
 export { Notice, noticeVariants } from "./components/ui/notice.tsx";
+export { PasswordInput } from "./components/ui/password-input.tsx";
 export {
   Progress,
   ProgressIndicator,
@@ -69,10 +87,48 @@ export {
   SelectValue,
 } from "./components/ui/select.tsx";
 export { Separator } from "./components/ui/separator.tsx";
+export {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "./components/ui/sheet.tsx";
+export {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSkeleton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarProvider,
+  SidebarRail,
+  SidebarSeparator,
+  SidebarTrigger,
+  useSidebar,
+  type SidebarProviderProps,
+} from "./components/ui/sidebar.tsx";
+export { Skeleton } from "./components/ui/skeleton.tsx";
 export { SourceNote } from "./components/ui/source-note.tsx";
+export { Spinner, spinnerVariants } from "./components/ui/spinner.tsx";
 export { Steps } from "./components/ui/steps.tsx";
 export { Switch } from "./components/ui/switch.tsx";
 export { Textarea } from "./components/ui/textarea.tsx";
+export { Tooltip, TooltipContent, TooltipTrigger } from "./components/ui/tooltip.tsx";
 export {
   Toaster,
   avisoError,
@@ -83,4 +139,9 @@ export {
 } from "./components/ui/toast.tsx";
 export { MicButton, VoiceWave } from "./components/ui/voice.tsx";
 export { WeekStamps } from "./components/ui/week-stamps.tsx";
+export {
+  evaluarCapacidadGrafica,
+  useHardwareAptoParaEfecto,
+  type EntornoHardwareGrafico,
+} from "./lib/capacidad-grafica.ts";
 export { cn } from "./lib/utils.ts";

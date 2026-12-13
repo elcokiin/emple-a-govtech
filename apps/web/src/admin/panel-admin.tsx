@@ -12,11 +12,14 @@ import {
   Input,
   Label,
   Notice,
+  PasswordInput,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Skeleton,
+  Spinner,
   avisoError,
   cn,
 } from "@govtech/ui";
@@ -44,6 +47,7 @@ import {
   usuariosAdminAtom,
 } from "../auth/atoms.ts";
 import { Titulo } from "../catalogo/comunes.tsx";
+import { EsqueletoDirectorio } from "../catalogo/esqueletos.tsx";
 import { TarjetaSentimientosCompacta } from "../catalogo/sentimientos-panel.tsx";
 import {
   type FiltroRolAdmin,
@@ -166,7 +170,9 @@ function SelectorEntidad({ usuarioId, nombre }: { usuarioId: string; nombre: str
   const miembros = useAtomValue(miembrosEntidadAtom);
   const asignar = useAtomSet(asignarEntidadAtom, { mode: "promiseExit" });
   if (!AsyncResult.isSuccess(entidades) || !AsyncResult.isSuccess(miembros)) {
-    return null;
+    return AsyncResult.isInitial(entidades) || AsyncResult.isInitial(miembros) ? (
+      <Skeleton className="h-9 w-56 rounded-lg" />
+    ) : null;
   }
   const actual =
     miembros.value.find((miembro) => miembro.usuarioId === usuarioId)?.entidad ?? SIN_ENTIDAD;
@@ -220,7 +226,7 @@ function SelectorTelefono({ usuarioId, nombre }: { usuarioId: string; nombre: st
   const telefonos = useAtomValue(telefonosAdminAtom);
   const asignar = useAtomSet(asignarTelefonoAtom, { mode: "promiseExit" });
   if (!AsyncResult.isSuccess(telefonos)) {
-    return null;
+    return AsyncResult.isInitial(telefonos) ? <Skeleton className="h-9 w-44 rounded-lg" /> : null;
   }
   const actual = telefonos.value.find((vinculo) => vinculo.usuarioId === usuarioId)?.telefono ?? "";
 
@@ -385,15 +391,13 @@ export function PanelAdmin({ actual }: { actual: UsuarioAutenticado }) {
 
             <Field>
               <Label htmlFor="admin-contrasena">Contraseña temporal</Label>
-              <Input
+              <PasswordInput
                 id="admin-contrasena"
                 name="contrasena"
-                type="password"
+                autoComplete="new-password"
                 placeholder="Mínimo 8 caracteres"
                 value={estado.context.contrasena}
-                onChange={(evento) =>
-                  enviar({ type: "campo", campo: "contrasena", valor: evento.target.value })
-                }
+                onValueChange={(valor) => enviar({ type: "campo", campo: "contrasena", valor })}
                 disabled={creando}
                 required
               />
@@ -425,9 +429,9 @@ export function PanelAdmin({ actual }: { actual: UsuarioAutenticado }) {
             </Field>
 
             <div className="md:col-span-2 lg:col-span-4">
-              <Button type="submit" disabled={creando}>
-                <UserPlus aria-hidden="true" />
-                {creando ? "Creando usuario..." : "Crear usuario"}
+              <Button type="submit" disabled={creando} aria-busy={creando}>
+                {creando ? <Spinner size="sm" /> : <UserPlus aria-hidden="true" />}
+                {creando ? "Creando usuario…" : "Crear usuario"}
               </Button>
             </div>
           </form>
@@ -435,11 +439,7 @@ export function PanelAdmin({ actual }: { actual: UsuarioAutenticado }) {
       </Card>
 
       {AsyncResult.match(lista, {
-        onInitial: () => (
-          <p className="text-muted-foreground" role="status">
-            Cargando usuarios...
-          </p>
-        ),
+        onInitial: () => <EsqueletoDirectorio />,
         onFailure: () => (
           <Notice variant="danger" title="No pudimos cargar los usuarios">
             Verifica que iniciaste sesión con un usuario de rol Administrador.

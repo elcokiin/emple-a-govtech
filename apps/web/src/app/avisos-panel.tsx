@@ -13,17 +13,21 @@ import {
   Input,
   Label,
   Notice,
+  Spinner,
   Switch,
 } from "@govtech/ui";
 import { useMachine } from "@xstate/react";
 import { MessageCircle, RefreshCw } from "lucide-react";
+import { ENLACE_WHATSAPP_BOT } from "../enlaces.ts";
 import { avisosMachine } from "./avisos-machine.ts";
 
-/** Opt-in for the WhatsApp reminder. The link and the phone stay in the machine. */
+/** Opt-in for the WhatsApp reminder. The phone number stays in the machine. */
 export function AvisosPanel() {
   const [snapshot, send] = useMachine(avisosMachine);
   const { telefono, acepta, mensaje } = snapshot.context;
-  const ocupado = snapshot.matches("guardando") || snapshot.matches("consultando");
+  const guardando = snapshot.matches("guardando");
+  const consultando = snapshot.matches("consultando");
+  const ocupado = guardando || consultando;
   const telefonoValido = esTelefonoValido(normalizarTelefono(telefono));
 
   return (
@@ -80,21 +84,34 @@ export function AvisosPanel() {
         )}
 
         <div className="flex flex-wrap gap-2">
-          <Button disabled={ocupado || !telefonoValido} onClick={() => send({ type: "guardar" })}>
-            <MessageCircle data-icon="inline-start" />
-            Guardar preferencia
+          <Button
+            disabled={ocupado || !telefonoValido}
+            aria-busy={guardando}
+            onClick={() => send({ type: "guardar" })}
+          >
+            {guardando ? (
+              <Spinner size="sm" data-icon="inline-start" />
+            ) : (
+              <MessageCircle data-icon="inline-start" />
+            )}
+            {guardando ? "Guardando…" : "Guardar preferencia"}
           </Button>
           <Button
             variant="outline"
             disabled={ocupado || !telefonoValido}
+            aria-busy={consultando}
             onClick={() => send({ type: "consultar" })}
           >
-            <RefreshCw data-icon="inline-start" />
-            Consultar estado
+            {consultando ? (
+              <Spinner size="sm" data-icon="inline-start" />
+            ) : (
+              <RefreshCw data-icon="inline-start" />
+            )}
+            {consultando ? "Consultando…" : "Consultar estado"}
           </Button>
           <a
             className={buttonVariants({ variant: "outline" })}
-            href="https://wa.me/12023011157?text=Hola"
+            href={ENLACE_WHATSAPP_BOT}
             target="_blank"
             rel="noreferrer"
           >

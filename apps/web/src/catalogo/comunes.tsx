@@ -2,9 +2,9 @@ import type { Ciclo, Contenido, TipoContenido } from "@govtech/domain/catalogo";
 import { Badge, Notice } from "@govtech/ui";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Cause from "effect/Cause";
-import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { ErrorCatalogo } from "./api.ts";
+import { EsqueletoTarjetas } from "./esqueletos.tsx";
 import { type Miga, Migas } from "./navegacion.tsx";
 
 export const NOMBRE_TIPO = {
@@ -37,30 +37,23 @@ export const NOMBRE_COMPETENCIA = {
   readonly [Codigo in Contenido["clasificacion"]["competencias"][number]["competencia"]]: string;
 };
 
-function Cargando() {
-  return (
-    <p className="flex items-center gap-2 text-muted-foreground" role="status">
-      <LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />
-      Cargando el catálogo…
-    </p>
-  );
-}
-
 const mensajeDe = (causa: Cause.Cause<unknown>): string => {
   const error = Cause.squash(causa);
   return error instanceof ErrorCatalogo ? error.mensaje : "No pudimos cargar el catálogo.";
 };
 
-/** Renders an async catalog result: loading, a readable error, or the content. */
+/** Renders an async catalog result: a contextual skeleton, a readable error, or the content. */
 export function Resultado<A>({
   resultado,
+  cargando,
   children,
 }: {
   resultado: AsyncResult.AsyncResult<A, unknown>;
+  cargando?: ReactNode;
   children: (valor: A) => ReactNode;
 }) {
   return AsyncResult.match(resultado, {
-    onInitial: () => <Cargando />,
+    onInitial: () => cargando ?? <EsqueletoTarjetas />,
     onFailure: ({ cause }) => (
       <Notice variant="danger" title="Algo no salió bien">
         {mensajeDe(cause)}

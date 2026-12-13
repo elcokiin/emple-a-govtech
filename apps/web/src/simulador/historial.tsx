@@ -12,6 +12,7 @@ import {
 } from "@govtech/ui";
 import { MessageCircle, Mic } from "lucide-react";
 import { Resultado } from "../catalogo/comunes.tsx";
+import { EsqueletoTarjetas } from "../catalogo/esqueletos.tsx";
 import { Migas, useEnlace } from "../catalogo/navegacion.tsx";
 import { intentosSimuladorAtom } from "./atoms.ts";
 
@@ -113,7 +114,10 @@ export function Historial({ usuario }: { usuario: string }) {
         Tu entidad recibe únicamente totales agregados, nunca tus conversaciones.
       </Notice>
 
-      <Resultado resultado={intentos}>
+      <Resultado
+        resultado={intentos}
+        cargando={<EsqueletoTarjetas cantidad={4} etiqueta="Cargando tus prácticas…" />}
+      >
         {(lista) =>
           lista.length === 0 ? (
             <div className="grid justify-items-start gap-3">

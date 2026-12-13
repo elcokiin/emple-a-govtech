@@ -13,6 +13,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Spinner,
   Textarea,
 } from "@govtech/ui";
 import { useMachine } from "@xstate/react";
@@ -39,6 +40,7 @@ import {
 } from "./asistente-forma.tsx";
 import { crearYEnviarAtom, ejesAtom, publicadosAtom } from "./atoms.ts";
 import { NOMBRE_TIPO, Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoFormulario } from "./esqueletos.tsx";
 
 type Enviar = (evento: ArmarCursoEvent) => void;
 
@@ -253,10 +255,17 @@ function PasoLecciones({
         <Button
           type="button"
           disabled={faltanTodos.length > 0 || AsyncResult.isWaiting(resultado)}
+          aria-busy={AsyncResult.isWaiting(resultado)}
           onClick={() => crear({ datos: JSON.stringify(datosDelCurso(c)), usuario })}
         >
-          <Send aria-hidden="true" className="size-4" />
-          Guardar y enviar a revisión
+          {AsyncResult.isWaiting(resultado) ? (
+            <Spinner size="sm" />
+          ) : (
+            <Send aria-hidden="true" className="size-4" />
+          )}
+          {AsyncResult.isWaiting(resultado)
+            ? "Enviando a revisión…"
+            : "Guardar y enviar a revisión"}
         </Button>
       }
     >
@@ -412,9 +421,15 @@ export function ArmarCurso({ usuario }: { readonly usuario: UsuarioPrueba }) {
       >
         Armar un microcurso
       </Titulo>
-      <Resultado resultado={ejes}>
+      <Resultado
+        resultado={ejes}
+        cargando={<EsqueletoFormulario etiqueta="Preparando creador de microcurso…" />}
+      >
         {(lista) => (
-          <Resultado resultado={publicados}>
+          <Resultado
+            resultado={publicados}
+            cargando={<EsqueletoFormulario etiqueta="Preparando creador de microcurso…" />}
+          >
             {(contenidos) => (
               <>
                 {snapshot.matches("clasificacion") ? (

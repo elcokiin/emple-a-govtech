@@ -26,6 +26,7 @@ import {
 import type { ReactNode } from "react";
 import { ejesAtom, enRevisionAtom, publicadosAtom } from "../catalogo/atoms.ts";
 import { Resultado, Titulo } from "../catalogo/comunes.tsx";
+import { EsqueletoLista } from "../catalogo/esqueletos.tsx";
 import { useEnlace } from "../catalogo/navegacion.tsx";
 import { TarjetaSentimientosCompacta } from "../catalogo/sentimientos-panel.tsx";
 
@@ -379,9 +380,15 @@ export function PanelEntrenador({ usuario }: { usuario: UsuarioAutenticado }) {
         </Card>
       </section>
 
-      <Resultado resultado={ejes}>
+      <Resultado
+        resultado={ejes}
+        cargando={<EsqueletoLista filas={6} etiqueta="Cargando cobertura de la matriz…" />}
+      >
         {(listaEjes) => (
-          <Resultado resultado={publicados}>
+          <Resultado
+            resultado={publicados}
+            cargando={<EsqueletoLista filas={6} etiqueta="Cargando cobertura de la matriz…" />}
+          >
             {(listaContenidos) => <BrechasMatriz ejes={listaEjes} publicados={listaContenidos} />}
           </Resultado>
         )}

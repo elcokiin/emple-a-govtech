@@ -15,6 +15,7 @@ import {
   RadioGroup,
   RadioGroupItem,
   SourceNote,
+  Spinner,
   Textarea,
 } from "@govtech/ui";
 import { useMachine } from "@xstate/react";
@@ -29,6 +30,7 @@ import {
 } from "./asistente-forma.tsx";
 import { crearYEnviarAtom, ejesAtom } from "./atoms.ts";
 import { Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoFormulario } from "./esqueletos.tsx";
 import { useEnlace } from "./navegacion.tsx";
 import {
   type CampoTexto,
@@ -314,10 +316,17 @@ function PasoRevision({
         <Button
           type="button"
           disabled={hayErrores || AsyncResult.isWaiting(resultado)}
+          aria-busy={AsyncResult.isWaiting(resultado)}
           onClick={() => crear({ datos: JSON.stringify(datosDeLaTarjeta(contexto)), usuario })}
         >
-          <Send aria-hidden="true" className="size-4" />
-          Guardar y enviar a revisión
+          {AsyncResult.isWaiting(resultado) ? (
+            <Spinner size="sm" />
+          ) : (
+            <Send aria-hidden="true" className="size-4" />
+          )}
+          {AsyncResult.isWaiting(resultado)
+            ? "Enviando a revisión…"
+            : "Guardar y enviar a revisión"}
         </Button>
       }
     >
@@ -432,7 +441,10 @@ export function NuevaTarjeta({ usuario }: { readonly usuario: UsuarioPrueba }) {
       >
         Nueva tarjeta del Reto Diario
       </Titulo>
-      <Resultado resultado={ejes}>
+      <Resultado
+        resultado={ejes}
+        cargando={<EsqueletoFormulario etiqueta="Preparando formulario de tarjeta…" />}
+      >
         {(lista) => (
           <>
             {snapshot.matches("clasificacion") ? (

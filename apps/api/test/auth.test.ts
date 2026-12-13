@@ -86,6 +86,22 @@ describe("Better Auth + RBAC API", () => {
     expect(respuesta.status).toBe(401);
   });
 
+  it("rejects self registration; only an administrator creates accounts", async () => {
+    const respuesta = await pedir("POST", authRoutes.signUpEmail, {
+      cuerpo: JSON.stringify({
+        name: "Cuenta Nueva",
+        email: "nueva@bogota.gov.co",
+        password: "Cuidadores2026!",
+      }),
+    });
+
+    expect(respuesta.ok).toBe(false);
+    const intento = await pedir("POST", authRoutes.signInEmail, {
+      cuerpo: JSON.stringify({ email: "nueva@bogota.gov.co", password: "Cuidadores2026!" }),
+    });
+    expect(intento.status).toBe(401);
+  });
+
   it("allows admin to create, list, change role, ban and unban users while blocking non-admins", async () => {
     const cookieAdmin = await iniciarSesion("admin@bogota.gov.co", "Cuidadores2026!");
     const cookieServidor = await iniciarSesion("servidor@bogota.gov.co", "Cuidadores2026!");

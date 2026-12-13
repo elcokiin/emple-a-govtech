@@ -27,6 +27,7 @@ import type { FormEvent, ReactNode } from "react";
 import { ejesAtom } from "../catalogo/atoms.ts";
 import { avisarExit } from "../avisos.ts";
 import { Resultado, Titulo } from "../catalogo/comunes.tsx";
+import { EsqueletoFormulario, EsqueletoListaCompacta } from "../catalogo/esqueletos.tsx";
 import { useEnlace } from "../catalogo/navegacion.tsx";
 import {
   type EntradaFormulario,
@@ -441,7 +442,10 @@ function MisCatarsis() {
         </p>
       </div>
 
-      <Resultado resultado={miTelefono}>
+      <Resultado
+        resultado={miTelefono}
+        cargando={<EsqueletoListaCompacta filas={1} etiqueta="Cargando teléfono vinculado…" />}
+      >
         {(vinculo) => (
           <form
             key={vinculo.telefono ?? "sin-telefono"}
@@ -469,7 +473,10 @@ function MisCatarsis() {
         )}
       </Resultado>
 
-      <Resultado resultado={catarsis}>
+      <Resultado
+        resultado={catarsis}
+        cargando={<EsqueletoListaCompacta filas={2} etiqueta="Cargando tus catarsis…" />}
+      >
         {(items) =>
           items.length === 0 ? (
             <p className="text-sm text-muted-foreground">
@@ -496,7 +503,10 @@ function LoQueConte() {
       <h2 id="lo-que-conte" className="text-xl font-extrabold">
         Lo que me has contado
       </h2>
-      <Resultado resultado={lista}>
+      <Resultado
+        resultado={lista}
+        cargando={<EsqueletoListaCompacta filas={3} etiqueta="Cargando tu historial…" />}
+      >
         {(items) =>
           items.length === 0 ? (
             <p className="text-muted-foreground">Todavía no has contado nada.</p>
@@ -534,7 +544,12 @@ export function Cuentame() {
       <MisCatarsis />
       <ComoMeSiento />
       <QueMejoraria />
-      <Resultado resultado={ejes}>{(lista) => <SituacionRetadora ejes={lista} />}</Resultado>
+      <Resultado
+        resultado={ejes}
+        cargando={<EsqueletoFormulario etiqueta="Cargando temas para contar una situación…" />}
+      >
+        {(lista) => <SituacionRetadora ejes={lista} />}
+      </Resultado>
       <LoQueConte />
     </div>
   );

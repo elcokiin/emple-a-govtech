@@ -57,6 +57,7 @@ import {
   sesionesCuidadorAtom,
 } from "./atoms.ts";
 import { EtiquetasContenido, Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoDetalle, EsqueletoListaCompacta, EsqueletoTarjetas } from "./esqueletos.tsx";
 import { NombreTema, useEnlace } from "./navegacion.tsx";
 
 export const NOMBRE_MODALIDAD = {
@@ -284,7 +285,10 @@ function SesionesDelEquipo({ usuario }: { usuario: UsuarioPrueba }) {
   const ahora = useAtomValue(ahoraAtom);
   const enlace = useEnlace();
   return (
-    <Resultado resultado={sesiones}>
+    <Resultado
+      resultado={sesiones}
+      cargando={<EsqueletoTarjetas cantidad={4} etiqueta="Cargando sesiones…" />}
+    >
       {(lista) => {
         const vigente = (resumen: SesionConCupo) =>
           resumen.sesion.estado === "programada" && !yaTermino(resumen.sesion.agenda, ahora);
@@ -379,7 +383,10 @@ function AgendaDelCuidador() {
   const enlace = useEnlace();
   return (
     <div className="grid gap-6">
-      <Resultado resultado={sesiones}>
+      <Resultado
+        resultado={sesiones}
+        cargando={<EsqueletoTarjetas cantidad={4} etiqueta="Cargando sesiones…" />}
+      >
         {(lista) => {
           const tarjeta = (resumen: SesionConCupo) => (
             <TarjetaSesion
@@ -415,7 +422,10 @@ function SesionesDelLider() {
   const resumen = useAtomValue(resumenLiderAtom);
   const enlace = useEnlace();
   return (
-    <Resultado resultado={resumen}>
+    <Resultado
+      resultado={resumen}
+      cargando={<EsqueletoTarjetas cantidad={4} etiqueta="Cargando sesiones de tu entidad…" />}
+    >
       {(valor) => (
         <Grupo
           titulo={`Sesiones y cursos de ${valor.entidad.nombre}`}
@@ -508,7 +518,10 @@ function Inscritos({
           {sinAsistencia ?? "Marca quién asistió: cuenta como sesión para su PIN."}
         </span>
       </div>
-      <Resultado resultado={inscripciones}>
+      <Resultado
+        resultado={inscripciones}
+        cargando={<EsqueletoListaCompacta filas={4} etiqueta="Cargando personas inscritas…" />}
+      >
         {(lista) =>
           lista.length === 0 ? (
             <p className="text-muted-foreground">Nadie se ha inscrito todavía.</p>
@@ -801,7 +814,10 @@ export function SesionVista({
   const detalle = useAtomValue(sesionAtom(`${cuidador ? "cuidador" : usuario}|${id}`));
   const enlace = useEnlace();
   return (
-    <Resultado resultado={detalle}>
+    <Resultado
+      resultado={detalle}
+      cargando={<EsqueletoDetalle etiqueta="Cargando detalle de la sesión…" />}
+    >
       {(valor) => {
         const { resumen } = valor;
         const { sesion } = resumen;
