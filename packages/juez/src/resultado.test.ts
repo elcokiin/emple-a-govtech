@@ -268,3 +268,37 @@ describe("armarResultado", () => {
     );
   });
 });
+
+describe("armarResultado: protocoloId en los puntos del protocolo", () => {
+  it("error con protocolo que sale del Manual lleva protocoloId", () => {
+    const r = armarResultado(juicio({ cometioError: "si" }), CONTEXTO, protocoloPorId("C14"), []);
+    const punto = r.mejoras.find((p) => p.clave === "errorDelProtocolo");
+    expect(punto?.protocoloId).toBe("C14");
+    expect(punto?.citaManual).toBe(true);
+  });
+
+  it("error con protocolo de interpretación nuestra lleva protocoloId y no cita página", () => {
+    const r = armarResultado(juicio({ cometioError: "si" }), CONTEXTO, protocoloPorId("C10"), []);
+    const punto = r.mejoras.find((p) => p.clave === "errorDelProtocolo");
+    expect(punto?.protocoloId).toBe("C10");
+    expect(punto?.citaManual).toBe(false);
+    expect(punto?.pagina).toBeUndefined();
+  });
+
+  it("faltoLoPropio con protocolo lleva protocoloId", () => {
+    const r = armarResultado(
+      juicio({ cumplioProtocolo: "no" }),
+      CONTEXTO,
+      protocoloPorId("C03"),
+      [],
+    );
+    expect(r.mejoras.find((p) => p.clave === "faltoLoPropio")?.protocoloId).toBe("C03");
+  });
+
+  it("faltoLoPropio sin protocolo no lleva protocoloId", () => {
+    const r = armarResultado(juicio({ cumplioProtocolo: "no" }), CONTEXTO, SIN_PROTOCOLO, []);
+    const punto = r.mejoras.find((p) => p.clave === "faltoLoPropio");
+    expect(punto).toBeDefined();
+    expect(punto?.protocoloId).toBeUndefined();
+  });
+});

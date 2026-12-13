@@ -48,6 +48,8 @@ export class Punto extends Schema.Class<Punto>("Punto")({
   citaManual: Schema.Boolean,
   clave: Clave,
   pagina: Schema.optional(Schema.Number),
+  /** Protocol id (e.g. "C14"); only on errorDelProtocolo and faltoLoPropio when there is a protocol. */
+  protocoloId: Schema.optional(Schema.String),
 }) {}
 
 /** The result screen model: at most one strength and two improvements. */
@@ -117,16 +119,18 @@ function avisosDe(modo: Modo, alertas: ReadonlyArray<Alerta>): ReadonlyArray<Avi
 function puntosDelProtocolo(juicio: Juicio, protocolo: Option.Option<Protocolo>): Array<Punto> {
   const puntos: Array<Punto> = [];
   if (Option.isSome(protocolo)) {
-    const { errorSalDelManual, pagina } = protocolo.value;
+    const { errorSalDelManual, pagina, id: protocoloId } = protocolo.value;
     if (juicio.cometioError === "si") {
       if (errorSalDelManual) {
-        puntos.push(new Punto({ citaManual: true, clave: "errorDelProtocolo", pagina }));
+        puntos.push(
+          new Punto({ citaManual: true, clave: "errorDelProtocolo", pagina, protocoloId }),
+        );
       } else {
-        puntos.push(new Punto({ citaManual: false, clave: "errorDelProtocolo" }));
+        puntos.push(new Punto({ citaManual: false, clave: "errorDelProtocolo", protocoloId }));
       }
     }
     if (juicio.cumplioProtocolo === "no") {
-      puntos.push(new Punto({ citaManual: true, clave: "faltoLoPropio", pagina }));
+      puntos.push(new Punto({ citaManual: true, clave: "faltoLoPropio", pagina, protocoloId }));
     }
     return puntos;
   }
