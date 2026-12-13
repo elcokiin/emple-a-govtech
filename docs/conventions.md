@@ -97,6 +97,13 @@ field.
   bunx shadcn@4.24.1 add dialog -c packages/ui
   ```
 
+- Restyle what the CLI generates before using it: `min-h-12` controls, `border-2 border-control`,
+  extra-bold labels and `focus-ring`. Copy the closest existing component.
+- Use color roles (`bg-card`, `text-good-foreground`, `surface-brand`), never raw values. Red
+  (`primary`) is for the main action only; do not use it as text. "Por mejorar" uses `improve`.
+- `grain` goes on colored surfaces only, never behind cards, bubbles or controls.
+- See every component in both themes at `/muestra.html` while `bun run dev:web` is running. The page
+  is not part of the production build.
 - Re-export public components from `packages/ui/src/index.ts`.
 - App-specific composition belongs in `apps/web/src/components` or `apps/web/src/app`.
 - Tailwind scans `packages/ui/src` and `apps/web/src`; see `packages/ui/src/styles/globals.css`.

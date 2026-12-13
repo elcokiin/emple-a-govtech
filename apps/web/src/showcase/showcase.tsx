@@ -1,0 +1,321 @@
+import type { ReactNode } from "react";
+import {
+  AppHeader,
+  AppNav,
+  Badge,
+  Bubble,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  CaseCard,
+  Checkbox,
+  Choice,
+  ChoiceGroup,
+  Conversation,
+  FactChip,
+  Field,
+  FieldError,
+  FieldNote,
+  Input,
+  Label,
+  LockedCase,
+  MicButton,
+  MoodMeter,
+  NativeSelect,
+  NativeSelectOption,
+  Notice,
+  RadioGroup,
+  RadioGroupItem,
+  Separator,
+  SourceNote,
+  Steps,
+  Switch,
+  Textarea,
+  TypingBubble,
+  VoiceWave,
+  WeekStamps,
+} from "@govtech/ui";
+import {
+  ArrowUp,
+  CalendarCheck,
+  Check,
+  House,
+  Info,
+  LoaderCircle,
+  MessageCircleQuestionMark,
+  Send,
+  TriangleAlert,
+  User,
+  X,
+} from "lucide-react";
+
+const steps = ["Caso", "Práctica", "Resultado"];
+const nav = [
+  { label: "Inicio", href: "#inicio", icon: House },
+  { label: "Asistente", href: "#asistente", icon: MessageCircleQuestionMark },
+  { label: "Mi semana", href: "#mi-semana", icon: CalendarCheck },
+  { label: "Mis datos", href: "#mis-datos", icon: User },
+];
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="grid gap-4">
+      <h2 className="text-xl font-extrabold">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** Every component once, inside one theme. `theme` prefixes ids so both columns stay valid. */
+function Components({ theme }: { theme: "claro" | "oscuro" }) {
+  return (
+    <div className="grid content-start gap-10 bg-background p-6 text-foreground sm:p-10">
+      <h1 className="text-4xl font-extrabold tracking-tight">En {theme}</h1>
+
+      <Section title="Botones">
+        <div className="flex flex-wrap gap-3">
+          <Button>Empezar la práctica</Button>
+          <Button variant="outline">Probar otro caso</Button>
+          <Button variant="destructive">
+            <TriangleAlert />
+            Necesito ayuda ahora
+          </Button>
+          <Button aria-busy="true">
+            <LoaderCircle className="motion-safe:animate-spin" />
+            Preparando
+          </Button>
+          <Button disabled>Desactivado</Button>
+          <Button variant="secondary">Secundario</Button>
+          <Button variant="ghost">Ahora no</Button>
+          <Button variant="link">Ver la fuente</Button>
+          <Button variant="outline" aria-pressed="true">
+            Opción elegida
+          </Button>
+          <Button variant="outline" size="icon" aria-label="Cerrar">
+            <X />
+          </Button>
+        </div>
+      </Section>
+
+      <Section title="Etiquetas">
+        <div className="flex flex-wrap gap-2.5">
+          <Badge variant="good">
+            <Check /> Muy bien
+          </Badge>
+          <Badge variant="improve">
+            <ArrowUp /> Por mejorar
+          </Badge>
+          <Badge variant="destructive">
+            <TriangleAlert /> Sin conexión
+          </Badge>
+          <Badge variant="info">
+            <Info /> Simulada con IA
+          </Badge>
+          <Badge variant="secondary">Datos de demostración</Badge>
+        </div>
+      </Section>
+
+      <Section title="Tarjeta">
+        <Card>
+          <CardHeader>
+            <CardTitle>Trámite rechazado</CardTitle>
+            <CardDescription>Doña Gloria, ciudadana simulada</CardDescription>
+          </CardHeader>
+          <CardContent>
+            Le rechazaron el trámite por segunda vez y nadie le ha dicho por qué.
+          </CardContent>
+          <CardFooter>
+            <p>
+              <strong>Tu reto:</strong> hoy la respuesta es «no». Explícasela bien.
+            </p>
+          </CardFooter>
+        </Card>
+      </Section>
+
+      <Section title="Campos">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field>
+            <Label htmlFor={`${theme}-respuesta`}>Tu respuesta</Label>
+            <Input id={`${theme}-respuesta`} placeholder="Escribe aquí" />
+          </Field>
+          <Field>
+            <Label htmlFor={`${theme}-codigo`}>Código del reporte</Label>
+            <Input
+              id={`${theme}-codigo`}
+              defaultValue="12"
+              aria-invalid="true"
+              aria-describedby={`${theme}-codigo-error`}
+            />
+            <FieldError id={`${theme}-codigo-error`}>
+              El código está incompleto. Revísalo.
+            </FieldError>
+          </Field>
+          <Field>
+            <Label htmlFor={`${theme}-relato`}>¿Qué pasó?</Label>
+            <Textarea id={`${theme}-relato`} aria-describedby={`${theme}-relato-nota`} />
+            <FieldNote id={`${theme}-relato-nota`}>No incluyas datos del ciudadano.</FieldNote>
+          </Field>
+          <Field>
+            <Label htmlFor={`${theme}-entidad`}>Entidad</Label>
+            <NativeSelect id={`${theme}-entidad`}>
+              <NativeSelectOption>Todas las entidades</NativeSelectOption>
+              <NativeSelectOption>Entidad A</NativeSelectOption>
+            </NativeSelect>
+          </Field>
+        </div>
+      </Section>
+
+      <Section title="Selección">
+        <div className="grid gap-1">
+          <Label className="min-h-12">
+            <Checkbox /> Permito que guarden mi avance
+          </Label>
+          <Label className="min-h-12">
+            <Checkbox defaultChecked /> Casilla marcada
+          </Label>
+          <Label className="min-h-12">
+            <Switch defaultChecked /> Recordarme practicar
+          </Label>
+        </div>
+        <RadioGroup defaultValue="carga" aria-label="¿Cómo quedaste?">
+          <Label className="min-h-12">
+            <RadioGroupItem value="bien" /> Bien
+          </Label>
+          <Label className="min-h-12">
+            <RadioGroupItem value="carga" /> Con carga
+          </Label>
+        </RadioGroup>
+      </Section>
+
+      <Separator />
+
+      <Section title="Avisos">
+        <Notice title="Practicas con una IA">No escribas datos reales de ciudadanos.</Notice>
+        <Notice variant="good" title="Guardamos tu avance">
+          Solo tú puedes verlo.
+        </Notice>
+        <Notice variant="hint" title="Una pista">
+          Antes de explicar, reconoce lo que siente.
+        </Notice>
+        <Notice
+          variant="danger"
+          title="Doña Gloria no pudo responder"
+          action={<Button variant="outline">Reintentar</Button>}
+        >
+          Tu mensaje sigue aquí. Inténtalo otra vez.
+        </Notice>
+      </Section>
+
+      <Section title="Encabezados y conversación">
+        <AppHeader className="grid gap-3">
+          <strong className="text-lg font-extrabold">Entrenador de Cuidadores</strong>
+          <Steps steps={steps} current={1} aria-label="Pasos de la práctica" />
+        </AppHeader>
+        <div className="overflow-hidden rounded-2xl">
+          <AppHeader variant="urgent" className="flex items-center justify-between gap-3">
+            <div className="leading-snug">
+              <strong className="text-lg font-extrabold">Doña Gloria</strong>
+              <p className="text-sm">Ciudadana simulada con IA</p>
+            </div>
+            <Button variant="outline" size="sm" className="hover:bg-primary-hover">
+              <TriangleAlert />
+              Ayuda
+            </Button>
+          </AppHeader>
+          <MoodMeter mood="Más tranquila" className="bg-card px-4 py-3" />
+          <Conversation>
+            <Bubble>¡Otra vez me rechazaron el trámite y nadie me explica!</Bubble>
+            <Bubble own>Doña Gloria, entiendo su molestia. Cuénteme qué le dijeron.</Bubble>
+            <TypingBubble label="Doña Gloria está escribiendo" />
+          </Conversation>
+          <div className="flex gap-2 bg-card p-4">
+            <Input aria-label="Tu respuesta" placeholder="Escribe aquí" />
+            <Button size="icon" aria-label="Enviar">
+              <Send />
+            </Button>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Casos, sellos y datos rápidos">
+        <Card>
+          <CardHeader>
+            <CardTitle>Tu semana</CardTitle>
+            <CardDescription>Tres prácticas la completan. El lunes empieza otra.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <WeekStamps done={1} />
+          </CardContent>
+        </Card>
+        <CaseCard
+          title="Trámite rechazado"
+          skill="Explicar un «no»"
+          duration="2 minutos"
+          done
+          action={<Button variant="outline">Practicar otra vez</Button>}
+        >
+          Es la segunda vez y nadie le explica por qué. Hoy la respuesta es «no».
+        </CaseCard>
+        <LockedCase
+          title="Se cayó el sistema a mitad del trámite"
+          hint="Se abre al terminar un caso más."
+        />
+        <div className="flex flex-wrap gap-2">
+          <FactChip>El final es lo que más se recuerda</FactChip>
+          <FactChip>«Cálmese» no calma</FactChip>
+        </div>
+        <SourceNote>Manual de Servicio a la Ciudadanía, versión 3, página 54.</SourceNote>
+      </Section>
+
+      <Section title="Preguntas con opciones">
+        <ChoiceGroup legend="¿Cómo te sentiste esta semana?">
+          <Choice name={`${theme}-animo`}>Bien</Choice>
+          <Choice name={`${theme}-animo`} defaultChecked>
+            Con mucha carga
+          </Choice>
+          <Choice name={`${theme}-animo`}>Prefiero no decir</Choice>
+        </ChoiceGroup>
+        <ChoiceGroup legend="¿Qué pesó más?" note="Elige las que quieras.">
+          <Choice type="checkbox" defaultChecked>
+            Casos sin solución
+          </Choice>
+          <Choice type="checkbox">Filas largas</Choice>
+        </ChoiceGroup>
+      </Section>
+
+      <Section title="Menú y voz">
+        <AppHeader>
+          <AppNav items={nav} current="Inicio" placement="top" />
+        </AppHeader>
+        <AppNav items={nav} current="Mi semana" placement="bottom" className="max-w-sm" />
+        <div className="flex items-center gap-4">
+          <MicButton listening />
+          <p className="flex items-center gap-2 font-extrabold">
+            <VoiceWave speaker="person" /> Te escucho
+          </p>
+        </div>
+        <div className="flex items-center gap-4">
+          <MicButton listening={false} />
+          <p className="flex items-center gap-2 font-extrabold">
+            <VoiceWave speaker="citizen" /> Habla doña Gloria
+          </p>
+        </div>
+      </Section>
+    </div>
+  );
+}
+
+export function Showcase() {
+  return (
+    <main className="grid min-h-svh lg:grid-cols-2">
+      <Components theme="claro" />
+      <div className="dark grid">
+        <Components theme="oscuro" />
+      </div>
+    </main>
+  );
+}
