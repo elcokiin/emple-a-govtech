@@ -1,11 +1,14 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import type { CuentameMio, EjeConTemas } from "@govtech/domain/catalogo";
+import type { CatarsisMia } from "@govtech/domain/catarsis";
 import {
+  Badge,
   Button,
   Choice,
   ChoiceGroup,
   Field,
   FieldNote,
+  Input,
   Label,
   Select,
   SelectContent,
@@ -13,17 +16,28 @@ import {
   SelectTrigger,
   SelectValue,
   Textarea,
+  avisoError,
 } from "@govtech/ui";
+import { esTelefonoValido, normalizarTelefono } from "@govtech/utils";
 import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { HeartHandshake } from "lucide-react";
+import { HeartHandshake, Mic, Phone, Trash2 } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { ejesAtom } from "../catalogo/atoms.ts";
 import { avisarExit } from "../avisos.ts";
 import { Resultado, Titulo } from "../catalogo/comunes.tsx";
 import { useEnlace } from "../catalogo/navegacion.tsx";
-import { type EntradaFormulario, contarAtom, loQueConteAtom, pidioApoyoAtom } from "./atoms.ts";
+import {
+  type EntradaFormulario,
+  borrarCatarsisAtom,
+  contarAtom,
+  loQueConteAtom,
+  miTelefonoAtom,
+  misCatarsisAtom,
+  pidioApoyoAtom,
+  vincularMiTelefonoAtom,
+} from "./atoms.ts";
 import { PestanasRuta } from "./pestanas.tsx";
 
 const leerTexto = Schema.decodeUnknownOption(Schema.String);
@@ -310,6 +324,171 @@ const resumenDe = ({ entrada }: CuentameMio) => {
   }
 };
 
+const ETIQUETA_CONSENTIMIENTO = {
+  autorizado: { texto: "Autorizada para análisis", variante: "good" as const },
+  rechazado: { texto: "Solo para mí", variante: "secondary" as const },
+  pendiente: { texto: "Esperando tu confirmación en WhatsApp", variante: "info" as const },
+};
+
+const ETIQUETA_SENTIMIENTO = {
+  positivo: "Positivo",
+  neutro: "Neutro",
+  negativo: "Negativo",
+} as const;
+
+const ETIQUETA_SATISFACCION = {
+  alta: "Satisfacción alta",
+  media: "Satisfacción media",
+  baja: "Satisfacción baja",
+} as const;
+
+function TarjetaCatarsis({
+  item,
+  alBorrar,
+}: {
+  item: CatarsisMia;
+  alBorrar: (id: string) => void;
+}) {
+  const estado = ETIQUETA_CONSENTIMIENTO[item.estadoConsentimiento];
+  return (
+    <li className="grid gap-2.5 rounded-xl border border-border bg-card p-4 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-bold">{FECHA.format(new Date(item.recibidoEn))}</span>
+          <Badge variant={estado.variante}>{estado.texto}</Badge>
+          {item.analisis === null ? null : (
+            <>
+              <Badge variant="outline">
+                Sentimiento: {ETIQUETA_SENTIMIENTO[item.analisis.sentimiento]}
+              </Badge>
+              <Badge variant="outline">{ETIQUETA_SATISFACCION[item.analisis.satisfaccion]}</Badge>
+            </>
+          )}
+        </div>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => alBorrar(item.id)}
+          aria-label="Borrar esta catarsis"
+        >
+          <Trash2 aria-hidden="true" className="size-4" />
+          Borrar
+        </Button>
+      </div>
+      <p className="text-foreground">{item.transcripcion}</p>
+    </li>
+  );
+}
+
+function MisCatarsis() {
+  const catarsis = useAtomValue(misCatarsisAtom);
+  const miTelefono = useAtomValue(miTelefonoAtom);
+  const borrar = useAtomSet(borrarCatarsisAtom, { mode: "promiseExit" });
+  const vincular = useAtomSet(vincularMiTelefonoAtom, { mode: "promiseExit" });
+
+  const guardarTelefono = (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+    const valor = texto(new FormData(evento.currentTarget), "telefono");
+    if (valor === "") {
+      void vincular(null).then((exit) =>
+        avisarExit(exit, {
+          exito: "Número desvinculado",
+          error: "No se pudo desvincular el número",
+        }),
+      );
+      return;
+    }
+    const normalizado = normalizarTelefono(valor);
+    if (!esTelefonoValido(normalizado)) {
+      avisoError("Número inválido", {
+        descripcion: "Escribe el número con indicativo, por ejemplo +57 300 123 4567.",
+      });
+      return;
+    }
+    void vincular(normalizado).then((exit) =>
+      avisarExit(exit, {
+        exito: "WhatsApp vinculado",
+        descripcionExito: "Tus notas de voz por WhatsApp aparecerán aquí de forma privada para ti.",
+        error: "No se pudo vincular tu WhatsApp",
+      }),
+    );
+  };
+
+  const alBorrar = (id: string) => {
+    void borrar(id).then((exit) =>
+      avisarExit(exit, {
+        exito: "Catarsis borrada",
+        error: "No se pudo borrar la catarsis",
+      }),
+    );
+  };
+
+  return (
+    <section
+      aria-labelledby="mis-catarsis"
+      className="grid gap-4 rounded-2xl border border-border bg-card p-4 text-card-foreground"
+    >
+      <div className="grid gap-1">
+        <h2 id="mis-catarsis" className="flex items-center gap-2 text-xl font-extrabold">
+          <Mic aria-hidden="true" className="size-5" />
+          Mis catarsis por voz (WhatsApp)
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Solo tú puedes leer tus transcripciones. Nunca guardamos el audio y puedes borrar cada
+          registro cuando quieras. Si en WhatsApp autorizas usar una catarsis, alimenta de forma
+          agregada los indicadores de bienestar sin mostrar tu texto ni tu nombre.
+        </p>
+      </div>
+
+      <Resultado resultado={miTelefono}>
+        {(vinculo) => (
+          <form
+            key={vinculo.telefono ?? "sin-telefono"}
+            className="flex flex-wrap items-end gap-2 rounded-xl bg-sunken p-3"
+            onSubmit={guardarTelefono}
+          >
+            <Field className="min-w-52 flex-1">
+              <Label htmlFor="cuentame-telefono" className="flex items-center gap-1.5">
+                <Phone aria-hidden="true" className="size-4" />
+                Tu número de WhatsApp vinculado
+              </Label>
+              <Input
+                id="cuentame-telefono"
+                name="telefono"
+                type="tel"
+                inputMode="tel"
+                placeholder="+57 300 123 4567"
+                defaultValue={vinculo.telefono ?? ""}
+              />
+            </Field>
+            <Button type="submit" variant="outline">
+              {vinculo.telefono === null ? "Vincular número" : "Actualizar"}
+            </Button>
+          </form>
+        )}
+      </Resultado>
+
+      <Resultado resultado={catarsis}>
+        {(items) =>
+          items.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Todavía no tienes notas de voz transcritas. Envía un audio al WhatsApp de Cuidadores y
+              aparecerá aquí.
+            </p>
+          ) : (
+            <ul className="grid gap-3">
+              {items.map((item) => (
+                <TarjetaCatarsis key={item.id} item={item} alBorrar={alBorrar} />
+              ))}
+            </ul>
+          )
+        }
+      </Resultado>
+    </section>
+  );
+}
+
 function LoQueConte() {
   const lista = useAtomValue(loQueConteAtom);
   return (
@@ -352,6 +531,7 @@ export function Cuentame() {
       </Titulo>
       <PestanasRuta actual="cuentame" />
       <Apoyo />
+      <MisCatarsis />
       <ComoMeSiento />
       <QueMejoraria />
       <Resultado resultado={ejes}>{(lista) => <SituacionRetadora ejes={lista} />}</Resultado>

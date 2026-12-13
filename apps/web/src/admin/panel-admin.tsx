@@ -17,13 +17,24 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  avisoError,
   cn,
 } from "@govtech/ui";
+import { esTelefonoValido, normalizarTelefono } from "@govtech/utils";
 import { useMachine } from "@xstate/react";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Schema from "effect/Schema";
-import { Ban, CheckCircle2, Search, ShieldCheck, Trash2, UserPlus, Users } from "lucide-react";
+import {
+  Ban,
+  CheckCircle2,
+  Phone,
+  Search,
+  ShieldCheck,
+  Trash2,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import type { FormEvent } from "react";
 import {
   alternarBloqueoAdminAtom,
@@ -33,6 +44,7 @@ import {
   usuariosAdminAtom,
 } from "../auth/atoms.ts";
 import { Titulo } from "../catalogo/comunes.tsx";
+import { TarjetaSentimientosCompacta } from "../catalogo/sentimientos-panel.tsx";
 import {
   type FiltroRolAdmin,
   adminMachine,
@@ -40,7 +52,13 @@ import {
   validarNuevoUsuario,
 } from "./admin-machine.ts";
 import { avisarExit } from "../avisos.ts";
-import { asignarEntidadAtom, entidadesAtom, miembrosEntidadAtom } from "../catalogo/atoms.ts";
+import {
+  asignarEntidadAtom,
+  asignarTelefonoAtom,
+  entidadesAtom,
+  miembrosEntidadAtom,
+  telefonosAdminAtom,
+} from "../catalogo/atoms.ts";
 
 const decodificarRol = Schema.decodeUnknownOption(RolUsuario);
 
@@ -191,6 +209,81 @@ function SelectorEntidad({ usuarioId, nombre }: { usuarioId: string; nombre: str
   );
 }
 
+const leerTextoCampo = Schema.decodeUnknownOption(Schema.String);
+
+/**
+ * Links a user's WhatsApp phone number so incoming voice catharses automatically associate with
+ * this account and their entity/supervisor. Uses an uncontrolled form keyed by the current phone
+ * so no React local state is needed.
+ */
+function SelectorTelefono({ usuarioId, nombre }: { usuarioId: string; nombre: string }) {
+  const telefonos = useAtomValue(telefonosAdminAtom);
+  const asignar = useAtomSet(asignarTelefonoAtom, { mode: "promiseExit" });
+  if (!AsyncResult.isSuccess(telefonos)) {
+    return null;
+  }
+  const actual = telefonos.value.find((vinculo) => vinculo.usuarioId === usuarioId)?.telefono ?? "";
+
+  const alGuardar = (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+    const valor = Option.getOrElse(
+      leerTextoCampo(new FormData(evento.currentTarget).get("telefono")),
+      () => "",
+    ).trim();
+    if (valor === actual) {
+      return;
+    }
+    if (valor === "") {
+      void asignar({ usuarioId, telefono: null }).then((exit) =>
+        avisarExit(exit, {
+          exito: "Teléfono desvinculado",
+          error: "No se pudo desvincular el teléfono",
+        }),
+      );
+      return;
+    }
+    const normalizado = normalizarTelefono(valor);
+    if (!esTelefonoValido(normalizado)) {
+      avisoError("Teléfono inválido", {
+        descripcion: "Usa formato internacional, por ejemplo +573001234567.",
+      });
+      return;
+    }
+    void asignar({ usuarioId, telefono: normalizado }).then((exit) =>
+      avisarExit(exit, {
+        exito: "WhatsApp asignado",
+        error: "No se pudo asignar el teléfono",
+      }),
+    );
+  };
+
+  return (
+    <form key={`${usuarioId}:${actual}`} className="flex items-center gap-1.5" onSubmit={alGuardar}>
+      <Label htmlFor={`telefono-${usuarioId}`} className="sr-only">
+        WhatsApp de {nombre}
+      </Label>
+      <div className="relative w-44">
+        <Phone
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          id={`telefono-${usuarioId}`}
+          name="telefono"
+          type="tel"
+          inputMode="tel"
+          placeholder="+573001234567"
+          defaultValue={actual}
+          className="h-9 pl-8 text-xs"
+        />
+      </div>
+      <Button type="submit" variant="outline" size="sm">
+        Guardar
+      </Button>
+    </form>
+  );
+}
+
 /**
  * Administrator user management screen backed by Better Auth's admin plugin: create users with
  * explicit roles (`servidor`, `entrenador`, `admin`), search/filter, change roles, ban/unban, and
@@ -226,7 +319,7 @@ export function PanelAdmin({ actual }: { actual: UsuarioAutenticado }) {
   return (
     <div className="grid gap-8">
       <Titulo
-        descripcion="Administra las cuentas de la plataforma, asigna roles (servidor, líder de entidad, entrenador o administrador) y entidades, y gestiona el acceso."
+        descripcion="Administra las cuentas de la plataforma, asigna roles (servidor, líder de entidad, entrenador o administrador), entidades y teléfonos de WhatsApp, y consulta sentimientos agregados."
         acciones={
           <Badge variant="secondary">
             <ShieldCheck aria-hidden="true" />
@@ -238,6 +331,8 @@ export function PanelAdmin({ actual }: { actual: UsuarioAutenticado }) {
       </Titulo>
 
       <MensajeMutacion />
+
+      <TarjetaSentimientosCompacta usuario="revisor" />
 
       <Card>
         <CardHeader className="grid gap-1.5">
@@ -472,6 +567,8 @@ export function PanelAdmin({ actual }: { actual: UsuarioAutenticado }) {
                               </div>
 
                               <SelectorEntidad usuarioId={usuario.id} nombre={usuario.name} />
+
+                              <SelectorTelefono usuarioId={usuario.id} nombre={usuario.name} />
 
                               <Button
                                 type="button"

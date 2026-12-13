@@ -73,3 +73,17 @@ export {
   type EventoConsultaFuente,
   type ServicioRegistroConsultasMcp,
 } from "./registro-consultas.ts";
+export {
+  AnalizadorSentimiento,
+  AnalizadorSentimientoConDecisionModelLive,
+  AnalizadorSentimientoLive,
+  AnalizadorSentimientoRespaldoLive,
+  EntradaSentimiento,
+  SentimientoCatarsisPrompt,
+  TARJETA_AYUDA_URGENTE_WHATSAPP,
+  analizarSentimientoConDecisionModel,
+  analizarSentimientoRespaldo,
+  construirRespuestaPersonalizadaCatarsis,
+  detectarSenalUrgente,
+  type ServicioAnalizadorSentimiento,
+} from "./sentimiento.ts";

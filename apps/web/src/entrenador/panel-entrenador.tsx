@@ -27,6 +27,7 @@ import type { ReactNode } from "react";
 import { ejesAtom, enRevisionAtom, publicadosAtom } from "../catalogo/atoms.ts";
 import { Resultado, Titulo } from "../catalogo/comunes.tsx";
 import { useEnlace } from "../catalogo/navegacion.tsx";
+import { TarjetaSentimientosCompacta } from "../catalogo/sentimientos-panel.tsx";
 
 interface IndicadorAgregado {
   readonly id: string;
@@ -326,6 +327,8 @@ export function PanelEntrenador({ usuario }: { usuario: UsuarioAutenticado }) {
           </AccionEntrenador>
         </div>
       </section>
+
+      <TarjetaSentimientosCompacta usuario="revisor" />
 
       <section aria-labelledby="indicadores-agregados" className="grid gap-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

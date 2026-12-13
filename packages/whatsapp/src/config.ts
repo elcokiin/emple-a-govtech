@@ -12,6 +12,7 @@ export interface ConfiguracionWhatsApp {
   readonly kapsoWebhookSecret: string | undefined;
   readonly kapsoTemplate: string | undefined;
   readonly avisosToken: string | undefined;
+  readonly appWebUrl?: string | undefined;
 }
 
 export class WhatsAppConfig extends Context.Service<WhatsAppConfig, ConfiguracionWhatsApp>()(
@@ -31,6 +32,7 @@ function sinBarraFinal(url: string): string {
 export function leerConfiguracionWhatsApp(
   env: Record<string, string | undefined>,
 ): ConfiguracionWhatsApp {
+  const webUrl = texto(env.APP_WEB_URL);
   return {
     kapsoBaseUrl: sinBarraFinal(texto(env.KAPSO_API_BASE_URL) ?? "https://api.kapso.ai"),
     kapsoApiKey: texto(env.KAPSO_API_KEY),
@@ -38,6 +40,7 @@ export function leerConfiguracionWhatsApp(
     kapsoWebhookSecret: texto(env.KAPSO_WEBHOOK_SECRET),
     kapsoTemplate: texto(env.KAPSO_TEMPLATE_RECORDATORIO),
     avisosToken: texto(env.AVISOS_TOKEN),
+    appWebUrl: webUrl === undefined ? undefined : sinBarraFinal(webUrl),
   };
 }
 
