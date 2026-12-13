@@ -4,8 +4,9 @@ Cubre [HU-18](../backlog/historias.md) (aviso) y [HU-21](../backlog/historias.md
 fuente). WhatsApp tiene dos trabajos: **recordar la práctica** y **responder las dudas del servidor
 con una fuente**. La práctica sigue en la web.
 
-**Estado:** avisos y respuestas con IA construidos. El asistente todavía no cita fuentes porque el
-corpus no está conectado; ver [hueco de datos](#hueco-datos-de-cuidadores-de-la-confianza).
+**Estado:** avisos y respuestas con IA construidos. El asistente ya cita bases oficiales por Croma;
+todavía no cita el corpus de Cuidadores porque no está conectado. Ver
+[hueco de datos](#hueco-datos-de-cuidadores-de-la-confianza).
 
 ## Resumen
 
@@ -70,15 +71,79 @@ Reglas del conocimiento:
 
 ## Qué está construido y qué falta
 
-| Parte                             | Estado                                                                |
-| --------------------------------- | --------------------------------------------------------------------- |
-| Aviso con enlace y preferencias   | Construido y desplegado ([integración con Kapso](avisos-whatsapp.md)) |
-| Respuesta con IA (Azure) + MCP    | Construido en `packages/asistente` y conectado en `packages/whatsapp` |
-| Base consultable del corpus (MCP) | Hueco aparte; ver abajo                                               |
+| Parte                                 | Estado                                                                                           |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Aviso con enlace y preferencias       | Construido y desplegado ([integración con Kapso](avisos-whatsapp.md))                            |
+| Respuesta con IA (Azure) + MCP        | Construido en `packages/asistente` y conectado en `packages/whatsapp`                            |
+| Enrutador Jev (`@effect/ai-typesafe`) | Construido: `TYPESAFE_API_KEY` clasifica ruta del servidor, fuentes requeridas y segundo mensaje |
+| Croma en Code Mode                    | Construido: `CROMA_API_KEY` activa `croma_buscar` + `croma_ejecutar`                             |
+| Base consultable del corpus (MCP)     | Hueco aparte; ver abajo                                                                          |
 
 El webhook manda cada mensaje de texto al asistente de `packages/asistente`, que oculta datos
-personales antes de llamar al modelo. Cuando `MCP_SERVERS` apunte a un servidor con el corpus, el
-asistente consultará esas fuentes antes de responder.
+personales antes de pasarlo al enrutador Jev (`@effect/ai-typesafe`) y al modelo generativo.
+
+## Enrutador de intención y fuentes con Jev
+
+Antes de llamar al modelo de lenguaje, cada pregunta (ya sin datos personales) pasa por una sola
+llamada a Jev (`DecisionModel` de Effect con `@effect/ai-typesafe`, modelo `jev-latest`):
+
+1. **Ruta del rol servidor:** decide a qué pantalla apunta el mensaje: `practicar` (simulador en
+   caliente), `cuentame` (sentirse escuchado, carga emocional o situación retadora), `temas`
+   (catálogo), `ruta`, `sesiones`, `insignias`, `historial`, `avisos` o `ninguna` (consulta
+   directa).
+2. **Fuentes de datos requeridas:** estima probabilidades independientes para `catalogo` (servidores
+   MCP institucionales), `datos_oficiales` (bases oficiales colombianas en Croma) y `web`
+   (búsqueda o extracción web en Croma). Si no hace falta ninguna fuente externa, el turno corre sin
+   abrir conexiones MCP. Si solo hace falta web o solo datos oficiales, Croma filtra el
+   descubrimiento en consecuencia.
+3. **Segundo mensaje en WhatsApp:** cuando Jev detecta una pantalla accionable del rol servidor,
+   sobre todo practicar en caliente en el simulador (`?vista=practicar`) o sentirse escuchado en
+   Cuéntame (`?vista=cuentame`), el webhook envía un segundo mensaje con la invitación a entrar.
+   Si `APP_WEB_URL` está definida, incluye el enlace directo. Si no, nombra la sección y no inventa
+   URLs.
+
+Si `TYPESAFE_API_KEY` no está configurada, o TypeSafe no responde a tiempo, el enrutador usa un
+clasificador local de respaldo. La atención por WhatsApp no se interrumpe.
+
+## Croma en Code Mode
+
+Croma expone más de 500 herramientas, una por endpoint oficial. Si el modelo recibiera todas en
+cada turno, no quedaría espacio para la conversación. Por eso el asistente le da **dos**
+herramientas.
+
+| Herramienta      | Qué hace                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| `croma_buscar`   | Busca en el catálogo completo y devuelve nombre, base oficial y firma TypeScript           |
+| `croma_ejecutar` | Ejecuta código que consulta una o varias de esas herramientas y devuelve solo lo necesario |
+
+El modelo escribe código en vez de recibir cientos de esquemas, la misma idea que Cloudflare usa en
+su propio MCP. Cada ejecución permite hasta 8 consultas y el resultado se trunca a 24 000
+caracteres.
+
+Para activarlo basta `CROMA_API_KEY`, la llave de organización de `platform.usecroma.com`. La llave
+vive solo en `@govtech/asistente`; ni la web ni Kapso la ven. `MCP_SERVERS` sigue disponible para
+otros servidores MCP.
+
+Ejecución según el entorno:
+
+- **Bun y Node:** JavaScript asíncrono confinado. Los globales que el código no necesita (`fetch`,
+  `process`, `globalThis`…) quedan en `undefined` y solo el proxy `croma` llega a la red. Es
+  contención, no una frontera de seguridad.
+- **Cloudflare Workers sin Dynamic Worker Loader:** cambia a ejecución por lotes
+  (`croma_ejecutar({ llamadas: [...] })`), sin `eval`.
+- **Aislamiento estricto (pendiente):** montar el ejecutor en un Dynamic Worker de Cloudflare y
+  pasar el proxy por RPC.
+
+## Estadísticas por base oficial
+
+Cada consulta deja un evento sin datos personales: servidor, base oficial, herramienta, si falló,
+cuánto tardó y cuándo. Nada de teléfonos, cédulas ni argumentos de la consulta. El resumen se lleva
+en `RegistroConsultasMcp`; `GET /api/asistente/fuentes` devuelve totales por base y por herramienta
+para las gráficas del panel de administración.
+
+El registro vive en memoria del proceso, así que en Cloudflare cada isolate arranca en cero. Para
+conservar el histórico entre despliegues hay que persistirlo en KV, D1 o el Postgres del catálogo.
+Mientras no se persista, no hay series largas que mostrar.
 
 ## Hueco: datos de Cuidadores de la Confianza
 

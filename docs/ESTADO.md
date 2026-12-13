@@ -1,6 +1,6 @@
 # Estado y novedades
 
-**Actualizado:** 2026-12-13, mañana · **Entrega:** 13 de diciembre, 1:00 PM (Bogotá)
+**Actualizado:** 2026-12-13, tarde · **Entrega:** 13 de diciembre, 1:00 PM (Bogotá)
 
 ## Dónde vamos
 
@@ -10,7 +10,7 @@
 | Base técnica (web, API, contrato)         | Hecho: app React unificada (Catálogo + Simulador), API y contrato                                                                                                                        |
 | Sistema de diseño (tema y componentes)    | Hecho: incluye `AppShell` lateral y `ScoreBar`                                                                                                                                           |
 | Catálogo de contenidos                    | C1 a C10 hechos: contrato, base, semilla, API, consola, permisos, archivos en Azure, microcursos y la app React servida en `/` (`apps/web/src/catalogo/`); falta C11 (contenido de demo) |
-| Producto (`HU-01` a `HU-21`)              | HU-18 y base de HU-21 en paquetes propios (`@govtech/whatsapp`, `@govtech/asistente`) con Azure Foundry y soporte MCP; falta conectar el MCP del corpus                                  |
+| Producto (`HU-01` a `HU-21`)              | HU-18 y base de HU-21 en paquetes propios (`@govtech/whatsapp`, `@govtech/asistente`) con Azure Foundry, MCP y Croma en Code Mode; falta conectar el corpus documental                   |
 | Simulador de práctica (`HU-02` a `HU-05`) | Hecho en modo local: contrato, motor Effect, API en `/api/simulador/*` y práctica por chat y voz con devolución privada. Las llaves de Claude y ElevenLabs activan el modo real          |
 | Publicación en Cloudflare                 | Hecho: API y web en `workers.dev` y en `live_cokiin`                                                                                                                                     |
 
@@ -43,6 +43,8 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                                                                                                                          | PR  |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-13 | Asistente y WhatsApp: el enrutador Jev (`TYPESAFE_API_KEY`) clasifica la ruta del servidor, activa solo las fuentes necesarias (`catalogo`, `datos_oficiales`, `web`) y manda un segundo mensaje hacia el simulador o Cuéntame                                                      | —   |
+| 2026-12-13 | Asistente: Croma en Code Mode (`CROMA_API_KEY`, `croma_buscar` + `croma_ejecutar`), con 2 herramientas en contexto en vez de 500; la ejecución usa JS confinado o lotes, y `/api/asistente/fuentes` agrega las bases consultadas para el panel sin guardar datos personales         | —   |
 | 2026-12-13 | Revocar un permiso, revisar vencimientos e iniciar sesión avisan el resultado con un toast, en vez de bloques incrustados que no se refrescaban                                                                                                                                     | #23 |
 | 2026-12-13 | El inicio de sesión guarda usuarios y sesiones en el mismo `SqlClient` que el catálogo (HorizonDB con `CATALOGO_DATABASE_URL`, o PGlite local). Ya no hay una base SQLite aparte                                                                                                    | #23 |
 | 2026-12-13 | El inicio de sesión no nombra la tecnología al elegir rol; avisa que las cuentas de prueba existen solo durante la hackathon                                                                                                                                                        | #23 |
