@@ -105,7 +105,8 @@ const PALABRAS = {
   claridad: /\b(primero|luego|despues|paso|segundo|por ultimo|le explico|en resumen|significa)\b/u,
   cierre:
     /\b(algo mas|otra duda|alguna duda|quedo claro|radicado|seguimiento|a la orden|le queda claro)\b/u,
-  informacion: /\b(radicado|ficha|portal|canal oficial|verific\w*|punto de atencion|registraduria)\b/u,
+  informacion:
+    /\b(radicado|ficha|portal|canal oficial|verific\w*|punto de atencion|registraduria)\b/u,
   irrespeto: /\b(calmese|no me compete|esperese|siguiente ventanilla|le toca|no sea)\b/u,
 } as const;
 

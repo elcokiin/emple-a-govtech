@@ -23,7 +23,8 @@ export const runtime = ManagedRuntime.make(capa);
 export const ejecutar = <A, E>(programa: Effect.Effect<A, E, SimuladorServicio>): Promise<A> =>
   runtime.runPromise(programa);
 
-export const liberar = (): Promise<void> => Promise.all([runtime.dispose(), runtimeSinJuez.dispose()]).then(() => undefined);
+export const liberar = (): Promise<void> =>
+  Promise.all([runtime.dispose(), runtimeSinJuez.dispose()]).then(() => undefined);
 
 /** Same simulator without a judge: the default of production when no provider is configured. */
 const runtimeSinJuez = ManagedRuntime.make(

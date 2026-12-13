@@ -670,6 +670,7 @@ export function Sesion({
           intento: context.intento,
           evaluacion: context.evaluacion,
           banderas: context.banderas,
+          resultadoServidor: context.resultadoServidor,
         }}
       />
     );

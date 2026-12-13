@@ -373,12 +373,7 @@ describe("SimuladorServicio", () => {
     };
 
     it("returns a normal result with the demonstration judge and keeps the numeric grade", async () => {
-      const { inicio, fin } = await conversar(
-        ejecutar,
-        "usuario-juez",
-        "CASO-1.3",
-        buenServidor,
-      );
+      const { inicio, fin } = await conversar(ejecutar, "usuario-juez", "CASO-1.3", buenServidor);
 
       expect(fin.evaluacion).not.toBeNull();
       expect(fin.resultadoServidor).not.toBeNull();

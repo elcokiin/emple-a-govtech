@@ -2,6 +2,7 @@ import {
   AppHeader,
   Badge,
   Button,
+  buttonVariants,
   Card,
   CardContent,
   CardDescription,
@@ -97,6 +98,91 @@ function Resumen({ resultado }: { resultado: Resultado }) {
   );
 }
 
+/** Where an action of the result leads. Without `href` the button does nothing (demo screen). */
+export interface AccionesResultado {
+  /** «Practicar esto» and «Practicar otra vez»: both start a new practice for now. */
+  readonly hrefPracticar?: string | undefined;
+  readonly hrefTerminar?: string | undefined;
+}
+
+function Accion({
+  href,
+  variante,
+  className = "",
+  children,
+}: {
+  href: string | undefined;
+  variante: "default" | "outline" | "ghost";
+  className?: string;
+  children: string;
+}) {
+  if (href === undefined) {
+    return (
+      <Button variant={variante} className={className}>
+        {children}
+      </Button>
+    );
+  }
+  return (
+    <a href={href} className={buttonVariants({ variant: variante, className })}>
+      {children}
+    </a>
+  );
+}
+
+/**
+ * What the servant sees of a result, with no header: notices, strength, improvements, the mentor
+ * card and the actions («Practicar esto» is the only primary one). Shared by the demonstration
+ * screen and the real feedback of a practice. It never shows a grade, bars or question codes.
+ */
+export function CuerpoResultado({
+  resultado,
+  acciones,
+}: {
+  resultado: Resultado;
+  acciones: AccionesResultado;
+}) {
+  const hayMejoras = resultado.mejoras.length > 0;
+  return (
+    <div className="grid gap-4">
+      {resultado.modo === "textoFijo"
+        ? null
+        : resultado.avisos.map((aviso) => (
+            <Notice key={aviso} title="Un aviso">
+              {textoDeAviso(aviso)}
+            </Notice>
+          ))}
+
+      <Resumen resultado={resultado} />
+
+      <Card size="sm" className="bg-sunken">
+        <CardHeader>
+          <CardTitle>Tu mentora revisará esta práctica</CardTitle>
+          <CardDescription>Lo que ves aquí es solo para ti.</CardDescription>
+        </CardHeader>
+      </Card>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Accion href={acciones.hrefPracticar} variante="default" className="sm:col-span-2">
+          {hayMejoras ? "Practicar esto" : "Practicar otra vez"}
+        </Accion>
+        {hayMejoras ? (
+          <Accion href={acciones.hrefPracticar} variante="outline">
+            Practicar otra vez
+          </Accion>
+        ) : null}
+        <Accion
+          href={acciones.hrefTerminar}
+          variante="ghost"
+          className={hayMejoras ? "" : "sm:col-span-2"}
+        >
+          Terminar
+        </Accion>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Demonstration screen of the practice result. It reads the result from `@govtech/juez`, built from
  * made-up judgments. The buttons do nothing yet: the real flow (HU-02) is not built.
@@ -105,7 +191,6 @@ export function ResultadoPractica({ prefijo }: { prefijo: string }) {
   const [estado, enviar] = useMachine(selectorMachine);
   const ejemplo = ejemploDe(estado.context.codigo);
   const { resultado } = ejemplo;
-  const hayMejoras = resultado.mejoras.length > 0;
   const idSelector = `${prefijo}-ejemplo`;
 
   return (
@@ -138,32 +223,7 @@ export function ResultadoPractica({ prefijo }: { prefijo: string }) {
         <div className="grid gap-4 p-4 sm:p-6">
           <Badge variant="secondary">Datos de demostración</Badge>
 
-          {resultado.modo === "textoFijo"
-            ? null
-            : resultado.avisos.map((aviso) => (
-                <Notice key={aviso} title="Un aviso">
-                  {textoDeAviso(aviso)}
-                </Notice>
-              ))}
-
-          <Resumen resultado={resultado} />
-
-          <Card size="sm" className="bg-sunken">
-            <CardHeader>
-              <CardTitle>Tu mentora revisará esta práctica</CardTitle>
-              <CardDescription>Lo que ves aquí es solo para ti.</CardDescription>
-            </CardHeader>
-          </Card>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Button className="sm:col-span-2">
-              {hayMejoras ? "Practicar esto" : "Practicar otra vez"}
-            </Button>
-            {hayMejoras ? <Button variant="outline">Practicar otra vez</Button> : null}
-            <Button variant="ghost" className={hayMejoras ? "" : "sm:col-span-2"}>
-              Terminar
-            </Button>
-          </div>
+          <CuerpoResultado resultado={resultado} acciones={{}} />
         </div>
       </div>
     </div>

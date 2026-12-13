@@ -9,6 +9,7 @@ import {
   type MomentoClave,
   type PuntajeCriterio,
 } from "@govtech/domain/simulador";
+import type { Resultado as ResultadoJuez } from "@govtech/juez";
 import {
   Badge,
   buttonVariants,
@@ -25,6 +26,7 @@ import {
 import { Check, TriangleAlert } from "lucide-react";
 import { Resultado } from "../catalogo/comunes.tsx";
 import { Migas, useEnlace } from "../catalogo/navegacion.tsx";
+import { CuerpoResultado } from "../resultado/resultado-practica.tsx";
 import { intentoDetalleAtom } from "./atoms.ts";
 
 export const PASOS_DE_PRACTICA = ["Contexto", "Conversación", "Devolución"];
@@ -48,6 +50,8 @@ export interface DatosDevolucion {
   readonly intento: IntentoPractica;
   readonly evaluacion: EvaluacionIa | null;
   readonly banderas: ReadonlyArray<BanderaIa>;
+  /** What the judge built for the servant. Null falls back to the old numeric screen. */
+  readonly resultadoServidor: ResultadoJuez | null;
 }
 
 function Criterio({
@@ -98,10 +102,58 @@ function Momento({ momento }: { momento: MomentoClave }) {
 }
 
 /**
+ * Private feedback for the servant, built by the judge: one strength, up to two improvements and
+ * the next actions. No grade, no bars, no question codes: the numeric proposal is for the mentor.
+ * «Practicar esto» still starts a new practice of the same case; it does not focus the improvement
+ * point yet.
+ */
+function VistaResultadoServidor({
+  datos,
+  resultado,
+}: {
+  datos: DatosDevolucion;
+  resultado: ResultadoJuez;
+}) {
+  const enlace = useEnlace();
+  const { caso, intento } = datos;
+  return (
+    <div className="mx-auto grid w-full max-w-xl gap-6">
+      <header className="grid gap-3">
+        <Migas
+          migas={[
+            { texto: "Simulador", href: enlace({ vista: "practicar" }) },
+            { texto: "Mis prácticas", href: enlace({ vista: "historial" }) },
+            { texto: "Devolución" },
+          ]}
+        />
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Tu devolución</h1>
+        <p className="text-base text-muted-foreground">{caso.titulo}</p>
+        <Badge variant="secondary">Datos de demostración</Badge>
+        <Steps steps={PASOS_DE_PRACTICA} current={2} aria-label="Pasos de la práctica" />
+      </header>
+      <CuerpoResultado
+        resultado={resultado}
+        acciones={{
+          hrefPracticar: enlace({ vista: "sesion", caso: caso.id, modo: intento.modo }),
+          hrefTerminar: enlace({ vista: "practicar" }),
+        }}
+      />
+    </div>
+  );
+}
+
+/**
  * Private feedback of one practice. It is used twice: inline when the session ends and from
  * `?vista=devolucion&intento=<id>`. Always says that it is an AI proposal with demo data.
  */
 export function VistaDevolucion({ datos }: { datos: DatosDevolucion }) {
+  if (datos.resultadoServidor !== null) {
+    return <VistaResultadoServidor datos={datos} resultado={datos.resultadoServidor} />;
+  }
+  return <VistaDevolucionNumerica datos={datos} />;
+}
+
+function VistaDevolucionNumerica({ datos }: { datos: DatosDevolucion }) {
   const enlace = useEnlace();
   const { evaluacion, caso, intento } = datos;
   const banderas = datos.banderas.filter((bandera) => bandera !== "evaluacion_invalida");
@@ -242,6 +294,7 @@ export function Devolucion({ intentoId, usuario }: { intentoId: string; usuario:
             evaluacion: datos.evaluacion,
             banderas:
               datos.evaluacion === null ? ["evaluacion_invalida"] : datos.evaluacion.banderas,
+            resultadoServidor: datos.resultadoServidor,
           }}
         />
       )}
