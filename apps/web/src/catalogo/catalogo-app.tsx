@@ -1,10 +1,22 @@
 import { useAtomValue } from "@effect/atom-react";
 import { AppHeader, AppNav } from "@govtech/ui";
 import { BookOpen, ClipboardCheck } from "lucide-react";
-import { codigoAtom, temaAtom, usuarioAtom, usuarioPrueba, vistaAtom } from "./atoms.ts";
+import {
+  codigoAtom,
+  cursoParamAtom,
+  idAtom,
+  temaAtom,
+  usuarioAtom,
+  usuarioPrueba,
+  vistaAtom,
+} from "./atoms.ts";
+import { Curso } from "./curso.tsx";
+import { Material } from "./material.tsx";
 import { Consola } from "./consola.tsx";
 import { Explorar } from "./explorar.tsx";
 import { NuevaTarjeta } from "./nueva-tarjeta.tsx";
+import { NuevoMaterial } from "./nuevo-material.tsx";
+import { ArmarCurso } from "./armar-curso.tsx";
 import { Protocolo } from "./protocolo.tsx";
 import { Tema } from "./tema.tsx";
 
@@ -18,12 +30,26 @@ function Vista() {
   const tema = useAtomValue(temaAtom);
   const codigo = useAtomValue(codigoAtom);
   const usuario = useAtomValue(usuarioAtom);
+  const id = useAtomValue(idAtom);
+  const cursoId = useAtomValue(cursoParamAtom);
 
   if (vista === "tema" && tema !== "") {
     return <Tema codigo={tema} />;
   }
   if (vista === "protocolo" && codigo !== "") {
     return <Protocolo codigo={codigo} />;
+  }
+  if (vista === "material" && id !== "") {
+    return <Material id={id} cursoId={cursoId} />;
+  }
+  if (vista === "curso" && id !== "") {
+    return <Curso id={id} />;
+  }
+  if (vista === "nuevo-curso") {
+    return <ArmarCurso usuario={usuarioPrueba(usuario)} />;
+  }
+  if (vista === "nuevo-material") {
+    return <NuevoMaterial usuario={usuarioPrueba(usuario)} />;
   }
   if (vista === "nueva-tarjeta") {
     return <NuevaTarjeta usuario={usuarioPrueba(usuario)} />;
@@ -44,7 +70,7 @@ export function CatalogoApp() {
         <AppNav
           items={nav}
           current={
-            vista === "consola" || vista === "nueva-tarjeta" ? "Consola EHS" : "Explorar temas"
+            vista === "consola" || vista.startsWith("nuev") ? "Consola EHS" : "Explorar temas"
           }
           placement="top"
         />

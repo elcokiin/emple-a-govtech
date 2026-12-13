@@ -76,6 +76,28 @@ function Protocolo({ contenido }: { contenido: Contenido }) {
   );
 }
 
+const ICONO_TIPO = { curso: "Microcurso", material: "Material" } as const;
+
+function EnlaceAContenido({ contenido }: { contenido: Contenido }) {
+  const href =
+    contenido.tipo === "curso"
+      ? `?vista=curso&id=${contenido.id}`
+      : `?vista=material&id=${contenido.id}`;
+  return (
+    <a href={href} className="block rounded-2xl focus-ring">
+      <Card className="transition-colors hover:border-control">
+        <CardHeader className="grid gap-3">
+          <EtiquetasContenido contenido={contenido} />
+          <CardTitle className="text-lg">{contenido.titulo}</CardTitle>
+        </CardHeader>
+        <CardContent className="text-sm text-muted-foreground">
+          {contenido.descripcion} · {contenido.duracionMin} min
+        </CardContent>
+      </Card>
+    </a>
+  );
+}
+
 function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <section className="grid gap-4">
@@ -96,12 +118,30 @@ function ContenidoDelTema({
   const protocolos = de("protocolo");
   const casos = de("caso");
   const tarjetas = de("tarjeta");
+  const cursos = de("curso");
+  const materiales = contenidos.filter(
+    (contenido) => !["protocolo", "caso", "tarjeta", "curso"].includes(contenido.tipo),
+  );
 
   if (contenidos.length === 0) {
     return <p className="text-muted-foreground">Este tema todavía no tiene contenido publicado.</p>;
   }
   return (
     <div className="grid gap-10">
+      {cursos.length === 0 ? null : (
+        <Grupo titulo={`${ICONO_TIPO.curso}s (${cursos.length})`}>
+          {cursos.map((contenido) => (
+            <EnlaceAContenido key={contenido.id} contenido={contenido} />
+          ))}
+        </Grupo>
+      )}
+      {materiales.length === 0 ? null : (
+        <Grupo titulo={`${ICONO_TIPO.material} (${materiales.length})`}>
+          {materiales.map((contenido) => (
+            <EnlaceAContenido key={contenido.id} contenido={contenido} />
+          ))}
+        </Grupo>
+      )}
       {protocolos.length === 0 ? null : (
         <Grupo titulo={`Protocolos (${protocolos.length})`}>
           {protocolos.map((contenido) => (

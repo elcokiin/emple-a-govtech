@@ -149,8 +149,15 @@ se intercalan.
   - Consola EHS: lo que está en revisión con su lista de chequeo, aprobar o devolver, cobertura de la
     matriz por tema, selector de usuario de prueba y el asistente de 3 pasos para registrar una
     tarjeta (clasificación, contenido, revisión con el verificador de lenguaje claro).
-- Pendiente: asistente para material (espera C7 y C8), armar microcursos (espera C9) y la bandeja de
-  permisos (C7).
+- Segunda parte (hecho):
+  - Persona servidora: ver material (video de YouTube incrustado desde youtube-nocookie.com, PDF e
+    imagen con enlace firmado, enlace externo con aviso), transcripción y botón "Ya lo vi"; página
+    del microcurso con su avance; el tema lista microcursos y material.
+  - Consola: asistente de 4 pasos para registrar material (video, presentación, documento o enlace):
+    datos, archivo o enlace, permiso con evidencia y declaración, y envío; la pantalla encadena
+    borrador, subida directa a Azure, procesamiento, evidencia, permiso y revisión. Armar microcursos
+    con lecciones publicadas (subir, bajar, quitar; 12 como máximo). Bandeja de permisos con estado,
+    revocación con motivo y revisión de vencimientos.
 
 ### Avance de C4
 

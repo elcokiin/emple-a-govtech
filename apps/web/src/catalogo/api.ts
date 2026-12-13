@@ -10,7 +10,7 @@ export class ErrorCatalogo extends Schema.TaggedError<ErrorCatalogo>()("ErrorCat
   mensaje: Schema.String,
 }) {}
 
-export type UsuarioPrueba = "autor" | "revisor";
+export type UsuarioPrueba = "autor" | "revisor" | "cuidador";
 
 interface Pedido {
   readonly metodo?: "GET" | "POST" | undefined;

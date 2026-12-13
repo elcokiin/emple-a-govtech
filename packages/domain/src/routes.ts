@@ -21,6 +21,9 @@ export const catalogoRoutes = {
   reglaPin: `${CATALOGO_PREFIX}/config/regla-pin`,
   lenguajeClaro: `${CATALOGO_PREFIX}/lenguaje-claro/verificar`,
   consolaContenidos: `${CATALOGO_PREFIX}/consola/contenidos`,
+  consolaArchivos: `${CATALOGO_PREFIX}/consola/archivos`,
+  consolaPermisos: `${CATALOGO_PREFIX}/consola/permisos`,
+  consolaVencimientos: `${CATALOGO_PREFIX}/consola/vencimientos`,
   consolaImportar: `${CATALOGO_PREFIX}/consola/importar`,
 } as const;
 

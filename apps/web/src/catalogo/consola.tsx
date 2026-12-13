@@ -20,6 +20,7 @@ import type { FormEvent } from "react";
 import type { UsuarioPrueba } from "./api.ts";
 import { chequeoAtom, ejesAtom, enRevisionAtom, publicadosAtom, revisarAtom } from "./atoms.ts";
 import { EtiquetasContenido, Resultado, Titulo } from "./comunes.tsx";
+import { BandejaPermisos } from "./permisos.tsx";
 
 /** The comment typed in the form, trimmed; none when it is empty. */
 const leerComentario = Schema.decodeUnknownOption(
@@ -195,6 +196,18 @@ export function Consola({ usuario }: { usuario: UsuarioPrueba }) {
         >
           Registrar una tarjeta
         </a>
+        <a
+          href={`?vista=nuevo-material&usuario=${usuario}`}
+          className="inline-flex min-h-12 items-center rounded-full border-2 border-control px-5 font-extrabold focus-ring"
+        >
+          Registrar material
+        </a>
+        <a
+          href={`?vista=nuevo-curso&usuario=${usuario}`}
+          className="inline-flex min-h-12 items-center rounded-full border-2 border-control px-5 font-extrabold focus-ring"
+        >
+          Armar un microcurso
+        </a>
       </div>
       <UltimaAccion />
 
@@ -216,6 +229,8 @@ export function Consola({ usuario }: { usuario: UsuarioPrueba }) {
           }
         </Resultado>
       </section>
+
+      <BandejaPermisos usuario={usuario} />
 
       <section className="grid gap-4" aria-labelledby="cobertura">
         <h2 id="cobertura" className="text-xl font-extrabold">
