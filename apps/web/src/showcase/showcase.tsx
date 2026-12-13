@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
   CaseCard,
+  CharacterAvatar,
   Checkbox,
   Choice,
   ChoiceGroup,
@@ -285,6 +286,36 @@ function Components({ theme }: { theme: "claro" | "oscuro" }) {
           </Choice>
           <Choice type="checkbox">Filas largas</Choice>
         </ChoiceGroup>
+      </Section>
+
+      <Section title="Personaje de la práctica por voz">
+        <p className="max-w-prose text-sm text-muted-foreground">
+          Cara ilustrada de la persona simulada. El mismo nombre da siempre la misma cara. Habla,
+          escucha, piensa y parpadea; con «reducir movimiento» queda quieta. Datos de demostración.
+        </p>
+        <div className="flex flex-wrap items-end gap-8">
+          <figure className="grid justify-items-center gap-2">
+            <CharacterAvatar name="Gloria Rincón" age={62} state="talking" />
+            <figcaption className="text-sm font-extrabold">Habla doña Gloria</figcaption>
+          </figure>
+          <figure className="grid justify-items-center gap-2">
+            <CharacterAvatar
+              name="Hernando Pulido"
+              role="citizen-man"
+              state="listening"
+              level={0.6}
+            />
+            <figcaption className="text-sm font-extrabold">Te escucha</figcaption>
+          </figure>
+          <figure className="grid justify-items-center gap-2">
+            <CharacterAvatar name="Yuliana Mora" state="thinking" size={112} />
+            <figcaption className="text-sm font-extrabold">Pensando</figcaption>
+          </figure>
+          <figure className="grid justify-items-center gap-2">
+            <CharacterAvatar name="Rosa Amaya" size={96} />
+            <figcaption className="text-sm font-extrabold">En reposo</figcaption>
+          </figure>
+        </div>
       </Section>
 
       <Section title="Menú y voz">

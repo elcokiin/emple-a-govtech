@@ -95,6 +95,11 @@ Alchemy stores stack state in the configured state store (Cloudflare state by de
 state by hand. Use `alchemy state` and `alchemy drift` to inspect or repair. See
 <https://alchemy.run/state-store>.
 
+This stack uses a named store, `Cloudflare.state({ workerName: "govtech-state" })`, instead of the
+account-wide `alchemy-state-store`. The store format is versioned: an Alchemy upgrade that migrates
+it can lock out older CLIs still reading it. Keeping our own store means an upgrade here never
+affects other projects on the same account, and their upgrades never block our deploys.
+
 If the CLI reports that the state store schema is out of date, bootstrap it from the profile that
 owns it before deploying:
 

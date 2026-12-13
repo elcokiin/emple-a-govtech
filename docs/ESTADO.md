@@ -11,7 +11,7 @@
 | Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                                                                                                                              |
 | Catálogo de contenidos                   | C1 a C10 hechos: contrato, base, semilla, API, consola, permisos, archivos en Azure, microcursos y pantallas en `catalogo.html`; falta C11 (contenido de demo), en `feat/catalogo-contenidos` |
 | Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio                                                                                                                                                               |
-| Publicación en Cloudflare                | Sin probar                                                                                                                                                                                    |
+| Publicación en Cloudflare                | Hecho: demo en `workers.dev`                                                                                                                                                                  |
 
 ## Qué sigue
 
@@ -31,6 +31,11 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                                                        | PR  |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-12 | Tiempo de respuesta de la voz: meta de menos de 2 s hasta que suena doña Gloria (HU-04, criterio 6) y reglas para lograrlo                                                                                        | #16 |
+| 2026-12-12 | Silenciar el micrófono a mitad de frase ya no borra lo dicho: se suma a lo que se diga al reactivarlo (HU-04, criterio 5)                                                                                         | #15 |
+| 2026-12-12 | Personaje animado para la práctica por voz (HU-04): cara ilustrada que habla, escucha, piensa y parpadea, en la página de muestra                                                                                 | #14 |
+| 2026-12-12 | Se descarta ClickHouse/Postgres: la demo queda con los manuales y la configuración del despliegue en Workers                                                                                                      | #13 |
+| 2026-12-12 | Demo desplegada en Cloudflare (`*.workers.dev`) con store de estado propio `govtech-state`                                                                                                                        | #13 |
 | 2026-12-12 | Catálogo: navegación como el prototipo: inicio con 4 tareas y "Ver como", migas de pan en cada pantalla, matriz como menú lateral en Explorar, "Revisión y permisos" y "Registrar contenido" en pantallas propias | —   |
 | 2026-12-12 | Catálogo: pantallas para ver material y microcursos con avance, registrar material con archivo y permiso, armar microcursos y bandeja de permisos                                                                 | —   |
 | 2026-12-12 | Catálogo: microcursos con lecciones publicadas, progreso del cuidador sin duplicados y con reglas de completado, regla del PIN vigente y videos de YouTube validados                                              | —   |
