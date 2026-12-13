@@ -13,6 +13,7 @@ import { createWebHandler } from "../src/app.ts";
 const TELEFONO = "+573001234567";
 const SECRETO = "secreto-de-prueba";
 const TOKEN = "token-de-prueba";
+const PRACTICA = "https://entrenador.example/practica";
 
 const llamadas: Array<{
   readonly tipo: string;
@@ -29,6 +30,15 @@ const WhatsAppTest = Layer.succeed(WhatsApp, {
         texto: textoDeAviso(enlace),
       });
       return "wamid.recordatorio";
+    }),
+  enviarTexto: (destinatario, cuerpo) =>
+    Effect.sync(() => {
+      llamadas.push({
+        tipo: "texto",
+        destinatario: destinatario.bsuid ?? destinatario.telefono ?? "",
+        texto: cuerpo,
+      });
+      return "wamid.texto";
     }),
   enviarConfirmacionDeBaja: (destinatario) =>
     Effect.sync(() => {
@@ -49,6 +59,7 @@ const deps = Layer.mergeAll(
       KAPSO_PHONE_NUMBER_ID: "1447526541786355",
       KAPSO_WEBHOOK_SECRET: SECRETO,
       AVISOS_TOKEN: TOKEN,
+      PRACTICA_URL: PRACTICA,
     }),
   ),
   AvisosStoreLive,
@@ -199,10 +210,21 @@ describe("avisos por WhatsApp", () => {
     expect(await estado.json()).toMatchObject({ acepta: false });
   });
 
-  it("ignores a normal reply and other events", async () => {
+  it("answers a normal reply with the practice link", async () => {
     await aceptar();
 
     await webhook(eventoDeTexto("Gracias, ya practico"));
+
+    expect(llamadas).toContainEqual({
+      tipo: "texto",
+      destinatario: TELEFONO,
+      texto: textoDeAviso(PRACTICA),
+    });
+  });
+
+  it("ignores other events", async () => {
+    await aceptar();
+
     await webhook(eventoDeTexto("SALIR"), firmar(eventoDeTexto("SALIR")), "whatsapp.message.sent");
 
     const estado = await send(apiRoutes.avisosEstado(TELEFONO));

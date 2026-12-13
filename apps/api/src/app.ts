@@ -12,7 +12,7 @@ import {
   PreferenciaNoEncontrada,
 } from "@govtech/domain/avisos";
 import { Health, Hello } from "@govtech/domain/hello";
-import { esPedidoDeBaja, esTelefonoValido, normalizarTelefono } from "@govtech/utils";
+import { esPedidoDeBaja, esTelefonoValido, normalizarTelefono, textoDeAviso } from "@govtech/utils";
 import * as Option from "effect/Option";
 import * as Effect from "effect/Effect";
 import * as Etag from "effect/http/Etag";
@@ -166,20 +166,25 @@ const AvisosLive = HttpApiBuilder.group(GovtechApi, "Avisos", (handlers) =>
           return { ok: true };
         }
 
+        const bsuid = evento.conversation.business_scoped_user_id;
+        const crudo = evento.conversation.phone_number?.trim();
+        const telefono =
+          crudo === undefined
+            ? undefined
+            : normalizarTelefono(crudo.startsWith("+") ? crudo : `+${crudo}`);
+        const telefonoValido = telefono !== undefined && esTelefonoValido(telefono);
+        const identidad = bsuid ?? (telefonoValido ? telefono : undefined);
+
+        if (identidad === undefined) {
+          return { ok: true };
+        }
+
+        const destinatario = {
+          telefono: telefonoValido ? telefono : undefined,
+          bsuid,
+        };
+
         if (esPedidoDeBaja(texto.body)) {
-          const bsuid = evento.conversation.business_scoped_user_id;
-          const crudo = evento.conversation.phone_number?.trim();
-          const telefono =
-            crudo === undefined
-              ? undefined
-              : normalizarTelefono(crudo.startsWith("+") ? crudo : `+${crudo}`);
-          const telefonoValido = telefono !== undefined && esTelefonoValido(telefono);
-          const identidad = bsuid ?? (telefonoValido ? telefono : undefined);
-
-          if (identidad === undefined) {
-            return { ok: true };
-          }
-
           const store = yield* AvisosStore;
           const preferencia = new PreferenciaAvisos({
             acepta: false,
@@ -192,11 +197,18 @@ const AvisosLive = HttpApiBuilder.group(GovtechApi, "Avisos", (handlers) =>
           }
 
           const whatsapp = yield* WhatsApp;
+          yield* whatsapp.enviarConfirmacionDeBaja(destinatario).pipe(Effect.ignore);
+          return { ok: true };
+        }
+
+        const store = yield* AvisosStore;
+        const preferencia = yield* store.obtener(identidad);
+        const bloqueado = Option.isSome(preferencia) && !preferencia.value.acepta;
+
+        if (!bloqueado && config.practicaUrl !== undefined) {
+          const whatsapp = yield* WhatsApp;
           yield* whatsapp
-            .enviarConfirmacionDeBaja({
-              telefono: telefonoValido ? telefono : undefined,
-              bsuid,
-            })
+            .enviarTexto(destinatario, textoDeAviso(config.practicaUrl))
             .pipe(Effect.ignore);
         }
 

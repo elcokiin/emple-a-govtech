@@ -53,6 +53,7 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
         Config.withDefault(""),
       ),
       AVISOS_TOKEN: Config.Redacted("AVISOS_TOKEN"),
+      PRACTICA_URL: Config.String("PRACTICA_URL").pipe(Config.withDefault("")),
     },
   },
   Effect.gen(function* () {

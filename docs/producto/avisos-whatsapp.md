@@ -32,6 +32,9 @@ WhatsApp ──► webhook de Kapso ──► POST /api/webhooks/kapso
   │  verifica X-Webhook-Signature (HMAC-SHA256 sobre el cuerpo crudo)
   ▼
 apps/api  ── apaga los avisos y confirma la baja
+
+Cualquier otro mensaje entrante ("Hola", una duda) recibe el enlace de la práctica con
+`textoDeAviso(PRACTICA_URL)`. Si la persona ya pidió la baja, no recibe nada.
 ```
 
 El mensaje no lleva puntaje, feedback ni detalles de la práctica: `textoDeAviso` solo recibe el
@@ -151,6 +154,8 @@ Para probar el webhook sin Kapso, firmar el cuerpo con el mismo secreto y enviar
 - No hay autenticación de personas en el producto todavía; `AVISOS_TOKEN` protege el envío interno.
 - No se aplica todavía el máximo de un aviso al día ni el horario laboral.
 - La respuesta abierta de un ciudadano nunca se guarda; solo se lee para detectar la baja.
+- Cada mensaje entrante recibe el enlace (sin límite de frecuencia todavía). Antes de producción
+  conviene un enfriamiento por conversación para no repetir el enlace si la persona escribe mucho.
 - El servidor de prueba debe escribir primero al número de Kapso para abrir la ventana de 24 horas
   mientras la plantilla siga en revisión.
 - Un usuario con nombre de usuario de WhatsApp solo se identifica por BSUID. La web recoge el

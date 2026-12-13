@@ -45,6 +45,11 @@ export interface MensajeriaWhatsApp {
     destinatario: DestinatarioAviso,
     enlace: string,
   ) => Effect.Effect<string, AvisoNoConfigurado | AvisoNoEnviado>;
+  /** Always sends free text; used to answer an inbound message inside the 24-hour window. */
+  readonly enviarTexto: (
+    destinatario: DestinatarioAviso,
+    cuerpo: string,
+  ) => Effect.Effect<string, AvisoNoConfigurado | AvisoNoEnviado>;
   readonly enviarConfirmacionDeBaja: (
     destinatario: DestinatarioAviso,
   ) => Effect.Effect<string, AvisoNoConfigurado | AvisoNoEnviado>;
@@ -172,6 +177,7 @@ export const WhatsAppLive = Layer.effect(
             ? mensajeDeTexto(destinatario, textoDeAviso(enlace))
             : mensajeDePlantilla(destinatario, config.kapsoTemplate, enlace),
         ),
+      enviarTexto: (destinatario, cuerpo) => enviar(mensajeDeTexto(destinatario, cuerpo)),
       enviarConfirmacionDeBaja: (destinatario) =>
         enviar(mensajeDeTexto(destinatario, textoDeBaja())),
     };

@@ -12,6 +12,7 @@ export interface ConfiguracionAvisos {
   readonly kapsoWebhookSecret: string | undefined;
   readonly kapsoTemplate: string | undefined;
   readonly avisosToken: string | undefined;
+  readonly practicaUrl: string | undefined;
 }
 
 export class AvisoConfig extends Context.Service<AvisoConfig, ConfiguracionAvisos>()(
@@ -38,6 +39,7 @@ export function leerConfiguracion(env: Record<string, string | undefined>): Conf
     kapsoWebhookSecret: texto(env.KAPSO_WEBHOOK_SECRET),
     kapsoTemplate: texto(env.KAPSO_TEMPLATE_RECORDATORIO),
     avisosToken: texto(env.AVISOS_TOKEN),
+    practicaUrl: texto(env.PRACTICA_URL),
   };
 }
 
