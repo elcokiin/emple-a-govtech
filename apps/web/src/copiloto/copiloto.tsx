@@ -17,6 +17,9 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Migas, useEnlace } from "../catalogo/navegacion.tsx";
+import { chatMachine, type ChatEvento } from "./chat-machine.ts";
+import { type EstadoChat, VistaChat } from "./chat.tsx";
+import { Fuentes, Tarjetas } from "./comunes.tsx";
 import { copilotoMachine, type CopilotoEvento } from "./copiloto-machine.ts";
 
 /** What the screen shows. The machine decides; the view only draws. */
@@ -65,28 +68,18 @@ function Seccion({
   );
 }
 
-function Tarjetas({ tarjetas }: { tarjetas: ReadonlyArray<TarjetaFija> }) {
-  return (
-    <ul className="grid gap-3">
-      {tarjetas.map((tarjeta) => (
-        <li
-          key={tarjeta.id}
-          className="grid gap-1 rounded-xl border-2 border-danger-border bg-danger p-3.5 text-danger-foreground"
-        >
-          <p className="text-base font-extrabold">{tarjeta.titulo}</p>
-          <p className="text-base">{tarjeta.texto}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function Elegir({ enviar }: { enviar: (evento: CopilotoEvento) => void }) {
   return (
     <section aria-labelledby="copiloto-situacion" className="grid gap-3">
-      <h2 id="copiloto-situacion" className="text-lg font-extrabold">
-        ¿Qué está pasando?
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="copiloto-situacion" className="text-lg font-extrabold">
+          ¿Qué está pasando?
+        </h2>
+        <Badge variant="secondary">Funciona sin conexión a un modelo</Badge>
+      </div>
+      <p className="text-base text-muted-foreground">
+        Si prefieres no escribir, elige una situación: te damos la guía sin usar IA.
+      </p>
       <ul className="grid gap-3 sm:grid-cols-2">
         {SITUACIONES.map((situacion) => (
           <li key={situacion.id} className="grid">
@@ -105,6 +98,11 @@ function Elegir({ enviar }: { enviar: (evento: CopilotoEvento) => void }) {
     </section>
   );
 }
+
+/** The sources of the steps, each one once. */
+const fuentesUnicas = (respuesta: RespuestaCopiloto) => [
+  ...new Map(respuesta.pasos.map((paso) => [paso.fuente.protocoloId, paso.fuente])).values(),
+];
 
 function Guia({
   respuesta,
@@ -159,6 +157,7 @@ function Guia({
               </li>
             ))}
           </ol>
+          <Fuentes fuentes={fuentesUnicas(respuesta)} />
         </Seccion>
       ) : null}
 
@@ -245,6 +244,8 @@ export interface VistaCopilotoProps {
   readonly errorCierre: string;
   readonly enviandoCierre: boolean;
   readonly respondido: boolean;
+  readonly chat: EstadoChat;
+  readonly enviarChat: (evento: ChatEvento) => void;
   /** Approved fixed cards; injectable so tests do not depend on the real content. */
   readonly tarjetasFijas?: ReadonlyArray<TarjetaFija>;
   readonly enviar: (evento: CopilotoEvento) => void;
@@ -258,6 +259,8 @@ export function VistaCopiloto({
   errorCierre,
   enviandoCierre,
   respondido,
+  chat,
+  enviarChat,
   tarjetasFijas = TARJETAS_FIJAS,
   enviar,
 }: VistaCopilotoProps) {
@@ -282,11 +285,15 @@ export function VistaCopiloto({
             <LifeBuoy aria-hidden="true" />
             Necesito ayuda ahora
           </Button>
-          <Badge variant="secondary">Funciona sin conexión a un modelo</Badge>
         </div>
       </header>
 
-      {fase === "eligiendo" ? <Elegir enviar={enviar} /> : null}
+      {fase === "eligiendo" ? (
+        <>
+          <VistaChat chat={chat} tarjetasFijas={tarjetasFijas} enviar={enviarChat} />
+          <Elegir enviar={enviar} />
+        </>
+      ) : null}
 
       {fase === "cargando" ? (
         <p role="status" className="flex items-center gap-2 text-muted-foreground">
@@ -340,9 +347,11 @@ export function VistaCopiloto({
   );
 }
 
-/** `?vista=copiloto`: the machine owns the flow; this component only connects it to the view. */
+/** `?vista=copiloto`: the machines own the flows; this component only connects them to the view. */
 export function Copiloto() {
   const [estado, enviar] = useMachine(copilotoMachine);
+  // Lives here, not in the chat view, so the conversation survives opening a guide and coming back.
+  const [estadoChat, enviarChat] = useMachine(chatMachine);
   const { context } = estado;
   const fase: FaseCopiloto = estado.matches("guia")
     ? "guia"
@@ -361,6 +370,8 @@ export function Copiloto() {
       errorCierre={context.errorCierre}
       enviandoCierre={estado.matches({ guia: "enviando" })}
       respondido={estado.matches({ guia: "respondido" })}
+      chat={{ ...estadoChat.context, pensando: estadoChat.matches("pensando") }}
+      enviarChat={enviarChat}
       enviar={enviar}
     />
   );

@@ -28,6 +28,7 @@ import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import { afterAll, describe, expect, it } from "vitest";
 import { createWebHandler } from "../src/app.ts";
+import { ChatCopilotoSinUso } from "./chat-copiloto-sin-uso.ts";
 
 const preguntas: string[] = [];
 
@@ -80,10 +81,12 @@ const deps = Layer.mergeAll(
   ),
   Layer.succeed(RegistroConsultasMcp, registroPruebas),
   AsistenteTest,
+  ChatCopilotoSinUso,
 );
 
 /** Same graph, but the real model client with no key configured. */
 const depsSinLlave = Layer.mergeAll(
+  ChatCopilotoSinUso,
   Layer.succeed(WhatsAppConfig, leerConfiguracionWhatsApp({})),
   AvisosStoreLive,
   CatarsisStoreMemoriaLive,

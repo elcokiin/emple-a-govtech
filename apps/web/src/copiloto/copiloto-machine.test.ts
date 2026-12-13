@@ -1,4 +1,4 @@
-import { RespuestaCierre, RespuestaCopiloto } from "@govtech/domain/copiloto";
+import { fuenteDelManual, RespuestaCierre, RespuestaCopiloto } from "@govtech/domain/copiloto";
 import { createActor, fromPromise } from "xstate";
 import { describe, expect, it } from "vitest";
 import { copilotoMachine, ERROR_DE_CIERRE_COPILOTO } from "./copiloto-machine.ts";
@@ -10,11 +10,12 @@ const respuesta = new RespuestaCopiloto({
   pasos: [
     {
       texto: "Escucha.",
-      fuente: {
+      fuente: fuenteDelManual({
+        capitulo: "III",
         protocoloId: "P-2.7",
         nombre: "Personas alteradas",
         pagina: 59,
-      },
+      }),
     },
   ],
   frases: ["Entiendo."],

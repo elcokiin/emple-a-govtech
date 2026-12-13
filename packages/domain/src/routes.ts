@@ -10,6 +10,7 @@ const ASISTENTE_PATH = "/asistente";
 const RESULTADO_PATH = "/resultado";
 const COPILOTO_PATH = "/copiloto";
 const COPILOTO_CIERRE_PATH = "/copiloto/cierre";
+const COPILOTO_CHAT_PATH = "/copiloto/chat";
 const ASISTENTE_FUENTES_PATH = "/asistente/fuentes";
 const CATALOGO_PREFIX = "/api/catalogo";
 const SIMULADOR_PREFIX = "/api/simulador";
@@ -26,6 +27,7 @@ export const apiRoutes = {
   resultado: `${API_PREFIX}${RESULTADO_PATH}`,
   copiloto: `${API_PREFIX}${COPILOTO_PATH}`,
   copilotoCierre: `${API_PREFIX}${COPILOTO_CIERRE_PATH}`,
+  copilotoChat: `${API_PREFIX}${COPILOTO_CHAT_PATH}`,
   asistenteFuentes: `${API_PREFIX}${ASISTENTE_FUENTES_PATH}`,
 } as const;
 
@@ -87,6 +89,7 @@ export {
   ASISTENTE_FUENTES_PATH,
   ASISTENTE_PATH,
   AVISOS_ESTADO_PATH,
+  COPILOTO_CHAT_PATH,
   COPILOTO_CIERRE_PATH,
   COPILOTO_PATH,
   KAPSO_WEBHOOK_PATH,

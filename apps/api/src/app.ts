@@ -5,6 +5,7 @@ import {
   AsistenteConfig,
   AsistenteConfigLive,
   AsistenteLive,
+  ModelosCopilotoLive,
   RegistroConsultasMcp,
   RegistroConsultasMcpMemoriaLive,
 } from "@govtech/asistente";
@@ -41,10 +42,12 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Etag from "effect/http/Etag";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpMiddleware from "effect/http/HttpMiddleware";
 import * as HttpPlatform from "effect/http/HttpPlatform";
 import * as HttpRouter from "effect/http/HttpRouter";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
+import { ChatCopiloto, ChatCopilotoLive } from "./copiloto-chat.ts";
 
 const startedAt = Date.now();
 
@@ -196,7 +199,13 @@ const ResultadoLive = HttpApiBuilder.group(GovtechApi, "Resultado", (handlers) =
 const CopilotoLive = HttpApiBuilder.group(GovtechApi, "Copiloto", (handlers) =>
   handlers
     .handle("pedirGuia", ({ payload }) => Effect.succeed(armarGuia(payload)))
-    .handle("cerrarCopiloto", ({ payload }) => Effect.succeed(armarCierre(payload))),
+    .handle("cerrarCopiloto", ({ payload }) => Effect.succeed(armarCierre(payload)))
+    .handle("preguntarCopiloto", ({ payload }) =>
+      Effect.gen(function* () {
+        const chat = yield* ChatCopiloto;
+        return yield* chat.preguntar(payload);
+      }),
+    ),
 );
 
 export type ApiDeps =
@@ -207,7 +216,8 @@ export type ApiDeps =
   | AsistenteConfig
   | Asistente
   | AnalizadorSentimiento
-  | RegistroConsultasMcp;
+  | RegistroConsultasMcp
+  | ChatCopiloto;
 
 /**
  * Builds the live dependencies layer, allowing the server to plug in PostgreSQL-backed
@@ -224,6 +234,11 @@ export const createLiveDeps = <RC = never, RA = never>(
     Layer.mergeAll(AsistenteLive, AnalizadorSentimientoLive).pipe(
       Layer.provideMerge(AsistenteConfigLive),
       Layer.provideMerge(RegistroConsultasMcpMemoriaLive),
+    ),
+    ChatCopilotoLive.pipe(
+      Layer.provide(ModelosCopilotoLive),
+      Layer.provide(AsistenteConfigLive),
+      Layer.provide(FetchHttpClient.layer),
     ),
   );
 

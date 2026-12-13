@@ -46,8 +46,8 @@ def paso(nombre, f):
         OK.append(nombre)
         print(f"  ok   {nombre}")
     except Exception as e:
-        FALLAS.append(f"{nombre}: {str(e).splitlines()[0][:200]}")
-        print(f"  FALLA {nombre}: {str(e).splitlines()[0][:200]}")
+        FALLAS.append(f"{nombre}: {repr(e).replace(chr(92)+"n"," ")[:220]}")
+        print(f"  FALLA {nombre}: {repr(e).replace(chr(92)+"n"," ")[:220]}")
 
 
 def esperar_vista(pg):
@@ -266,6 +266,57 @@ def correr():
                 ctx.unroute("**/api/copiloto*")
 
         paso("API bloqueado: aviso + tarjetas fijas", api_caido)
+
+        def chat_sin_llaves():
+            abrir_copiloto(pg)
+            pg.get_by_label("Escribe lo que está pasando").fill("Una señora grita porque le negaron el trámite")
+            pg.get_by_role("button", name="Preguntar", exact=True).click()
+            pg.get_by_text("A quién acudir").first.wait_for(timeout=45000)
+            captura(pg, "10_chat_sin_llaves")
+
+        paso("chat sin llaves: aviso y a quién acudir", chat_sin_llaves)
+
+        def chat_con_fuentes():
+            respuesta = {
+                "modo": "respuesta", "texto": "Respira y escucha sin interrumpir.",
+                "fuentes": [{"protocoloId": "P-2.7", "nombre": "Atención a personas alteradas", "pagina": 59,
+                             "enlaceApp": "?vista=protocolo&codigo=P-2.7",
+                             "enlaceManual": "https://www.gobiernobogota.gov.co/manual.pdf"}],
+                "situacion": "persona-molesta", "clasificador": "jev", "seguridad": [],
+                "aQuienAcudir": "A tu coordinador.", "aviso": "Guía de apoyo.",
+            }
+            ctx.route("**/api/copiloto/chat", lambda r: r.fulfill(json=respuesta))
+            try:
+                abrir_copiloto(pg)
+                pg.get_by_label("Escribe lo que está pasando").fill("Una señora grita")
+                pg.get_by_label("Escribe lo que está pasando").press("Enter")
+                pg.get_by_text("De dónde sale", exact=True).wait_for(timeout=10000)
+                assert pg.get_by_text("Manual, p. 59").count() >= 1
+                assert pg.get_by_role("link", name="Manual (PDF)").get_attribute("href").startswith("https://")
+                ver = pg.get_by_role("link", name="Ver protocolo")
+                assert ver.get_attribute("target") == "_blank"
+                ver_texto()
+                captura(pg, "11_chat_con_fuentes")
+                with ctx.expect_page() as nueva:
+                    ver.click()
+                prot = nueva.value
+                prot.get_by_text("Atención a personas alteradas").first.wait_for(timeout=15000)
+                captura(prot, "12_protocolo_enlazado")
+                prot.close()
+            finally:
+                ctx.unroute("**/api/copiloto/chat")
+
+        paso("chat: fuentes con enlaces y el protocolo abre", chat_con_fuentes)
+
+        def chat_urgente():
+            abrir_copiloto(pg)
+            pg.get_by_label("Escribe lo que está pasando").fill("Un señor me amenaza con golpearme")
+            pg.get_by_role("button", name="Preguntar", exact=True).click()
+            pg.get_by_text("A quién llamar").first.wait_for(timeout=15000)
+            assert pg.get_by_text("De dónde sale", exact=True).count() == 0
+            captura(pg, "13_chat_urgente")
+
+        paso("chat: amenaza muestra tarjetas sin modelo", chat_urgente)
 
         def sin_notas():
             malos = re.compile(

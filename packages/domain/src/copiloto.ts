@@ -32,7 +32,39 @@ export class FuenteCopiloto extends Schema.Class<FuenteCopiloto>("FuenteCopiloto
   protocoloId: Schema.String,
   nombre: Schema.String,
   pagina: Schema.Number,
+  /** In-app link to the protocol, built by the server (never by a model). */
+  enlaceApp: Schema.String,
+  /** Public PDF of the Manual chapter the protocol comes from. */
+  enlaceManual: Schema.String,
 }) {}
+
+export const CapituloManual = Schema.Literals(["I", "II", "III"]);
+export type CapituloManual = typeof CapituloManual.Type;
+
+const BASE_MANUAL =
+  "https://www.gobiernobogota.gov.co/sites/default/files/2026-07/Manual%20de%20Servicio%20a%20la%20Ciudadan%C3%ADa%20del%20Distrito%20Capital%20Versi%C3%B3n%203_cap_";
+
+/** Official chapter PDFs, as listed in docs/producto/fuentes.md. */
+export const ENLACES_MANUAL: Readonly<Record<CapituloManual, string>> = {
+  I: `${BASE_MANUAL}1_Generalidades.pdf`,
+  II: `${BASE_MANUAL}2_canales.pdf`,
+  III: `${BASE_MANUAL}3_protocolos_casos.pdf`,
+};
+
+export function fuenteDelManual(datos: {
+  readonly protocoloId: string;
+  readonly nombre: string;
+  readonly pagina: number;
+  readonly capitulo: CapituloManual;
+}): FuenteCopiloto {
+  return new FuenteCopiloto({
+    protocoloId: datos.protocoloId,
+    nombre: datos.nombre,
+    pagina: datos.pagina,
+    enlaceApp: `?vista=protocolo&codigo=${encodeURIComponent(datos.protocoloId)}`,
+    enlaceManual: ENLACES_MANUAL[datos.capitulo],
+  });
+}
 
 export class PasoCopiloto extends Schema.Class<PasoCopiloto>("PasoCopiloto")({
   texto: Schema.String,
@@ -86,4 +118,44 @@ export class RespuestaCierre extends Schema.Class<RespuestaCierre>("RespuestaCie
   mensaje: Schema.String,
   /** Present when the servant says "necesito-hablar": who to talk to. */
   aQuienAcudir: Schema.optional(Schema.String),
+}) {}
+
+/** Max turns of the current conversation the client may send back. Nothing is stored server-side. */
+export const MAX_TURNOS_CHAT = 8;
+
+export class TurnoChat extends Schema.Class<TurnoChat>("TurnoChat")({
+  autor: Schema.Literals(["servidor", "copiloto"]),
+  texto: Schema.String.check(Schema.isMaxLength(1200)),
+}) {}
+
+export class SolicitudChatCopiloto extends Schema.Class<SolicitudChatCopiloto>(
+  "SolicitudChatCopiloto",
+)({
+  mensaje: Schema.NonEmptyString.check(Schema.isMaxLength(MAX_DESCRIPCION_COPILOTO)),
+  historial: Schema.optional(Schema.Array(TurnoChat).check(Schema.isMaxLength(MAX_TURNOS_CHAT))),
+}) {}
+
+/**
+ * respuesta: text grounded in at least one source. sinFuente: we have no source for this.
+ * urgente: fixed cards only, no model wrote anything. noDisponible: no model configured or it failed.
+ */
+export const ModoChat = Schema.Literals(["respuesta", "sinFuente", "urgente", "noDisponible"]);
+export type ModoChat = typeof ModoChat.Type;
+
+export const ClasificadorChat = Schema.Literals(["jev", "haiku", "reglas"]);
+export type ClasificadorChat = typeof ClasificadorChat.Type;
+
+export class RespuestaChatCopiloto extends Schema.Class<RespuestaChatCopiloto>(
+  "RespuestaChatCopiloto",
+)({
+  modo: ModoChat,
+  /** Plain text without links; links come only in `fuentes`. */
+  texto: Schema.String,
+  /** Never empty when modo is "respuesta". */
+  fuentes: Schema.Array(FuenteCopiloto),
+  situacion: Schema.NullOr(SituacionCopiloto),
+  clasificador: ClasificadorChat,
+  seguridad: Schema.Array(TarjetaFija),
+  aQuienAcudir: Schema.String,
+  aviso: Schema.String,
 }) {}

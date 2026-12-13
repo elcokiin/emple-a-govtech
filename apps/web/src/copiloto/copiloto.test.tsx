@@ -1,4 +1,10 @@
-import { RespuestaCierre, RespuestaCopiloto, TarjetaFija } from "@govtech/domain/copiloto";
+import {
+  ENLACES_MANUAL,
+  fuenteDelManual,
+  RespuestaCierre,
+  RespuestaCopiloto,
+  TarjetaFija,
+} from "@govtech/domain/copiloto";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { AVISO_FALLO, VistaCopiloto, type VistaCopilotoProps } from "./copiloto.tsx";
@@ -23,11 +29,12 @@ const guia = new RespuestaCopiloto({
   pasos: [
     {
       texto: "Escucha sin interrumpir.",
-      fuente: {
+      fuente: fuenteDelManual({
+        capitulo: "III",
         protocoloId: "P-2.7",
         nombre: "Personas alteradas",
         pagina: 59,
-      },
+      }),
     },
   ],
   frases: ["Entiendo que esto le preocupa."],
@@ -66,6 +73,8 @@ const base: VistaCopilotoProps = {
   errorCierre: "",
   enviandoCierre: false,
   respondido: false,
+  chat: { turnos: [], borrador: "", pendiente: "", fallo: false, pensando: false },
+  enviarChat: () => undefined,
   tarjetasFijas: tarjetas,
   enviar: () => undefined,
 };
@@ -109,6 +118,26 @@ describe("VistaCopiloto", () => {
     for (const estado of ["Bien", "Cargado", "Necesito hablar"]) {
       expect(salida).toContain(estado);
     }
+  });
+
+  it("links every guide source to the protocol and to the Manual PDF", () => {
+    const salida = html({ fase: "guia", respuesta: guia });
+    expect(salida).toContain("De dónde sale");
+    expect(salida).toContain("vista=protocolo&amp;codigo=P-2.7");
+    expect(salida).toContain("Ver protocolo");
+    expect(salida).toContain(`href="${ENLACES_MANUAL.III}" target="_blank" rel="noopener"`);
+    expect(salida).toContain("Manual (PDF)");
+  });
+
+  it("puts the chat on the start screen only, above the situations", () => {
+    const salida = html({});
+    expect(salida.indexOf("Necesito ayuda ahora")).toBeLessThan(
+      salida.indexOf("Pregúntale al copiloto"),
+    );
+    expect(salida.indexOf("Pregúntale al copiloto")).toBeLessThan(
+      salida.indexOf("¿Qué está pasando?"),
+    );
+    expect(html({ fase: "guia", respuesta: guia })).not.toContain("Pregúntale al copiloto");
   });
 
   it("in urgent mode shows only safety cards, no steps or phrases", () => {

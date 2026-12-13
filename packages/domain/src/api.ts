@@ -22,8 +22,10 @@ import { ProtocoloDesconocido, SolicitudResultado } from "./resultado.ts";
 import { Resultado } from "@govtech/juez";
 import {
   CierreCopiloto,
+  RespuestaChatCopiloto,
   RespuestaCierre,
   RespuestaCopiloto,
+  SolicitudChatCopiloto,
   SolicitudCopiloto,
 } from "./copiloto.ts";
 import {
@@ -40,6 +42,7 @@ import {
   AVISOS_ESTADO_PATH,
   AVISOS_PATH,
   AVISOS_PREFERENCIA_PATH,
+  COPILOTO_CHAT_PATH,
   COPILOTO_CIERRE_PATH,
   COPILOTO_PATH,
   HEALTH_PATH,
@@ -133,10 +136,16 @@ const cerrarCopiloto = HttpApiEndpoint.post("cerrarCopiloto", COPILOTO_CIERRE_PA
   success: RespuestaCierre,
 });
 
+const preguntarCopiloto = HttpApiEndpoint.post("preguntarCopiloto", COPILOTO_CHAT_PATH, {
+  payload: SolicitudChatCopiloto,
+  success: RespuestaChatCopiloto,
+});
+
 /** Live copilot for the servant: deterministic, sourced from the Manual, works without any model key. */
 export class CopilotoGroup extends HttpApiGroup.make("Copiloto")
   .add(pedirGuia)
   .add(cerrarCopiloto)
+  .add(preguntarCopiloto)
   .prefix(API_PREFIX) {}
 
 /** Root API description. Import this instead of duplicating URLs and schemas. */

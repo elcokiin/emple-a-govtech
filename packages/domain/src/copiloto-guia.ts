@@ -1,6 +1,6 @@
 import {
   type CierreCopiloto,
-  FuenteCopiloto,
+  fuenteDelManual,
   PasoCopiloto,
   RespuestaCierre,
   RespuestaCopiloto,
@@ -41,13 +41,15 @@ export const TARJETAS_FIJAS: ReadonlyArray<TarjetaFija> = [
   }),
 ];
 
-const FUENTE_ALTERADAS = new FuenteCopiloto({
+const FUENTE_ALTERADAS = fuenteDelManual({
+  capitulo: "III",
   protocoloId: "P-2.7",
   nombre: "Atención a personas alteradas",
   pagina: 59,
 });
 
-const FUENTE_SOBRECARGA = new FuenteCopiloto({
+const FUENTE_SOBRECARGA = fuenteDelManual({
+  capitulo: "III",
   protocoloId: "P-2.6",
   nombre: "Sobrecarga emocional del servidor o servidora",
   pagina: 57,
