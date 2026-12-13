@@ -6,16 +6,20 @@ import {
   MINIMO_PARA_TOTALES,
   type NuevaEntradaCatarsis,
   NuevaEntradaCatarsis as EsquemaEntradaCatarsis,
+  PESOS_PIN_SUGERIDOS,
   ParadaDetalle,
+  ReglaPin,
   ResumenCatarsis,
   RolNoAutorizado,
   RutaAprendizaje,
   Sensacion,
   type UsuarioCatalogo,
   armarNiveles,
+  calcularAvancePin,
   calcularRacha,
   evaluarInsignias,
   ocultarDatosPersonales,
+  reglaVigente,
 } from "@govtech/domain/catalogo";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -48,6 +52,7 @@ const FilaDisponible = Schema.Struct({
   cantidad: Schema.Number,
 });
 const FilaInsignia = Schema.Struct({ codigo: Schema.String, obtenidaEn: Schema.String });
+const FilaReglaPin = Schema.Struct({ regla: ReglaPin });
 const FilaEntradaCatarsis = Schema.Struct({
   id: Schema.String,
   entrada: Schema.Unknown,
@@ -152,13 +157,43 @@ export const crearRuta = Effect.gen(function* () {
       return new Map(decodificadas.map((fila) => [fila.codigo, fila.obtenidaEn]));
     });
 
+  const reglaPinActual = (fecha: string) =>
+    Effect.gen(function* () {
+      const filas = yield* sql`
+        SELECT jsonb_build_object(
+          'id', id, 'umbral', umbral, 'pesoSesion', peso_sesion, 'pesoMicrocurso', peso_microcurso,
+          'pesoMaterial', peso_material, 'minSesionesReales', min_sesiones_reales,
+          'topeMicrocursos', tope_microcursos,
+          'vigenteDesde', to_char(vigente_desde, 'YYYY-MM-DD'),
+          'vigenteHasta', to_char(vigente_hasta, 'YYYY-MM-DD')
+        ) AS regla
+        FROM catalogo.regla_pin`;
+      const reglas = yield* Schema.decodeUnknownEffect(Schema.Array(FilaReglaPin))(filas);
+      return (
+        reglaVigente(
+          reglas.map((fila) => fila.regla),
+          fecha,
+        ) ?? PESOS_PIN_SUGERIDOS
+      );
+    });
+
   const ruta = (cuidadorId: string) =>
     sql.withTransaction(
       Effect.gen(function* () {
         const ahora = new Date();
+        const hoy = hoyEnBogota(ahora);
         const hechas = yield* actividades(cuidadorId);
         const niveles = armarNiveles(TEMAS, yield* disponibles, hechas);
-        const racha = calcularRacha(yield* diasActivos(cuidadorId), hoyEnBogota(ahora));
+        const racha = calcularRacha(yield* diasActivos(cuidadorId), hoy);
+        const reglaPin = yield* reglaPinActual(hoy);
+        const pin = calcularAvancePin(
+          {
+            sesiones: hechas.filter((actividad) => actividad.tipo === "sesion").length,
+            microcursos: hechas.filter((actividad) => actividad.tipo === "curso").length,
+            materiales: hechas.filter((actividad) => actividad.tipo === "contenido").length,
+          },
+          reglaPin,
+        );
         const insignias = evaluarInsignias(
           { niveles, actividades: hechas, mejorRacha: racha.mejor },
           yield* insigniasGuardadas(cuidadorId),
@@ -189,6 +224,7 @@ export const crearRuta = Effect.gen(function* () {
           siguiente:
             niveles.flatMap((nivel) => nivel.paradas).find((parada) => parada.sugerida) ?? null,
           actividades: hechas.length,
+          pin,
         });
       }),
     );

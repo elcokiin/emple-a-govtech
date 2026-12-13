@@ -3,6 +3,7 @@ import { useEnlace } from "../catalogo/navegacion.tsx";
 
 const PESTANAS = [
   { vista: "ruta", texto: "Mapa" },
+  { vista: "reto-diario", texto: "Reto diario" },
   { vista: "insignias", texto: "Insignias" },
   { vista: "catarsis", texto: "Catarsis" },
   { vista: "sesiones", texto: "Sesiones" },

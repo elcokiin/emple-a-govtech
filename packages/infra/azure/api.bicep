@@ -18,6 +18,7 @@ param kapsoPhoneNumberId string = '1447526541786355'
 param kapsoTemplateRecordatorio string = ''
 param personalizadorProveedor string = 'auto'
 param sembrarCuentasDemo bool = false
+param activarJuezDemo bool = false
 
 var esBootstrap = imagenApi == 'mcr.microsoft.com/k8se/quickstart:latest'
 var puertoContenedor = esBootstrap ? 80 : 3001
@@ -65,6 +66,7 @@ var envPlanas = [
   { name: 'BETTER_AUTH_TRUSTED_ORIGINS', value: origenesConfiables }
   { name: 'CATALOGO_USUARIOS_PRUEBA', value: 'false' }
   { name: 'SEMBRAR_CUENTAS_DEMO', value: sembrarCuentasDemo ? 'true' : 'false' }
+  { name: 'JUEZ_DEMO', value: activarJuezDemo ? '1' : '0' }
   { name: 'AZURE_FOUNDRY_ENDPOINT', value: azureFoundryEndpoint }
   { name: 'AZURE_FOUNDRY_DEPLOYMENT', value: azureFoundryDeployment }
   { name: 'KAPSO_API_BASE_URL', value: kapsoApiBaseUrl }

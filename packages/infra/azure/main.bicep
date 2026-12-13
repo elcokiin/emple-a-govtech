@@ -55,6 +55,9 @@ param personalizadorProveedor string = 'auto'
 @description('Seed fictional demo login accounts on API startup (keep false in production).')
 param sembrarCuentasDemo bool = false
 
+@description('Enable demonstration judge in the simulator (dev/hackathon demos only; false in production).')
+param activarJuezDemo bool = false
+
 resource rg 'Microsoft.Resources/resourceGroups@2024-03-01' = {
   name: grupo
   location: ubicacion
@@ -135,6 +138,7 @@ module api 'api.bicep' = {
     kapsoTemplateRecordatorio: kapsoTemplateRecordatorio
     personalizadorProveedor: personalizadorProveedor
     sembrarCuentasDemo: sembrarCuentasDemo
+    activarJuezDemo: activarJuezDemo
   }
 }
 

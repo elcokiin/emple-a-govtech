@@ -27,7 +27,7 @@ const ESPERA_MAXIMA = Duration.seconds(25);
 const MAX_TOKENS_PERSONALIZACION = 1800;
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION = "2023-06-01";
-const MODELO_CLAUDE_DEFECTO = "claude-sonnet-4-5";
+const MODELO_CLAUDE_DEFECTO = "claude-sonnet-5-5";
 
 const INSTRUCCIONES = `Eres el asistente pedagógico de la Ruta del Cuidador (Alcaldía de Bogotá).
 Un líder de una entidad distrital quiere contextualizar un material oficial del catálogo (PDF, PPTX

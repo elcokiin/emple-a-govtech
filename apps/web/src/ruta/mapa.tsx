@@ -16,6 +16,7 @@ import { EsqueletoMapa } from "../catalogo/esqueletos.tsx";
 import { useEnlace } from "../catalogo/navegacion.tsx";
 import { rutaAtom } from "./atoms.ts";
 import { PestanasRuta } from "./pestanas.tsx";
+import { TarjetaPin } from "./tarjeta-pin.tsx";
 
 const nombreTema = (ejes: ReadonlyArray<EjeConTemas>, codigo: string) =>
   ejes.flatMap((eje) => eje.temas).find((tema) => tema.codigo === codigo)?.nombre ?? codigo;
@@ -331,6 +332,7 @@ export function Mapa() {
             {(listaEjes) => (
               <div className="grid gap-6">
                 <Celebracion insignias={valor.insignias} />
+                <TarjetaPin pin={valor.pin} />
                 <TarjetaRacha racha={valor.racha} />
                 <SiguientePaso ruta={valor} ejes={listaEjes} />
                 {valor.niveles.map((nivel) => (

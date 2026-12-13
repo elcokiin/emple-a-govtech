@@ -11,6 +11,7 @@ import {
   MessageCircle,
   Search,
   ShieldCheck,
+  Zap,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { ejesAtom, publicadosAtom } from "../catalogo/atoms.ts";
@@ -18,6 +19,7 @@ import { Resultado, Titulo } from "../catalogo/comunes.tsx";
 import { EsqueletoLista } from "../catalogo/esqueletos.tsx";
 import { useEnlace } from "../catalogo/navegacion.tsx";
 import { rutaAtom } from "../ruta/atoms.ts";
+import { TarjetaPin, resumenPinCorto } from "../ruta/tarjeta-pin.tsx";
 import { intentosSimuladorAtom } from "../simulador/atoms.ts";
 
 function TarjetaAccion({
@@ -146,6 +148,7 @@ export function InicioServidor({ usuario }: { usuario: UsuarioAutenticado }) {
     : null;
   const totalIntentos = AsyncResult.isSuccess(intentos) ? intentos.value.length : null;
   const racha = AsyncResult.isSuccess(ruta) ? ruta.value.racha.dias : null;
+  const pin = AsyncResult.isSuccess(ruta) ? ruta.value.pin : null;
 
   return (
     <div className="grid gap-8">
@@ -161,6 +164,11 @@ export function InicioServidor({ usuario }: { usuario: UsuarioAutenticado }) {
           {racha === null
             ? "Tu mapa de aprendizaje, tus insignias y tus días de racha."
             : `Llevas ${racha === 1 ? "1 día" : `${String(racha)} días`} de racha. Mira tu siguiente paso.`}
+        </TarjetaAccion>
+
+        <TarjetaAccion href={enlace({ vista: "reto-diario" })} icono={Zap} titulo="Reto diario">
+          Cinco tarjetas rápidas del Manual V3 en 3 minutos para afianzar criterios y sumar a tu
+          racha.
         </TarjetaAccion>
 
         <TarjetaAccion
@@ -188,7 +196,7 @@ export function InicioServidor({ usuario }: { usuario: UsuarioAutenticado }) {
           icono={CalendarDays}
           titulo="Inscribirme en sesiones"
         >
-          Presenciales, en vivo y de autoestudio. Asistir suma a tu PIN.
+          {resumenPinCorto(pin)}
         </TarjetaAccion>
 
         <TarjetaAccion
@@ -199,6 +207,8 @@ export function InicioServidor({ usuario }: { usuario: UsuarioAutenticado }) {
           {resumenIntentos(totalIntentos)}
         </TarjetaAccion>
       </div>
+
+      {pin === null ? null : <TarjetaPin pin={pin} />}
 
       <Notice variant="info" title="Tu espacio es privado">
         <span className="inline-flex items-center gap-1.5">

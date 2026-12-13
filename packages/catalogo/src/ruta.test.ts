@@ -58,6 +58,15 @@ describe("RutaServicio", () => {
     expect(ruta.niveles.map((nivel) => nivel.paradas.length)).toEqual([8, 8, 8]);
     expect(ruta.actividades).toBe(0);
     expect(ruta.racha.dias).toBe(0);
+    expect(ruta.pin).toMatchObject({
+      puntos: 0,
+      umbral: 3,
+      porcentaje: 0,
+      sesionesAsistidas: 0,
+      minSesionesReales: 1,
+      microcursosCompletados: 0,
+      alcanzado: false,
+    });
     // P-1.9 is TEC-PRO cycle 2, the first stop that has content.
     expect(ruta.siguiente).toMatchObject({ tema: "TEC-PRO", ciclo: 2 });
     expect(ruta.insignias.every((insignia) => insignia.obtenidaEn === null)).toBe(true);

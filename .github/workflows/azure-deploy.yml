@@ -123,10 +123,12 @@ jobs:
           if [ "$ENTORNO" = "prod" ]; then
             ORIGENES_EXTRA='[]'
             SEMBRAR_DEMO=false
+            ACTIVAR_JUEZ_DEMO=false
             HABILITAR_JOB=true
           else
             ORIGENES_EXTRA='["http://localhost:3000","http://127.0.0.1:3000"]'
             SEMBRAR_DEMO=true
+            ACTIVAR_JUEZ_DEMO=true
             HABILITAR_JOB=false
           fi
 
@@ -142,6 +144,7 @@ jobs:
             --argjson secretosActivos "$SECRETOS_ACTIVOS" \
             --argjson habilitarJobVencimientos "$HABILITAR_JOB" \
             --argjson sembrarCuentasDemo "$SEMBRAR_DEMO" \
+            --argjson activarJuezDemo "$ACTIVAR_JUEZ_DEMO" \
             '{
               "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
               "contentVersion": "1.0.0.0",
@@ -156,7 +159,8 @@ jobs:
                 "imagenApi": { "value": $imagenApi },
                 "secretosActivos": { "value": $secretosActivos },
                 "habilitarJobVencimientos": { "value": $habilitarJobVencimientos },
-                "sembrarCuentasDemo": { "value": $sembrarCuentasDemo }
+                "sembrarCuentasDemo": { "value": $sembrarCuentasDemo },
+                "activarJuezDemo": { "value": $activarJuezDemo }
               }
             }' > /tmp/api-params.json
 

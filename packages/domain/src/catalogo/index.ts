@@ -121,7 +121,15 @@ export {
   ResultadoAvances,
   completaContenido,
 } from "./progreso.ts";
-export { PESOS_PIN_SUGERIDOS, ReglaPin, reglaVigente } from "./regla-pin.ts";
+export {
+  AvancePin,
+  type ConteoPin,
+  PESOS_PIN_SUGERIDOS,
+  type PesosPin,
+  ReglaPin,
+  calcularAvancePin,
+  reglaVigente,
+} from "./regla-pin.ts";
 export { AccionRevision, RevisionContenido } from "./revision.ts";
 export {
   ComentarioDevolucion,

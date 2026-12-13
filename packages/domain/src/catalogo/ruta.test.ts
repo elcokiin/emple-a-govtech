@@ -1,6 +1,7 @@
 import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vitest";
 import { NuevaEntradaCatarsis, ocultarDatosPersonales } from "./catarsis.ts";
+import { PESOS_PIN_SUGERIDOS, calcularAvancePin } from "./regla-pin.ts";
 import {
   type Actividad,
   armarNiveles,
@@ -186,5 +187,67 @@ describe("Catarsis", () => {
 
     expect(decodificar(situacion).tipo).toBe("situacion");
     expect(() => decodificar({ ...situacion, comoLaGestione: "   " })).toThrow();
+  });
+});
+
+describe("calcularAvancePin", () => {
+  it("starts at zero with no sessions or micro-courses", () => {
+    const avance = calcularAvancePin(
+      { sesiones: 0, microcursos: 0, materiales: 5 },
+      PESOS_PIN_SUGERIDOS,
+    );
+
+    expect(avance).toMatchObject({
+      puntos: 0,
+      umbral: 3,
+      porcentaje: 0,
+      sesionesAsistidas: 0,
+      microcursosCompletados: 0,
+      puntosMicrocursos: 0,
+      alcanzado: false,
+    });
+  });
+
+  it("caps micro-course points at topeMicrocursos", () => {
+    const avance = calcularAvancePin(
+      { sesiones: 0, microcursos: 5, materiales: 0 },
+      PESOS_PIN_SUGERIDOS,
+    );
+
+    expect(avance).toMatchObject({
+      puntos: 1.5,
+      puntosMicrocursos: 1.5,
+      porcentaje: 50,
+      alcanzado: false,
+    });
+  });
+
+  it("requires minSesionesReales even when points reach umbral", () => {
+    const avance = calcularAvancePin(
+      { sesiones: 0, microcursos: 6, materiales: 0 },
+      { ...PESOS_PIN_SUGERIDOS, topeMicrocursos: null },
+    );
+
+    expect(avance).toMatchObject({
+      puntos: 3,
+      porcentaje: 100,
+      alcanzado: false,
+    });
+  });
+
+  it("reaches the PIN when sessions plus capped micro-courses meet umbral and minimum sessions", () => {
+    const avance = calcularAvancePin(
+      { sesiones: 2, microcursos: 2, materiales: 3 },
+      PESOS_PIN_SUGERIDOS,
+    );
+
+    expect(avance).toMatchObject({
+      puntos: 3,
+      porcentaje: 100,
+      sesionesAsistidas: 2,
+      microcursosCompletados: 2,
+      puntosMicrocursos: 1,
+      alcanzado: true,
+    });
   });
 });
