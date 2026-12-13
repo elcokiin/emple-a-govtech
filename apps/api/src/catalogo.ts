@@ -5,6 +5,10 @@ import {
   FlujoContenidoLive,
   MatrizRepo,
   MatrizRepoLive,
+  AlmacenMemoria,
+  CifradoLive,
+  PermisosServicio,
+  PermisosServicioLive,
   importarSemilla,
 } from "@govtech/catalogo";
 import {
@@ -102,10 +106,19 @@ const CatalogoRegistroLive = HttpApiBuilder.group(CatalogoApi, "CatalogoRegistro
   Effect.gen(function* () {
     const contenidos = yield* ContenidoRepo;
     const flujo = yield* FlujoContenido;
+    const permisos = yield* PermisosServicio;
     const sql = yield* SqlClient.SqlClient;
     const { usuariosPrueba } = yield* ConfigConsola;
     const quien = (headers: { readonly "x-usuario-prueba"?: typeof UsuarioPrueba.Type }) =>
       identificar(usuariosPrueba, headers);
+
+    const revisarVencimientos = (usuario: UsuarioCatalogo) =>
+      Effect.gen(function* () {
+        if (!usuario.roles.includes("revisor")) {
+          return yield* new RolNoAutorizado({ rolRequerido: "revisor" });
+        }
+        return yield* permisos.revisarVencimientos();
+      });
 
     const importar = (payload: ReadonlyArray<unknown>, usuario: UsuarioCatalogo) =>
       Effect.gen(function* () {
@@ -173,6 +186,44 @@ const CatalogoRegistroLive = HttpApiBuilder.group(CatalogoApi, "CatalogoRegistro
           Effect.flatMap(quien(headers), () => flujo.historial(params.id)),
         ),
       )
+      .handle("subirEvidencia", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) =>
+            permisos.subirEvidencia(params.id, payload, usuario),
+          ),
+        ),
+      )
+      .handle("descargarEvidencia", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) =>
+            permisos.descargarEvidencia(params.id, usuario),
+          ),
+        ),
+      )
+      .handle("listarPermisos", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) => permisos.listar(params.id, usuario)),
+        ),
+      )
+      .handle("registrarPermiso", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) =>
+            permisos.registrar(params.id, payload, usuario),
+          ),
+        ),
+      )
+      .handle("revocarPermiso", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) =>
+            permisos.revocar(params.id, payload.motivo, usuario),
+          ),
+        ),
+      )
+      .handle("revisarVencimientos", ({ headers }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) => revisarVencimientos(usuario)),
+        ),
+      )
       .handle("importar", ({ headers, payload }) =>
         sinFallasDeInfraestructura(
           Effect.flatMap(quien(headers), (usuario) => importar(payload, usuario)),
@@ -188,6 +239,10 @@ const CatalogoRegistroLive = HttpApiBuilder.group(CatalogoApi, "CatalogoRegistro
 export const CatalogoApiLive = HttpApiBuilder.layer(CatalogoApi).pipe(
   Layer.provide(Layer.mergeAll(CatalogoLecturaLive, CatalogoRegistroLive)),
   Layer.provide(
-    FlujoContenidoLive.pipe(Layer.provideMerge(Layer.mergeAll(ContenidoRepoLive, MatrizRepoLive))),
+    PermisosServicioLive.pipe(
+      Layer.provideMerge(Layer.mergeAll(AlmacenMemoria, CifradoLive)),
+      Layer.provideMerge(FlujoContenidoLive),
+      Layer.provideMerge(Layer.mergeAll(ContenidoRepoLive, MatrizRepoLive)),
+    ),
   ),
 );

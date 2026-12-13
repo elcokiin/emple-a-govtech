@@ -169,6 +169,86 @@ describe("catalog console API", () => {
     expect(respuesta.status).toBe(400);
   });
 
+  it("registers a permit with its evidence and hides the holder of an image authorization", async () => {
+    const creado = await contenido(
+      await pedir(
+        "POST",
+        catalogoRoutes.consolaContenidos,
+        "autor",
+        JSON.stringify({
+          ...tarjeta("V-0950"),
+          duracionMin: 3,
+          cuerpo: {
+            tipo: "video",
+            formato: "url",
+            proveedorVideo: "youtube",
+            urlExterna: "https://www.youtube-nocookie.com/embed/demo",
+            autorFuente: "DDCS",
+            permiteDescarga: false,
+            transcripcion: "Transcripción de demostración.",
+            textoAlternativo: null,
+            personasIdentificables: true,
+          },
+        }),
+      ),
+    );
+    const base = `${catalogoRoutes.consolaContenidos}/${creado.id}`;
+    const evidencia: unknown = await (
+      await pedir(
+        "POST",
+        `${base}/evidencias`,
+        "autor",
+        JSON.stringify({
+          nombre: "autorizacion.pdf",
+          mime: "application/pdf",
+          contenidoBase64: btoa("%PDF-1.4 demostración"),
+        }),
+      )
+    ).json();
+    const evidenciaId = Schema.decodeUnknownSync(Schema.Struct({ id: Schema.String }))(
+      evidencia,
+    ).id;
+    const registro = await pedir(
+      "POST",
+      `${base}/permisos`,
+      "autor",
+      JSON.stringify({
+        tipo: "autorizacion_imagen",
+        titular: "Persona de demostración",
+        otorgadoPor: "La persona que aparece",
+        alcance: ["mostrar"],
+        licenciaCondiciones: "Uso interno del Distrito",
+        evidenciaArchivoId: evidenciaId,
+        declaracionAceptada: true,
+        otorgadoEn: "2026-12-01",
+        vigenteHasta: null,
+      }),
+    );
+    const sinDeclaracion = await pedir(
+      "POST",
+      `${base}/permisos`,
+      "autor",
+      JSON.stringify({
+        tipo: "plataforma_externa",
+        titular: "DDCS",
+        otorgadoPor: "DDCS",
+        alcance: ["mostrar"],
+        licenciaCondiciones: "Términos de YouTube",
+        evidenciaArchivoId: evidenciaId,
+        declaracionAceptada: false,
+        otorgadoEn: "2026-12-01",
+        vigenteHasta: null,
+      }),
+    );
+    const paraRevisor = JSON.stringify(
+      await (await pedir("GET", `${base}/permisos`, "revisor")).json(),
+    );
+
+    expect(registro.status).toBe(200);
+    expect(sinDeclaracion.status).toBe(400);
+    expect(paraRevisor).toContain("Persona de demostración");
+  });
+
   it("lets only reviewers import a seed", async () => {
     const entrada = { ...tarjeta("T-0954"), version: 1, revisado: false };
     const porAutor = await pedir(

@@ -123,3 +123,66 @@ export const permiteUso = (
   versionesActuales(permisos).some(
     (permiso) => permisoEnVigor(permiso, hoy) && permiso.alcance.includes(uso),
   );
+
+// ---------------------------------------------------------------------------------------------
+// Registering permits and their evidence (scope §3.8)
+// ---------------------------------------------------------------------------------------------
+
+/** File types accepted as evidence: a signed PDF, a screenshot or a photo of the authorization. */
+export const MimeEvidencia = Schema.Literals(["application/pdf", "image/png", "image/jpeg"]);
+export type MimeEvidencia = typeof MimeEvidencia.Type;
+
+/** Largest evidence file accepted, in bytes (5 MB). */
+export const MAX_BYTES_EVIDENCIA = 5 * 1_048_576;
+
+/** An evidence file sent by the person responsible, base64-encoded. */
+export const NuevaEvidencia = Schema.Struct({
+  nombre: Schema.NonEmptyString.pipe(Schema.check(Schema.isMaxLength(120))),
+  mime: MimeEvidencia,
+  contenidoBase64: Schema.NonEmptyString,
+});
+export type NuevaEvidencia = typeof NuevaEvidencia.Type;
+
+/** An evidence file as the reviewer downloads it. */
+export class EvidenciaDescargada extends Schema.Class<EvidenciaDescargada>("EvidenciaDescargada")({
+  nombre: Schema.NonEmptyString,
+  mime: MimeEvidencia,
+  contenidoBase64: Schema.NonEmptyString,
+}) {}
+
+/**
+ * A permit to register. The declaration must be accepted and the evidence must already be uploaded
+ * for this content. `reemplazaA` renews or corrects a permit: the new one becomes the next version
+ * and the old one stays in the history.
+ */
+export const NuevoPermiso = Schema.Struct({
+  tipo: TipoPermiso,
+  titular: Schema.NonEmptyString,
+  otorgadoPor: Schema.NonEmptyString,
+  alcance: Schema.NonEmptyArray(AlcancePermiso),
+  licenciaCondiciones: Schema.NonEmptyString,
+  evidenciaArchivoId: Id,
+  declaracionAceptada: Schema.Literal(true),
+  otorgadoEn: Fecha,
+  vigenteHasta: Schema.NullOr(Fecha),
+  reemplazaA: Schema.optionalKey(Id),
+});
+export type NuevoPermiso = typeof NuevoPermiso.Type;
+
+export const MotivoRevocacion = Schema.Struct({ motivo: Schema.NonEmptyString });
+
+/** What the console shows for a permit: the record and its status on the day it is read. */
+export class PermisoConEstado extends Schema.Class<PermisoConEstado>("PermisoConEstado")({
+  permiso: PermisoUso,
+  estado: EstadoPermiso,
+  actual: Schema.Boolean,
+}) {}
+
+/** Shown instead of the holder of an image authorization to anyone who may not read it. */
+export const TITULAR_PROTEGIDO = "Autorización de imagen registrada";
+
+/** What a daily expiry check did. */
+export class ResumenVencimientos extends Schema.Class<ResumenVencimientos>("ResumenVencimientos")({
+  avisados: Schema.Array(Schema.String),
+  retirados: Schema.Array(Schema.String),
+}) {}

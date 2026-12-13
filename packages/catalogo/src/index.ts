@@ -16,3 +16,7 @@ export { AUTOR_SEMILLA, REVISOR_SEMILLA, importarSemilla } from "./semilla/impor
 export { FlujoContenido, FlujoContenidoLive } from "./flujo.ts";
 export { encolarEvento } from "./outbox.ts";
 export { listarPermisos } from "./permiso-repo.ts";
+export { AlmacenArchivos, AlmacenMemoria, ArchivoAusente } from "./almacen.ts";
+export { Cifrado, CifradoFallido, CifradoLive, CifradoPrueba } from "./cifrado.ts";
+export { USUARIO_SISTEMA } from "./flujo.ts";
+export { PermisosServicio, PermisosServicioLive } from "./permisos.ts";

@@ -94,6 +94,21 @@ se intercalan.
   de la API.
 - La cita "Ley 1755 de 2025" del P-2.7 no se cargó: el alcance pide confirmarla con la DDCS.
 
+### Avance de C7
+
+- Hecho: `PermisosServicio` y sus endpoints en `/api/catalogo/consola`: subir evidencia (PDF, PNG o
+  JPG de 5 MB o menos; el contenido debe coincidir con el tipo declarado), descargarla (revisor o
+  autor del contenido), registrar un permiso (declaración obligatoria y evidencia del mismo
+  contenido), renovarlo como versión nueva, revocarlo (solo revisores) y listar los permisos con su
+  estado del día.
+- El titular de una autorización de imagen se guarda cifrado (AES-GCM, `CATALOGO_CLAVE_CIFRADO`);
+  solo lo ven quien lo registró y los revisores. Sin clave, en desarrollo se usa una temporal.
+- Si el material publicado se queda sin permiso vigente (revocado o vencido), se retira solo, con
+  el mismo efecto que un retiro manual. `bun run catalogo:vencimientos` hace la revisión diaria y
+  avisa una vez por permiso que vence en 30 días (`PermisoPorVencer`).
+- Las evidencias viven en `AlmacenArchivos`, por ahora en memoria. C8 agrega Azure Blob Storage
+  detrás del mismo servicio.
+
 ### Avance de C10
 
 - Hecho: `apps/web/catalogo.html`, separada de la página de inicio de ejemplo. Navegación con

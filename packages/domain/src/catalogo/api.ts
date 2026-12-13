@@ -6,9 +6,13 @@ import { CATALOGO_PREFIX } from "../routes.ts";
 import { Id } from "./comunes.ts";
 import { Competencia } from "./competencia.ts";
 import { CodigoContenido, Contenido, EstadoContenido, ProtocoloConCasos } from "./contenido.ts";
+import { Archivo } from "./archivo.ts";
 import {
   BorradorExistente,
   ContenidoNoEncontrado,
+  EvidenciaInvalida,
+  PermisoInvalido,
+  PermisoNoEncontrado,
   ListaDeChequeoIncompleta,
   NoEsElAutor,
   RevisorEsAutor,
@@ -18,6 +22,14 @@ import {
 import { FiltroCasos, FiltroContenidos } from "./filtros.ts";
 import { Hallazgo, TextoAVerificar } from "./lenguaje-claro.ts";
 import { EjeConTemas } from "./matriz.ts";
+import {
+  EvidenciaDescargada,
+  MotivoRevocacion,
+  NuevaEvidencia,
+  NuevoPermiso,
+  PermisoConEstado,
+  ResumenVencimientos,
+} from "./permiso.ts";
 import {
   ComentarioDevolucion,
   DatosContenido,
@@ -173,6 +185,56 @@ export class CatalogoRegistroGroup extends HttpApiGroup.make("CatalogoRegistro")
       headers: identidad,
       params: { id: Id },
       success: Schema.Array(RevisionContenido),
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("subirEvidencia", "/contenidos/:id/evidencias", {
+      headers: identidad,
+      params: { id: Id },
+      payload: NuevaEvidencia,
+      success: Archivo,
+      error: [...erroresDeAcceso, EvidenciaInvalida],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("descargarEvidencia", "/evidencias/:id", {
+      headers: identidad,
+      params: { id: Id },
+      success: EvidenciaDescargada,
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("listarPermisos", "/contenidos/:id/permisos", {
+      headers: identidad,
+      params: { id: Id },
+      success: Schema.Array(PermisoConEstado),
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("registrarPermiso", "/contenidos/:id/permisos", {
+      headers: identidad,
+      params: { id: Id },
+      payload: NuevoPermiso,
+      success: PermisoConEstado,
+      error: [...erroresDeAcceso, EvidenciaInvalida, PermisoInvalido, PermisoNoEncontrado],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("revocarPermiso", "/permisos/:id/revocar", {
+      headers: identidad,
+      params: { id: Id },
+      payload: MotivoRevocacion,
+      success: PermisoConEstado,
+      error: [...erroresDeAcceso, PermisoInvalido, PermisoNoEncontrado],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("revisarVencimientos", "/vencimientos", {
+      headers: identidad,
+      success: ResumenVencimientos,
       error: erroresDeAcceso,
     }),
   )

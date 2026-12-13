@@ -56,3 +56,16 @@ export class BorradorExistente extends Schema.TaggedError<BorradorExistente>()(
   { codigo: Schema.String, contenidoId: Schema.String },
   { httpApiStatus: 409 },
 ) {}
+
+export class PermisoNoEncontrado extends Schema.TaggedError<PermisoNoEncontrado>()(
+  "PermisoNoEncontrado",
+  { id: Schema.String },
+  { httpApiStatus: 404 },
+) {}
+
+/** The evidence file is missing, too large, of another type than declared, or of another content. */
+export class EvidenciaInvalida extends Schema.TaggedError<EvidenciaInvalida>()(
+  "EvidenciaInvalida",
+  { motivo: Schema.NonEmptyString },
+  { httpApiStatus: 422 },
+) {}

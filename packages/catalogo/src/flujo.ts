@@ -14,7 +14,7 @@ import {
   RolNoAutorizado,
   TransicionNoPermitida,
   type RolCatalogo,
-  type UsuarioCatalogo,
+  UsuarioCatalogo,
   siguienteEstado,
   verificarListaDeChequeo,
   verificarRevisor,
@@ -40,6 +40,12 @@ const FilaRevision = Schema.Struct({ revision: RevisionContenido });
 const codificarContenido = Schema.encodeSync(Contenido);
 const decodificarContenido = Schema.decodeUnknownSync(Contenido);
 const codificarChequeo = Schema.encodeSync(Schema.Array(ItemChequeo));
+
+/** The catalog itself, for automatic actions such as retiring material whose permit expired. */
+export const USUARIO_SISTEMA = new UsuarioCatalogo({
+  id: "5157e000-0000-4000-8000-000000000000",
+  roles: ["revisor"],
+});
 
 const hoy = () => new Date().toISOString().slice(0, 10);
 const ahora = () => new Date().toISOString();
@@ -248,6 +254,39 @@ export const crearFlujo = Effect.gen(function* () {
       }),
     );
 
+  /** Retires a published version: history, event, and its published courses back to review. */
+  const retirarPublicado = (actual: Contenido, motivo: string, usuario: UsuarioCatalogo) =>
+    Effect.gen(function* () {
+      const estado = yield* desdeResultado(siguienteEstado(actual.estado, "retirar"));
+      const retirado = conEstado(actual, estado, actual.revisorId);
+      yield* repo.reemplazar(retirado);
+      yield* registrar(retirado, "retirar", usuario, motivo, null);
+      yield* encolar(
+        ContenidoRetirado.make({ contenidoId: retirado.id, codigo: retirado.codigo, motivo }),
+      );
+
+      const filas = yield* sql`
+        SELECT DISTINCT c.id FROM catalogo.curso_leccion l
+        JOIN catalogo.contenido c ON c.id = l.curso_id
+        WHERE l.contenido_id = ${actual.id} AND c.estado = 'publicado'`;
+      const cursos = yield* Schema.decodeUnknownEffect(
+        Schema.Array(Schema.Struct({ id: Schema.String })),
+      )(filas);
+      for (const curso of cursos) {
+        const enCurso = yield* bloquear(curso.id);
+        const enRevision = conEstado(enCurso, "revision", null);
+        yield* repo.reemplazar(enRevision);
+        yield* registrar(
+          enRevision,
+          "devolver",
+          usuario,
+          `Una lección se retiró (${retirado.codigo}): revisar el curso`,
+          null,
+        );
+      }
+      return retirado;
+    });
+
   /**
    * Retires published content. Published courses that use it as a lesson go back to review, so the
    * app never shows a course with a missing lesson.
@@ -257,34 +296,26 @@ export const crearFlujo = Effect.gen(function* () {
       Effect.gen(function* () {
         yield* exigirRol(usuario, "revisor");
         const actual = yield* bloquear(id);
-        const estado = yield* desdeResultado(siguienteEstado(actual.estado, "retirar"));
-        const retirado = conEstado(actual, estado, actual.revisorId);
-        yield* repo.reemplazar(retirado);
-        yield* registrar(retirado, "retirar", usuario, motivo, null);
-        yield* encolar(
-          ContenidoRetirado.make({ contenidoId: retirado.id, codigo: retirado.codigo, motivo }),
-        );
+        return yield* retirarPublicado(actual, motivo, usuario);
+      }),
+    );
 
-        const filas = yield* sql`
-          SELECT DISTINCT c.id FROM catalogo.curso_leccion l
-          JOIN catalogo.contenido c ON c.id = l.curso_id
-          WHERE l.contenido_id = ${id} AND c.estado = 'publicado'`;
-        const cursos = yield* Schema.decodeUnknownEffect(
-          Schema.Array(Schema.Struct({ id: Schema.String })),
-        )(filas);
-        for (const curso of cursos) {
-          const enCurso = yield* bloquear(curso.id);
-          const enRevision = conEstado(enCurso, "revision", null);
-          yield* repo.reemplazar(enRevision);
-          yield* registrar(
-            enRevision,
-            "devolver",
-            usuario,
-            `Una lección se retiró (${retirado.codigo}): revisar el curso`,
-            null,
-          );
+  /**
+   * Retires published material whose last current permit expired or was revoked (scope §3.8). Acts
+   * as the system; does nothing if the content is not published. Returns whether it retired it.
+   */
+  const retirarPorPermiso = (id: string, motivo: string) =>
+    sql.withTransaction(
+      Effect.gen(function* () {
+        const actual = yield* bloquear(id);
+        if (actual.estado !== "publicado") {
+          return false;
         }
-        return retirado;
+        // Published content can always be retired, so the flow cannot refuse here.
+        yield* retirarPublicado(actual, motivo, USUARIO_SISTEMA).pipe(
+          Effect.catchTag("TransicionNoPermitida", Effect.die),
+        );
+        return true;
       }),
     );
 
@@ -313,6 +344,7 @@ export const crearFlujo = Effect.gen(function* () {
     devolver,
     publicar,
     retirar,
+    retirarPorPermiso,
     historial,
     listaDeChequeo,
   };
