@@ -16,6 +16,7 @@
     "@govtech/asistente": "workspace:*",
     "@govtech/catalogo": "workspace:*",
     "@govtech/domain": "workspace:*",
+    "@govtech/juez": "workspace:*",
     "@govtech/utils": "workspace:*",
     "@govtech/whatsapp": "workspace:*",
     "effect": "4.2.1"

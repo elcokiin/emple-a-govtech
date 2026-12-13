@@ -12,6 +12,7 @@
     "./transcripcion": "./src/transcripcion.ts",
     "./encuesta": "./src/encuesta.ts",
     "./asistente": "./src/asistente.ts",
+    "./resultado": "./src/resultado.ts",
     "./catalogo": "./src/catalogo/index.ts",
     "./catalogo/api": "./src/catalogo/api.ts"
   },
@@ -20,6 +21,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@govtech/juez": "workspace:*",
     "effect": "4.2.1"
   },
   "devDependencies": {

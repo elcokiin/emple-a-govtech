@@ -18,6 +18,8 @@ import {
   Telefono,
 } from "./avisos.ts";
 import { Health, Hello } from "./hello.ts";
+import { ProtocoloDesconocido, SolicitudResultado } from "./resultado.ts";
+import { Resultado } from "@govtech/juez";
 import {
   AsistenteNoConfigurado,
   AsistenteNoRespondio,
@@ -33,6 +35,7 @@ import {
   HEALTH_PATH,
   HELLO_PATH,
   KAPSO_WEBHOOK_PATH,
+  RESULTADO_PATH,
 } from "./routes.ts";
 
 const hello = HttpApiEndpoint.get("hello", HELLO_PATH, { success: Hello });
@@ -94,8 +97,20 @@ export class AsistenteGroup extends HttpApiGroup.make("Asistente")
   .add(preguntar)
   .prefix(API_PREFIX) {}
 
+const calcularResultado = HttpApiEndpoint.post("calcularResultado", RESULTADO_PATH, {
+  payload: SolicitudResultado,
+  success: Resultado,
+  error: ProtocoloDesconocido,
+});
+
+/** The result screen model for the servant. It never carries notes, question codes or probabilities. */
+export class ResultadoGroup extends HttpApiGroup.make("Resultado")
+  .add(calcularResultado)
+  .prefix(API_PREFIX) {}
+
 /** Root API description. Import this instead of duplicating URLs and schemas. */
 export class GovtechApi extends HttpApi.make("GovtechApi")
   .add(SystemGroup)
   .add(AvisosGroup)
-  .add(AsistenteGroup) {}
+  .add(AsistenteGroup)
+  .add(ResultadoGroup) {}

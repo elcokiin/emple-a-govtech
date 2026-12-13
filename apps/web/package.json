@@ -13,6 +13,7 @@
   "dependencies": {
     "@effect/atom-react": "4.2.1",
     "@govtech/domain": "workspace:*",
+    "@govtech/juez": "workspace:*",
     "@govtech/ui": "workspace:*",
     "@govtech/utils": "workspace:*",
     "@xstate/react": "6.1.0",

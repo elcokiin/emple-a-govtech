@@ -6,6 +6,7 @@ const AVISOS_PREFERENCIA_PATH = "/avisos/preferencia";
 const AVISOS_ESTADO_PATH = "/avisos/:telefono";
 const KAPSO_WEBHOOK_PATH = "/webhooks/kapso";
 const ASISTENTE_PATH = "/asistente";
+const RESULTADO_PATH = "/resultado";
 const CATALOGO_PREFIX = "/api/catalogo";
 
 /** Paths callers can use without re-typing route strings. */
@@ -17,6 +18,7 @@ export const apiRoutes = {
   avisosEstado: (telefono: string) => `${API_PREFIX}${AVISOS_PATH}/${encodeURIComponent(telefono)}`,
   kapsoWebhook: `${API_PREFIX}${KAPSO_WEBHOOK_PATH}`,
   asistente: `${API_PREFIX}${ASISTENTE_PATH}`,
+  resultado: `${API_PREFIX}${RESULTADO_PATH}`,
 } as const;
 
 /** Catalog paths (scope §5.1). Detail paths take the id or code at the end. */
@@ -45,4 +47,4 @@ export {
   AVISOS_PATH,
   AVISOS_PREFERENCIA_PATH,
 };
-export { ASISTENTE_PATH, AVISOS_ESTADO_PATH, KAPSO_WEBHOOK_PATH };
+export { ASISTENTE_PATH, AVISOS_ESTADO_PATH, KAPSO_WEBHOOK_PATH, RESULTADO_PATH };
