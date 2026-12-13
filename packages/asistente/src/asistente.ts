@@ -40,6 +40,20 @@ export const INSTRUCCIONES_ASISTENTE = [
   "dilo y no inventes normas, plazos ni datos.",
 ].join(" ");
 
+/**
+ * Prompt for a turn without bound tools. `gpt-oss` leaks raw harmony tokens
+ * (`<|channel|>… to=container.exec`) when the prompt promises tools that were not bound, so the
+ * system message must state the truth: this turn has no tools and no external sources.
+ */
+export const INSTRUCCIONES_SIN_HERRAMIENTAS = [
+  "Eres el asistente para servidores públicos de Bogotá.",
+  "Respondes en español claro, en máximo cuatro oraciones, con un paso concreto.",
+  "No incluyas enlaces ni direcciones web si no aparecen en la pregunta.",
+  "En este turno no tienes herramientas conectadas ni acceso a bases de datos, así que no intentes consultar ninguna.",
+  "Si la pregunta necesita el Manual de Servicio a la Ciudadanía o un dato oficial que no conoces, dilo y sugiere escalar al área responsable;",
+  "no inventes normas, plazos ni datos.",
+].join(" ");
+
 /** Full result of one assistant turn: primary reply, optional follow-up message, and Jev routing metadata. */
 export interface ResultadoTurnoAsistente {
   readonly respuesta: string;
@@ -74,21 +88,30 @@ function mapearErrorModelo(error: AiError.AiError): AsistenteNoRespondio {
   });
 }
 
+interface InstruccionesTurno {
+  readonly conHerramientas: string;
+  readonly sinHerramientas: string;
+}
+
+function abrirSesion(mensajeSeguro: string, instrucciones: string) {
+  return Chat.fromPrompt([
+    { role: "system", content: instrucciones },
+    { role: "user", content: mensajeSeguro },
+  ]);
+}
+
 function ejecutarTurno(
   mensajeSeguro: string,
   herramientas: HerramientasAsistente["Service"],
   seleccion: SeleccionHerramientas,
-  instrucciones: string,
+  instrucciones: InstruccionesTurno,
 ): Effect.Effect<string, AsistenteNoRespondio, LanguageModel.LanguageModel> {
   return Effect.gen(function* () {
-    const sesion = yield* Chat.fromPrompt([
-      { role: "system", content: instrucciones },
-      { role: "user", content: mensajeSeguro },
-    ]);
-
     return yield* herramientas.ejecutar(
       (caja) =>
         Effect.gen(function* () {
+          const sesion = yield* abrirSesion(mensajeSeguro, instrucciones.conHerramientas);
+
           for (let paso = 0; paso < MAX_PASOS_HERRAMIENTAS; paso += 1) {
             const respuesta = yield* sesion
               .generateText({ prompt: [], toolkit: caja })
@@ -118,6 +141,7 @@ function ejecutarTurno(
         }),
       () =>
         Effect.gen(function* () {
+          const sesion = yield* abrirSesion(mensajeSeguro, instrucciones.sinHerramientas);
           const respuesta = yield* sesion
             .generateText({ prompt: [] })
             .pipe(Effect.mapError(mapearErrorModelo));
@@ -155,9 +179,17 @@ function responderCon(
     const mensajeSeguro = ocultarDatosPersonales(mensaje).trim();
     const enrutamiento = yield* enrutador.clasificar(mensajeSeguro);
     const seleccion = seleccionHerramientasDe(enrutamiento);
-    const guia = construirGuiaEnrutamiento(enrutamiento);
-    const instrucciones =
-      guia === "" ? INSTRUCCIONES_ASISTENTE : `${INSTRUCCIONES_ASISTENTE} ${guia}`;
+    const instrucciones = {
+      conHerramientas: [INSTRUCCIONES_ASISTENTE, construirGuiaEnrutamiento(enrutamiento, true)]
+        .filter((parte) => parte !== "")
+        .join(" "),
+      sinHerramientas: [
+        INSTRUCCIONES_SIN_HERRAMIENTAS,
+        construirGuiaEnrutamiento(enrutamiento, false),
+      ]
+        .filter((parte) => parte !== "")
+        .join(" "),
+    };
     const respuesta = yield* ejecutarTurno(mensajeSeguro, herramientas, seleccion, instrucciones);
     const mensajeSeguimiento = construirMensajeSeguimiento(enrutamiento, appWebUrl);
 

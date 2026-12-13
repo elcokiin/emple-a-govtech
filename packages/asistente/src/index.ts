@@ -3,6 +3,7 @@ export {
   AsistenteConModeloLive,
   AsistenteLive,
   INSTRUCCIONES_ASISTENTE,
+  INSTRUCCIONES_SIN_HERRAMIENTAS,
   type ConversacionConModelo,
   type ResultadoTurnoAsistente,
 } from "./asistente.ts";

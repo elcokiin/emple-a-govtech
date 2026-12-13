@@ -28,6 +28,7 @@ import {
   TYPESAFE_MODELO_DEFECTO,
   buscarHerramientasCroma,
   clasificarRespaldo,
+  construirGuiaEnrutamiento,
   construirMensajeSeguimiento,
   crearCapaHerramientas,
   crearRegistroConsultasMcpEnMemoria,
@@ -398,6 +399,42 @@ describe("Asistente", () => {
     expect(textosRecibidos[0]).not.toContain("ana@ejemplo.co");
     expect(textosRecibidos[0]).toContain("[documento]");
     expect(textosRecibidos[0]).toContain("[correo]");
+  });
+
+  it("does not ask the model to consult sources when the turn has no tools bound", async () => {
+    const promptsEnviados: Array<string> = [];
+
+    const ModeloSinHerramientas = Layer.effect(
+      LanguageModel.LanguageModel,
+      LanguageModel.make({
+        generateText: (options) => {
+          promptsEnviados.push(JSON.stringify(options.prompt));
+          return Effect.succeed([
+            {
+              type: "text",
+              text: "No dispongo del plazo exacto; consulta el Manual o al área responsable.",
+            },
+          ]);
+        },
+        streamText: () => Stream.empty,
+      }),
+    );
+
+    const capa = AsistenteConModeloLive.pipe(
+      Layer.provide(Layer.mergeAll(ModeloSinHerramientas, HerramientasVaciasLive)),
+    );
+
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        const asistente = yield* Asistente;
+        return yield* asistente.responder("¿Cuánto es el plazo para responder una petición?");
+      }).pipe(Effect.provide(capa)),
+    );
+
+    expect(promptsEnviados).toHaveLength(1);
+    expect(promptsEnviados[0]).toContain("no tienes herramientas conectadas");
+    expect(promptsEnviados[0]).not.toContain("consúltalas antes de responder");
+    expect(promptsEnviados[0]).not.toContain("croma_buscar");
   });
 
   it("executes connected toolkit tools in a multi-step loop before returning the final answer", async () => {
@@ -779,6 +816,25 @@ describe("Enrutador Jev (@effect/ai-typesafe)", () => {
     expect(respaldo.enrutamiento.ruta).toBe("practicar");
     expect(respaldo.mensajeSeguimiento).toContain("Practicar (simulador)");
     expect(conteosHerramientas[1]).toBe(0);
+  });
+
+  it("stops promising sources when the turn has no tools connected", () => {
+    const decision = new DecisionEnrutamiento({
+      ruta: "ninguna",
+      confianzaRuta: 0.9,
+      fuentesRequeridas: ["datos_oficiales"],
+      probabilidadCatalogo: 0.1,
+      probabilidadDatosOficiales: 0.9,
+      probabilidadWeb: 0.1,
+      enviarSeguimiento: false,
+      origen: "jev",
+      modelo: "jev-latest",
+    });
+
+    expect(construirGuiaEnrutamiento(decision, true)).toContain("Consúltalas antes de responder");
+    expect(construirGuiaEnrutamiento(decision, false)).toContain(
+      "no tiene herramientas conectadas",
+    );
   });
 
   it("builds safe Spanish follow-ups without fabricating URLs when APP_WEB_URL is omitted", () => {

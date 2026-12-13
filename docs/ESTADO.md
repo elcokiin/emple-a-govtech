@@ -16,7 +16,7 @@
 | Producto (`HU-01` a `HU-21`)              | HU-18 y base de HU-21 en paquetes propios (`@govtech/whatsapp`, `@govtech/asistente`) con Azure Foundry, MCP y Croma en Code Mode; falta conectar el corpus documental                                        |
 | Simulador de práctica (`HU-02` a `HU-05`) | Hecho en modo local: contrato, motor Effect, API en `/api/simulador/*` y práctica por chat y voz con devolución privada. Las llaves de Claude y ElevenLabs activan el modo real                               |
 | Base de datos compartida (HorizonDB)      | App conectada y probada con `catalogo_app`; contenido del Manual y datos de demostración cargados. Pasos en [`infrastructure.md`](infrastructure.md#connecting-to-horizondb)                                  |
-| Publicación en Cloudflare                 | Hecho: API y web en `workers.dev` y en `live_cokiin`                                                                                                                                                          |
+| Publicación en Cloudflare                 | API desplegada en `live_cokiin` (sistema, asistente y avisos). La web publicada sigue el proyecto inicial: el catálogo necesita Postgres y el Worker no lo sirve, así que la app se prueba con `bun run dev`  |
 
 ## Qué sigue
 
@@ -35,6 +35,9 @@
 - **DeepSeek en Foundry tiene cuota 0** en la suscripción de estudiante: no se puede desplegar con
   `Azure for Students`. Se necesita una suscripción de pago o una aprobación de cuota.
   Detalle y evidencia en [`producto/azure-y-costos.md`](producto/azure-y-costos.md#verificado-con-la-cli-2026-12-12).
+- Croma: falta `CROMA_API_KEY` en el entorno compartido; el asistente desplegado responde sin
+  bases oficiales y lo dice cuando no tiene la fuente.
+- La web del catálogo no se publica en Workers: necesita Postgres. Se prueba con `bun run dev`.
 - Falta acordar quién pone la llave de Claude.
 - Falta acordar quién responde por los datos de la demo.
 - HU-18: la plantilla de Meta sigue en revisión (`PENDING`) y falta enviar el aviso real de prueba.
@@ -52,6 +55,7 @@ La más reciente arriba. Una línea por cambio.
 | Fecha      | Qué cambió                                                                                                                                                                                                                                                                          | PR  |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
 | 2026-12-13 | Líderes de entidad: rol nuevo con entidad asignada por el administrador, panel con totales (desde 5 personas), sesiones y cursos con contenido habilitado por EHS, recomendación por IA con respaldo de reglas y aprobación de sesiones presenciales                                | #26 |
+| 2026-12-13 | WhatsApp: API desplegada en `live_cokiin` con el enrutador Jev y el segundo mensaje; probado con `/api/asistente`. El asistente ya no promete herramientas cuando el turno no las tiene: antes gpt-oss devolvía tokens `<\|channel\|>` en vez de la respuesta                       | —   |
 | 2026-12-13 | Asistente y WhatsApp: el enrutador Jev (`TYPESAFE_API_KEY`) clasifica la ruta del servidor, activa solo las fuentes necesarias (`catalogo`, `datos_oficiales`, `web`) y manda un segundo mensaje hacia el simulador o Cuéntame                                                      | —   |
 | 2026-12-13 | Asistente: Croma en Code Mode (`CROMA_API_KEY`, `croma_buscar` + `croma_ejecutar`), con 2 herramientas en contexto en vez de 500; la ejecución usa JS confinado o lotes, y `/api/asistente/fuentes` agrega las bases consultadas para el panel sin guardar datos personales         | —   |
 | 2026-12-13 | La app usa HorizonDB con `CATALOGO_DATABASE_URL` (el script de conexión guarda ese nombre) y se cargan allí los datos de demostración                                                                                                                                               | #25 |
