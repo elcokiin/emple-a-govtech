@@ -105,6 +105,23 @@ se intercalan.
 - `POST /api/catalogo/importar` pasa a C6: publicar contenido exige roles. Mientras tanto se usa
   `bun run catalogo:cargar`.
 
+### Avance de C6
+
+- Hecho: `FlujoContenido` en `packages/catalogo` y el grupo `CatalogoRegistro` en
+  `/api/catalogo/consola`: listar y ver borradores, crear, editar (solo su autor y solo en
+  borrador), lista de chequeo (sección 3.7), enviar a revisión, devolver con comentario, publicar
+  (revisor distinto del autor), retirar (los cursos que usan el contenido vuelven a revisión),
+  historial e importar semilla (solo revisores).
+- Cada acción corre en una transacción con la fila bloqueada. Publicar retira la versión publicada
+  anterior y encola `ContenidoPublicado` (y `ProtocoloActualizado` si es una versión nueva de un
+  protocolo); retirar encola `ContenidoRetirado`.
+- Usuarios de prueba, mientras no exista el login de E01: el encabezado `x-usuario-prueba`
+  (`autor` o `revisor`) solo se acepta con `CATALOGO_USUARIOS_PRUEBA=true`; sin eso, la consola
+  responde 401. El revisor de prueba también es autor, para poder probar que nadie aprueba lo propio.
+- Diferencias con el alcance: la edición es `PUT` (reemplaza el borrador) y las rutas de la consola
+  van en `/api/catalogo/consola/...`, para no mezclarlas con la lectura pública. El ítem 3 de la lista
+  de chequeo (lenguaje claro) se completa con el verificador de C4.
+
 ### Diferencias con el modelo del alcance (C2)
 
 - **Cuerpo en `jsonb`.** El alcance dibuja una tabla por tipo (protocolo, caso, tarjeta, recurso,

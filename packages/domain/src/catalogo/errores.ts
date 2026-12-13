@@ -42,3 +42,17 @@ export class PermisoInvalido extends Schema.TaggedError<PermisoInvalido>()(
   { motivo: Schema.NonEmptyString },
   { httpApiStatus: 422 },
 ) {}
+
+/** Only the person who created a draft can edit it or send it to review. */
+export class NoEsElAutor extends Schema.TaggedError<NoEsElAutor>()(
+  "NoEsElAutor",
+  { contenidoId: Schema.String },
+  { httpApiStatus: 403 },
+) {}
+
+/** There is already a draft or a version in review for this code. */
+export class BorradorExistente extends Schema.TaggedError<BorradorExistente>()(
+  "BorradorExistente",
+  { codigo: Schema.String, contenidoId: Schema.String },
+  { httpApiStatus: 409 },
+) {}

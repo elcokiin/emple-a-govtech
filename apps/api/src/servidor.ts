@@ -4,7 +4,7 @@ import * as HttpRouter from "effect/http/HttpRouter";
 import * as Layer from "effect/Layer";
 import type * as SqlClient from "effect/sql/SqlClient";
 import { ApiLive, PlataformaHttpLive, cors } from "./app.ts";
-import { CatalogoApiLive } from "./catalogo.ts";
+import { CatalogoApiLive, ConfigConsola, ConfigConsolaLive } from "./catalogo.ts";
 
 /**
  * Wraps a database so that, before serving, it is migrated and loaded with the seed that ships with
@@ -25,12 +25,17 @@ export const conSemilla = <E>(baseDatos: Layer.Layer<SqlClient.SqlClient, E>) =>
 
 /**
  * The full local server: the system API (also served by the Cloudflare Worker) and the catalog API,
- * which needs `baseDatos`. Returns a standard `Request`/`Response` handler.
+ * which needs `baseDatos`. Console settings come from the environment unless a test passes them.
+ * Returns a standard `Request`/`Response` handler.
  */
-export const crearServidor = <E>(baseDatos: Layer.Layer<SqlClient.SqlClient, E>) =>
+export const crearServidor = <E>(
+  baseDatos: Layer.Layer<SqlClient.SqlClient, E>,
+  configConsola: Layer.Layer<ConfigConsola> = ConfigConsolaLive,
+) =>
   HttpRouter.toWebHandler(
     Layer.mergeAll(ApiLive, CatalogoApiLive.pipe(Layer.provide(PlataformaHttpLive))).pipe(
       Layer.provide(baseDatos),
+      Layer.provide(configConsola),
     ),
     { middleware: cors },
   );

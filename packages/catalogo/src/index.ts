@@ -13,3 +13,6 @@ export { migrar } from "./migraciones/index.ts";
 export { CARPETA_SEMILLA, leerCarpetaSemilla, prepararCatalogo } from "./semilla/carpeta.ts";
 export { ResumenCarga, SemillaContenido, SemillaInvalida } from "./semilla/esquema.ts";
 export { AUTOR_SEMILLA, REVISOR_SEMILLA, importarSemilla } from "./semilla/importar.ts";
+export { FlujoContenido, FlujoContenidoLive } from "./flujo.ts";
+export { encolarEvento } from "./outbox.ts";
+export { listarPermisos } from "./permiso-repo.ts";

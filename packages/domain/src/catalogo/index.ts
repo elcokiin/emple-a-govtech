@@ -31,8 +31,10 @@ export {
   TipoRecurso,
 } from "./contenido.ts";
 export {
+  BorradorExistente,
   ContenidoNoEncontrado,
   ListaDeChequeoIncompleta,
+  NoEsElAutor,
   PermisoInvalido,
   RevisorEsAutor,
   RolNoAutorizado,
@@ -78,3 +80,16 @@ export {
 export { AvanceContenido, EstadoProgreso, ProgresoContenido } from "./progreso.ts";
 export { PESOS_PIN_SUGERIDOS, ReglaPin, reglaVigente } from "./regla-pin.ts";
 export { AccionRevision, RevisionContenido } from "./revision.ts";
+export {
+  ComentarioDevolucion,
+  DatosContenido,
+  ItemChequeo,
+  MotivoRetiro,
+  ResultadoChequeo,
+  ResumenCarga,
+  RolCatalogo,
+  SemillaInvalida,
+  UsuarioCatalogo,
+  UsuarioNoIdentificado,
+  verificarListaDeChequeo,
+} from "./registro.ts";

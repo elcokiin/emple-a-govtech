@@ -1,16 +1,74 @@
-import { CatalogoApi } from "@govtech/domain/catalogo/api";
-import { ContenidoRepo, ContenidoRepoLive, MatrizRepo, MatrizRepoLive } from "@govtech/catalogo";
+import {
+  ContenidoRepo,
+  ContenidoRepoLive,
+  FlujoContenido,
+  FlujoContenidoLive,
+  MatrizRepo,
+  MatrizRepoLive,
+  importarSemilla,
+} from "@govtech/catalogo";
+import { RolNoAutorizado, UsuarioCatalogo, UsuarioNoIdentificado } from "@govtech/domain/catalogo";
+import { CatalogoApi, type UsuarioPrueba } from "@govtech/domain/catalogo/api";
+import * as Config from "effect/Config";
+import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as Layer from "effect/Layer";
+import * as SqlClient from "effect/sql/SqlClient";
 
 /**
  * Database and decoding failures are not part of the contract: they become a 500 and are logged.
- * Only the domain errors the endpoint declares (ContenidoNoEncontrado) reach the client.
+ * Only the domain errors the endpoint declares reach the client.
  */
 const sinFallasDeInfraestructura = <A, E extends { readonly _tag: string }, R>(
   efecto: Effect.Effect<A, E, R>,
 ) => efecto.pipe(Effect.catchTags({ SqlError: Effect.die, SchemaError: Effect.die }));
+
+/**
+ * Test users of the console until the login of E01 exists. Fixed ids, no names. The reviewer is
+ * also an author, so the rule "nobody approves what they created" can be exercised.
+ */
+const USUARIOS_PRUEBA = {
+  autor: new UsuarioCatalogo({ id: "c0de0000-0000-4000-8000-00000000a001", roles: ["autor"] }),
+  revisor: new UsuarioCatalogo({
+    id: "c0de0000-0000-4000-8000-00000000a002",
+    roles: ["autor", "revisor"],
+  }),
+} satisfies { readonly [Codigo in typeof UsuarioPrueba.Type]: UsuarioCatalogo };
+
+/** Console settings, read once when the server starts. */
+export class ConfigConsola extends Context.Service<
+  ConfigConsola,
+  { readonly usuariosPrueba: boolean }
+>()("@govtech/api/ConfigConsola") {}
+
+/** Test users are on only with `CATALOGO_USUARIOS_PRUEBA=true`; anything else keeps them off. */
+export const ConfigConsolaLive = Layer.effect(
+  ConfigConsola,
+  Config.Boolean("CATALOGO_USUARIOS_PRUEBA").pipe(
+    Config.withDefault(false),
+    Effect.orElseSucceed(() => false),
+    Effect.map((usuariosPrueba) => ConfigConsola.of({ usuariosPrueba })),
+  ),
+);
+
+/** Who is acting, from the test-user header. Refused unless test users are turned on. */
+const identificar = (
+  activos: boolean,
+  headers: { readonly "x-usuario-prueba"?: typeof UsuarioPrueba.Type },
+) =>
+  Effect.gen(function* () {
+    if (!activos) {
+      return yield* new UsuarioNoIdentificado({
+        motivo: "La consola necesita inicio de sesión; los usuarios de prueba están apagados",
+      });
+    }
+    const codigo = headers["x-usuario-prueba"];
+    if (codigo === undefined) {
+      return yield* new UsuarioNoIdentificado({ motivo: "Falta el encabezado x-usuario-prueba" });
+    }
+    return USUARIOS_PRUEBA[codigo];
+  });
 
 const CatalogoLecturaLive = HttpApiBuilder.group(CatalogoApi, "CatalogoLectura", (handlers) =>
   Effect.gen(function* () {
@@ -32,11 +90,96 @@ const CatalogoLecturaLive = HttpApiBuilder.group(CatalogoApi, "CatalogoLectura",
   }),
 );
 
+const CatalogoRegistroLive = HttpApiBuilder.group(CatalogoApi, "CatalogoRegistro", (handlers) =>
+  Effect.gen(function* () {
+    const contenidos = yield* ContenidoRepo;
+    const flujo = yield* FlujoContenido;
+    const sql = yield* SqlClient.SqlClient;
+    const { usuariosPrueba } = yield* ConfigConsola;
+    const quien = (headers: { readonly "x-usuario-prueba"?: typeof UsuarioPrueba.Type }) =>
+      identificar(usuariosPrueba, headers);
+
+    const importar = (payload: ReadonlyArray<unknown>, usuario: UsuarioCatalogo) =>
+      Effect.gen(function* () {
+        if (!usuario.roles.includes("revisor")) {
+          return yield* new RolNoAutorizado({ rolRequerido: "revisor" });
+        }
+        return yield* importarSemilla(payload).pipe(
+          Effect.provideService(ContenidoRepo, contenidos),
+          Effect.provideService(SqlClient.SqlClient, sql),
+        );
+      });
+
+    return handlers
+      .handle("listar", ({ headers, query }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), () => contenidos.listar(query.estado)),
+        ),
+      )
+      .handle("obtener", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), () => contenidos.obtener(params.id)),
+        ),
+      )
+      .handle("crear", ({ headers, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) => flujo.crear(payload, usuario)),
+        ),
+      )
+      .handle("editar", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) => flujo.editar(params.id, payload, usuario)),
+        ),
+      )
+      .handle("listaDeChequeo", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), () => flujo.listaDeChequeo(params.id)),
+        ),
+      )
+      .handle("enviarARevision", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) => flujo.enviarARevision(params.id, usuario)),
+        ),
+      )
+      .handle("devolver", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) =>
+            flujo.devolver(params.id, payload.comentario, usuario),
+          ),
+        ),
+      )
+      .handle("publicar", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) => flujo.publicar(params.id, usuario)),
+        ),
+      )
+      .handle("retirar", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) =>
+            flujo.retirar(params.id, payload.motivo, usuario),
+          ),
+        ),
+      )
+      .handle("historial", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), () => flujo.historial(params.id)),
+        ),
+      )
+      .handle("importar", ({ headers, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) => importar(payload, usuario)),
+        ),
+      );
+  }),
+);
+
 /**
  * The catalog HTTP API. It needs a `SqlClient`: the caller decides which database (PGlite locally
  * and in tests, HorizonDB in Azure).
  */
 export const CatalogoApiLive = HttpApiBuilder.layer(CatalogoApi).pipe(
-  Layer.provide(CatalogoLecturaLive),
-  Layer.provide(Layer.mergeAll(ContenidoRepoLive, MatrizRepoLive)),
+  Layer.provide(Layer.mergeAll(CatalogoLecturaLive, CatalogoRegistroLive)),
+  Layer.provide(
+    FlujoContenidoLive.pipe(Layer.provideMerge(Layer.mergeAll(ContenidoRepoLive, MatrizRepoLive))),
+  ),
 );

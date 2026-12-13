@@ -1,6 +1,7 @@
 import {
   Contenido,
   ContenidoNoEncontrado,
+  type EstadoContenido,
   type FiltroCasos,
   type FiltroContenidos,
   ProtocoloConCasos,
@@ -45,6 +46,12 @@ export class ContenidoRepo extends Context.Service<
     readonly obtenerProtocolo: (
       codigo: string,
     ) => Effect.Effect<ProtocoloConCasos, ContenidoNoEncontrado | SqlError | Schema.SchemaError>;
+    /** Replaces the editable fields of a version and its competencies and lessons. */
+    readonly reemplazar: (contenido: Contenido) => Effect.Effect<void, SqlError>;
+    /** Every version for the console, optionally in one status, newest first. */
+    readonly listar: (
+      estado: EstadoContenido | undefined,
+    ) => Effect.Effect<ReadonlyArray<Contenido>, SqlError | Schema.SchemaError>;
     /** Published practice cases, filtered by protocol, channel and difficulty (scope §5.1). */
     readonly listarCasos: (
       filtro: FiltroCasos,
@@ -93,6 +100,57 @@ export const ContenidoRepoLive = Layer.effect(
           }
         }),
       );
+
+    const escribirRelaciones = (contenido: Contenido) =>
+      Effect.gen(function* () {
+        for (const item of contenido.clasificacion.competencias) {
+          yield* sql`
+            INSERT INTO catalogo.contenido_competencia (contenido_id, competencia, peso)
+            VALUES (${contenido.id}, ${item.competencia}, ${item.peso})`;
+        }
+        if (contenido.cuerpo.tipo === "curso") {
+          for (const leccion of contenido.cuerpo.lecciones) {
+            yield* sql`
+              INSERT INTO catalogo.curso_leccion (curso_id, orden, titulo, contenido_id, obligatoria)
+              VALUES (${contenido.id}, ${leccion.orden}, ${leccion.titulo},
+                      ${leccion.contenidoId}, ${leccion.obligatoria})`;
+          }
+        }
+      });
+
+    const reemplazar = (contenido: Contenido) =>
+      sql.withTransaction(
+        Effect.gen(function* () {
+          const c = contenido.clasificacion;
+          yield* sql`
+            UPDATE catalogo.contenido SET
+              tipo = ${contenido.tipo}, estado = ${contenido.estado}, titulo = ${contenido.titulo},
+              descripcion = ${contenido.descripcion}, tema_codigo = ${c.tema},
+              subtema_id = ${c.subtemaId}, ciclo = ${c.ciclo},
+              temas_relacionados = ${c.temasRelacionados}, modalidades = ${c.modalidades},
+              poblacion_objetivo = ${c.poblacionObjetivo}, canales = ${c.canales}, roles = ${c.roles},
+              cuerpo = ${JSON.stringify(cuerpoAlmacenado(contenido))}::jsonb,
+              fuente_ref = ${contenido.fuenteRef}, duracion_min = ${contenido.duracionMin},
+              horas_equivalentes = ${contenido.horasEquivalentes},
+              revisor_id = ${contenido.revisorId}, revisar_antes_de = ${contenido.revisarAntesDe},
+              actualizado_en = ${contenido.actualizadoEn}
+            WHERE id = ${contenido.id}`;
+          yield* sql`DELETE FROM catalogo.contenido_competencia WHERE contenido_id = ${contenido.id}`;
+          yield* sql`DELETE FROM catalogo.curso_leccion WHERE curso_id = ${contenido.id}`;
+          yield* escribirRelaciones(contenido);
+        }),
+      );
+
+    const listar = (estado: EstadoContenido | undefined) =>
+      Effect.gen(function* () {
+        const filas = yield* sql`
+          SELECT d.documento FROM catalogo.contenido_documento d
+          JOIN catalogo.contenido c ON c.id = d.id
+          WHERE ${estado === undefined ? sql`true` : sql`d.estado = ${estado}`}
+          ORDER BY c.actualizado_en DESC, d.codigo`;
+        const decodificadas = yield* decodificarFilas(filas);
+        return decodificadas.map((fila) => fila.documento);
+      });
 
     const obtener = (id: string) =>
       Effect.gen(function* () {
@@ -199,6 +257,8 @@ export const ContenidoRepoLive = Layer.effect(
       obtenerPublicado,
       obtenerProtocolo,
       listarCasos,
+      reemplazar,
+      listar,
     });
   }),
 );

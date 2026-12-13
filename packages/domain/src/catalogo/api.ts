@@ -5,10 +5,28 @@ import * as Schema from "effect/Schema";
 import { CATALOGO_PREFIX } from "../routes.ts";
 import { Id } from "./comunes.ts";
 import { Competencia } from "./competencia.ts";
-import { CodigoContenido, Contenido, ProtocoloConCasos } from "./contenido.ts";
-import { ContenidoNoEncontrado } from "./errores.ts";
+import { CodigoContenido, Contenido, EstadoContenido, ProtocoloConCasos } from "./contenido.ts";
+import {
+  BorradorExistente,
+  ContenidoNoEncontrado,
+  ListaDeChequeoIncompleta,
+  NoEsElAutor,
+  RevisorEsAutor,
+  RolNoAutorizado,
+  TransicionNoPermitida,
+} from "./errores.ts";
 import { FiltroCasos, FiltroContenidos } from "./filtros.ts";
 import { EjeConTemas } from "./matriz.ts";
+import {
+  ComentarioDevolucion,
+  DatosContenido,
+  MotivoRetiro,
+  ResultadoChequeo,
+  ResumenCarga,
+  SemillaInvalida,
+  UsuarioNoIdentificado,
+} from "./registro.ts";
+import { RevisionContenido } from "./revision.ts";
 
 /**
  * Read access to the catalog (scope §5.1). Everything here is published content: drafts and
@@ -47,8 +65,125 @@ export class CatalogoLecturaGroup extends HttpApiGroup.make("CatalogoLectura")
   .prefix(CATALOGO_PREFIX) {}
 
 /**
+ * Test users of the console, until the login of E01 exists. The server only accepts this header
+ * when `CATALOGO_USUARIOS_PRUEBA=true`; otherwise every console endpoint answers 401.
+ */
+export const UsuarioPrueba = Schema.Literals(["autor", "revisor"]);
+const identidad = { "x-usuario-prueba": Schema.optionalKey(UsuarioPrueba) };
+
+const erroresDeAcceso = [UsuarioNoIdentificado, RolNoAutorizado, ContenidoNoEncontrado] as const;
+const erroresDelFlujo = [
+  ...erroresDeAcceso,
+  NoEsElAutor,
+  TransicionNoPermitida,
+  RevisorEsAutor,
+  ListaDeChequeoIncompleta,
+] as const;
+
+/**
+ * Registration and approval in the console (scope §3.7): drafts in any status, checklist, review,
+ * publish, retire, history and bulk import. Authors create and send; reviewers send back, publish
+ * and retire, never what they created.
+ */
+export class CatalogoRegistroGroup extends HttpApiGroup.make("CatalogoRegistro")
+  .add(
+    HttpApiEndpoint.get("listar", "/contenidos", {
+      headers: identidad,
+      query: { estado: Schema.optionalKey(EstadoContenido) },
+      success: Schema.Array(Contenido),
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("obtener", "/contenidos/:id", {
+      headers: identidad,
+      params: { id: Id },
+      success: Contenido,
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("crear", "/contenidos", {
+      headers: identidad,
+      payload: DatosContenido,
+      success: Contenido,
+      error: [...erroresDeAcceso, BorradorExistente],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.put("editar", "/contenidos/:id", {
+      headers: identidad,
+      params: { id: Id },
+      payload: DatosContenido,
+      success: Contenido,
+      error: erroresDelFlujo,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("listaDeChequeo", "/contenidos/:id/lista-chequeo", {
+      headers: identidad,
+      params: { id: Id },
+      success: ResultadoChequeo,
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("enviarARevision", "/contenidos/:id/enviar-revision", {
+      headers: identidad,
+      params: { id: Id },
+      success: Contenido,
+      error: erroresDelFlujo,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("devolver", "/contenidos/:id/devolver", {
+      headers: identidad,
+      params: { id: Id },
+      payload: ComentarioDevolucion,
+      success: Contenido,
+      error: erroresDelFlujo,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("publicar", "/contenidos/:id/publicar", {
+      headers: identidad,
+      params: { id: Id },
+      success: Contenido,
+      error: erroresDelFlujo,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("retirar", "/contenidos/:id/retirar", {
+      headers: identidad,
+      params: { id: Id },
+      payload: MotivoRetiro,
+      success: Contenido,
+      error: erroresDelFlujo,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("historial", "/contenidos/:id/historial", {
+      headers: identidad,
+      params: { id: Id },
+      success: Schema.Array(RevisionContenido),
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("importar", "/importar", {
+      headers: identidad,
+      payload: Schema.Array(Schema.Unknown),
+      success: ResumenCarga,
+      error: [...erroresDeAcceso, SemillaInvalida],
+    }),
+  )
+  .prefix(`${CATALOGO_PREFIX}/consola`) {}
+
+/**
  * The catalog API. It is separate from `GovtechApi` because it needs the catalog database: it is
  * served where that database is reachable (Bun locally, Azure Container Apps), not by the
  * stateless Cloudflare Worker.
  */
-export class CatalogoApi extends HttpApi.make("CatalogoApi").add(CatalogoLecturaGroup) {}
+export class CatalogoApi extends HttpApi.make("CatalogoApi")
+  .add(CatalogoLecturaGroup)
+  .add(CatalogoRegistroGroup) {}
