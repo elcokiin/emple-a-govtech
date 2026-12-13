@@ -98,6 +98,7 @@ Como **servidor**, quiero hablarle a doña Gloria y escucharla, para practicar c
 3. Dado que doña Gloria habla, cuando suena el audio, entonces hay subtítulos.
 4. Dado que termina la transcripción, cuando se procesa, entonces el audio no queda guardado.
 5. Dado que silencio el micrófono a mitad de frase, cuando lo vuelvo a activar, entonces lo que ya dije sigue en pantalla y se envía junto con lo que diga después.
+6. Dado que termino de hablar, cuando se envía mi turno, entonces la voz de doña Gloria empieza a sonar en menos de 2 segundos, sin contar la pausa que marca el fin del turno ([tiempo de respuesta](../producto/transcripcion-y-avisos.md#tiempo-de-respuesta-de-la-voz)).
 
 ### HU-05 · Elegir personaje e intensidad
 
