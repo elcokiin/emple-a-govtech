@@ -35,8 +35,20 @@ const ANTHROPIC_VERSION = "2023-06-01";
 export const MAX_TURNOS_CIUDADANO = 12;
 
 const MODELO_CIUDADANO = "claude-haiku-4-5";
-/** claude-sonnet-4-5 was retired on 2026-11-30 (Anthropic answers 404), which made every finish fail. */
-const MODELO_EVALUADOR = "claude-sonnet-5-5";
+/**
+ * claude-sonnet-4-5 was retired on 2026-11-30 (Anthropic answers 404), which made every finish fail.
+ * Haiku is the default because Sonnet took longer than the Azure gateway waits for `terminar`.
+ * Deploys overwrite the environment of the Container App, so the default lives here and not only in
+ * `ANTHROPIC_MODELO_EVALUADOR`.
+ */
+const MODELO_EVALUADOR = "claude-haiku-5-5";
+
+/**
+ * Static Web Apps cuts the request around 10 s and the browser then sees a 500 while the API logs
+ * a 499. The evaluation is only a proposal, so when it takes longer the practice still closes,
+ * without the AI evaluation, instead of failing.
+ */
+export const TIMEOUT_EVALUADOR_MS = 10_000;
 
 const CITIZEN_START = "(El servidor está listo para atenderte. Empiezas tú.)";
 
@@ -44,6 +56,8 @@ export interface ConfigClaude {
   readonly apiKey: string;
   readonly modeloCiudadano?: string | undefined;
   readonly modeloEvaluador?: string | undefined;
+  /** How long the whole evaluation may take, retry included. Defaults to `TIMEOUT_EVALUADOR_MS`. */
+  readonly timeoutEvaluadorMs?: number | undefined;
 }
 
 interface MensajeClaude {
@@ -81,7 +95,7 @@ const pedirClaude = (
 ): Effect.Effect<string, EvaluadorNoDisponible> =>
   Effect.gen(function* () {
     const texto = yield* Effect.tryPromise({
-      try: async () => {
+      try: async (signal) => {
         const respuesta = await fetch(ANTHROPIC_URL, {
           method: "POST",
           headers: {
@@ -90,6 +104,7 @@ const pedirClaude = (
             "content-type": "application/json",
           },
           body: JSON.stringify(peticion),
+          signal,
         });
         if (!respuesta.ok) {
           throw new Error(
@@ -276,27 +291,53 @@ const intentarEvaluacion = (
     return validacion.evaluacion;
   });
 
+/**
+ * One attempt, logged with its duration and outcome (never the transcript), so a slow evaluation
+ * shows whether the time went to Claude or to a second attempt.
+ */
+const intentarRegistrado = (
+  config: ConfigClaude,
+  caso: CasoSimulador,
+  transcripcion: ReadonlyArray<MensajePractica>,
+  reintento: string | null,
+  numero: number,
+) =>
+  Effect.gen(function* () {
+    const inicio = Date.now();
+    const resultado = yield* intentarEvaluacion(config, caso, transcripcion, reintento).pipe(
+      Effect.result,
+    );
+    const desenlace = Result.isSuccess(resultado)
+      ? "valida"
+      : resultado.failure instanceof PropuestaInvalida
+        ? "propuesta_invalida"
+        : "claude_no_disponible";
+    yield* Effect.logInfo(
+      `Evaluador: modelo=${config.modeloEvaluador ?? MODELO_EVALUADOR} intento=${numero} duracion_ms=${Date.now() - inicio} resultado=${desenlace}`,
+    );
+    return resultado;
+  });
+
 const evaluar = (
   config: ConfigClaude,
   caso: CasoSimulador,
   transcripcion: ReadonlyArray<MensajePractica>,
 ): Effect.Effect<ResultadoEvaluador, EvaluadorNoDisponible> =>
   Effect.gen(function* () {
-    const primerIntento = yield* intentarEvaluacion(config, caso, transcripcion, null).pipe(
-      Effect.result,
-    );
+    const primerIntento = yield* intentarRegistrado(config, caso, transcripcion, null, 1);
     if (Result.isSuccess(primerIntento)) {
       return evaluacionValida(primerIntento.success);
     }
     if (!(primerIntento.failure instanceof PropuestaInvalida)) {
       return yield* Effect.fail(primerIntento.failure);
     }
-    const segundoIntento = yield* intentarEvaluacion(
+    const segundoIntento = yield* intentarRegistrado(
       config,
       caso,
       transcripcion,
       promptReintento(primerIntento.failure.motivos),
-    ).pipe(Effect.result);
+      2,
+    );
     if (Result.isSuccess(segundoIntento)) {
       return evaluacionValida(segundoIntento.success);
     }
@@ -309,5 +350,14 @@ const evaluar = (
 /** Evaluator backed by Claude, with two attempts and strict local validation. */
 export const crearClaudeEvaluadorLive = (config: ConfigClaude): Layer.Layer<EvaluadorPractica> =>
   Layer.succeed(EvaluadorPractica, {
-    evaluar: (entrada) => evaluar(config, entrada.caso, entrada.transcripcion),
+    evaluar: (entrada) =>
+      evaluar(config, entrada.caso, entrada.transcripcion).pipe(
+        Effect.timeoutOrElse({
+          duration: config.timeoutEvaluadorMs ?? TIMEOUT_EVALUADOR_MS,
+          orElse: () =>
+            Effect.logWarning("Evaluador: la evaluación tardó demasiado y se cerró sin ella").pipe(
+              Effect.as(evaluacionInvalida(["la evaluación de la IA tardó demasiado"])),
+            ),
+        }),
+      ),
   });
