@@ -1,4 +1,4 @@
-export { BaseDatosAzure, BaseDatosLocal } from "./base-datos.ts";
+export { BaseDatosAzure, BaseDatosLocal, usaHorizonDb } from "./base-datos.ts";
 export { ContenidoRepo, ContenidoRepoLive } from "./contenido-repo.ts";
 export {
   COMPETENCIAS,
