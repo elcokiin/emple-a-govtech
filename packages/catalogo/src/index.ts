@@ -10,3 +10,6 @@ export {
 } from "./maestros.ts";
 export { MatrizRepo, MatrizRepoLive } from "./matriz-repo.ts";
 export { migrar } from "./migraciones/index.ts";
+export { CARPETA_SEMILLA, leerCarpetaSemilla, prepararCatalogo } from "./semilla/carpeta.ts";
+export { ResumenCarga, SemillaContenido, SemillaInvalida } from "./semilla/esquema.ts";
+export { AUTOR_SEMILLA, REVISOR_SEMILLA, importarSemilla } from "./semilla/importar.ts";

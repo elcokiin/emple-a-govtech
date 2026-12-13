@@ -94,6 +94,17 @@ se intercalan.
   de la API.
 - La cita "Ley 1755 de 2025" del P-2.7 no se cargó: el alcance pide confirmarla con la DDCS.
 
+### Avance de C5
+
+- Hecho: `CatalogoApi` en `packages/domain/src/catalogo/api.ts`, aparte de `GovtechApi` para que el
+  Worker de Cloudflare no necesite base de datos. Endpoints de lectura en `/api/catalogo`: `ejes`,
+  `competencias`, `contenidos` (filtros de la sección 5.1), `contenidos/:id`, `protocolos/:codigo`
+  (con sus casos) y `casos`. Solo se expone contenido publicado.
+- `bun run dev` sirve el catálogo con PGlite en memoria y la semilla del repositorio; con
+  `CATALOGO_DATABASE_URL`, usa HorizonDB.
+- `POST /api/catalogo/importar` pasa a C6: publicar contenido exige roles. Mientras tanto se usa
+  `bun run catalogo:cargar`.
+
 ### Diferencias con el modelo del alcance (C2)
 
 - **Cuerpo en `jsonb`.** El alcance dibuja una tabla por tipo (protocolo, caso, tarjeta, recurso,

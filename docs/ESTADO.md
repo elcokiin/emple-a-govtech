@@ -4,14 +4,14 @@
 
 ## Dónde vamos
 
-| Parte                                    | Estado                                                                                                                                |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Propuesta, historias, casos y gobernanza | Hecho                                                                                                                                 |
-| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial                                                                                                        |
-| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                                                                      |
-| Catálogo de contenidos                   | C1 a C3 hechos: semilla del Manual revisada y publicada en local (30 protocolos, 4 casos, 24 tarjetas), en `feat/catalogo-contenidos` |
-| Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio                                                                                                       |
-| Publicación en Cloudflare                | Sin probar                                                                                                                            |
+| Parte                                    | Estado                                                                                                                       |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Propuesta, historias, casos y gobernanza | Hecho                                                                                                                        |
+| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial                                                                                               |
+| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                                                             |
+| Catálogo de contenidos                   | C1, C2, C3 y C5 hechos: contrato, base, semilla publicada y API de lectura en `/api/catalogo`, en `feat/catalogo-contenidos` |
+| Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio                                                                                              |
+| Publicación en Cloudflare                | Sin probar                                                                                                                   |
 
 ## Qué sigue
 
@@ -31,6 +31,7 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                | PR  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-12 | Catálogo: API de lectura (`CatalogoApi`): ejes, competencias, contenidos con filtros, detalle, protocolo con casos y casos; `bun run dev` la sirve con la semilla         | —   |
 | 2026-12-12 | Catálogo: el equipo revisó la semilla completa; las 58 entradas quedan publicadas                                                                                         | —   |
 | 2026-12-12 | Catálogo: los otros 25 protocolos del Manual V3 como borradores en revisión (extracción semiautomática corregida a mano)                                                  | —   |
 | 2026-12-12 | Catálogo: las 6 competencias del Manual V3 (no 8), cargador `bun run catalogo:cargar` y semilla de la demo extraída del PDF, pendiente de revisión                        | —   |

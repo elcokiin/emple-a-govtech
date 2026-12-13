@@ -1,4 +1,10 @@
-import { Contenido, ContenidoNoEncontrado, type FiltroContenidos } from "@govtech/domain/catalogo";
+import {
+  Contenido,
+  ContenidoNoEncontrado,
+  type FiltroCasos,
+  type FiltroContenidos,
+  ProtocoloConCasos,
+} from "@govtech/domain/catalogo";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -30,6 +36,18 @@ export class ContenidoRepo extends Context.Service<
     /** Published content only, filtered (scope §5.1). */
     readonly listarPublicados: (
       filtro: FiltroContenidos,
+    ) => Effect.Effect<ReadonlyArray<Contenido>, SqlError | Schema.SchemaError>;
+    /** One published version by id; drafts and retired versions count as not found. */
+    readonly obtenerPublicado: (
+      id: string,
+    ) => Effect.Effect<Contenido, ContenidoNoEncontrado | SqlError | Schema.SchemaError>;
+    /** The published protocol with this code and its published cases. */
+    readonly obtenerProtocolo: (
+      codigo: string,
+    ) => Effect.Effect<ProtocoloConCasos, ContenidoNoEncontrado | SqlError | Schema.SchemaError>;
+    /** Published practice cases, filtered by protocol, channel and difficulty (scope §5.1). */
+    readonly listarCasos: (
+      filtro: FiltroCasos,
     ) => Effect.Effect<ReadonlyArray<Contenido>, SqlError | Schema.SchemaError>;
   }
 >()("@govtech/catalogo/ContenidoRepo") {}
@@ -129,6 +147,58 @@ export const ContenidoRepoLive = Layer.effect(
         return decodificadas.map((fila) => fila.documento);
       });
 
-    return ContenidoRepo.of({ insertar, obtener, listarPublicados });
+    const obtenerPublicado = (id: string) =>
+      Effect.gen(function* () {
+        const filas = yield* sql`
+          SELECT documento FROM catalogo.contenido_documento
+          WHERE id = ${id} AND estado = 'publicado'`;
+        const [fila] = yield* decodificarFilas(filas);
+        if (fila === undefined) {
+          return yield* new ContenidoNoEncontrado({ id });
+        }
+        return fila.documento;
+      });
+
+    const listarCasos = (filtro: FiltroCasos) =>
+      Effect.gen(function* () {
+        const condiciones = [sql`estado = 'publicado'`, sql`tipo = 'caso'`];
+        if (filtro.protocolo !== undefined) {
+          condiciones.push(sql`documento -> 'cuerpo' ->> 'protocoloCodigo' = ${filtro.protocolo}`);
+        }
+        if (filtro.canal !== undefined) {
+          condiciones.push(sql`documento -> 'cuerpo' ->> 'canal' = ${filtro.canal}`);
+        }
+        if (filtro.dificultad !== undefined) {
+          condiciones.push(sql`documento -> 'cuerpo' ->> 'dificultad' = ${filtro.dificultad}`);
+        }
+        const filas = yield* sql`
+          SELECT documento FROM catalogo.contenido_documento
+          WHERE ${sql.and(condiciones)}
+          ORDER BY codigo`;
+        const decodificadas = yield* decodificarFilas(filas);
+        return decodificadas.map((fila) => fila.documento);
+      });
+
+    const obtenerProtocolo = (codigo: string) =>
+      Effect.gen(function* () {
+        const filas = yield* sql`
+          SELECT documento FROM catalogo.contenido_documento
+          WHERE codigo = ${codigo} AND tipo = 'protocolo' AND estado = 'publicado'`;
+        const [fila] = yield* decodificarFilas(filas);
+        if (fila === undefined) {
+          return yield* new ContenidoNoEncontrado({ id: codigo });
+        }
+        const casos = yield* listarCasos({ protocolo: codigo });
+        return new ProtocoloConCasos({ protocolo: fila.documento, casos });
+      });
+
+    return ContenidoRepo.of({
+      insertar,
+      obtener,
+      listarPublicados,
+      obtenerPublicado,
+      obtenerProtocolo,
+      listarCasos,
+    });
   }),
 );

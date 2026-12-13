@@ -46,7 +46,15 @@ export const ApiLive = HttpApiBuilder.layer(GovtechApi).pipe(
   Layer.provide(Path.layer),
 );
 
-const cors = HttpMiddleware.cors({
+/** Platform services every `HttpApiBuilder.layer` needs. Shared with the catalog API. */
+export const PlataformaHttpLive = Layer.mergeAll(
+  Etag.layer,
+  HttpPlatform.layer.pipe(Layer.provide(FileSystem.layerNoop({})), Layer.provide(Path.layer)),
+  FileSystem.layerNoop({}),
+  Path.layer,
+);
+
+export const cors = HttpMiddleware.cors({
   allowedMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["content-type", "authorization"],
 });

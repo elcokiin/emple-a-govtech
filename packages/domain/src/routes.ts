@@ -1,6 +1,7 @@
 const API_PREFIX = "/api";
 const HELLO_PATH = "/hello";
 const HEALTH_PATH = "/health";
+const CATALOGO_PREFIX = "/api/catalogo";
 
 /** Paths callers can use without re-typing route strings. */
 export const apiRoutes = {
@@ -8,4 +9,13 @@ export const apiRoutes = {
   health: `${API_PREFIX}${HEALTH_PATH}`,
 } as const;
 
-export { API_PREFIX, HEALTH_PATH, HELLO_PATH };
+/** Catalog paths (scope §5.1). Detail paths take the id or code at the end. */
+export const catalogoRoutes = {
+  ejes: `${CATALOGO_PREFIX}/ejes`,
+  competencias: `${CATALOGO_PREFIX}/competencias`,
+  contenidos: `${CATALOGO_PREFIX}/contenidos`,
+  protocolos: `${CATALOGO_PREFIX}/protocolos`,
+  casos: `${CATALOGO_PREFIX}/casos`,
+} as const;
+
+export { API_PREFIX, CATALOGO_PREFIX, HEALTH_PATH, HELLO_PATH };

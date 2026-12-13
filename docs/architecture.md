@@ -75,6 +75,11 @@ machine is a plain object. Both can be exercised without mounting a component.
 - `apps/api/src/dev.ts` → `HttpRouter.toWebHandler` → `Bun.serve`.
 - `packages/infra/src/api-worker.ts` → `HttpRouter.toHttpEffect` → Cloudflare Worker.
 
+The content catalog has its own `CatalogoApi` (`packages/domain/src/catalogo/api.ts`), implemented in
+`apps/api/src/catalogo.ts`. It needs a database, so the Worker does not serve it: `apps/api/src/servidor.ts`
+merges `ApiLive` and `CatalogoApiLive` for Bun, with in-memory PGlite and the repository seed locally
+or HorizonDB when `CATALOGO_DATABASE_URL` is set (ADR 0002).
+
 The handlers, schemas, validation, CORS and logging are identical in both environments. The only
 difference is how bytes reach the host.
 

@@ -24,6 +24,7 @@ export {
   MAX_LECCIONES_CURSO,
   Norma,
   OpcionTarjeta,
+  ProtocoloConCasos,
   ProveedorVideo,
   TipoContenido,
   TipoProtocolo,
@@ -47,7 +48,7 @@ export {
   ProtocoloActualizado,
   ReglaPinCambiada,
 } from "./eventos.ts";
-export { FiltroContenidos } from "./filtros.ts";
+export { FiltroCasos, FiltroContenidos } from "./filtros.ts";
 export { ACCIONES_DE_REVISOR, siguienteEstado, verificarRevisor } from "./flujo.ts";
 export {
   Canal,

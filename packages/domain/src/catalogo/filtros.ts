@@ -1,7 +1,7 @@
 import * as Schema from "effect/Schema";
 import { CodigoCompetencia } from "./competencia.ts";
 import { Id } from "./comunes.ts";
-import { TipoContenido } from "./contenido.ts";
+import { CodigoContenido, Dificultad, TipoContenido } from "./contenido.ts";
 import { Canal, Ciclo, CodigoEje, CodigoTema, Modalidad } from "./matriz.ts";
 
 /**
@@ -21,3 +21,11 @@ export const FiltroContenidos = Schema.Struct({
   canal: Schema.optionalKey(Canal),
 });
 export type FiltroContenidos = typeof FiltroContenidos.Type;
+
+/** Filters of `GET /catalogo/casos` (scope §5.1), used by the simulator. */
+export const FiltroCasos = Schema.Struct({
+  protocolo: Schema.optionalKey(CodigoContenido),
+  canal: Schema.optionalKey(Canal),
+  dificultad: Schema.optionalKey(Dificultad),
+});
+export type FiltroCasos = typeof FiltroCasos.Type;

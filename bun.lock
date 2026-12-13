@@ -19,6 +19,7 @@
       "name": "@govtech/api",
       "version": "0.0.0",
       "dependencies": {
+        "@govtech/catalogo": "workspace:*",
         "@govtech/domain": "workspace:*",
         "effect": "4.2.1",
       },

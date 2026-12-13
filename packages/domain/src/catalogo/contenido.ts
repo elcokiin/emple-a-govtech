@@ -325,3 +325,9 @@ export class Contenido extends Schema.Class<Contenido>("Contenido")(ContenidoCam
     return this.cuerpo.tipo;
   }
 }
+
+/** A published protocol with its published practice cases, as `GET /catalogo/protocolos/{codigo}` returns it. */
+export class ProtocoloConCasos extends Schema.Class<ProtocoloConCasos>("ProtocoloConCasos")({
+  protocolo: Contenido,
+  casos: Schema.Array(Contenido),
+}) {}
