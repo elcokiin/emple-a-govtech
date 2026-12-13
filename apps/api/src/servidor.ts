@@ -5,6 +5,8 @@ import {
   CatarsisServicioLive,
   ContenidoRepoLive,
   LiderServicioLive,
+  PreferenciasAvisosServicio,
+  PreferenciasAvisosServicioLive,
   SesionesServicioLive,
   prepararCatalogo,
   sembrarCatarsisDemo,
@@ -15,7 +17,7 @@ import {
 import type { ContenidoRepo } from "@govtech/catalogo";
 import type { SimuladorServicio } from "@govtech/simulador";
 import { SimuladorLive } from "@govtech/simulador";
-import { CatarsisStore } from "@govtech/whatsapp";
+import { AvisosStore, CatarsisStore } from "@govtech/whatsapp";
 import * as Effect from "effect/Effect";
 import * as HttpMiddleware from "effect/http/HttpMiddleware";
 import * as HttpRouter from "effect/http/HttpRouter";
@@ -46,6 +48,23 @@ const CatarsisStoreSqlLive: Layer.Layer<CatarsisStore, never, SqlClient.SqlClien
     };
   }),
 ).pipe(Layer.provide(CatarsisServicioLive));
+
+/**
+ * Bridges PostgreSQL `PreferenciasAvisosServicio` to `@govtech/whatsapp` `AvisosStore` so WhatsApp
+ * reminder opt-in/opt-out preferences persist durably in PostgreSQL (PGlite locally, HorizonDB in
+ * Azure).
+ */
+const AvisosStoreSqlLive: Layer.Layer<AvisosStore, never, SqlClient.SqlClient> = Layer.effect(
+  AvisosStore,
+  Effect.gen(function* () {
+    const servicio = yield* PreferenciasAvisosServicio;
+    return {
+      obtener: (identidad) => servicio.obtener(identidad).pipe(Effect.orDie),
+      guardar: (identidad, preferencia) =>
+        servicio.guardar(identidad, preferencia).pipe(Effect.orDie),
+    };
+  }),
+).pipe(Layer.provide(PreferenciasAvisosServicioLive));
 
 /** Cookies travel on every request, so only the origins listed for Better Auth may call the API. */
 const corsServidor = HttpMiddleware.cors({
@@ -118,9 +137,10 @@ export const DatosDemoLive = Layer.effectDiscard(
 );
 
 /**
- * The full server: the system API (also served by the Cloudflare Worker), Better Auth under
- * `/api/auth/*`, the catalog API and the simulator API. Better Auth shares the same `SqlClient`
- * database (HorizonDB in Azure or PGlite locally) unless a test passes an alternative layer.
+ * The full server: the system API (health, WhatsApp avisos, assistant), Better Auth under
+ * `/api/auth/*`, the catalog API, the simulator API, and the catalog MCP server under `/mcp`.
+ * Better Auth, catalog, catarsis, and avisos preferences share the same `SqlClient` database
+ * (HorizonDB in Azure or PGlite locally) unless a test passes an alternative layer.
  */
 export const crearServidor = <E>(
   baseDatos: Layer.Layer<SqlClient.SqlClient, E>,
@@ -136,7 +156,7 @@ export const crearServidor = <E>(
 ) =>
   HttpRouter.toWebHandler(
     Layer.mergeAll(
-      capaApi ?? createApiLive(createLiveDeps(CatarsisStoreSqlLive)),
+      capaApi ?? createApiLive(createLiveDeps(CatarsisStoreSqlLive, AvisosStoreSqlLive)),
       AuthApiLive,
       CatalogoApiLive.pipe(Layer.provide(PlataformaHttpLive)),
       crearSimuladorApiLive(capaSimulador).pipe(Layer.provide(PlataformaHttpLive)),

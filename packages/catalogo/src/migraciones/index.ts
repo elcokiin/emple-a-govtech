@@ -11,6 +11,7 @@ import { lideres } from "./0007_lideres.ts";
 import { catarsis } from "./0008_catarsis.ts";
 import { personalizacionEntidad } from "./0009_personalizacion_entidad.ts";
 import { juez } from "./0010_juez.ts";
+import { avisosPreferencias } from "./0011_avisos_preferencias.ts";
 
 /** Runs the statements of one migration in order. Postgres prepares one statement per call. */
 const ejecutar = (sentencias: ReadonlyArray<string>) =>
@@ -36,6 +37,7 @@ const cargador = Migrator.fromRecord({
   "8_catarsis": ejecutar(catarsis),
   "9_personalizacion_entidad": ejecutar(personalizacionEntidad),
   "10_juez": ejecutar(juez),
+  "11_avisos_preferencias": ejecutar(avisosPreferencias),
 });
 
 /** Applies the pending catalog migrations. Returns the ones it ran. */

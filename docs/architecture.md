@@ -32,14 +32,12 @@ packages/catalogo       (content catalog: migrations, repositories, Postgres lay
   └─ packages/domain
 
 packages/infra
-  ├─ apps/api           (Worker fetch handler)
-  ├─ packages/asistente (Azure Foundry + MCP layers)
-  ├─ packages/whatsapp  (KV opt-in store + Kapso layers)
-  └─ apps/web           (Vite build)
+  ├─ azure/*.bicep       (Bicep IaC: Identity, ACR, Key Vault, Storage, SWA, ACA + Job)
+  └─ src/secretos-azure.ts (Azure CLI Key Vault loader for local dev)
 ```
 
-`packages/domain` and `packages/utils` have no workspace dependencies. That keeps them importable
-from any runtime, including a Worker bundle.
+`packages/domain` and `packages/utils` have no workspace dependencies, keeping the contract clean
+and portable across server, web and CLI entry points.
 
 ## Web entry points
 
@@ -76,8 +74,9 @@ packages/domain/src/catalogo/api.ts
 apps/web decodes the payload with the same schema, then React renders AsyncResult
 ```
 
-In development Vite proxies `/api` to `http://localhost:3001`. In production Alchemy injects
-`VITE_API_URL` into the build, and the API adds CORS headers.
+In development Vite proxies `/api` to `http://localhost:3001`. In Azure, Static Web Apps (Standard)
+links `/api/*` directly to Azure Container Apps on the **same origin** so `VITE_API_URL` stays empty
+and Better Auth cookies remain first-party.
 
 ## State model
 
@@ -96,27 +95,23 @@ machine is a plain object. Both can be exercised without mounting a component.
 
 ## Runtime adapters
 
-`apps/api/src/app.ts` exports `createApiLive(deps)`, which returns the router layer with its
-dependencies, and two adapters:
+`apps/api/src/app.ts` exports `createApiLive(deps)` and `createWebHandler(deps)` (using
+`HttpRouter.toWebHandler`), which run on Bun in both local development (`apps/api/src/dev.ts`),
+production containers (`apps/api/src/produccion.ts` in Azure Container Apps) and handler tests.
 
-- `createWebHandler` → `HttpRouter.toWebHandler` → Bun and the handler tests.
-- `createApiFetch` → `HttpRouter.toHttpEffect` → Cloudflare Worker.
-
-The content catalog has its own `CatalogoApi` (`packages/domain/src/catalogo/api.ts`), implemented in
-`apps/api/src/catalogo.ts`. It needs a database, so the Worker does not serve it: `apps/api/src/servidor.ts`
-merges `ApiLive` and `CatalogoApiLive` for Bun, with in-memory PGlite and the repository seed locally
-or HorizonDB when `CATALOGO_DATABASE_URL` is set (ADR 0002).
-
-The handlers, schemas, validation, CORS and logging are identical in both environments. The only
-difference is how bytes reach the host.
+`apps/api/src/servidor.ts` composes the full HTTP server: `ApiLive` (with PostgreSQL-backed
+`CatarsisStore` and `AvisosStore`), `AuthApiLive` (Better Auth), `CatalogoApiLive`,
+`SimuladorApiLive`, and the catalog MCP endpoint (`/mcp`). Locally it uses in-memory PGlite when
+`CATALOGO_DATABASE_URL` is unset; in Azure it requires HorizonDB (ADR 0002).
 
 ## Infrastructure
 
-`packages/infra/src/stack.ts` is the composition root:
+`packages/infra/azure/main.bicep` is the infrastructure composition root:
 
-- `Api` is a Cloudflare Worker running `ApiLive`.
-- `Web` is `Cloudflare.Website.Vite`, which builds `apps/web` and uploads the result as static assets.
-- The stack returns both URLs and injects the API URL into the web build.
+- `Api` is an Azure Container App running the Bun OCI image built from the root `Dockerfile`.
+- `Web` is an Azure Static Web App (Standard) serving `apps/web/dist` with `/api/*` linked to `Api`.
+- `Secretos` is an Azure Key Vault (RBAC) bound to the Container App via a user-assigned Managed Identity.
+- `Almacenamiento` is a private Azure Storage Account (`material` and `evidencias`) with short-lived SAS URLs.
 
 See [`infrastructure.md`](infrastructure.md).
 

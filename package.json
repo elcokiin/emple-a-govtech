@@ -9,6 +9,7 @@
   "type": "module",
   "scripts": {
     "dev": "bun run --parallel --filter @govtech/api --filter @govtech/web dev",
+    "dev:azure": "bun run packages/infra/src/secretos-azure.ts ejecutar -- bun run dev",
     "dev:api": "bun run --filter @govtech/api dev",
     "dev:web": "bun run --filter @govtech/web dev",
     "build": "bun run --filter @govtech/web build",
@@ -17,17 +18,18 @@
     "lint:fix": "oxlint --type-aware --fix",
     "fmt": "oxfmt .",
     "fmt:check": "oxfmt --check .",
-    "test": "bun run --filter @govtech/domain test && bun run --filter @govtech/utils test && bun run --filter @govtech/simulador test && bun run --filter @govtech/juez test && bun run --filter @govtech/asistente test && bun run --filter @govtech/whatsapp test && bun run --filter @govtech/api test && bun run --filter @govtech/catalogo test && bun run --filter @govtech/web test",
+    "test": "bun run --filter @govtech/domain test && bun run --filter @govtech/utils test && bun run --filter @govtech/simulador test && bun run --filter @govtech/juez test && bun run --filter @govtech/asistente test && bun run --filter @govtech/whatsapp test && bun run --filter @govtech/api test && bun run --filter @govtech/catalogo test && bun run --filter @govtech/infra test && bun run --filter @govtech/web test",
     "check": "bun run lint && bun run typecheck && bun run test && bun run build",
     "catalogo:verificar-lenguaje": "bun run --filter @govtech/catalogo verificar-lenguaje",
     "catalogo:vencimientos": "bun --env-file=.env run --filter @govtech/catalogo vencimientos",
     "catalogo:cargar": "bun --env-file=.env run --filter @govtech/catalogo cargar",
     "mcp:catalogo": "bun run --filter @govtech/api mcp",
-    "infra:azure:plan": "az deployment sub what-if --location eastus --template-file packages/infra/azure/main.bicep --name catalogo-dev",
-    "infra:azure:deploy": "az deployment sub create --location eastus --template-file packages/infra/azure/main.bicep --name catalogo-dev",
-    "infra:plan": "bun run --filter @govtech/infra plan",
-    "infra:deploy": "bun run --filter @govtech/infra deploy",
-    "infra:destroy": "bun run --filter @govtech/infra destroy"
+    "infra:azure:plan": "bun run --filter @govtech/infra plan",
+    "infra:azure:deploy": "bun run --filter @govtech/infra deploy",
+    "infra:azure:plan:prod": "bun run --filter @govtech/infra plan:prod",
+    "infra:azure:deploy:prod": "bun run --filter @govtech/infra deploy:prod",
+    "infra:azure:secretos:listar": "bun run --filter @govtech/infra secretos:listar",
+    "infra:azure:secretos:subir": "bun run --filter @govtech/infra secretos:subir"
   },
   "devDependencies": {
     "@oxlint/plugins": "1.97.0",
