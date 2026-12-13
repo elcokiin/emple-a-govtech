@@ -48,6 +48,7 @@ export {
   CollapsibleTrigger,
 } from "./components/ui/collapsible.tsx";
 export { Bubble, Conversation, MoodMeter, TypingBubble } from "./components/ui/conversation.tsx";
+export { DateInput, DateInputSegment } from "./components/ui/date-input.tsx";
 export { FactChip } from "./components/ui/fact-chip.tsx";
 export { Field, FieldError, FieldNote } from "./components/ui/field.tsx";
 export {
@@ -64,9 +65,16 @@ export { Input } from "./components/ui/input.tsx";
 export { Kbd, KbdGroup } from "./components/ui/kbd.tsx";
 export { Label } from "./components/ui/label.tsx";
 export { LoadingBar, LoadingState } from "./components/ui/loading.tsx";
-export { NativeSelect, NativeSelectOption } from "./components/ui/native-select.tsx";
 export { Notice, noticeVariants } from "./components/ui/notice.tsx";
 export { PasswordInput } from "./components/ui/password-input.tsx";
+export {
+  NumberField,
+  NumberInput,
+  NumberInputControl,
+  NumberInputDecrement,
+  NumberInputGroup,
+  NumberInputIncrement,
+} from "./components/ui/number-input.tsx";
 export {
   Progress,
   ProgressIndicator,
@@ -128,6 +136,7 @@ export { Spinner, spinnerVariants } from "./components/ui/spinner.tsx";
 export { Steps } from "./components/ui/steps.tsx";
 export { Switch } from "./components/ui/switch.tsx";
 export { Textarea } from "./components/ui/textarea.tsx";
+export { TimeInput, TimeInputSegment } from "./components/ui/time-input.tsx";
 export { Tooltip, TooltipContent, TooltipTrigger } from "./components/ui/tooltip.tsx";
 export {
   Toaster,

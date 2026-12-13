@@ -4,28 +4,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "alchemy dev --env-file ../../.env",
-    "plan": "alchemy plan --env-file ../../.env",
-    "deploy": "alchemy deploy --env-file ../../.env",
-    "destroy": "alchemy destroy --env-file ../../.env",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@alchemy.run/cloudflare": "2.0.0-beta.88",
-    "@alchemy.run/frontend-frameworks": "2.0.0-beta.88",
-    "@effect/platform-bun": "4.2.1",
-    "@effect/platform-node": "4.2.1",
-    "@govtech/api": "workspace:*",
-    "@govtech/asistente": "workspace:*",
-    "@govtech/domain": "workspace:*",
-    "@govtech/whatsapp": "workspace:*",
-    "alchemy": "2.0.0-beta.88",
-    "effect": "4.2.1"
+    "plan": "az deployment sub what-if --location eastus --template-file azure/main.bicep --parameters azure/parametros/dev.bicepparam --name cuidadores-dev",
+    "deploy": "az deployment sub create --location eastus --template-file azure/main.bicep --parameters azure/parametros/dev.bicepparam --name cuidadores-dev",
+    "plan:prod": "az deployment sub what-if --location eastus --template-file azure/main.bicep --parameters azure/parametros/prod.bicepparam --name cuidadores-prod",
+    "deploy:prod": "az deployment sub create --location eastus --template-file azure/main.bicep --parameters azure/parametros/prod.bicepparam --name cuidadores-prod",
+    "secretos:listar": "bun run src/secretos-azure.ts listar",
+    "secretos:subir": "bun run src/secretos-azure.ts subir",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "5.20261210.1",
+    "@types/bun": "1.4.5",
     "@types/node": "26.6.12",
     "typescript": "7.0.2",
-    "vite": "8.4.2"
+    "vitest": "5.1.2"
   }
 }

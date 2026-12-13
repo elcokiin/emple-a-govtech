@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "CATALOGO_USUARIOS_PRUEBA=true bun --env-file=../../.env run --watch src/dev.ts",
     "start": "bun --env-file=../../.env run src/dev.ts",
+    "start:prod": "bun run src/produccion.ts",
     "mcp": "bun --env-file=../../.env run src/mcp-server.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
