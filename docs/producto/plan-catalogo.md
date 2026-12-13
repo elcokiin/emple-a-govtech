@@ -88,7 +88,8 @@ se intercalan.
   5 protocolos, 4 casos y 24 tarjetas, con cita y página del Manual V3.
 - Hecho también: los otros 25 protocolos en `protocolos-manual.json`, extraídos con un script y
   corregidos a mano después de leer cada sección. Todos quedan "en revisión".
-- Pendiente: la revisión humana de la semilla y los casos de los 25 protocolos (sus tablas de dos
+- Revisión: el equipo revisó la semilla completa (2026-12-12) y quedó publicada.
+- Pendiente: los casos de los 25 protocolos (sus tablas de dos
   columnas se mezclan al extraer, riesgo R1). `POST /api/catalogo/importar` pasa a C5, con los grupos
   de la API.
 - La cita "Ley 1755 de 2025" del P-2.7 no se cargó: el alcance pide confirmarla con la DDCS.

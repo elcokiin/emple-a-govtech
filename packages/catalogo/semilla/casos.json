@@ -2,7 +2,7 @@
   {
     "codigo": "CASO-1.3",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Rey pide ayuda porque le robaron la cédula",
     "descripcion": "Caso práctico del protocolo de atención a persona habitante de calle.",
     "clasificacion": {
@@ -43,7 +43,7 @@
   {
     "codigo": "CASO-1.9",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "María pide información sobre subsidios distritales",
     "descripcion": "Caso práctico del protocolo de atención a personas mayores.",
     "clasificacion": {
@@ -82,7 +82,7 @@
   {
     "codigo": "CASO-2.6",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Margarita se siente desbordada en una jornada de alta demanda",
     "descripcion": "Caso práctico del protocolo de sobrecarga emocional del servidor o servidora.",
     "clasificacion": {
@@ -121,7 +121,7 @@
   {
     "codigo": "CASO-2.7",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Esther llora, desconfía y graba la atención",
     "descripcion": "Caso práctico del protocolo de atención a personas alteradas.",
     "clasificacion": {

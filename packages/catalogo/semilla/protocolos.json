@@ -2,7 +2,7 @@
   {
     "codigo": "C-3",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención en el canal telefónico",
     "descripcion": "Pautas y ciclo de servicio de una llamada, desde el saludo hasta la encuesta.",
     "clasificacion": {
@@ -52,7 +52,7 @@
   {
     "codigo": "P-1.3",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a persona habitante de calle",
     "descripcion": "Orientar sin prejuicios, con lenguaje respetuoso y coordinando con otras entidades.",
     "clasificacion": {
@@ -110,7 +110,7 @@
   {
     "codigo": "P-1.9",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a personas mayores",
     "descripcion": "Respetar su dignidad y autonomía, sin paternalismo, infantilismo ni sexismo.",
     "clasificacion": {
@@ -181,7 +181,7 @@
   {
     "codigo": "P-2.6",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Sobrecarga emocional del servidor o servidora",
     "descripcion": "Primeros auxilios psicológicos para quien atiende cuando se siente desbordado.",
     "clasificacion": {
@@ -225,7 +225,7 @@
   {
     "codigo": "P-2.7",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a personas alteradas",
     "descripcion": "Escuchar, contener sin confrontar, buscar soluciones realistas y prevenir riesgos.",
     "clasificacion": {

@@ -2,9 +2,9 @@
   {
     "codigo": "C-2",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención en el canal presencial",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "62830708-3e8d-4f2f-b282-f7ec3facbe47",
@@ -65,9 +65,9 @@
   {
     "codigo": "C-2.1",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención en SuperCADE Móvil y Ferias a tu Servicio",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "62830708-3e8d-4f2f-b282-f7ec3facbe47",
@@ -116,9 +116,9 @@
   {
     "codigo": "C-4",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención en el canal virtual",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "62830708-3e8d-4f2f-b282-f7ec3facbe47",
@@ -172,9 +172,9 @@
   {
     "codigo": "C-5",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención en redes sociales",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "62830708-3e8d-4f2f-b282-f7ec3facbe47",
@@ -222,9 +222,9 @@
   {
     "codigo": "P-1.1",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a personas gestantes, lactantes o con niñas o niños de primera infancia",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
@@ -280,9 +280,9 @@
   {
     "codigo": "P-1.2",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a niñas, niños y adolescentes",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
@@ -340,9 +340,9 @@
   {
     "codigo": "P-1.4",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a la Fuerza Pública",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
@@ -392,9 +392,9 @@
   {
     "codigo": "P-1.5",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a veteranos de la Fuerza Pública",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
@@ -439,9 +439,9 @@
   {
     "codigo": "P-1.6",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a personas con protección personal (escoltas)",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
@@ -497,9 +497,9 @@
   {
     "codigo": "P-1.7",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a personas con animales de compañía, de apoyo o asistencia",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
@@ -583,9 +583,9 @@
   {
     "codigo": "P-1.8",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a población migrante, refugiada y retornada",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
@@ -635,9 +635,9 @@
   {
     "codigo": "P-1.10",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a personas con discapacidad",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
@@ -697,9 +697,9 @@
   {
     "codigo": "P-1.11",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a personas de comunidades étnicas",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
@@ -781,9 +781,9 @@
   {
     "codigo": "P-1.12",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a víctimas del conflicto armado",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
@@ -841,9 +841,9 @@
   {
     "codigo": "P-1.13",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a personas campesinas",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
@@ -889,9 +889,9 @@
   {
     "codigo": "P-1.14",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención a personas de los sectores sociales LGBTI",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
@@ -959,9 +959,9 @@
   {
     "codigo": "P-1.15",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Atención con enfoque de género",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
@@ -1024,9 +1024,9 @@
   {
     "codigo": "P-2.1",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Violencia contra la mujer y niñas, niños, adolescentes y jóvenes",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
@@ -1101,9 +1101,9 @@
   {
     "codigo": "P-2.2",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Caída de canales tecnológicos",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
@@ -1151,9 +1151,9 @@
   {
     "codigo": "P-2.3",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Emergencias internas: apagón, evacuación o alerta de seguridad",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
@@ -1202,9 +1202,9 @@
   {
     "codigo": "P-2.4",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Congestión de usuarios",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
@@ -1252,9 +1252,9 @@
   {
     "codigo": "P-2.5",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Crisis emocional de la ciudadanía",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
@@ -1301,9 +1301,9 @@
   {
     "codigo": "P-2.8",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Fallecimiento en el punto de atención",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
@@ -1382,9 +1382,9 @@
   {
     "codigo": "P-2.9",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Enfermedades de aparición súbita",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
@@ -1454,9 +1454,9 @@
   {
     "codigo": "P-2.10",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Personas en estado de embriaguez",
-    "descripcion": "Borrador extraído automáticamente del Manual V3; en revisión.",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
     "clasificacion": {
       "tema": "TEC-PRO",
       "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",

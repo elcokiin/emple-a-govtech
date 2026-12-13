@@ -2,7 +2,7 @@
   {
     "codigo": "T-0001",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Un ciudadano grita por la demora. ¿Qué le dices?",
     "descripcion": "",
     "clasificacion": {
@@ -56,7 +56,7 @@
   {
     "codigo": "T-0002",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Una ciudadana graba la atención con su celular. ¿Qué haces?",
     "descripcion": "",
     "clasificacion": {
@@ -114,7 +114,7 @@
   {
     "codigo": "T-0003",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Si una persona habitante de calle extiende la mano, se recomienda evitar el c…",
     "descripcion": "",
     "clasificacion": {
@@ -160,7 +160,7 @@
   {
     "codigo": "T-0004",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Lo que pide una persona habitante de calle no es competencia de tu entidad. ¿…",
     "descripcion": "",
     "clasificacion": {
@@ -218,7 +218,7 @@
   {
     "codigo": "T-0005",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "¿Cómo es adecuado referirse a una persona de 70 años?",
     "descripcion": "",
     "clasificacion": {
@@ -276,7 +276,7 @@
   {
     "codigo": "T-0006",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Una persona mayor llega con su hijo. ¿A quién te diriges?",
     "descripcion": "",
     "clasificacion": {
@@ -330,7 +330,7 @@
   {
     "codigo": "T-0007",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Te sientes desbordado después de varias atenciones tensas. ¿Qué haces primero?",
     "descripcion": "",
     "clasificacion": {
@@ -388,7 +388,7 @@
   {
     "codigo": "T-0008",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Cuando un ciudadano está molesto, casi siempre es algo personal contra quien…",
     "descripcion": "",
     "clasificacion": {
@@ -434,7 +434,7 @@
   {
     "codigo": "T-0009",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Por teléfono, necesitas poner la llamada en espera. ¿Qué haces?",
     "descripcion": "",
     "clasificacion": {
@@ -488,7 +488,7 @@
   {
     "codigo": "T-0010",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Si lo que pide la persona por teléfono no es competencia de la entidad, basta…",
     "descripcion": "",
     "clasificacion": {
@@ -534,7 +534,7 @@
   {
     "codigo": "T-0011",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "¿Cuál de estos es un principio del servicio a la ciudadanía según el Manual?",
     "descripcion": "",
     "clasificacion": {
@@ -588,7 +588,7 @@
   {
     "codigo": "T-0012",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "¿Cuál de estos es un derecho de la ciudadanía según el Manual?",
     "descripcion": "",
     "clasificacion": {
@@ -642,7 +642,7 @@
   {
     "codigo": "T-0013",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Según el Manual, ¿qué es el lenguaje claro?",
     "descripcion": "",
     "clasificacion": {
@@ -696,7 +696,7 @@
   {
     "codigo": "T-0014",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "El lenguaje incluyente implica usar el nombre identitario y los pronombres se…",
     "descripcion": "",
     "clasificacion": {
@@ -746,7 +746,7 @@
   {
     "codigo": "T-0015",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "En una línea con menú automático (IVR) conviene ofrecer muchas opciones para…",
     "descripcion": "",
     "clasificacion": {
@@ -792,7 +792,7 @@
   {
     "codigo": "T-0016",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Terminas de explicar un trámite por teléfono. ¿Qué haces antes de cerrar?",
     "descripcion": "",
     "clasificacion": {
@@ -846,7 +846,7 @@
   {
     "codigo": "T-0017",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "¿Cuál de estas es una competencia de quien presta servicio a la ciudadanía se…",
     "descripcion": "",
     "clasificacion": {
@@ -900,7 +900,7 @@
   {
     "codigo": "T-0018",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Según el Manual, ¿qué es la empatía?",
     "descripcion": "",
     "clasificacion": {
@@ -954,7 +954,7 @@
   {
     "codigo": "T-0019",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Un ciudadano empieza a llorar y tiene síntomas de ansiedad. ¿Qué haces?",
     "descripcion": "",
     "clasificacion": {
@@ -1012,7 +1012,7 @@
   {
     "codigo": "T-0020",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "En una crisis emocional, conviene tocar a la persona para tranquilizarla.",
     "descripcion": "",
     "clasificacion": {
@@ -1058,7 +1058,7 @@
   {
     "codigo": "T-0021",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "La ciudadanía tiene derecho a obtener el radicado de su petición para conocer…",
     "descripcion": "",
     "clasificacion": {
@@ -1104,7 +1104,7 @@
   {
     "codigo": "T-0022",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Según el Manual, ¿qué norma regula el derecho fundamental de petición?",
     "descripcion": "",
     "clasificacion": {
@@ -1158,7 +1158,7 @@
   {
     "codigo": "T-0023",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "¿Qué permite la perspectiva de interseccionalidad?",
     "descripcion": "",
     "clasificacion": {
@@ -1212,7 +1212,7 @@
   {
     "codigo": "T-0024",
     "version": 1,
-    "revisado": false,
+    "revisado": true,
     "titulo": "Hay congestión en el punto y notas señales de agitación en la fila. ¿Qué haces?",
     "descripcion": "",
     "clasificacion": {
