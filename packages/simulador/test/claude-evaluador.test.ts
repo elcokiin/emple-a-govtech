@@ -74,6 +74,6 @@ describe("evaluador de Claude: tiempo máximo", () => {
   });
 
   it("keeps the limit under what the Azure gateway waits", () => {
-    expect(TIMEOUT_EVALUADOR_MS).toBeLessThanOrEqual(10_000);
+    expect(TIMEOUT_EVALUADOR_MS).toBeLessThanOrEqual(8_000);
   });
 });
