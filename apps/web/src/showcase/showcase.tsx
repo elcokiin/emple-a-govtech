@@ -21,6 +21,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
   Conversation,
+  DateInput,
   FactChip,
   Field,
   FieldError,
@@ -31,6 +32,11 @@ import {
   MicButton,
   MoodMeter,
   Notice,
+  NumberInput,
+  NumberInputControl,
+  NumberInputDecrement,
+  NumberInputGroup,
+  NumberInputIncrement,
   Progress,
   ProgressLabel,
   ProgressValue,
@@ -46,6 +52,7 @@ import {
   Steps,
   Switch,
   Textarea,
+  TimeInput,
   TypingBubble,
   VoiceWave,
   WeekStamps,
@@ -210,6 +217,54 @@ function Components({ theme }: { theme: "claro" | "oscuro" }) {
             Valida primero la emoción de la persona antes de explicar el siguiente paso.
           </CollapsibleContent>
         </Collapsible>
+      </Section>
+
+      <Section title="Fechas, horas y números">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field>
+            <Label id={`${theme}-fecha`}>Fecha de la sesión</Label>
+            <DateInput aria-labelledby={`${theme}-fecha`} defaultValue="2026-12-13" />
+            <FieldNote>Se guarda como 2026-12-13.</FieldNote>
+          </Field>
+          <Field>
+            <Label id={`${theme}-hora`}>Hora de inicio</Label>
+            <TimeInput aria-labelledby={`${theme}-hora`} defaultValue="14:30" />
+            <FieldNote>Formato de 24 horas.</FieldNote>
+          </Field>
+          <Field>
+            <Label htmlFor={`${theme}-cupos`}>Cupos</Label>
+            <NumberInput defaultValue={12} min={1}>
+              <NumberInputGroup>
+                <NumberInputControl id={`${theme}-cupos`} />
+                <NumberInputIncrement />
+                <NumberInputDecrement />
+              </NumberInputGroup>
+            </NumberInput>
+          </Field>
+          <Field>
+            <Label id={`${theme}-fecha-invalida`}>Fecha fuera de plazo</Label>
+            <DateInput
+              aria-labelledby={`${theme}-fecha-invalida`}
+              defaultValue="2020-01-01"
+              min="2026-01-01"
+            />
+            <FieldError>La fecha ya pasó.</FieldError>
+          </Field>
+          <Field>
+            <Label id={`${theme}-fecha-vacia`}>Fecha sin elegir</Label>
+            <DateInput aria-labelledby={`${theme}-fecha-vacia`} />
+            <FieldNote>Así se ve vacía.</FieldNote>
+          </Field>
+          <Field>
+            <Label id={`${theme}-fecha-bloqueada`}>Fecha bloqueada</Label>
+            <DateInput
+              aria-labelledby={`${theme}-fecha-bloqueada`}
+              defaultValue="2026-12-13"
+              disabled
+            />
+            <FieldNote>No se puede cambiar.</FieldNote>
+          </Field>
+        </div>
       </Section>
 
       <Section title="Selección">

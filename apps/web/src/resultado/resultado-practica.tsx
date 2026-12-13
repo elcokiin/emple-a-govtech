@@ -10,9 +10,12 @@ import {
   CardTitle,
   Field,
   Label,
-  NativeSelect,
-  NativeSelectOption,
   Notice,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Steps,
 } from "@govtech/ui";
 import {
@@ -25,14 +28,10 @@ import {
 } from "@govtech/juez";
 import { useMachine } from "@xstate/react";
 import { ArrowUp, Check, MessageCircle } from "lucide-react";
-import { EJEMPLOS, ejemploDe, type CodigoEjemplo } from "./ejemplos.ts";
+import { EJEMPLOS, ejemploDe } from "./ejemplos.ts";
 import { selectorMachine } from "./resultado-machine.ts";
 
 const PASOS = ["Caso", "Práctica", "Resultado"];
-
-function esCodigo(valor: string): valor is CodigoEjemplo {
-  return EJEMPLOS.some((ejemplo) => ejemplo.codigo === valor);
-}
 
 function Fortaleza({ resultado }: { resultado: Resultado }) {
   const clave = resultado.fortaleza;
@@ -197,22 +196,26 @@ export function ResultadoPractica({ prefijo }: { prefijo: string }) {
     <div className="grid gap-4">
       <Field>
         <Label htmlFor={idSelector}>Ejemplo que quieres ver</Label>
-        <NativeSelect
-          id={idSelector}
+        <Select
           value={estado.context.codigo}
-          onChange={(event) => {
-            const valor = event.target.value;
-            if (esCodigo(valor)) {
-              enviar({ type: "elegir", codigo: valor });
+          onValueChange={(valor) => {
+            const elegido = EJEMPLOS.find((opcion) => opcion.codigo === valor);
+            if (elegido !== undefined) {
+              enviar({ type: "elegir", codigo: elegido.codigo });
             }
           }}
         >
-          {EJEMPLOS.map((opcion) => (
-            <NativeSelectOption key={opcion.codigo} value={opcion.codigo}>
-              {opcion.nombre}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          <SelectTrigger id={idSelector}>
+            <SelectValue placeholder="Elige un ejemplo" />
+          </SelectTrigger>
+          <SelectContent>
+            {EJEMPLOS.map((opcion) => (
+              <SelectItem key={opcion.codigo} value={opcion.codigo}>
+                {opcion.nombre}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Field>
 
       <div className="mx-auto grid w-full max-w-xl overflow-hidden rounded-2xl border-2 border-border bg-background">
