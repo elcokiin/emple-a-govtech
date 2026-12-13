@@ -11,6 +11,7 @@
     "./avisos": "./src/avisos.ts",
     "./transcripcion": "./src/transcripcion.ts",
     "./encuesta": "./src/encuesta.ts",
+    "./asistente": "./src/asistente.ts",
     "./catalogo": "./src/catalogo/index.ts",
     "./catalogo/api": "./src/catalogo/api.ts"
   },

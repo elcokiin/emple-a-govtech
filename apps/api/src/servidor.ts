@@ -3,7 +3,7 @@ import * as Effect from "effect/Effect";
 import * as HttpRouter from "effect/http/HttpRouter";
 import * as Layer from "effect/Layer";
 import type * as SqlClient from "effect/sql/SqlClient";
-import { ApiLive, PlataformaHttpLive, cors } from "./app.ts";
+import { createApiLive, PlataformaHttpLive, cors } from "./app.ts";
 import { CatalogoApiLive, ConfigConsola, ConfigConsolaLive } from "./catalogo.ts";
 
 /**
@@ -33,7 +33,7 @@ export const crearServidor = <E>(
   configConsola: Layer.Layer<ConfigConsola> = ConfigConsolaLive,
 ) =>
   HttpRouter.toWebHandler(
-    Layer.mergeAll(ApiLive, CatalogoApiLive.pipe(Layer.provide(PlataformaHttpLive))).pipe(
+    Layer.mergeAll(createApiLive(), CatalogoApiLive.pipe(Layer.provide(PlataformaHttpLive))).pipe(
       Layer.provide(baseDatos),
       Layer.provide(configConsola),
     ),

@@ -19,8 +19,11 @@
       "name": "@govtech/api",
       "version": "0.0.0",
       "dependencies": {
+        "@govtech/asistente": "workspace:*",
         "@govtech/catalogo": "workspace:*",
         "@govtech/domain": "workspace:*",
+        "@govtech/utils": "workspace:*",
+        "@govtech/whatsapp": "workspace:*",
         "effect": "4.2.1",
       },
       "devDependencies": {
@@ -53,6 +56,20 @@
         "tailwindcss": "4.3.5",
         "typescript": "7.0.2",
         "vite": "8.4.2",
+        "vitest": "5.1.2",
+      },
+    },
+    "packages/asistente": {
+      "name": "@govtech/asistente",
+      "version": "0.0.0",
+      "dependencies": {
+        "@effect/ai-openai-compat": "4.2.1",
+        "@govtech/domain": "workspace:*",
+        "@govtech/utils": "workspace:*",
+        "effect": "4.2.1",
+      },
+      "devDependencies": {
+        "typescript": "7.0.2",
         "vitest": "5.1.2",
       },
     },
@@ -92,6 +109,9 @@
         "@effect/platform-bun": "4.2.1",
         "@effect/platform-node": "4.2.1",
         "@govtech/api": "workspace:*",
+        "@govtech/asistente": "workspace:*",
+        "@govtech/domain": "workspace:*",
+        "@govtech/whatsapp": "workspace:*",
         "alchemy": "2.0.0-beta.88",
         "effect": "4.2.1",
       },
@@ -131,6 +151,20 @@
     "packages/utils": {
       "name": "@govtech/utils",
       "version": "0.0.0",
+      "devDependencies": {
+        "typescript": "7.0.2",
+        "vitest": "5.1.2",
+      },
+    },
+    "packages/whatsapp": {
+      "name": "@govtech/whatsapp",
+      "version": "0.0.0",
+      "dependencies": {
+        "@govtech/asistente": "workspace:*",
+        "@govtech/domain": "workspace:*",
+        "@govtech/utils": "workspace:*",
+        "effect": "4.2.1",
+      },
       "devDependencies": {
         "typescript": "7.0.2",
         "vitest": "5.1.2",
@@ -302,6 +336,8 @@
 
     "@dotenvx/primitives": ["@dotenvx/primitives@0.8.0", "", {}, "sha512-VYJy0uhFm9zTJ1TxBaW/pA8bjbOM/OttaNMwZ1RHG4JKyRG7DhSdiqD1ipQoAyoD22olUtxbP78W9xY3Wd11bg=="],
 
+    "@effect/ai-openai-compat": ["@effect/ai-openai-compat@4.2.1", "", { "peerDependencies": { "effect": "^4.2.1" } }, "sha512-wcLlc+Z2eiZBJ+JlaihPgSnv0orTCNf//hzNaXjwyHG0S5gUuS3UHerXXxfVGomRQf1EHPTMZPMcuMc9ocpxKw=="],
+
     "@effect/atom-react": ["@effect/atom-react@4.2.1", "", { "peerDependencies": { "effect": "^4.2.1", "react": ">=19.0.0 <20.0.0", "scheduler": ">=0.25.0 <0.29.0" } }, "sha512-xM80ymZEG6ZfH3xyGnYZS+haJ2gL6ywkcF7o2bUhXb8/Buh5mGthNM8UDsH07R7L2RFixJu+rWDQtCt1QKGZjQ=="],
 
     "@effect/platform-bun": ["@effect/platform-bun@4.2.1", "", { "dependencies": { "@effect/platform-node-shared": "4.2.1" }, "peerDependencies": { "effect": "^4.2.1" } }, "sha512-Qlb5gRX487De7gpTTcBkpBhkLqbX2LLF9PXkXDXu1Ayz6FQ7pmWc6396aa/6tGbf1rcOl5ETlprzsGQXMOflMw=="],
@@ -376,6 +412,8 @@
 
     "@govtech/api": ["@govtech/api@workspace:apps/api"],
 
+    "@govtech/asistente": ["@govtech/asistente@workspace:packages/asistente"],
+
     "@govtech/catalogo": ["@govtech/catalogo@workspace:packages/catalogo"],
 
     "@govtech/domain": ["@govtech/domain@workspace:packages/domain"],
@@ -387,6 +425,8 @@
     "@govtech/utils": ["@govtech/utils@workspace:packages/utils"],
 
     "@govtech/web": ["@govtech/web@workspace:apps/web"],
+
+    "@govtech/whatsapp": ["@govtech/whatsapp@workspace:packages/whatsapp"],
 
     "@grpc/grpc-js": ["@grpc/grpc-js@1.14.7", "", { "dependencies": { "@grpc/proto-loader": "^0.8.0", "@js-sdsl/ordered-map": "^4.4.2" } }, "sha512-W4W/fcBMGRVtG6dW2c7cw2mnpS3hvbBd+oQXjh2iYFTZDk1JJmcNqkM5KSaPubQpamlUUurrlb7G1s9NJeERmQ=="],
 
@@ -1438,7 +1478,7 @@
 
     "prompts": ["prompts@2.4.2", "", { "dependencies": { "kleur": "^3.0.3", "sisteransi": "^1.0.5" } }, "sha512-NxNv/kLguCA7p3jE8oL2aEBsrJWgAakBpgmgK6lpPWV+WuOmY6r2/zbAVnP+T8bQlA0nzHXSJSJW0Hq7ylaD2Q=="],
 
-    "protobufjs": ["protobufjs@7.6.6", "", { "dependencies": { "@protobufjs/aspromise": "^1.1.2", "@protobufjs/base64": "^1.1.2", "@protobufjs/codegen": "^2.0.5", "@protobufjs/eventemitter": "^1.1.1", "@protobufjs/fetch": "^1.1.1", "@protobufjs/float": "^1.0.2", "@protobufjs/path": "^1.1.2", "@protobufjs/pool": "^1.1.0", "@protobufjs/utf8": "^1.1.1", "@types/node": ">=13.7.0", "long": "^5.3.2" }, "hasInstallScript": true }, "sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg=="],
+    "protobufjs": ["protobufjs@7.6.6", "", { "dependencies": { "@protobufjs/aspromise": "^1.1.2", "@protobufjs/base64": "^1.1.2", "@protobufjs/codegen": "^2.0.5", "@protobufjs/eventemitter": "^1.1.1", "@protobufjs/fetch": "^1.1.1", "@protobufjs/float": "^1.0.2", "@protobufjs/path": "^1.1.2", "@protobufjs/pool": "^1.1.0", "@protobufjs/utf8": "^1.1.1", "@types/node": ">=13.7.0", "long": "^5.3.2" } }, "sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg=="],
 
     "proxy-addr": ["proxy-addr@2.0.8", "", { "dependencies": { "forwarded": "0.2.0", "ipaddr.js": "1.9.1" } }, "sha512-5nnx0yGyVUcY6t9RnWcARWtwT9F1D8O9rt08htPvnd49W1IgZtmLkhu9WfMzQj1cFxjHIO6connUNVW5k7AVyQ=="],
 
