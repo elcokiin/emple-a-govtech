@@ -61,21 +61,29 @@ jobs:
         id: recursos
         run: |
           RG="rg-cuidadores-${ENTORNO}"
+          UBICACION=$(az group show -n "$RG" --query "location" -o tsv)
+          IDENTIDAD_ID=$(az identity list -g "$RG" --query "[0].id" -o tsv)
           ACR_NAME=$(az acr list -g "$RG" --query "[0].name" -o tsv)
           ACR_SERVER=$(az acr list -g "$RG" --query "[0].loginServer" -o tsv)
           KV_NAME=$(az keyvault list -g "$RG" --query "[0].name" -o tsv)
+          KV_URI=$(az keyvault list -g "$RG" --query "[0].properties.vaultUri" -o tsv)
           SWA_NAME=$(az staticwebapp list -g "$RG" --query "[0].name" -o tsv)
+          SWA_HOST=$(az staticwebapp list -g "$RG" --query "[0].defaultHostname" -o tsv)
 
-          if [ -z "$ACR_NAME" ] || [ -z "$KV_NAME" ] || [ -z "$SWA_NAME" ]; then
+          if [ -z "$IDENTIDAD_ID" ] || [ -z "$ACR_NAME" ] || [ -z "$KV_NAME" ] || [ -z "$SWA_NAME" ]; then
             echo "Falta aprovisionar la infraestructura base. Ejecuta primero: bun run infra:azure:deploy" >&2
             exit 1
           fi
 
           echo "rg=$RG" >> "$GITHUB_OUTPUT"
+          echo "ubicacion=$UBICACION" >> "$GITHUB_OUTPUT"
+          echo "identidad_id=$IDENTIDAD_ID" >> "$GITHUB_OUTPUT"
           echo "acr_name=$ACR_NAME" >> "$GITHUB_OUTPUT"
           echo "acr_server=$ACR_SERVER" >> "$GITHUB_OUTPUT"
           echo "kv_name=$KV_NAME" >> "$GITHUB_OUTPUT"
+          echo "kv_uri=$KV_URI" >> "$GITHUB_OUTPUT"
           echo "swa_name=$SWA_NAME" >> "$GITHUB_OUTPUT"
+          echo "web_url=https://${SWA_HOST}" >> "$GITHUB_OUTPUT"
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -102,27 +110,37 @@ jobs:
           SECRETOS=$(bun run packages/infra/src/secretos-azure.ts listar --vault "${{ steps.recursos.outputs.kv_name }}" --json)
           echo "activos=$SECRETOS" >> "$GITHUB_OUTPUT"
 
-      - name: Desplegar Bicep (activar imagen y secretos en Container Apps)
-        id: bicep
+      - name: Actualizar Container App con imagen Bun y secretos Key Vault
         run: |
-          OUT=$(az deployment sub create \
-            --location eastus \
-            --template-file packages/infra/azure/main.bicep \
-            --parameters "packages/infra/azure/parametros/${ENTORNO}.bicepparam" \
-            --parameters "imagenApi=${{ steps.recursos.outputs.acr_server }}/govtech-api:${{ github.sha }}" \
-            --parameters "secretosActivos=${{ steps.secretos.outputs.activos }}" \
-            --name "cuidadores-${ENTORNO}" \
-            --query "properties.outputs.{webUrl:webUrl.value, apiUrl:apiUrl.value}" \
-            -o json)
+          if [ "$ENTORNO" = "prod" ]; then
+            ORIGENES_EXTRA='[]'
+            SEMBRAR_DEMO=false
+            HABILITAR_JOB=true
+          else
+            ORIGENES_EXTRA='["http://localhost:3000","http://127.0.0.1:3000"]'
+            SEMBRAR_DEMO=true
+            HABILITAR_JOB=false
+          fi
 
-          WEB_URL=$(echo "$OUT" | jq -r '.webUrl')
-          API_URL=$(echo "$OUT" | jq -r '.apiUrl')
-          echo "web_url=$WEB_URL" >> "$GITHUB_OUTPUT"
-          echo "api_url=$API_URL" >> "$GITHUB_OUTPUT"
+          az deployment group create \
+            --resource-group "${{ steps.recursos.outputs.rg }}" \
+            --template-file packages/infra/azure/api.bicep \
+            --name "api-${ENTORNO}-${GITHUB_RUN_NUMBER}" \
+            --parameters \
+              ubicacion="${{ steps.recursos.outputs.ubicacion }}" \
+              entorno="${ENTORNO}" \
+              identidadId="${{ steps.recursos.outputs.identidad_id }}" \
+              registroLoginServer="${{ steps.recursos.outputs.acr_server }}" \
+              bovedaUri="${{ steps.recursos.outputs.kv_uri }}" \
+              urlSitioWeb="${{ steps.recursos.outputs.web_url }}" \
+              origenesConfiablesExtra="$ORIGENES_EXTRA" \
+              imagenApi="${{ steps.recursos.outputs.acr_server }}/govtech-api:${{ github.sha }}" \
+              secretosActivos="${{ steps.secretos.outputs.activos }}" \
+              habilitarJobVencimientos="$HABILITAR_JOB" \
+              sembrarCuentasDemo="$SEMBRAR_DEMO" \
+            --output none
 
       - name: Publicar frontend en Azure Static Web Apps
-        env:
-          SWA_CLI_DEPLOYMENT_TOKEN: ""
         run: |
           TOKEN=$(az staticwebapp secrets list \
             -g "${{ steps.recursos.outputs.rg }}" \
@@ -134,7 +152,7 @@ jobs:
 
       - name: Verificar /api/health en vivo
         run: |
-          URL="${{ steps.bicep.outputs.web_url }}/api/health"
+          URL="${{ steps.recursos.outputs.web_url }}/api/health"
           echo "Verificando $URL ..."
           for i in 1 2 3 4 5 6; do
             if curl -fsS "$URL"; then
