@@ -1,4 +1,5 @@
 import type { UsuarioAutenticado } from "@govtech/domain/auth";
+import { avisoError } from "@govtech/ui";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { assign, fromPromise, setup } from "xstate";
@@ -77,6 +78,7 @@ type GuardasLogin = {
 
 type AccionesLogin = {
   readonly notificarAutenticado: undefined;
+  readonly avisarError: undefined;
 };
 
 const loginSetup = setup<
@@ -97,6 +99,11 @@ const loginSetup = setup<
   actions: {
     notificarAutenticado: ({ context }) => {
       context.alAutenticar();
+    },
+    avisarError: ({ context }) => {
+      if (context.error !== null) {
+        avisoError("No pudimos continuar", { descripcion: context.error });
+      }
     },
   },
 });
@@ -143,9 +150,12 @@ export const loginMachine = loginSetup.createMachine({
             actions: assign({ error: null }),
           },
           {
-            actions: assign(({ context }) => ({
-              error: validarLogin(context),
-            })),
+            actions: [
+              assign(({ context }) => ({
+                error: validarLogin(context),
+              })),
+              "avisarError",
+            ],
           },
         ],
       },
@@ -165,12 +175,15 @@ export const loginMachine = loginSetup.createMachine({
         },
         onError: {
           target: "editando",
-          actions: assign(({ event }) => ({
-            error: Option.match(leerMensajeError(event.error), {
-              onNone: () => "No pudimos completar la autenticación.",
-              onSome: (falla) => falla.message,
-            }),
-          })),
+          actions: [
+            assign(({ event }) => ({
+              error: Option.match(leerMensajeError(event.error), {
+                onNone: () => "No pudimos completar la autenticación.",
+                onSome: (falla) => falla.message,
+              }),
+            })),
+            "avisarError",
+          ],
         },
       },
     },

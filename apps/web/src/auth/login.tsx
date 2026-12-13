@@ -127,12 +127,6 @@ export function PantallaLogin() {
           </CardHeader>
 
           <CardContent className="grid gap-5">
-            {estado.context.error === null ? null : (
-              <Notice variant="danger" title="No pudimos continuar">
-                {estado.context.error}
-              </Notice>
-            )}
-
             <form className="grid gap-4" onSubmit={alEnviar} noValidate>
               {esRegistro ? (
                 <Field>
