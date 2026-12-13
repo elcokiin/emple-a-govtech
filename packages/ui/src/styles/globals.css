@@ -246,3 +246,166 @@
   background-color: var(--destructive);
   color: var(--destructive-foreground);
 }
+
+/* Character avatar for voice practice: the ring, mouth, blink and thinking dots. */
+@layer components {
+  .character-avatar__ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    box-shadow:
+      0 0 0 4px var(--background),
+      0 0 0 6px var(--border);
+    transition: box-shadow 90ms linear;
+  }
+  .character-avatar__eyes {
+    fill: var(--foreground);
+    transform-box: view-box;
+    transform-origin: 60px 56px;
+    animation: character-blink 4.6s infinite;
+    animation-delay: var(--blink-delay, 0s);
+  }
+  .character-avatar__gaze {
+    transition: transform 240ms ease;
+  }
+  .character-avatar__smile {
+    fill: none;
+    stroke: var(--foreground);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  .character-avatar__mouth {
+    fill: #5a1a1f;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .character-avatar__headset path {
+    fill: none;
+    stroke: var(--info-foreground);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .character-avatar__headset rect,
+  .character-avatar__headset circle {
+    fill: var(--info-foreground);
+  }
+  .character-avatar__thinking {
+    position: absolute;
+    top: 4%;
+    right: -6%;
+    display: none;
+    gap: 3px;
+    padding: 6px 8px;
+    border-radius: 9999px;
+    background: var(--background);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .character-avatar__thinking i {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--muted-foreground);
+    animation: character-dot 1.2s ease-in-out infinite;
+  }
+  .character-avatar__thinking i:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .character-avatar__thinking i:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+  [data-slot="character-avatar"][data-state="talking"] .character-avatar__smile {
+    opacity: 0;
+  }
+  [data-slot="character-avatar"][data-state="talking"] .character-avatar__mouth {
+    opacity: 1;
+    animation: character-syllables 0.9s steps(1, end) infinite;
+  }
+  [data-slot="character-avatar"][data-state="talking"][data-mouth="measured"]
+    .character-avatar__mouth {
+    animation: none;
+    transform: scaleY(calc(0.15 + var(--mouth, 0) * 0.85));
+  }
+  [data-slot="character-avatar"][data-state="talking"] .character-avatar__ring {
+    box-shadow:
+      0 0 0 4px var(--background),
+      0 0 0 7px var(--destructive);
+  }
+  [data-slot="character-avatar"][data-state="listening"] .character-avatar__ring {
+    box-shadow:
+      0 0 0 4px var(--background),
+      0 0 0 calc(7px + var(--level, 0) * 14px) color-mix(in oklch, var(--brand) 55%, transparent);
+  }
+  [data-slot="character-avatar"][data-state="thinking"] .character-avatar__gaze {
+    transform: translate(1.5px, -3px);
+  }
+  [data-slot="character-avatar"][data-state="thinking"] .character-avatar__thinking {
+    display: inline-flex;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .character-avatar__ring,
+    .character-avatar__gaze {
+      transition: none;
+    }
+    .character-avatar__eyes,
+    .character-avatar__thinking i,
+    [data-slot="character-avatar"] .character-avatar__mouth {
+      animation: none;
+    }
+    [data-slot="character-avatar"][data-state="talking"] .character-avatar__mouth {
+      transform: scaleY(0.5);
+    }
+  }
+}
+
+@keyframes character-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes character-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+/* Mouth at a syllable rhythm when the audio level is not measured. */
+@keyframes character-syllables {
+  0% {
+    transform: scaleY(0.6);
+  }
+  12% {
+    transform: scaleY(1);
+  }
+  24% {
+    transform: scaleY(0.25);
+  }
+  36% {
+    transform: scaleY(0.85);
+  }
+  48% {
+    transform: scaleY(0.4);
+  }
+  60% {
+    transform: scaleY(0.95);
+  }
+  72% {
+    transform: scaleY(0.15);
+  }
+  84% {
+    transform: scaleY(0.7);
+  }
+}

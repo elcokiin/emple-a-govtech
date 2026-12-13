@@ -21,10 +21,29 @@ Con doña Gloria no hay ciudadano real, así que no hay datos de terceros. Es el
 3. Antes de enviar a la IA, el texto final pasa por `ocultarDatosPersonales`: correos, teléfonos, documentos y direcciones se cambian por `[correo]`, `[teléfono]`, `[documento]` y `[dirección]`, por si el servidor los dice al practicar.
 4. Doña Gloria responde con voz y **subtítulos** (criterio 3).
 5. El audio vive en memoria mientras se transcribe y se descarta (regla 2). No se sube ni se guarda.
+6. Si el servidor **silencia el micrófono** a mitad de frase, lo dicho no se borra: el texto parcial pasa a final (`pausarTurno`) y queda a la vista. Al reactivarlo, lo nuevo se suma y todo va en un solo turno (`textoDelTurno`). Colgar o pasar a texto sí lo descarta.
 
-**Contrato:** `SegmentoTranscripcion` en `packages/domain` y `fusionarSegmento` en `packages/utils`. Un segmento parcial se reemplaza por el siguiente con el mismo `id`; nunca se duplica.
+**Contrato:** `SegmentoTranscripcion` en `packages/domain`; `fusionarSegmento`, `pausarTurno` y `textoDelTurno` en `packages/utils`. Un segmento parcial se reemplaza por el siguiente con el mismo `id`; nunca se duplica.
 
 **Proveedor:** Azure Speech en tiempo real, que no guarda audio ni texto (ver [Azure y costos](azure-y-costos.md)). El contrato no depende del proveedor.
+
+### Tiempo de respuesta de la voz
+
+Lo que se siente como «está pensando» es la suma de cuatro esperas. Las medimos en un prototipo de la llamada (Claude para el personaje, voz neuronal y transcripción en tiempo real):
+
+| Paso                                          | Antes              | Después      | Cómo                                                                                       |
+| --------------------------------------------- | ------------------ | ------------ | ------------------------------------------------------------------------------------------ |
+| Saber que el servidor terminó de hablar       | 2 s                | 2 s          | Pausa medida con el nivel del micrófono. Con 1,5 s las pausas para pensar partían la frase |
+| Segunda pasada de la transcripción (opcional) | 1,2 s, a veces 4 s | máximo 2,5 s | Con tope: si tarda más, se usa el texto en vivo                                            |
+| Respuesta del personaje (IA)                  | 1,3 s              | 1,3 s        | Modelo rápido                                                                              |
+| Que empiece a sonar la voz                    | más de 1,2 s       | unos 0,2 s   | Voz **por partes** y voz rápida                                                            |
+
+Reglas para cuando se construya:
+
+1. **La voz se pide por partes** (streaming) y la respuesta del turno no la espera: lleva la dirección del audio y el navegador lo reproduce mientras llega. Azure Speech lo permite con la síntesis por partes. Si la voz falla, el texto y los subtítulos bastan.
+2. **Voz neuronal rápida** para el personaje. La más natural tarda casi el doble y en una llamada se nota más la espera que la diferencia de voz.
+3. **Todo paso opcional tiene tope** y un respaldo (la segunda pasada cae al texto en vivo). Ningún paso opcional puede alargar la espera más de lo que vale.
+4. **Se mide en la nube, no solo en local:** del envío del turno al primer sonido. En el prototipo bajó de unos 6 s a unos 4,5 s desde que el servidor se calla.
 
 ## 2. Calidad: del entrenador, no del servidor
 

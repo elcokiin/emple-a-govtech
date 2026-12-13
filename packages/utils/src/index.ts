@@ -34,4 +34,4 @@ export {
   textoDeBaja,
 } from "./avisos.ts";
 export { ocultarDatosPersonales } from "./ocultar-datos.ts";
-export { fusionarSegmento } from "./segmentos.ts";
+export { fusionarSegmento, pausarTurno, textoDelTurno } from "./segmentos.ts";
