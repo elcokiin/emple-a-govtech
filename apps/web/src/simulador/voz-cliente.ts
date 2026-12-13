@@ -41,10 +41,20 @@ export const GUION_DEMO: ReadonlyArray<string> = [
   "Muchas gracias por su paciencia. Le dejo el siguiente paso por escrito.",
 ];
 
-const MENSAJE_DE_LA_VOZ = Schema.Union([
-  Schema.Struct({ type: Schema.Literal("partial_transcript"), text: Schema.String }),
-  Schema.Struct({ type: Schema.Literal("committed_transcript"), text: Schema.String }),
+/** ElevenLabs realtime speech-to-text tags every message with `message_type` (not `type`). */
+export const MENSAJE_DE_LA_VOZ = Schema.Union([
+  Schema.Struct({ message_type: Schema.Literal("partial_transcript"), text: Schema.String }),
+  Schema.Struct({ message_type: Schema.Literal("committed_transcript"), text: Schema.String }),
 ]);
+
+/** The audio chunk ElevenLabs accepts; any other shape is answered with `input_error`. */
+export const trozoDeAudio = (audioBase64: string, cerrarTurno: boolean): string =>
+  JSON.stringify({
+    message_type: "input_audio_chunk",
+    audio_base_64: audioBase64,
+    commit: cerrarTurno,
+    sample_rate: 16000,
+  });
 
 const TROZO_DE_ESPERA = 260;
 const TROZO_POR_PALABRA = 320;
@@ -221,14 +231,7 @@ const escuchaReal = (entrada: EntradaEscucha): ControlEscucha => {
     if (socket === undefined || socket.readyState !== WebSocket.OPEN) {
       return;
     }
-    socket.send(
-      JSON.stringify({
-        type: "input_audio_chunk",
-        audio_base_64: trozo,
-        commit: cerrarTurno,
-        sample_rate: 16000,
-      }),
-    );
+    socket.send(trozoDeAudio(trozo, cerrarTurno));
   };
 
   const escucharMensajes = (evento: MessageEvent) => {
@@ -237,9 +240,10 @@ const escuchaReal = (entrada: EntradaEscucha): ControlEscucha => {
     if (Option.isNone(mensaje)) {
       return;
     }
-    switch (mensaje.value.type) {
+    switch (mensaje.value.message_type) {
       case "partial_transcript": {
-        texto = unir(texto, mensaje.value.text);
+        // A partial carries the whole uncommitted turn so far, not a delta.
+        texto = unir("", mensaje.value.text);
         entrada.onParcial(texto);
         return;
       }

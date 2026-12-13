@@ -17,6 +17,8 @@ param kapsoApiBaseUrl string = 'https://api.kapso.ai'
 param kapsoPhoneNumberId string = '1447526541786355'
 param kapsoTemplateRecordatorio string = ''
 param personalizadorProveedor string = 'auto'
+@description('ElevenLabs voice id for the simulated citizen; empty = text only.')
+param elevenlabsVozId string = 'b2htR0pMe28pYwCY9gnP'
 param sembrarCuentasDemo bool = false
 param activarJuezDemo bool = false
 
@@ -73,6 +75,7 @@ var envPlanas = [
   { name: 'KAPSO_PHONE_NUMBER_ID', value: kapsoPhoneNumberId }
   { name: 'KAPSO_TEMPLATE_RECORDATORIO', value: kapsoTemplateRecordatorio }
   { name: 'PERSONALIZADOR_PROVEEDOR', value: personalizadorProveedor }
+  { name: 'ELEVENLABS_VOZ_ID', value: elevenlabsVozId }
 ]
 
 resource logs 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
