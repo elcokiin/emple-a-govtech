@@ -365,9 +365,6 @@ export const vencimientosAtom = Atom.fn<UsuarioPrueba>()((usuario, get) =>
   }),
 );
 
-/** Modality chosen in the first step of scheduling a session (`?modalidad=presencial`). */
-export const modalidadAtom = Atom.searchParam("modalidad");
-
 /** Every session, for the EHS team. */
 export const sesionesConsolaAtom = Atom.family((usuario: UsuarioPrueba) =>
   Atom.make(pedir(catalogoRoutes.consolaSesiones, Schema.Array(SesionConCupo), { usuario })).pipe(

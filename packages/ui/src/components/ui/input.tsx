@@ -7,7 +7,7 @@ function Input({ className, type, ...props }: ComponentProps<typeof InputPrimiti
     <InputPrimitive
       type={type}
       className={cn(
-        "h-12 w-full min-w-0 rounded-lg border-2 border-control bg-background px-3 text-base text-foreground transition-colors focus-ring placeholder:text-muted-foreground hover:bg-card disabled:cursor-not-allowed disabled:border-border disabled:bg-sunken disabled:text-muted-foreground aria-invalid:border-danger-foreground",
+        "h-12 w-full min-w-0 rounded-xl border-2 border-input bg-background px-3.5 text-base text-foreground shadow-xs transition-colors focus-ring placeholder:text-muted-foreground/80 hover:border-control hover:bg-card focus-visible:border-control disabled:cursor-not-allowed disabled:border-border disabled:bg-sunken disabled:text-muted-foreground aria-invalid:border-danger-foreground",
         className,
       )}
       {...props}

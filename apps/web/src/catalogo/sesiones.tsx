@@ -20,13 +20,14 @@ import {
   Input,
   Label,
   Notice,
+  buttonVariants,
   cn,
 } from "@govtech/ui";
 import * as Option from "effect/Option";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Schema from "effect/Schema";
-import { CalendarClock, MapPin, Video } from "lucide-react";
+import { CalendarClock, CalendarPlus, MapPin, Video } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
+import { avisarExit } from "../avisos.ts";
 import type { UsuarioPrueba } from "./api.ts";
 import {
   ahoraAtom,
@@ -38,7 +39,7 @@ import {
   sesionesConsolaAtom,
   sesionesCuidadorAtom,
 } from "./atoms.ts";
-import { EtiquetasContenido, Resultado, Titulo, mensajeDe } from "./comunes.tsx";
+import { EtiquetasContenido, Resultado, Titulo } from "./comunes.tsx";
 import { NombreTema, useEnlace } from "./navegacion.tsx";
 
 export const NOMBRE_MODALIDAD = {
@@ -193,43 +194,6 @@ function TarjetaSesion({
   );
 }
 
-/** "Ver como" for sessions: the EHS team schedules, the caregiver registers. */
-function VerSesionesComo({ cuidador }: { cuidador: boolean }) {
-  const enlace = useEnlace();
-  const opciones = [
-    {
-      texto: "Equipo EHS",
-      href: enlace({ vista: "sesiones", usuario: "revisor" }),
-      activo: !cuidador,
-    },
-    {
-      texto: "Cuidador",
-      href: enlace({ vista: "sesiones", usuario: "cuidador" }),
-      activo: cuidador,
-    },
-  ];
-  return (
-    <div className="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Ver como">
-      <span className="text-muted-foreground">Ver como:</span>
-      {opciones.map((opcion) => (
-        <a
-          key={opcion.texto}
-          href={opcion.href}
-          aria-current={opcion.activo ? "page" : undefined}
-          className={cn(
-            "inline-flex min-h-10 items-center rounded-full px-4 font-bold focus-ring",
-            opcion.activo
-              ? "bg-foreground text-background"
-              : "border-2 border-control bg-background",
-          )}
-        >
-          {opcion.texto}
-        </a>
-      ))}
-    </div>
-  );
-}
-
 function Grupo({
   titulo,
   vacio,
@@ -267,7 +231,7 @@ function SesionesDelEquipo({ usuario }: { usuario: UsuarioPrueba }) {
           <TarjetaSesion
             key={resumen.sesion.id}
             resumen={resumen}
-            href={enlace({ vista: "sesion", id: resumen.sesion.id })}
+            href={enlace({ vista: "sesion-detalle", id: resumen.sesion.id })}
           />
         );
         return (
@@ -285,51 +249,38 @@ function SesionesDelEquipo({ usuario }: { usuario: UsuarioPrueba }) {
   );
 }
 
-const TITULO_CAMBIO = {
-  inscrito: () => "Quedaste inscrito",
-  en_espera: (puesto: number) => `Quedaste en lista de espera, puesto ${puesto}`,
-  asistio: () => "Ya completaste este autoestudio",
-  no_asistio: () => "Tu inscripción se actualizó",
-  cancelado: () => "Cancelaste tu inscripción",
-} satisfies { readonly [Estado in Inscripcion["estado"]]: (puesto: number) => string };
-
-function UltimoCambio() {
-  const resultado = useAtomValue(inscripcionAtom);
-  return AsyncResult.match(resultado, {
-    onInitial: () => null,
-    onFailure: ({ cause }) => (
-      <Notice variant="danger" title="No se pudo completar">
-        {mensajeDe(cause)}
-      </Notice>
-    ),
-    onSuccess: ({ value }) => (
-      <Notice
-        variant={value.estado === "en_espera" ? "hint" : "good"}
-        title={TITULO_CAMBIO[value.estado](value.posicionEspera ?? 0)}
-      >
-        {value.estado === "en_espera"
-          ? "Si alguien cancela, el cupo pasa a ti automáticamente."
-          : "Puedes ver tus sesiones en esta misma página."}
-      </Notice>
-    ),
-  });
-}
-
 /** Register or cancel; a full session offers the waiting list. */
 function BotonInscripcion({ resumen }: { resumen: SesionConCupo }) {
-  const cambiar = useAtomSet(inscripcionAtom);
+  const cambiar = useAtomSet(inscripcionAtom, { mode: "promiseExit" });
   const ahora = useAtomValue(ahoraAtom);
   const mia = resumen.miInscripcion;
   const cerrada = motivoSinInscripcion(resumen.sesion, new Date(ahora));
+  const inscribir = () => {
+    void cambiar({ sesionId: resumen.sesion.id, accion: "inscripcion" }).then((exit) =>
+      avisarExit(exit, {
+        exito: resumen.cuposLibres === 0 ? "Quedaste en lista de espera" : "Quedaste inscrito",
+        descripcionExito:
+          resumen.cuposLibres === 0
+            ? "Si alguien cancela, el cupo pasa a ti automáticamente."
+            : "La ves en «Mis sesiones».",
+        error: "No se pudo inscribir",
+      }),
+    );
+  };
+  const retirar = () => {
+    void cambiar({ sesionId: resumen.sesion.id, accion: "cancelar-inscripcion" }).then((exit) =>
+      avisarExit(exit, {
+        exito: "Cancelaste tu inscripción",
+        error: "No se pudo cancelar la inscripción",
+      }),
+    );
+  };
   if (mia !== null && mia.estado !== "cancelado") {
     return (
       <>
         <EstadoInscripcion inscripcion={mia} modalidad={resumen.sesion.agenda.modalidad} />
         {cerrada === undefined && (mia.estado === "inscrito" || mia.estado === "en_espera") ? (
-          <Button
-            variant="outline"
-            onClick={() => cambiar({ sesionId: resumen.sesion.id, accion: "cancelar-inscripcion" })}
-          >
+          <Button type="button" variant="outline" onClick={retirar}>
             Cancelar mi inscripción
           </Button>
         ) : null}
@@ -340,7 +291,7 @@ function BotonInscripcion({ resumen }: { resumen: SesionConCupo }) {
     return <span className="text-sm text-muted-foreground">{cerrada}</span>;
   }
   return (
-    <Button onClick={() => cambiar({ sesionId: resumen.sesion.id, accion: "inscripcion" })}>
+    <Button type="button" onClick={inscribir}>
       {resumen.cuposLibres === 0 ? "Entrar a la lista de espera" : "Inscribirme"}
     </Button>
   );
@@ -352,14 +303,13 @@ function AgendaDelCuidador() {
   const enlace = useEnlace();
   return (
     <div className="grid gap-6">
-      <UltimoCambio />
       <Resultado resultado={sesiones}>
         {(lista) => {
           const tarjeta = (resumen: SesionConCupo) => (
             <TarjetaSesion
               key={resumen.sesion.id}
               resumen={resumen}
-              href={enlace({ vista: "sesion", id: resumen.sesion.id })}
+              href={enlace({ vista: "sesion-detalle", id: resumen.sesion.id })}
               pie={<BotonInscripcion resumen={resumen} />}
             />
           );
@@ -384,12 +334,13 @@ function AgendaDelCuidador() {
   );
 }
 
-/** Sessions: the EHS team schedules them; as a caregiver, the same page is the registration agenda. */
+/** Sessions: the team schedules them; for a `servidor` the same page is the registration agenda. */
 export function Sesiones({ usuario, cuidador }: { usuario: UsuarioPrueba; cuidador: boolean }) {
   const enlace = useEnlace();
   return (
     <div className="grid gap-8">
       <Titulo
+        raiz="Inicio"
         migas={[{ texto: "Sesiones" }]}
         descripcion={
           cuidador
@@ -397,17 +348,15 @@ export function Sesiones({ usuario, cuidador }: { usuario: UsuarioPrueba; cuidad
             : "Sesiones presenciales, virtuales en vivo y de autoestudio, con contenido del catálogo e inscripción abierta."
         }
         acciones={
-          <>
-            <VerSesionesComo cuidador={cuidador} />
-            {cuidador ? null : (
-              <a
-                href={enlace({ vista: "nueva-sesion" })}
-                className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 font-bold text-primary-foreground hover:bg-primary-hover focus-ring"
-              >
-                Programar sesión
-              </a>
-            )}
-          </>
+          cuidador ? undefined : (
+            <a
+              href={enlace({ vista: "nueva-sesion" })}
+              className={buttonVariants({ variant: "default" })}
+            >
+              <CalendarPlus aria-hidden="true" className="size-4" />
+              Programar sesión
+            </a>
+          )
         }
       >
         {cuidador ? "Sesiones para ti" : "Sesiones"}
@@ -428,10 +377,17 @@ const etiquetaCuidador = (id: string) =>
 function Inscritos({ detalle, usuario }: { detalle: SesionDetalle; usuario: UsuarioPrueba }) {
   const sesion = detalle.resumen.sesion;
   const inscripciones = useAtomValue(inscripcionesAtom(`${usuario}|${sesion.id}`));
-  const marcar = useAtomSet(asistenciaAtom);
-  const ultima = useAtomValue(asistenciaAtom);
+  const marcarAsistencia = useAtomSet(asistenciaAtom, { mode: "promiseExit" });
   const ahora = useAtomValue(ahoraAtom);
   const sinAsistencia = motivoSinAsistencia(sesion, new Date(ahora));
+  const marcar = (cuidadorId: string, asistio: boolean) => {
+    void marcarAsistencia({ sesionId: sesion.id, cuidadorId, asistio, usuario }).then((exit) =>
+      avisarExit(exit, {
+        exito: asistio ? "Marcado: asistió" : "Marcado: no asistió",
+        error: "No se pudo marcar la asistencia",
+      }),
+    );
+  };
   return (
     <section className="grid gap-4" aria-labelledby="inscritos">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -442,11 +398,6 @@ function Inscritos({ detalle, usuario }: { detalle: SesionDetalle; usuario: Usua
           {sinAsistencia ?? "Marca quién asistió: cuenta como sesión para su PIN."}
         </span>
       </div>
-      {AsyncResult.isFailure(ultima) ? (
-        <Notice variant="danger" title="No se pudo marcar la asistencia">
-          {mensajeDe(ultima.cause)}
-        </Notice>
-      ) : null}
       <Resultado resultado={inscripciones}>
         {(lista) =>
           lista.length === 0 ? (
@@ -474,27 +425,13 @@ function Inscritos({ detalle, usuario }: { detalle: SesionDetalle; usuario: Usua
                       <span className="flex gap-2">
                         <Button
                           variant={inscripcion.estado === "asistio" ? "default" : "outline"}
-                          onClick={() =>
-                            marcar({
-                              sesionId: sesion.id,
-                              cuidadorId: inscripcion.cuidadorId,
-                              asistio: true,
-                              usuario,
-                            })
-                          }
+                          onClick={() => marcar(inscripcion.cuidadorId, true)}
                         >
                           Asistió
                         </Button>
                         <Button
                           variant="outline"
-                          onClick={() =>
-                            marcar({
-                              sesionId: sesion.id,
-                              cuidadorId: inscripcion.cuidadorId,
-                              asistio: false,
-                              usuario,
-                            })
-                          }
+                          onClick={() => marcar(inscripcion.cuidadorId, false)}
                         >
                           No asistió
                         </Button>
@@ -516,8 +453,7 @@ function Inscritos({ detalle, usuario }: { detalle: SesionDetalle; usuario: Usua
 
 function CancelarSesion({ detalle, usuario }: { detalle: SesionDetalle; usuario: UsuarioPrueba }) {
   const sesion = detalle.resumen.sesion;
-  const cancelar = useAtomSet(cancelarSesionAtom);
-  const resultado = useAtomValue(cancelarSesionAtom);
+  const cancelar = useAtomSet(cancelarSesionAtom, { mode: "promiseExit" });
   const ahora = useAtomValue(ahoraAtom);
   if (
     sesion.estado === "cancelada" ||
@@ -529,7 +465,9 @@ function CancelarSesion({ detalle, usuario }: { detalle: SesionDetalle; usuario:
     evento.preventDefault();
     const motivo = leerMotivo(new FormData(evento.currentTarget).get("motivo"));
     if (Option.isSome(motivo)) {
-      cancelar({ sesionId: sesion.id, motivo: motivo.value, usuario });
+      void cancelar({ sesionId: sesion.id, motivo: motivo.value, usuario }).then((exit) =>
+        avisarExit(exit, { exito: "Sesión cancelada", error: "No se pudo cancelar la sesión" }),
+      );
     }
   };
   return (
@@ -537,11 +475,6 @@ function CancelarSesion({ detalle, usuario }: { detalle: SesionDetalle; usuario:
       <h2 id="cancelar" className="text-xl font-extrabold">
         Cancelar la sesión
       </h2>
-      {AsyncResult.isFailure(resultado) ? (
-        <Notice variant="danger" title="No se pudo cancelar">
-          {mensajeDe(resultado.cause)}
-        </Notice>
-      ) : null}
       <form className="flex flex-wrap items-end gap-2" onSubmit={enviar}>
         <div className="grid min-w-64 flex-1 gap-1.5">
           <Label htmlFor="motivo-cancelacion">Motivo (lo verán las personas inscritas)</Label>
@@ -560,7 +493,13 @@ function CancelarSesion({ detalle, usuario }: { detalle: SesionDetalle; usuario:
   );
 }
 
-function ContenidosDeLaSesion({ detalle }: { detalle: SesionDetalle }) {
+function ContenidosDeLaSesion({
+  detalle,
+  cuidador,
+}: {
+  detalle: SesionDetalle;
+  cuidador: boolean;
+}) {
   const enlace = useEnlace();
   if (detalle.contenidos.length === 0) {
     return null;
@@ -591,6 +530,14 @@ function ContenidosDeLaSesion({ detalle }: { detalle: SesionDetalle }) {
                   {contenido.titulo}
                 </a>
                 <EtiquetasContenido contenido={contenido} />
+                {cuidador && contenido.tipo === "caso" ? (
+                  <a
+                    href={enlace({ vista: "sesion", caso: contenido.id, modo: "chat" })}
+                    className={buttonVariants({ variant: "outline", size: "sm" })}
+                  >
+                    Practicar este caso
+                  </a>
+                ) : null}
               </span>
             </li>
           );
@@ -624,6 +571,7 @@ export function SesionVista({
         return (
           <article className="grid gap-8">
             <Titulo
+              raiz="Inicio"
               migas={[
                 { texto: "Sesiones", href: enlace({ vista: "sesiones" }) },
                 { texto: sesion.titulo },
@@ -662,13 +610,12 @@ export function SesionVista({
                 </div>
               ) : null}
             </div>
-            {cuidador ? <UltimoCambio /> : null}
             {cuidador && sesion.agenda.modalidad === "virtual_asincronica" ? (
               <p className="text-muted-foreground">
                 Al completar todo el contenido dentro de las fechas, la sesión cuenta para tu PIN.
               </p>
             ) : null}
-            <ContenidosDeLaSesion detalle={valor} />
+            <ContenidosDeLaSesion detalle={valor} cuidador={cuidador} />
             {cuidador ? null : (
               <>
                 <Inscritos detalle={valor} usuario={usuario} />

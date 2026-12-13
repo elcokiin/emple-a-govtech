@@ -16,6 +16,8 @@ export type CampoCurso =
   | "fuenteRef"
   | "duracionMin";
 
+export type PasoCurso = "clasificacion" | "detalles" | "lecciones";
+
 export interface Leccion {
   readonly contenidoId: string;
   readonly titulo: string;
@@ -43,17 +45,22 @@ export type ArmarCursoEvent =
   | { readonly type: "agregar"; readonly leccion: Leccion }
   | { readonly type: "quitar"; readonly indice: number }
   | { readonly type: "mover"; readonly indice: number; readonly hacia: -1 | 1 }
+  | { readonly type: "siguiente" }
+  | { readonly type: "atras" }
+  | { readonly type: "irA"; readonly paso: PasoCurso }
   | { readonly type: "reiniciar" };
 
 const lleno = (texto: string) => texto.trim() !== "";
 const esCodigo = Schema.is(CodigoContenido);
 
-/** What is still missing, in plain words (scope §3.7: 2 hours and 12 lessons at most). */
-export const faltaEnCurso = (c: ArmarCursoContext): ReadonlyArray<string> => {
+export const faltaEnClasificacionCurso = (c: ArmarCursoContext): ReadonlyArray<string> => [
+  ...(lleno(c.subtemaId) ? [] : ["Elige el tema y el subtema"]),
+  ...(c.competencias.length > 0 ? [] : ["Marca al menos una competencia"]),
+];
+
+export const faltaEnDetallesCurso = (c: ArmarCursoContext): ReadonlyArray<string> => {
   const duracion = Number(c.duracionMin);
   return [
-    ...(lleno(c.subtemaId) ? [] : ["Elige el tema y el subtema"]),
-    ...(c.competencias.length > 0 ? [] : ["Marca al menos una competencia"]),
     ...(esCodigo(c.codigo.trim()) ? [] : ["El código debe tener la forma CUR-0100"]),
     ...(lleno(c.titulo) ? [] : ["Escribe un título"]),
     ...(lleno(c.descripcion) ? [] : ["Escribe una descripción corta"]),
@@ -62,9 +69,19 @@ export const faltaEnCurso = (c: ArmarCursoContext): ReadonlyArray<string> => {
     ...(Number.isInteger(duracion) && duracion > 0 && duracion <= MAX_DURACION_CURSO_MIN
       ? []
       : ["La duración va de 1 a 120 minutos"]),
-    ...(c.lecciones.length > 0 ? [] : ["Agrega al menos una lección"]),
   ];
 };
+
+export const faltaEnLeccionesCurso = (c: ArmarCursoContext): ReadonlyArray<string> => [
+  ...(c.lecciones.length > 0 ? [] : ["Agrega al menos una lección"]),
+];
+
+/** What is still missing, in plain words (scope §3.7: 2 hours and 12 lessons at most). */
+export const faltaEnCurso = (c: ArmarCursoContext): ReadonlyArray<string> => [
+  ...faltaEnClasificacionCurso(c),
+  ...faltaEnDetallesCurso(c),
+  ...faltaEnLeccionesCurso(c),
+];
 
 const INICIAL: ArmarCursoContext = {
   tema: "",
@@ -134,52 +151,91 @@ const mover = (lista: ReadonlyArray<Leccion>, indice: number, hacia: -1 | 1) => 
 
 const armarCursoSetup = setup<ArmarCursoContext, ArmarCursoEvent>({});
 
-/** Builds a micro-course from published content: an ordered list of up to 12 lessons. */
+/**
+ * Builds a micro-course from published content in 3 guided steps:
+ * classification → course details → lessons & submit (up to 12 lessons, 120 minutes).
+ */
 export const armarCursoMachine = armarCursoSetup.createMachine({
   id: "armarCurso",
-  initial: "editando",
+  initial: "clasificacion",
   context: INICIAL,
+  on: {
+    tema: {
+      actions: assign(({ event }) => ({ tema: event.tema, subtemaId: "", ciclo: 1 as const })),
+    },
+    subtema: {
+      actions: assign(({ event }) => ({ subtemaId: event.subtemaId, ciclo: event.ciclo })),
+    },
+    competencia: {
+      actions: assign({
+        competencias: ({ context, event }) =>
+          context.competencias.includes(event.codigo)
+            ? context.competencias.filter((codigo) => codigo !== event.codigo)
+            : context.competencias.length >= 3
+              ? context.competencias
+              : [...context.competencias, event.codigo],
+      }),
+    },
+    texto: { actions: assign(({ event }) => ({ [event.campo]: event.valor })) },
+    agregar: {
+      actions: assign({
+        lecciones: ({ context, event }) =>
+          context.lecciones.length >= MAX_LECCIONES_CURSO ||
+          context.lecciones.some((leccion) => leccion.contenidoId === event.leccion.contenidoId)
+            ? context.lecciones
+            : [...context.lecciones, event.leccion],
+      }),
+    },
+    quitar: {
+      actions: assign({
+        lecciones: ({ context, event }) =>
+          context.lecciones.filter((_, indice) => indice !== event.indice),
+      }),
+    },
+    mover: {
+      actions: assign({
+        lecciones: ({ context, event }) => mover(context.lecciones, event.indice, event.hacia),
+      }),
+    },
+    reiniciar: { target: ".clasificacion", actions: assign(() => INICIAL) },
+  },
   states: {
-    editando: {
+    clasificacion: {
       on: {
-        tema: {
-          actions: assign(({ event }) => ({ tema: event.tema, subtemaId: "", ciclo: 1 as const })),
+        siguiente: {
+          target: "detalles",
+          guard: ({ context }) => faltaEnClasificacionCurso(context).length === 0,
         },
-        subtema: {
-          actions: assign(({ event }) => ({ subtemaId: event.subtemaId, ciclo: event.ciclo })),
+      },
+    },
+    detalles: {
+      on: {
+        atras: "clasificacion",
+        irA: [
+          {
+            target: "clasificacion",
+            guard: ({ event }) => event.paso === "clasificacion",
+          },
+        ],
+        siguiente: {
+          target: "lecciones",
+          guard: ({ context }) => faltaEnDetallesCurso(context).length === 0,
         },
-        competencia: {
-          actions: assign({
-            competencias: ({ context, event }) =>
-              context.competencias.includes(event.codigo)
-                ? context.competencias.filter((codigo) => codigo !== event.codigo)
-                : context.competencias.length >= 3
-                  ? context.competencias
-                  : [...context.competencias, event.codigo],
-          }),
-        },
-        texto: { actions: assign(({ event }) => ({ [event.campo]: event.valor })) },
-        agregar: {
-          actions: assign({
-            lecciones: ({ context, event }) =>
-              context.lecciones.length >= MAX_LECCIONES_CURSO ||
-              context.lecciones.some((leccion) => leccion.contenidoId === event.leccion.contenidoId)
-                ? context.lecciones
-                : [...context.lecciones, event.leccion],
-          }),
-        },
-        quitar: {
-          actions: assign({
-            lecciones: ({ context, event }) =>
-              context.lecciones.filter((_, indice) => indice !== event.indice),
-          }),
-        },
-        mover: {
-          actions: assign({
-            lecciones: ({ context, event }) => mover(context.lecciones, event.indice, event.hacia),
-          }),
-        },
-        reiniciar: { actions: assign(() => INICIAL) },
+      },
+    },
+    lecciones: {
+      on: {
+        atras: "detalles",
+        irA: [
+          {
+            target: "clasificacion",
+            guard: ({ event }) => event.paso === "clasificacion",
+          },
+          {
+            target: "detalles",
+            guard: ({ event }) => event.paso === "detalles",
+          },
+        ],
       },
     },
   },

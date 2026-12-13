@@ -1,6 +1,16 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { Contenido, CursoConAvance } from "@govtech/domain/catalogo";
-import { Badge, Card, CardContent, CardHeader, CardTitle, Notice } from "@govtech/ui";
+import {
+  Badge,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Notice,
+  Progress,
+  ProgressLabel,
+  ProgressValue,
+} from "@govtech/ui";
 import { Check } from "lucide-react";
 import { cursoAtom } from "./atoms.ts";
 import { NOMBRE_TIPO, Resultado, Titulo } from "./comunes.tsx";
@@ -40,15 +50,10 @@ function Detalle({ datos }: { datos: CursoConAvance }) {
           <strong>Objetivo:</strong> {cuerpo.objetivoAprendizaje} · {curso.duracionMin} min
         </p>
       ) : null}
-      <div className="grid gap-2" aria-label={`Avance: ${porcentaje} %`}>
-        <div className="flex justify-between text-sm font-bold">
-          <span>Tu avance</span>
-          <span>{porcentaje} %</span>
-        </div>
-        <div className="h-3 rounded-full bg-sunken" aria-hidden>
-          <div className="h-3 rounded-full bg-primary" style={{ width: `${porcentaje}%` }} />
-        </div>
-      </div>
+      <Progress value={porcentaje}>
+        <ProgressLabel>Tu avance</ProgressLabel>
+        <ProgressValue />
+      </Progress>
       {completado ? (
         <Notice variant="good" title="¡Terminaste el microcurso!">
           Sumó a tu ruta. Solo tú ves tu avance.

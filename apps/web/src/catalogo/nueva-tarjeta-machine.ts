@@ -35,6 +35,8 @@ export interface NuevaTarjetaContext {
   readonly fuenteRef: string;
 }
 
+export type PasoTarjeta = "clasificacion" | "contenido" | "revision";
+
 export type NuevaTarjetaEvent =
   | { readonly type: "tema"; readonly tema: string }
   | { readonly type: "subtema"; readonly subtemaId: string; readonly ciclo: 1 | 2 | 3 }
@@ -45,6 +47,7 @@ export type NuevaTarjetaEvent =
   | { readonly type: "correcta"; readonly indice: number }
   | { readonly type: "siguiente" }
   | { readonly type: "atras" }
+  | { readonly type: "irA"; readonly paso: PasoTarjeta }
   | { readonly type: "reiniciar" };
 
 const esCodigo = Schema.is(CodigoContenido);
@@ -198,6 +201,7 @@ export const nuevaTarjetaMachine = nuevaTarjetaSetup.createMachine({
     contenido: {
       on: {
         atras: "clasificacion",
+        irA: [{ target: "clasificacion", guard: ({ event }) => event.paso === "clasificacion" }],
         siguiente: {
           target: "revision",
           guard: ({ context }) => faltaEnContenido(context).length === 0,
@@ -205,7 +209,13 @@ export const nuevaTarjetaMachine = nuevaTarjetaSetup.createMachine({
       },
     },
     revision: {
-      on: { atras: "contenido" },
+      on: {
+        atras: "contenido",
+        irA: [
+          { target: "clasificacion", guard: ({ event }) => event.paso === "clasificacion" },
+          { target: "contenido", guard: ({ event }) => event.paso === "contenido" },
+        ],
+      },
     },
   },
 });

@@ -59,6 +59,8 @@ export interface NuevoMaterialContext {
   readonly declaracion: boolean;
 }
 
+export type PasoMaterial = "datos" | "material" | "permiso" | "revision";
+
 export type NuevoMaterialEvent =
   | { readonly type: "tipo"; readonly tipo: TipoMaterial }
   | { readonly type: "tema"; readonly tema: string }
@@ -71,6 +73,7 @@ export type NuevoMaterialEvent =
   | { readonly type: "declaracion"; readonly aceptada: boolean }
   | { readonly type: "siguiente" }
   | { readonly type: "atras" }
+  | { readonly type: "irA"; readonly paso: PasoMaterial }
   | { readonly type: "reiniciar" };
 
 const lleno = (texto: string) => texto.trim() !== "";
@@ -269,6 +272,7 @@ export const nuevoMaterialMachine = nuevoMaterialSetup.createMachine({
     material: {
       on: {
         atras: "datos",
+        irA: [{ target: "datos", guard: ({ event }) => event.paso === "datos" }],
         siguiente: {
           target: "permiso",
           guard: ({ context }) => faltaEnMaterial(context).length === 0,
@@ -278,12 +282,25 @@ export const nuevoMaterialMachine = nuevoMaterialSetup.createMachine({
     permiso: {
       on: {
         atras: "material",
+        irA: [
+          { target: "datos", guard: ({ event }) => event.paso === "datos" },
+          { target: "material", guard: ({ event }) => event.paso === "material" },
+        ],
         siguiente: {
           target: "revision",
           guard: ({ context }) => faltaEnPermiso(context).length === 0,
         },
       },
     },
-    revision: { on: { atras: "permiso" } },
+    revision: {
+      on: {
+        atras: "permiso",
+        irA: [
+          { target: "datos", guard: ({ event }) => event.paso === "datos" },
+          { target: "material", guard: ({ event }) => event.paso === "material" },
+          { target: "permiso", guard: ({ event }) => event.paso === "permiso" },
+        ],
+      },
+    },
   },
 });
