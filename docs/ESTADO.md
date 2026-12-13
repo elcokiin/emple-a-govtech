@@ -29,6 +29,8 @@
 7. Construir [HU-02](backlog/historias.md), doña Gloria por texto.
 8. Deseables si hay tiempo: editar una sesión programada y arreglar los campos de fecha y hora ([detalle](producto/sesiones.md#deseables-si-nos-da-el-tiempo)).
 9. Ruta: rutas diseñadas por el equipo, "Borrar mis datos" en Cuéntame y validar los festivos ([detalle](producto/ruta-de-aprendizaje.md#pendiente)).
+10. Conectar `@govtech/juez` al recorrido real de práctica cuando exista HU-02 (hoy solo API y pantalla de muestra).
+11. Revisar los textos del resultado con una persona con experiencia en servicio.
 
 ## Bloqueos
 
@@ -53,6 +55,7 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                                                                                                                                                                                                                        | PR  |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-13 | Paquete `@govtech/juez` (HU-03): resultado del servidor, 63 pruebas; ya conectado a `POST /api/resultado` y a la pantalla de muestra «Resultado de la práctica» en `/muestra.html` (datos de demostración), aún no al recorrido real de práctica | #21 |
 | 2026-12-13 | Personalización de materiales por entidad (`feat/personalizacion-entidad`): perfil de contexto por entidad (migración 9), borrador estructurado editable (Claude o Azure AI Foundry seleccionables con respaldo de reglas) y exportación a PDF/PPTX descargable sin modificar el material oficial, integrado al crear sesiones/cursos                                             | #29 |
 | 2026-12-13 | Asistente: servidor MCP Streamable HTTP del catálogo de Cuidadores y Manual V3 (7 herramientas de solo lectura en `/mcp`, `bun run mcp:catalogo` y `CatalogoMcpWorker`), conectado al Postgres del catálogo vía `CATALOGO_MCP_URL` y probado en vivo con `/api/asistente` citando sección y fecha                                                                                 | #30 |
 | 2026-12-13 | WhatsApp catarsis por voz y sentimientos: las notas de voz transcritas por Kapso se guardan como catarsis privada (sin audio y con PII oculta), piden consentimiento expreso antes de analizar sentimientos y satisfacción con Jev, vinculan el teléfono con el servidor y su entidad, y muestran solo métricas agregadas (≥ 5) a entrenadores y administradores                  | #28 |

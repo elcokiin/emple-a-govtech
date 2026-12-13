@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ResultadoPractica } from "../resultado/resultado-practica.tsx";
 import {
   AppHeader,
   AppNav,
@@ -86,6 +87,14 @@ function Components({ theme }: { theme: "claro" | "oscuro" }) {
   return (
     <div className="grid content-start gap-10 bg-background p-6 text-foreground sm:p-10">
       <h1 className="text-4xl font-extrabold tracking-tight">En {theme}</h1>
+
+      <Section title="Pantalla: Resultado de la práctica">
+        <p className="max-w-prose text-sm text-muted-foreground">
+          Muestra con datos de demostración. El resultado lo arma <code>@govtech/juez</code>; los
+          botones aún no llevan a ninguna parte porque falta el recorrido de práctica (HU-02).
+        </p>
+        <ResultadoPractica prefijo={theme} />
+      </Section>
 
       <Section title="Botones">
         <div className="flex flex-wrap gap-3">

@@ -21,6 +21,8 @@ import {
   PreferenciaNoEncontrada,
 } from "@govtech/domain/avisos";
 import { Health, Hello } from "@govtech/domain/hello";
+import { ProtocoloDesconocido } from "@govtech/domain/resultado";
+import { armarResultado, protocoloPorId } from "@govtech/juez";
 import {
   AvisosStore,
   AvisosStoreLive,
@@ -176,6 +178,20 @@ const AsistenteLiveGroup = HttpApiBuilder.group(GovtechApi, "Asistente", (handle
     ),
 );
 
+const ResultadoLive = HttpApiBuilder.group(GovtechApi, "Resultado", (handlers) =>
+  handlers.handle("calcularResultado", ({ payload }) => {
+    const { juicio, contexto, protocoloId, alertas } = payload;
+    if (protocoloId === undefined) {
+      return Effect.succeed(armarResultado(juicio, contexto, Option.none(), alertas));
+    }
+    const protocolo = protocoloPorId(protocoloId);
+    if (Option.isNone(protocolo)) {
+      return Effect.fail(new ProtocoloDesconocido({ protocoloId }));
+    }
+    return Effect.succeed(armarResultado(juicio, contexto, protocolo, alertas));
+  }),
+);
+
 export type ApiDeps =
   | WhatsAppConfig
   | AvisosStore
@@ -219,6 +235,7 @@ export const createApiLive = <R = never>(
     Layer.provide(SystemLive),
     Layer.provide(AvisosLive),
     Layer.provide(AsistenteLiveGroup),
+    Layer.provide(ResultadoLive),
     HttpRouter.provideRequest(deps),
     Layer.provide(Etag.layer),
     Layer.provide(HttpPlatform.layer),
