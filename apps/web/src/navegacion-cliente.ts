@@ -76,16 +76,8 @@ function desplazarAlAncla(id: string) {
   requestAnimationFrame(paso);
 }
 
-function alHacerClic(evento: MouseEvent) {
-  if (!esClicNormal(evento)) return;
-  const enlace = enlaceDesde(evento.target);
-  if (enlace === null || abreEnOtroDestino(enlace)) return;
-
-  const destino = new URL(enlace.href);
-  if (!esMismoDocumento(destino) || soloCambiaElHash(destino)) return;
-
+function navegarADestino(destino: URL) {
   const actual = new URL(window.location.href);
-  evento.preventDefault();
 
   // Clicking the current screen is a no-op with a fresh scroll, not a duplicate history entry.
   if (destino.href === actual.href) {
@@ -107,6 +99,34 @@ function alHacerClic(evento: MouseEvent) {
     window.scrollTo(0, 0);
     document.getElementById("contenido-principal")?.focus({ preventScroll: true });
   });
+}
+
+function alHacerClic(evento: MouseEvent) {
+  if (!esClicNormal(evento)) return;
+  const enlace = enlaceDesde(evento.target);
+  if (enlace === null || abreEnOtroDestino(enlace)) return;
+
+  const destino = new URL(enlace.href);
+  if (!esMismoDocumento(destino) || soloCambiaElHash(destino)) return;
+
+  evento.preventDefault();
+  navegarADestino(destino);
+}
+
+/** Navigates programmatically within the console using the same history update as clicking a link. */
+export function navegarCliente(href: string) {
+  const destino = new URL(href, window.location.href);
+  if (!esMismoDocumento(destino)) {
+    window.location.assign(destino.href);
+    return;
+  }
+  if (soloCambiaElHash(destino)) {
+    if (destino.hash !== "") {
+      desplazarAlAncla(destino.hash.slice(1));
+    }
+    return;
+  }
+  navegarADestino(destino);
 }
 
 let instalada = false;
