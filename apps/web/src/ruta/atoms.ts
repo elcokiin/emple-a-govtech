@@ -3,6 +3,7 @@ import {
   CuentameMio,
   NuevoCuentame,
   ParadaDetalle,
+  ResultadoAvances,
   RutaAprendizaje,
 } from "@govtech/domain/catalogo";
 import { AsignacionTelefono, CatarsisBorrada, CatarsisMia } from "@govtech/domain/catarsis";
@@ -70,6 +71,26 @@ export const vincularMiTelefonoAtom = Atom.fn<string | null>()((telefono, get) =
     });
     get.refresh(miTelefonoAtom);
     get.refresh(misCatarsisAtom);
+    return resultado;
+  }),
+);
+
+/** Registers completed Reto Diario cards in one batch and refreshes Mi Ruta (streak & badges). */
+export const registrarRetoAtom = Atom.fn<ReadonlyArray<string>>()((contenidoIds, get) =>
+  Effect.gen(function* () {
+    const reportes = contenidoIds.map((contenidoId) => ({
+      clientId: crypto.randomUUID(),
+      contenidoId,
+      porcentaje: 100,
+      ultimaPosicion: 1,
+      segundosVistos: 60,
+    }));
+    const resultado = yield* pedir(catalogoRoutes.progreso, ResultadoAvances, {
+      metodo: "POST",
+      usuario: "cuidador",
+      cuerpo: JSON.stringify(reportes),
+    });
+    get.refresh(rutaAtom);
     return resultado;
   }),
 );

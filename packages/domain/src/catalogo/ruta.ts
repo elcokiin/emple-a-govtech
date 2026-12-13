@@ -2,6 +2,7 @@ import * as Schema from "effect/Schema";
 import { Fecha, Instante } from "./comunes.ts";
 import { Contenido } from "./contenido.ts";
 import { Ciclo, CodigoEje, CodigoTema } from "./matriz.ts";
+import { AvancePin } from "./regla-pin.ts";
 import { SesionConCupo } from "./sesion.ts";
 
 /** Activities that fill one stop of the map (a topic in one cycle), as in the prototype of Mi Ruta. */
@@ -136,6 +137,7 @@ export class RutaAprendizaje extends Schema.Class<RutaAprendizaje>("RutaAprendiz
   insignias: Schema.Array(Insignia),
   siguiente: Schema.NullOr(Parada),
   actividades: Schema.Int,
+  pin: AvancePin,
 }) {}
 
 /** One stop with what to do there: its published content and open sessions of the topic. */
