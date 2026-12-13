@@ -163,7 +163,6 @@ function seccionesPorRol(
         label: "Copiloto",
         href: enlace({ vista: "copiloto" }),
         icon: LifeBuoy,
-        mobilePrimary: true,
         active: vista === "copiloto",
       },
       {
