@@ -14,12 +14,12 @@
 | Ruta de aprendizaje                       | Hecho, en `main` (#22): mapa, racha, insignias y Cuéntame; ver [`producto/ruta-de-aprendizaje.md`](producto/ruta-de-aprendizaje.md)                                                      |
 | Producto (`HU-01` a `HU-21`)              | HU-18 y base de HU-21 en paquetes propios (`@govtech/whatsapp`, `@govtech/asistente`) con Azure Foundry y soporte MCP; falta conectar el MCP del corpus                                  |
 | Simulador de práctica (`HU-02` a `HU-05`) | Hecho en modo local: contrato, motor Effect, API en `/api/simulador/*` y práctica por chat y voz con devolución privada. Las llaves de Claude y ElevenLabs activan el modo real          |
-| Base de datos compartida (HorizonDB)      | Usuario `catalogo_app`, tablas y contenido del Manual cargados (#24); la app todavía no está conectada. Pasos en [`infrastructure.md`](infrastructure.md#connecting-to-horizondb)        |
+| Base de datos compartida (HorizonDB)      | App conectada y probada con `catalogo_app`; contenido del Manual y datos de demostración cargados. Pasos en [`infrastructure.md`](infrastructure.md#connecting-to-horizondb)             |
 | Publicación en Cloudflare                 | Hecho: API y web en `workers.dev` y en `live_cokiin`                                                                                                                                     |
 
 ## Qué sigue
 
-1. Antes de la entrega: cargar la versión final en HorizonDB, conectar la app y probarla allí, incluido el inicio de sesión ([pasos](infrastructure.md#connecting-to-horizondb)). Los datos de demostración de sesiones y ruta solo se cargan en la base local.
+1. Antes de la entrega: probar contra HorizonDB el simulador, la carga de archivos y el registro de contenido. Las prácticas del simulador se guardan en memoria y se pierden al reiniciar.
 2. Cerrar las [decisiones abiertas](gobernanza.md#decisiones-abiertas), incluidas las nuevas: encuestas de satisfacción, proveedor de WhatsApp, alcance de WhatsApp, consumo de la base documental e historial.
 3. Terminar HU-18: esperar la aprobación de la plantilla `recordatorio_practica` y probar el aviso real con un servidor.
 4. Conectar llaves de Claude y ElevenLabs en el entorno compartido y completar C11 (contenido de demo).
@@ -49,6 +49,7 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                                                                                                                          | PR  |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-13 | La app usa HorizonDB con `CATALOGO_DATABASE_URL` (el script de conexión guarda ese nombre) y se cargan allí los datos de demostración                                                                                                                                               | —   |
 | 2026-12-13 | Ruta de aprendizaje: mapa, días de racha, 12 insignias y Cuéntame, dentro del menú del servidor y con inicio de sesión                                                                                                                                                              | #22 |
 | 2026-12-13 | Sesiones: programación con contenido del catálogo, inscripción con lista de espera y asistencia para el PIN, dentro del menú por rol y con inicio de sesión                                                                                                                         | #20 |
 | 2026-12-13 | Revocar un permiso, revisar vencimientos e iniciar sesión avisan el resultado con un toast, en vez de bloques incrustados que no se refrescaban                                                                                                                                     | #23 |
