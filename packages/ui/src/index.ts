@@ -12,6 +12,13 @@ export {
   CardTitle,
 } from "./components/ui/card.tsx";
 export { CaseCard, LockedCase } from "./components/ui/case-card.tsx";
+export {
+  ageFromCase,
+  CharacterAvatar,
+  characterLook,
+  type CharacterLook,
+  type CharacterState,
+} from "./components/ui/character-avatar.tsx";
 export { Checkbox } from "./components/ui/checkbox.tsx";
 export { Choice, ChoiceGroup } from "./components/ui/choice-group.tsx";
 export { Bubble, Conversation, MoodMeter, TypingBubble } from "./components/ui/conversation.tsx";
