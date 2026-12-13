@@ -1,6 +1,17 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { Contenido } from "@govtech/domain/catalogo";
-import { Card, CardContent, CardHeader, CardTitle, SourceNote } from "@govtech/ui";
+import {
+  buttonVariants,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  SourceNote,
+} from "@govtech/ui";
+import { ChevronDown } from "lucide-react";
 import { contenidosDelTema } from "./atoms.ts";
 import { EtiquetasContenido, Resultado, Titulo } from "./comunes.tsx";
 import { EjeDelTema, NombreTema, useEnlace } from "./navegacion.tsx";
@@ -23,14 +34,19 @@ function Tarjeta({ contenido }: { contenido: Contenido }) {
             <li key={opcion.id}>• {opcion.texto}</li>
           ))}
         </ul>
-        <details className="rounded-xl bg-sunken p-3">
-          <summary className="cursor-pointer font-bold">Ver la respuesta</summary>
-          <p className="mt-2">
-            <strong>{correctas.map((opcion) => opcion.texto).join(" · ")}.</strong>{" "}
-            {cuerpo.explicacion}
-          </p>
-          <SourceNote className="mt-2">{contenido.fuenteRef}</SourceNote>
-        </details>
+        <Collapsible>
+          <CollapsibleTrigger>
+            <span>Ver la respuesta</span>
+            <ChevronDown aria-hidden="true" />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="grid gap-2">
+            <p>
+              <strong>{correctas.map((opcion) => opcion.texto).join(" · ")}.</strong>{" "}
+              {cuerpo.explicacion}
+            </p>
+            <SourceNote>{contenido.fuenteRef}</SourceNote>
+          </CollapsibleContent>
+        </Collapsible>
       </CardContent>
     </Card>
   );
@@ -56,6 +72,20 @@ function Caso({ contenido }: { contenido: Contenido }) {
         >
           Ver el protocolo {cuerpo.protocoloCodigo} y qué hacer
         </a>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={enlace({ vista: "sesion", caso: contenido.id, modo: "chat" })}
+            className={buttonVariants({ variant: "default", size: "sm" })}
+          >
+            Practicar este caso
+          </a>
+          <a
+            href={enlace({ vista: "sesion", caso: contenido.id, modo: "voz" })}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Practicar por voz
+          </a>
+        </div>
       </CardContent>
     </Card>
   );
@@ -191,13 +221,13 @@ export function Tema({ codigo }: { codigo: string }) {
           <>
             <a
               href={enlace({ vista: "nuevo-curso" })}
-              className="inline-flex min-h-11 items-center rounded-xl border-2 border-control bg-background px-4 font-bold focus-ring"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
             >
               Armar microcurso
             </a>
             <a
               href={enlace({ vista: "registrar" })}
-              className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 font-bold text-primary-foreground hover:bg-primary-hover focus-ring"
+              className={buttonVariants({ variant: "default", size: "sm" })}
             >
               Nuevo contenido
             </a>

@@ -1,32 +1,47 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { CodigoCompetencia, type EjeConTemas, TipoPermiso } from "@govtech/domain/catalogo";
+import { type EjeConTemas, TipoPermiso } from "@govtech/domain/catalogo";
 import {
+  Badge,
   Button,
+  Checkbox,
   Choice,
   ChoiceGroup,
   Field,
   FieldNote,
+  FileUploadField,
   Input,
   Label,
-  NativeSelect,
-  NativeSelectOption,
   Notice,
-  Steps,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Textarea,
 } from "@govtech/ui";
 import { useMachine } from "@xstate/react";
 import * as Cause from "effect/Cause";
+import * as Match from "effect/Match";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { Send } from "lucide-react";
 import type { ReactNode } from "react";
 import { ErrorCatalogo, type UsuarioPrueba } from "./api.ts";
+import {
+  BotonContinuar,
+  MarcoAsistente,
+  SelectorCompetencias,
+  SelectorTemaYSubtema,
+} from "./asistente-forma.tsx";
 import { crearMaterialAtom, ejesAtom } from "./atoms.ts";
-import { NOMBRE_CICLO, NOMBRE_COMPETENCIA, Resultado, Titulo } from "./comunes.tsx";
+import { Resultado, Titulo } from "./comunes.tsx";
+import { useEnlace } from "./navegacion.tsx";
 import {
   type CampoMaterial,
   MIMES_EVIDENCIA,
   MIMES_POR_TIPO,
   type NuevoMaterialContext,
   type NuevoMaterialEvent,
+  type PasoMaterial,
   type TipoMaterial,
   datosDelMaterial,
   faltaEnDatos,
@@ -35,18 +50,20 @@ import {
   nuevoMaterialMachine,
   permisoDelMaterial,
 } from "./nuevo-material-machine.ts";
-import { useEnlace } from "./navegacion.tsx";
 
 type Enviar = (evento: NuevoMaterialEvent) => void;
 
-const PASOS = ["Datos", "Material", "Permiso de uso", "Revisar y enviar"];
-const ESTADOS = ["datos", "material", "permiso", "revision"] as const;
+const PASOS = ["Datos", "Material", "Permiso de uso", "Revisar y enviar"] as const;
+const ESTADOS: ReadonlyArray<PasoMaterial> = ["datos", "material", "permiso", "revision"];
+const MB = 1_048_576;
+
 const TIPOS: ReadonlyArray<readonly [TipoMaterial, string]> = [
   ["video", "Video de YouTube"],
   ["presentacion", "Presentación (PDF o PPTX)"],
   ["documento", "Documento (PDF o DOCX)"],
   ["enlace", "Enlace externo"],
 ];
+
 const NOMBRE_PERMISO = {
   propio_ddcs: "Material propio de la DDCS",
   aliado_autorizado: "Un aliado o experto lo autoriza",
@@ -55,59 +72,31 @@ const NOMBRE_PERMISO = {
   autorizacion_imagen: "Autorización de imagen de una persona que aparece",
 } satisfies { readonly [Tipo in typeof TipoPermiso.Type]: string };
 
-function Faltantes({ lista }: { lista: ReadonlyArray<string> }) {
-  return lista.length === 0 ? null : (
-    <Notice variant="hint" title="Para seguir falta">
-      <ul className="grid gap-1">
-        {lista.map((item) => (
-          <li key={item}>• {item}</li>
-        ))}
-      </ul>
-    </Notice>
-  );
+function irAPaso(enviar: Enviar, indice: number) {
+  const paso = ESTADOS[indice];
+  if (paso !== undefined) {
+    enviar({ type: "irA", paso });
+  }
 }
 
-function Navegar({
-  enviar,
-  atras,
-  faltan,
-  texto,
-}: {
-  enviar: Enviar;
-  atras: boolean;
-  faltan: number;
-  texto: string;
-}) {
-  return (
-    <div className="flex flex-wrap gap-3">
-      {atras ? (
-        <Button variant="outline" onClick={() => enviar({ type: "atras" })}>
-          Atrás
-        </Button>
-      ) : null}
-      <Button disabled={faltan > 0} onClick={() => enviar({ type: "siguiente" })}>
-        {texto}
-      </Button>
-    </div>
-  );
-}
-
-function Texto({
+function CampoTexto({
   campo,
   etiqueta,
+  placeholder,
   valor,
   enviar,
   nota,
   largo = false,
   tipo = "text",
 }: {
-  campo: CampoMaterial;
-  etiqueta: string;
-  valor: string;
-  enviar: Enviar;
-  nota?: string;
-  largo?: boolean;
-  tipo?: "text" | "number" | "date" | "url";
+  readonly campo: CampoMaterial;
+  readonly etiqueta: string;
+  readonly placeholder: string;
+  readonly valor: string;
+  readonly enviar: Enviar;
+  readonly nota?: string;
+  readonly largo?: boolean;
+  readonly tipo?: "text" | "number" | "date" | "url";
 }) {
   const id = `material-${campo}`;
   const cambiar = (texto: string) => enviar({ type: "texto", campo, valor: texto });
@@ -115,11 +104,17 @@ function Texto({
     <Field>
       <Label htmlFor={id}>{etiqueta}</Label>
       {largo ? (
-        <Textarea id={id} value={valor} onChange={(evento) => cambiar(evento.target.value)} />
+        <Textarea
+          id={id}
+          placeholder={placeholder}
+          value={valor}
+          onChange={(evento) => cambiar(evento.target.value)}
+        />
       ) : (
         <Input
           id={id}
           type={tipo}
+          placeholder={placeholder}
           value={valor}
           onChange={(evento) => cambiar(evento.target.value)}
         />
@@ -134,16 +129,32 @@ function PasoDatos({
   ejes,
   enviar,
 }: {
-  c: NuevoMaterialContext;
-  ejes: ReadonlyArray<EjeConTemas>;
-  enviar: Enviar;
+  readonly c: NuevoMaterialContext;
+  readonly ejes: ReadonlyArray<EjeConTemas>;
+  readonly enviar: Enviar;
 }) {
-  const subtemas =
-    ejes.flatMap((eje) => eje.temas).find((tema) => tema.codigo === c.tema)?.subtemas ?? [];
   const faltan = faltaEnDatos(c);
   return (
-    <div className="grid gap-6">
-      <ChoiceGroup legend="¿Qué vas a registrar?">
+    <MarcoAsistente
+      pasos={PASOS}
+      pasoActual={0}
+      etiquetaPasos="Pasos para registrar material"
+      tituloPaso="Clasifica y describe el material"
+      descripcionPaso="Indica el formato, su ubicación en la matriz 2026 y los datos básicos de catálogo."
+      faltantes={faltan}
+      puedeVolver={false}
+      onVolver={() => enviar({ type: "atras" })}
+      accionPrincipal={
+        <BotonContinuar
+          deshabilitado={faltan.length > 0}
+          onClick={() => enviar({ type: "siguiente" })}
+        />
+      }
+    >
+      <ChoiceGroup
+        legend="¿Qué tipo de material vas a registrar?"
+        note="El siguiente paso se adapta al formato que elijas."
+      >
         {TIPOS.map(([tipo, nombre]) => (
           <Choice
             key={tipo}
@@ -155,235 +166,275 @@ function PasoDatos({
           </Choice>
         ))}
       </ChoiceGroup>
+
+      <SelectorTemaYSubtema
+        prefijoId="material"
+        ejes={ejes}
+        tema={c.tema}
+        subtemaId={c.subtemaId}
+        onTema={(tema) => enviar({ type: "tema", tema })}
+        onSubtema={(subtemaId, ciclo) => enviar({ type: "subtema", subtemaId, ciclo })}
+      />
+
+      <SelectorCompetencias
+        elegidas={c.competencias}
+        onAlternar={(codigo) => enviar({ type: "competencia", codigo })}
+      />
+
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field>
-          <Label htmlFor="material-tema">Tema de la matriz 2026</Label>
-          <NativeSelect
-            id="material-tema"
-            value={c.tema}
-            onChange={(evento) => enviar({ type: "tema", tema: evento.target.value })}
-          >
-            <NativeSelectOption value="">Elige un tema</NativeSelectOption>
-            {ejes.map((eje) => (
-              <optgroup key={eje.codigo} label={eje.nombre}>
-                {eje.temas.map((tema) => (
-                  <NativeSelectOption key={tema.codigo} value={tema.codigo}>
-                    {tema.nombre}
-                  </NativeSelectOption>
-                ))}
-              </optgroup>
-            ))}
-          </NativeSelect>
-        </Field>
-        <Field>
-          <Label htmlFor="material-subtema">Subtema y ciclo</Label>
-          <NativeSelect
-            id="material-subtema"
-            value={c.subtemaId}
-            disabled={subtemas.length === 0}
-            onChange={(evento) => {
-              const subtema = subtemas.find((item) => item.id === evento.target.value);
-              if (subtema !== undefined) {
-                enviar({ type: "subtema", subtemaId: subtema.id, ciclo: subtema.ciclo });
-              }
-            }}
-          >
-            <NativeSelectOption value="">Elige un subtema</NativeSelectOption>
-            {subtemas.map((subtema) => (
-              <NativeSelectOption key={subtema.id} value={subtema.id}>
-                {NOMBRE_CICLO[subtema.ciclo]} · {subtema.nombre}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </Field>
-      </div>
-      <ChoiceGroup legend="¿Qué competencias desarrolla?" note="Elige de una a tres.">
-        {CodigoCompetencia.literals.map((codigo) => (
-          <Choice
-            key={codigo}
-            type="checkbox"
-            checked={c.competencias.includes(codigo)}
-            onChange={() => enviar({ type: "competencia", codigo })}
-          >
-            {NOMBRE_COMPETENCIA[codigo]}
-          </Choice>
-        ))}
-      </ChoiceGroup>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Texto
+        <CampoTexto
           campo="codigo"
           etiqueta="Código"
-          nota="Por ejemplo, V-0100 o PR-0100."
+          placeholder="Ej. V-0100 o PR-0100"
+          nota="Prefijo del tipo seguido de guion y 4 dígitos."
           valor={c.codigo}
           enviar={enviar}
         />
-        <Texto
+        <CampoTexto
           campo="duracionMin"
-          etiqueta="Duración (minutos)"
+          etiqueta="Duración estimada (minutos)"
+          placeholder="Ej. 8"
+          nota="Tiempo promedio para verlo o leerlo."
           tipo="number"
           valor={c.duracionMin}
           enviar={enviar}
         />
       </div>
-      <Texto campo="titulo" etiqueta="Título" valor={c.titulo} enviar={enviar} />
-      <Texto
-        campo="descripcion"
-        etiqueta="Descripción corta"
-        valor={c.descripcion}
+      <CampoTexto
+        campo="titulo"
+        etiqueta="Título"
+        placeholder="Ej. Escucha activa en atención presencial"
+        valor={c.titulo}
         enviar={enviar}
       />
-      <Texto
+      <CampoTexto
+        campo="descripcion"
+        etiqueta="Descripción corta"
+        placeholder="Resume en una o dos frases qué aporta este material al cuidador."
+        valor={c.descripcion}
+        enviar={enviar}
+        largo
+      />
+      <CampoTexto
         campo="fuenteRef"
         etiqueta="Fuente"
+        placeholder="Ej. Dirección Distrital de Calidad del Servicio (DDCS)"
         nota="Quién lo produjo o de dónde sale."
         valor={c.fuenteRef}
         enviar={enviar}
       />
-      <Faltantes lista={faltan} />
-      <Navegar enviar={enviar} atras={false} faltan={faltan.length} texto="Seguir" />
-    </div>
+    </MarcoAsistente>
   );
 }
 
-function PasoMaterial({ c, enviar }: { c: NuevoMaterialContext; enviar: Enviar }) {
+function PasoMaterial({
+  c,
+  enviar,
+}: {
+  readonly c: NuevoMaterialContext;
+  readonly enviar: Enviar;
+}) {
   const faltan = faltaEnMaterial(c);
   const mimes: ReadonlyArray<string> =
     c.tipo === "presentacion" || c.tipo === "documento" ? MIMES_POR_TIPO[c.tipo] : [];
+  const limiteMb = c.tipo === "presentacion" ? 50 : 30;
+  const etiquetaFormatos = c.tipo === "presentacion" ? "PDF o PPTX" : "PDF o DOCX";
+
   return (
-    <div className="grid gap-6">
+    <MarcoAsistente
+      pasos={PASOS}
+      pasoActual={1}
+      etiquetaPasos="Pasos para registrar material"
+      tituloPaso="Adjunta o enlaza el recurso"
+      descripcionPaso={Match.value(c.tipo).pipe(
+        Match.when(
+          "video",
+          () => "Agrega el enlace de YouTube y su transcripción para garantizar accesibilidad.",
+        ),
+        Match.when("enlace", () => "Agrega una URL segura (https://) y quién publica el recurso."),
+        Match.orElse(
+          () => `Sube el archivo en formato ${etiquetaFormatos} (máximo ${String(limiteMb)} MB).`,
+        ),
+      )}
+      onElegirPaso={(indice) => irAPaso(enviar, indice)}
+      faltantes={faltan}
+      puedeVolver
+      onVolver={() => enviar({ type: "atras" })}
+      accionPrincipal={
+        <BotonContinuar
+          deshabilitado={faltan.length > 0}
+          onClick={() => enviar({ type: "siguiente" })}
+        />
+      }
+    >
       {c.tipo === "video" || c.tipo === "enlace" ? (
-        <Texto
+        <CampoTexto
           campo="url"
-          etiqueta={c.tipo === "video" ? "Enlace del video en YouTube" : "Enlace (https://…)"}
+          etiqueta={
+            c.tipo === "video" ? "Enlace del video en YouTube" : "Enlace externo (https://)"
+          }
+          placeholder={
+            c.tipo === "video"
+              ? "https://www.youtube.com/watch?v=..."
+              : "https://bogota.gov.co/servicios/..."
+          }
           tipo="url"
           valor={c.url}
           enviar={enviar}
           nota={
             c.tipo === "video"
-              ? "Se reproducirá desde youtube-nocookie.com."
-              : "Se abrirá fuera de la app, con un aviso."
+              ? "Se reproducirá de forma privada desde youtube-nocookie.com."
+              : "Se abrirá fuera de la app con un aviso previo al usuario."
           }
         />
       ) : (
         <Field>
-          <Label htmlFor="material-archivo">Archivo</Label>
-          <Input
+          <Label htmlFor="material-archivo">Archivo del material</Label>
+          <FileUploadField
             id="material-archivo"
-            type="file"
-            accept={mimes.join(",")}
-            onChange={(evento) =>
-              enviar({ type: "archivo", archivo: evento.target.files?.item(0) ?? null })
-            }
+            file={c.archivo}
+            accept={mimes}
+            maxSizeBytes={limiteMb * MB}
+            placeholder={`Arrastra tu archivo ${etiquetaFormatos} o haz clic para seleccionarlo`}
+            hint={`Formatos permitidos: ${etiquetaFormatos} · Máximo ${String(limiteMb)} MB`}
+            onFileChange={(archivo) => enviar({ type: "archivo", archivo })}
           />
           <FieldNote>
-            Se sube directo al almacenamiento privado de Azure con un enlace que vence en 15
-            minutos.
+            Se sube directo al almacenamiento privado de Azure con un enlace temporal que vence en
+            15 minutos.
           </FieldNote>
         </Field>
       )}
       {c.tipo === "video" ? (
-        <Texto
+        <CampoTexto
           campo="transcripcion"
-          etiqueta="Transcripción"
-          nota="Obligatoria para accesibilidad."
+          etiqueta="Transcripción del video"
+          placeholder="Pega aquí la transcripción completa del audio para personas con discapacidad auditiva..."
+          nota="Obligatoria para cumplir criterios de accesibilidad."
           valor={c.transcripcion}
           enviar={enviar}
           largo
         />
       ) : null}
-      <Texto
+      <CampoTexto
         campo="autorFuente"
-        etiqueta="Autor o quien publica"
+        etiqueta="Autor o entidad que publica"
+        placeholder="Ej. Secretaría General · Dirección Distrital de Calidad del Servicio"
         valor={c.autorFuente}
         enviar={enviar}
       />
-      <Faltantes lista={faltan} />
-      <Navegar enviar={enviar} atras faltan={faltan.length} texto="Seguir" />
-    </div>
+    </MarcoAsistente>
   );
 }
 
-function PasoPermiso({ c, enviar }: { c: NuevoMaterialContext; enviar: Enviar }) {
+function PasoPermiso({ c, enviar }: { readonly c: NuevoMaterialContext; readonly enviar: Enviar }) {
   const faltan = faltaEnPermiso(c);
   return (
-    <div className="grid gap-6">
-      <Notice title="Permiso de uso">
-        Registra con qué permiso se puede mostrar este material. La evidencia queda privada: solo la
-        ven quien la sube y los revisores.
-      </Notice>
+    <MarcoAsistente
+      pasos={PASOS}
+      pasoActual={2}
+      etiquetaPasos="Pasos para registrar material"
+      tituloPaso="Registra el permiso de uso"
+      descripcionPaso="La evidencia queda privada: solo pueden verla quien registra el material y los revisores."
+      onElegirPaso={(indice) => irAPaso(enviar, indice)}
+      faltantes={faltan}
+      puedeVolver
+      onVolver={() => enviar({ type: "atras" })}
+      accionPrincipal={
+        <BotonContinuar
+          texto="Revisar"
+          deshabilitado={faltan.length > 0}
+          onClick={() => enviar({ type: "siguiente" })}
+        />
+      }
+    >
       <Field>
         <Label htmlFor="material-tipo-permiso">Tipo de permiso</Label>
-        <NativeSelect
-          id="material-tipo-permiso"
+        <Select
           value={c.tipoPermiso}
-          onChange={(evento) => {
-            const elegido = TipoPermiso.literals.find((tipo) => tipo === evento.target.value);
+          onValueChange={(valor) => {
+            const elegido = TipoPermiso.literals.find((tipo) => tipo === valor);
             if (elegido !== undefined) {
               enviar({ type: "tipoPermiso", tipoPermiso: elegido });
             }
           }}
         >
-          {TipoPermiso.literals.map((tipo) => (
-            <NativeSelectOption key={tipo} value={tipo}>
-              {NOMBRE_PERMISO[tipo]}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          <SelectTrigger id="material-tipo-permiso">
+            <SelectValue placeholder="Elige el tipo de permiso" />
+          </SelectTrigger>
+          <SelectContent>
+            {TipoPermiso.literals.map((tipo) => (
+              <SelectItem key={tipo} value={tipo}>
+                {NOMBRE_PERMISO[tipo]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </Field>
+
       <div className="grid gap-5 sm:grid-cols-2">
-        <Texto
+        <CampoTexto
           campo="titular"
-          etiqueta="Titular"
-          nota="Quién tiene los derechos."
+          etiqueta="Titular de derechos"
+          placeholder="Ej. Secretaría General de la Alcaldía Mayor"
+          nota="Persona o entidad titular del material."
           valor={c.titular}
           enviar={enviar}
         />
-        <Texto
+        <CampoTexto
           campo="otorgadoPor"
           etiqueta="Quién lo otorga"
-          nota="Cargo de quien autoriza."
+          placeholder="Ej. Dirección Distrital de Calidad del Servicio"
+          nota="Cargo o área que autoriza su publicación."
           valor={c.otorgadoPor}
           enviar={enviar}
         />
       </div>
-      <Texto
+
+      <CampoTexto
         campo="licencia"
-        etiqueta="Licencia o condiciones"
+        etiqueta="Licencia o condiciones de uso"
+        placeholder="Ej. Uso formativo interno para servidores del Distrito / CC BY-NC 4.0"
         valor={c.licencia}
         enviar={enviar}
       />
-      <Texto
+
+      <CampoTexto
         campo="vigenteHasta"
         etiqueta="Vigente hasta (opcional)"
+        placeholder="AAAA-MM-DD"
         tipo="date"
         nota="Déjalo vacío si no vence. 30 días antes avisaremos para renovarlo."
         valor={c.vigenteHasta}
         enviar={enviar}
       />
+
       <Field>
         <Label htmlFor="material-evidencia">Evidencia del permiso</Label>
-        <Input
+        <FileUploadField
           id="material-evidencia"
-          type="file"
-          accept={MIMES_EVIDENCIA.join(",")}
-          onChange={(evento) =>
-            enviar({ type: "evidencia", evidencia: evento.target.files?.item(0) ?? null })
-          }
+          file={c.evidencia}
+          accept={MIMES_EVIDENCIA}
+          maxSizeBytes={5 * MB}
+          placeholder="Adjunta el PDF, correo o captura que respalda el permiso"
+          hint="Formatos permitidos: PDF, PNG o JPG · Máximo 5 MB"
+          onFileChange={(evidencia) => enviar({ type: "evidencia", evidencia })}
         />
-        <FieldNote>PDF de la autorización, correo o captura de la licencia. Máximo 5 MB.</FieldNote>
       </Field>
-      <Label className="min-h-12 items-start gap-3">
-        <input
-          type="checkbox"
-          className="mt-1 size-5 accent-primary"
+
+      <Label className="min-h-12 cursor-pointer items-start gap-3 rounded-xl border border-border bg-background p-3.5 font-medium">
+        <Checkbox
           checked={c.declaracion}
-          onChange={(evento) => enviar({ type: "declaracion", aceptada: evento.target.checked })}
+          onCheckedChange={(aceptada) =>
+            enviar({ type: "declaracion", aceptada: aceptada === true })
+          }
+          className="mt-0.5"
         />
-        Declaro que cuento con el permiso de uso descrito y que la evidencia adjunta lo respalda.
+        <span>
+          Declaro que cuento con el permiso de uso descrito y que la evidencia adjunta lo respalda.
+        </span>
       </Label>
-      <Faltantes lista={faltan} />
-      <Navegar enviar={enviar} atras faltan={faltan.length} texto="Revisar" />
-    </div>
+    </MarcoAsistente>
   );
 }
 
@@ -397,54 +448,33 @@ function PasoRevision({
   usuario,
   enviar,
 }: {
-  c: NuevoMaterialContext;
-  usuario: UsuarioPrueba;
-  enviar: Enviar;
+  readonly c: NuevoMaterialContext;
+  readonly usuario: UsuarioPrueba;
+  readonly enviar: Enviar;
 }) {
   const crear = useAtomSet(crearMaterialAtom);
   const resultado = useAtomValue(crearMaterialAtom);
   const evidencia = c.evidencia;
   const fila = (etiqueta: string, valor: ReactNode) => (
-    <div className="grid gap-1 sm:grid-cols-[12rem_1fr]">
-      <dt className="font-bold">{etiqueta}</dt>
-      <dd>{valor}</dd>
+    <div className="grid gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[11rem_1fr]">
+      <dt className="text-sm font-bold text-muted-foreground">{etiqueta}</dt>
+      <dd className="text-sm font-semibold text-foreground">{valor}</dd>
     </div>
   );
+
   return (
-    <div className="grid gap-6">
-      <dl className="grid gap-3">
-        {fila("Tipo", TIPOS.find(([tipo]) => tipo === c.tipo)?.[1] ?? c.tipo)}
-        {fila("Código y título", `${c.codigo} · ${c.titulo}`)}
-        {fila("Material", c.archivo?.name ?? c.url)}
-        {fila("Permiso", `${NOMBRE_PERMISO[c.tipoPermiso]} · ${c.licencia}`)}
-        {fila("Evidencia", evidencia?.name ?? "")}
-      </dl>
-      {AsyncResult.match(resultado, {
-        onInitial: () => null,
-        onFailure: ({ cause }) => (
-          <Notice variant="danger" title="No se completó">
-            {mensajeDe(cause)}. Lo que alcanzó a guardarse queda como borrador en la consola.
-          </Notice>
-        ),
-        onSuccess: ({ value }) => (
-          <Notice
-            variant="good"
-            title="Enviado a revisión"
-            action={
-              <Button variant="outline" onClick={() => enviar({ type: "reiniciar" })}>
-                Registrar otro
-              </Button>
-            }
-          >
-            «{value.titulo}» ({value.codigo}) espera que un revisor lo apruebe.
-          </Notice>
-        ),
-      })}
-      <div className="flex flex-wrap gap-3">
-        <Button variant="outline" onClick={() => enviar({ type: "atras" })}>
-          Atrás
-        </Button>
+    <MarcoAsistente
+      pasos={PASOS}
+      pasoActual={3}
+      etiquetaPasos="Pasos para registrar material"
+      tituloPaso="Revisa antes de enviar"
+      descripcionPaso="Confirma que los datos, el recurso y la evidencia estén completos antes de enviarlo a revisión."
+      onElegirPaso={(indice) => irAPaso(enviar, indice)}
+      puedeVolver
+      onVolver={() => enviar({ type: "atras" })}
+      accionPrincipal={
         <Button
+          type="button"
           disabled={evidencia === null || AsyncResult.isWaiting(resultado)}
           onClick={() => {
             if (evidencia !== null) {
@@ -458,31 +488,69 @@ function PasoRevision({
             }
           }}
         >
+          <Send aria-hidden="true" className="size-4" />
           Guardar y enviar a revisión
         </Button>
-      </div>
-    </div>
+      }
+    >
+      <dl className="divide-y divide-border rounded-xl border border-border bg-background p-4">
+        {fila(
+          "Tipo",
+          <Badge variant="secondary">
+            {TIPOS.find(([tipo]) => tipo === c.tipo)?.[1] ?? c.tipo}
+          </Badge>,
+        )}
+        {fila("Código y título", `${c.codigo} · ${c.titulo}`)}
+        {fila("Duración", `${c.duracionMin} minutos`)}
+        {fila("Material", c.archivo?.name ?? c.url)}
+        {fila("Permiso", `${NOMBRE_PERMISO[c.tipoPermiso]} · ${c.licencia}`)}
+        {fila("Evidencia", evidencia?.name ?? "Sin archivo")}
+      </dl>
+
+      {AsyncResult.match(resultado, {
+        onInitial: () => null,
+        onFailure: ({ cause }) => (
+          <Notice variant="danger" title="No se completó">
+            {mensajeDe(cause)}. Lo que alcanzó a guardarse queda como borrador en la consola.
+          </Notice>
+        ),
+        onSuccess: ({ value }) => (
+          <Notice
+            variant="good"
+            title="Enviado a revisión"
+            action={
+              <Button type="button" variant="outline" onClick={() => enviar({ type: "reiniciar" })}>
+                Registrar otro
+              </Button>
+            }
+          >
+            «{value.titulo}» ({value.codigo}) espera que un revisor lo apruebe en «Revisión y
+            permisos».
+          </Notice>
+        ),
+      })}
+    </MarcoAsistente>
   );
 }
 
 /** The material wizard of the EHS console (scope §3.7 and §3.8). */
-export function NuevoMaterial({ usuario }: { usuario: UsuarioPrueba }) {
+export function NuevoMaterial({ usuario }: { readonly usuario: UsuarioPrueba }) {
   const [snapshot, enviar] = useMachine(nuevoMaterialMachine);
   const ejes = useAtomValue(ejesAtom);
-  const paso = ESTADOS.findIndex((estado) => snapshot.matches(estado));
   const c = snapshot.context;
   const enlace = useEnlace();
+
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-6">
       <Titulo
         migas={[
           { texto: "Registrar contenido", href: enlace({ vista: "registrar" }) },
           { texto: "Material" },
         ]}
+        descripcion="Registra videos, presentaciones, documentos o enlaces externos con su permiso de uso."
       >
         Registrar material
       </Titulo>
-      <Steps steps={PASOS} current={paso} aria-label="Pasos para registrar material" />
       <Resultado resultado={ejes}>
         {(lista) => (
           <>

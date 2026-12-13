@@ -17,6 +17,9 @@ import {
   Checkbox,
   Choice,
   ChoiceGroup,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   Conversation,
   FactChip,
   Field,
@@ -27,11 +30,17 @@ import {
   LockedCase,
   MicButton,
   MoodMeter,
-  NativeSelect,
-  NativeSelectOption,
   Notice,
+  Progress,
+  ProgressLabel,
+  ProgressValue,
   RadioGroup,
   RadioGroupItem,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Separator,
   SourceNote,
   Steps,
@@ -45,6 +54,7 @@ import {
   ArrowUp,
   CalendarCheck,
   Check,
+  ChevronDown,
   House,
   Info,
   LoaderCircle,
@@ -166,17 +176,40 @@ function Components({ theme }: { theme: "claro" | "oscuro" }) {
           </Field>
           <Field>
             <Label htmlFor={`${theme}-relato`}>¿Qué pasó?</Label>
-            <Textarea id={`${theme}-relato`} aria-describedby={`${theme}-relato-nota`} />
+            <Textarea
+              id={`${theme}-relato`}
+              placeholder="Describe brevemente la situación ocurrida..."
+              aria-describedby={`${theme}-relato-nota`}
+            />
             <FieldNote id={`${theme}-relato-nota`}>No incluyas datos del ciudadano.</FieldNote>
           </Field>
           <Field>
             <Label htmlFor={`${theme}-entidad`}>Entidad</Label>
-            <NativeSelect id={`${theme}-entidad`}>
-              <NativeSelectOption>Todas las entidades</NativeSelectOption>
-              <NativeSelectOption>Entidad A</NativeSelectOption>
-            </NativeSelect>
+            <Select defaultValue="todas">
+              <SelectTrigger id={`${theme}-entidad`}>
+                <SelectValue placeholder="Elige una entidad" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todas">Todas las entidades</SelectItem>
+                <SelectItem value="a">Secretaría General</SelectItem>
+                <SelectItem value="b">SuperCADE CAD</SelectItem>
+              </SelectContent>
+            </Select>
           </Field>
         </div>
+        <Progress value={65}>
+          <ProgressLabel>Avance del microcurso</ProgressLabel>
+          <ProgressValue />
+        </Progress>
+        <Collapsible>
+          <CollapsibleTrigger>
+            <span>Ver la respuesta sugerida</span>
+            <ChevronDown aria-hidden="true" />
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            Valida primero la emoción de la persona antes de explicar el siguiente paso.
+          </CollapsibleContent>
+        </Collapsible>
       </Section>
 
       <Section title="Selección">

@@ -19,6 +19,12 @@ export const Cita = Schema.NonEmptyString;
 /** An https URL; the catalog never stores plain http links. */
 export const UrlHttps = Schema.String.pipe(Schema.check(Schema.isPattern(/^https:\/\/\S+$/u)));
 
+/** Short code of a Bogotá district entity, e.g. `SG`, `SDM`, `SDS`, `SDH`. */
+export const CodigoEntidad = Schema.String.pipe(Schema.check(Schema.isPattern(/^[A-Z]{2,10}$/u)));
+
+/** Hex color for entity visual identity in exported materials, e.g. `#A61C24`. */
+export const ColorHex = Schema.String.pipe(Schema.check(Schema.isPattern(/^#[0-9A-Fa-f]{6}$/u)));
+
 const MS_POR_DIA = 86_400_000;
 
 const aMilisegundos = (fecha: string): number => {

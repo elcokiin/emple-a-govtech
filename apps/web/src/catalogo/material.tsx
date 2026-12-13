@@ -1,8 +1,16 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { type Contenido, MIME_POR_FORMATO, urlYouTube } from "@govtech/domain/catalogo";
-import { Button, Notice, SourceNote } from "@govtech/ui";
+import {
+  Button,
+  buttonVariants,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  Notice,
+  SourceNote,
+} from "@govtech/ui";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { ExternalLink } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 import { contenidoAtom, materialParaVerAtom, registrarAvanceAtom } from "./atoms.ts";
 import { EtiquetasContenido, Resultado, Titulo } from "./comunes.tsx";
 import { NombreTema, useEnlace } from "./navegacion.tsx";
@@ -70,9 +78,9 @@ function Visor({ contenido }: { contenido: Contenido }) {
             href={cuerpo.urlExterna}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-12 items-center gap-2 rounded-full border-2 border-control px-4 font-extrabold focus-ring"
+            className={buttonVariants({ variant: "outline", size: "sm" })}
           >
-            Abrir <ExternalLink aria-hidden className="size-4" />
+            Abrir <ExternalLink aria-hidden="true" className="size-4" />
           </a>
         }
       >
@@ -144,10 +152,15 @@ function Detalle({ contenido, cursoId }: { contenido: Contenido; cursoId: string
       </p>
       <Visor contenido={contenido} />
       {"transcripcion" in cuerpo && cuerpo.transcripcion !== null ? (
-        <details className="rounded-xl bg-sunken p-3">
-          <summary className="cursor-pointer font-bold">Ver la transcripción</summary>
-          <p className="mt-2 whitespace-pre-line">{cuerpo.transcripcion}</p>
-        </details>
+        <Collapsible>
+          <CollapsibleTrigger>
+            <span>Ver la transcripción</span>
+            <ChevronDown aria-hidden="true" />
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <p className="whitespace-pre-line">{cuerpo.transcripcion}</p>
+          </CollapsibleContent>
+        </Collapsible>
       ) : null}
       <SourceNote>{contenido.fuenteRef}</SourceNote>
       <MarcarVisto contenido={contenido} cursoId={cursoId} />

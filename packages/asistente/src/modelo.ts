@@ -18,6 +18,7 @@ const MAX_TOKENS_SALIDA = 800;
  */
 export function crearCapaModeloAzure(
   config: ConfiguracionAsistente,
+  maxTokensSalida = MAX_TOKENS_SALIDA,
 ): Effect.Effect<Layer.Layer<LanguageModel.LanguageModel>, AsistenteNoConfigurado> {
   const apiKey = config.apiKey;
   if (apiKey === undefined) {
@@ -32,9 +33,12 @@ export function crearCapaModeloAzure(
       http.pipe(HttpClient.mapRequest(HttpClientRequest.setHeader("api-key", apiKey))),
   }).pipe(Layer.provide(FetchHttpClient.layer));
 
+  // `gpt-oss-120b` in Azure Foundry does not honour `strict: true` tool schemas: it reasons about
+  // the call, returns an empty `content` and never emits `tool_calls`. Without strict schemas it
+  // calls the tools normally, so the assistant keeps its Croma queries.
   const modelo = OpenAiLanguageModel.layer({
     model: config.deployment,
-    config: { max_output_tokens: MAX_TOKENS_SALIDA },
+    config: { max_output_tokens: maxTokensSalida, strictJsonSchema: false },
   }).pipe(Layer.provide(cliente));
 
   return Effect.succeed(modelo);

@@ -1,31 +1,54 @@
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Predicate from "effect/Predicate";
+import * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";
+import * as Stream from "effect/Stream";
+import * as AiError from "effect/ai/AiError";
 import * as McpClient from "effect/ai/McpClient";
 import * as McpProtocol from "effect/ai/McpProtocol";
 import type * as Tool from "effect/ai/Tool";
 import * as Toolkit from "effect/ai/Toolkit";
 import { AsistenteConfig, type EncabezadoMcp, type McpServidorConfig } from "./config.ts";
+import {
+  EjecutorCodeMode,
+  EjecutorCodeModeAutoLive,
+  crearClienteCromaMcp,
+  crearToolkitCromaCodeMode,
+  type ServicioClienteCromaMcp,
+  type ToolkitCromaCodeMode,
+} from "./croma-codemode.ts";
+import type { FiltroFuentesCroma } from "./croma-fuentes.ts";
+import type { SeleccionHerramientas } from "./enrutador.ts";
+import {
+  RegistroConsultasMcp,
+  crearRegistroConsultasMcpEnMemoria,
+  type ServicioRegistroConsultasMcp,
+} from "./registro-consultas.ts";
 
 const TIMEOUT_MCP_DEFECTO_MS = 15_000;
+const decodificarJson = Schema.decodeUnknownOption(Schema.Json);
 
 type HerramientaRemota = McpClient.RemoteTool<"text", "return">;
 type ToolkitMcp = Toolkit.WithHandler<Record<string, HerramientaRemota>>;
 
 export interface ProveedorHerramientas {
   /**
-   * Acquires the active toolkit for one assistant turn, passes it to `usar`, and closes any
-   * remote MCP connections when the turn finishes. Calls `sinHerramientas` when no tools exist.
+   * Acquires the active toolkit for one assistant turn based on the Jev router's `seleccion`,
+   * passes it to `usar`, and closes any remote MCP connections when the turn finishes.
+   * Calls `sinHerramientas` when no tools are needed or configured.
    */
   readonly ejecutar: <A, E, R>(
     usar: <Tools extends Record<string, Tool.Any>>(
       toolkit: Toolkit.WithHandler<Tools>,
     ) => Effect.Effect<A, E, R>,
     sinHerramientas: () => Effect.Effect<A, E, R>,
+    seleccion?: SeleccionHerramientas,
   ) => Effect.Effect<A, E, R>;
 }
 
@@ -51,6 +74,36 @@ function encabezadosAObjeto(
   }
 
   return Object.fromEntries(encabezados.map((item) => [item.nombre, item.valor]));
+}
+
+function instrumentarToolkitMcp(
+  servidor: McpServidorConfig,
+  toolkit: ToolkitMcp,
+  registro: ServicioRegistroConsultasMcp,
+): ToolkitMcp {
+  return {
+    tools: toolkit.tools,
+    handle: (name, params, toolCallId, options) =>
+      Effect.gen(function* () {
+        const inicio = yield* Clock.currentTimeMillis;
+        const flujo = yield* toolkit.handle(name, params, toolCallId, options);
+        return flujo.pipe(
+          Stream.tap((resultado) =>
+            Effect.gen(function* () {
+              const fin = yield* Clock.currentTimeMillis;
+              yield* registro.registrar({
+                servidor: servidor.nombre,
+                fuente: servidor.nombre,
+                herramienta: String(name),
+                exitosa: !resultado.isFailure,
+                duracionMs: Math.max(0, fin - inicio),
+                consultadoEn: new Date(fin).toISOString(),
+              });
+            }),
+          ),
+        );
+      }),
+  };
 }
 
 function combinarToolkitsMcp(toolkits: ReadonlyArray<ToolkitMcp>): Option.Option<ToolkitMcp> {
@@ -93,6 +146,7 @@ function combinarToolkitsMcp(toolkits: ReadonlyArray<ToolkitMcp>): Option.Option
 
 function conectarServidorMcp(
   servidor: McpServidorConfig,
+  registro: ServicioRegistroConsultasMcp,
 ): Effect.Effect<Option.Option<ToolkitMcp>, never, Scope.Scope> {
   return Effect.gen(function* () {
     const timeout = Duration.millis(servidor.timeoutMs ?? TIMEOUT_MCP_DEFECTO_MS);
@@ -114,7 +168,11 @@ function conectarServidorMcp(
       timeout,
     });
 
-    return Object.keys(caja.tools).length === 0 ? Option.none() : Option.some(caja);
+    if (Object.keys(caja.tools).length === 0) {
+      return Option.none();
+    }
+
+    return Option.some(instrumentarToolkitMcp(servidor, caja, registro));
   }).pipe(
     Effect.provide(FetchHttpClient.layer),
     Effect.catch((error) =>
@@ -125,55 +183,158 @@ function conectarServidorMcp(
   );
 }
 
+type ManejadorRemoto = Toolkit.HandlersFrom<Record<string, HerramientaRemota>>[string];
+
+function combinarCromaConMcp<A, E, R>(
+  croma: ToolkitCromaCodeMode,
+  mcp: ToolkitMcp,
+  usar: <Tools extends Record<string, Tool.Any>>(
+    toolkit: Toolkit.WithHandler<Tools>,
+  ) => Effect.Effect<A, E, R>,
+): Effect.Effect<A, E, R> {
+  return Effect.gen(function* () {
+    const tkMcp = Toolkit.make(...Object.values(mcp.tools));
+    const pares: Array<readonly [string, ManejadorRemoto]> = Object.keys(mcp.tools).map(
+      (nombre) => {
+        const manejador: ManejadorRemoto = (params) =>
+          Effect.gen(function* () {
+            const json = Option.getOrElse(decodificarJson(params), (): Schema.Json => ({}));
+            const flujo = yield* mcp.handle(nombre, json);
+            const ultimo = yield* Stream.runLast(flujo);
+            if (Option.isNone(ultimo)) {
+              return "";
+            }
+            const valor = ultimo.value.result;
+            if (ultimo.value.isFailure && AiError.isAiError(valor)) {
+              return yield* Effect.fail(valor);
+            }
+            return Predicate.isString(valor) ? valor : JSON.stringify(valor);
+          });
+        return [nombre, manejador] as const;
+      },
+    );
+    const manejadores: Toolkit.HandlersFrom<Record<string, HerramientaRemota>> =
+      Object.fromEntries(pares);
+
+    const capaMcp = tkMcp.toLayer(manejadores);
+    const combinado = yield* Toolkit.merge(croma.definicion, tkMcp).pipe(
+      Effect.provide(Layer.merge(croma.capa, capaMcp)),
+    );
+    return yield* usar(combinado);
+  });
+}
+
 /** Layer with no tools configured; useful in tests and deployments without MCP servers. */
 export const HerramientasVaciasLive = Layer.succeed(HerramientasAsistente, {
   ejecutar: (_usar, sinHerramientas) => sinHerramientas(),
 });
 
+function filtroCromaDe(seleccion: SeleccionHerramientas | undefined): FiltroFuentesCroma {
+  if (seleccion === undefined) {
+    return "todo";
+  }
+  if (seleccion.usarDatosOficiales && seleccion.usarWeb) {
+    return "todo";
+  }
+  if (seleccion.usarWeb) {
+    return "web";
+  }
+  return "datos_oficiales";
+}
+
 /**
- * Connects on demand to every Streamable HTTP MCP server listed in `AsistenteConfig.mcpServidores`,
- * merges their discovered tools into a single Effect `Toolkit`, and closes connections when the
- * request scope ends (safe for both Bun and Cloudflare Workers).
+ * Connects on demand according to the Jev router's `SeleccionHerramientas`:
+ * - Croma via Code Mode (`croma_buscar` + `croma_ejecutar`) when `CROMA_API_KEY` is set and
+ *   the turn needs official databases (`datos_oficiales`) or live web sources (`web`).
+ * - Extra Streamable HTTP MCP servers (`AsistenteConfig.mcpServidores`, e.g. catalog/Manual V3)
+ *   when the turn needs `catalogo`.
+ *
+ * Records anonymized database/source usage into `RegistroConsultasMcp` when present in context.
  */
 export const HerramientasMcpLive = Layer.effect(
   HerramientasAsistente,
   Effect.gen(function* () {
     const config = yield* AsistenteConfig;
+    const ejecutor = yield* EjecutorCodeMode;
+    const registroOpt = yield* Effect.serviceOption(RegistroConsultasMcp);
+    const registro = Option.getOrElse(registroOpt, crearRegistroConsultasMcpEnMemoria);
+    const clienteCroma: ServicioClienteCromaMcp | undefined =
+      config.croma === undefined ? undefined : crearClienteCromaMcp(config.croma);
 
     return {
-      ejecutar: (usar, sinHerramientas) => {
-        if (config.mcpServidores.length === 0) {
+      ejecutar: (usar, sinHerramientas, seleccion) => {
+        const activarCroma =
+          clienteCroma !== undefined &&
+          (seleccion === undefined || seleccion.usarDatosOficiales || seleccion.usarWeb);
+        const activarMcp =
+          config.mcpServidores.length > 0 && (seleccion === undefined || seleccion.usarCatalogo);
+
+        if (!activarCroma && !activarMcp) {
           return sinHerramientas();
         }
 
+        const filtroCroma = filtroCromaDe(seleccion);
+
         return Effect.scoped(
           Effect.gen(function* () {
-            const resultados = yield* Effect.forEach(config.mcpServidores, conectarServidorMcp, {
-              concurrency: "unbounded",
-            });
+            const toolkitCroma =
+              !activarCroma || clienteCroma === undefined
+                ? Option.none()
+                : Option.some(
+                    yield* crearToolkitCromaCodeMode(clienteCroma, ejecutor, registro, filtroCroma),
+                  );
+
+            const resultados = activarMcp
+              ? yield* Effect.forEach(
+                  config.mcpServidores,
+                  (servidor) => conectarServidorMcp(servidor, registro),
+                  { concurrency: "unbounded" },
+                )
+              : [];
             const activos: Array<ToolkitMcp> = [];
             for (const resultado of resultados) {
               if (Option.isSome(resultado)) {
                 activos.push(resultado.value);
               }
             }
-            const combinado = combinarToolkitsMcp(activos);
-            return Option.isNone(combinado)
-              ? yield* sinHerramientas()
-              : yield* usar(combinado.value);
+            const combinadoMcp = combinarToolkitsMcp(activos);
+
+            if (Option.isSome(toolkitCroma) && Option.isSome(combinadoMcp)) {
+              return yield* combinarCromaConMcp(toolkitCroma.value, combinadoMcp.value, usar);
+            }
+            if (Option.isSome(toolkitCroma)) {
+              // The mode only discriminates the toolkit type; both branches bind the same one.
+              return toolkitCroma.value.modo === "codigo"
+                ? yield* usar(toolkitCroma.value.toolkit)
+                : yield* usar(toolkitCroma.value.toolkit);
+            }
+            if (Option.isSome(combinadoMcp)) {
+              return yield* usar(combinadoMcp.value);
+            }
+            return yield* sinHerramientas();
           }),
         );
       },
     };
   }),
-);
+).pipe(Layer.provide(EjecutorCodeModeAutoLive));
 
 /** Builds a static tools layer from any bound Effect `Toolkit.WithHandler`. */
 export function crearCapaHerramientas<Tools extends Record<string, Tool.Any>>(
   toolkit: Toolkit.WithHandler<Tools>,
 ): Layer.Layer<HerramientasAsistente> {
   return Layer.succeed(HerramientasAsistente, {
-    ejecutar: (usar) => usar(toolkit),
+    ejecutar: (usar, sinHerramientas, seleccion) => {
+      if (
+        seleccion !== undefined &&
+        !seleccion.usarCatalogo &&
+        !seleccion.usarDatosOficiales &&
+        !seleccion.usarWeb
+      ) {
+        return sinHerramientas();
+      }
+      return usar(toolkit);
+    },
   });
 }
 

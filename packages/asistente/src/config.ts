@@ -23,16 +23,36 @@ export class McpServidorConfig extends Schema.Class<McpServidorConfig>("McpServi
   timeoutMs: Schema.optional(Schema.Finite),
 }) {}
 
+/** Organization-scoped Croma MCP connection exposed via Code Mode (`croma_buscar` + `croma_ejecutar`). */
+export interface ConfiguracionCroma {
+  readonly url: string;
+  readonly apiKey: string;
+  readonly protocolo: ProtocoloMcp;
+  readonly timeoutMs: number;
+}
+
+/** TypeSafe AI (Jev System One) decision router configuration. */
+export interface ConfiguracionTypeSafe {
+  readonly apiKey: string;
+  readonly apiUrl: string | undefined;
+  readonly modelo: string;
+  readonly timeoutMs: number;
+}
+
 const ListaMcpServidores = Schema.fromJsonString(Schema.Array(McpServidorConfig));
 
 /**
- * Where the assistant sends its questions and which MCP servers it can query.
+ * Where the assistant sends its questions, which Jev decision model routes them,
+ * which MCP servers it can query, and the public web URL used for deep-linked follow-ups.
  * Keys stay on the server; the browser never sees them.
  */
 export interface ConfiguracionAsistente {
   readonly endpoint: string;
   readonly apiKey: string | undefined;
   readonly deployment: string;
+  readonly croma: ConfiguracionCroma | undefined;
+  readonly typesafe: ConfiguracionTypeSafe | undefined;
+  readonly appWebUrl: string | undefined;
   readonly mcpServidores: ReadonlyArray<McpServidorConfig>;
 }
 
@@ -42,6 +62,10 @@ export class AsistenteConfig extends Context.Service<AsistenteConfig, Configurac
 
 const ENDPOINT_POR_DEFECTO = "https://govtech-ai-foundry.services.ai.azure.com/openai/v1";
 const DEPLOYMENT_POR_DEFECTO = "asistente";
+export const CROMA_MCP_URL_DEFECTO = "https://api.croma.run/mcp";
+const CROMA_TIMEOUT_DEFECTO_MS = 20_000;
+export const TYPESAFE_MODELO_DEFECTO = "jev-latest";
+const TYPESAFE_TIMEOUT_DEFECTO_MS = 8_000;
 
 function texto(value: string | undefined): string | undefined {
   const limpio = value?.trim();
@@ -52,24 +76,123 @@ function sinBarraFinal(url: string): string {
   return url.endsWith("/") ? url.slice(0, -1) : url;
 }
 
-function leerServidoresMcp(crudo: string | undefined): ReadonlyArray<McpServidorConfig> {
-  const limpio = texto(crudo);
+function numeroPositivo(value: string | undefined, defecto: number): number {
+  const limpio = texto(value);
   if (limpio === undefined) {
-    return [];
+    return defecto;
   }
-
-  return Option.getOrElse(Schema.decodeUnknownOption(ListaMcpServidores)(limpio), () => []);
+  const numero = Number(limpio);
+  return Number.isFinite(numero) && numero > 0 ? Math.round(numero) : defecto;
 }
 
-/** Reads the Azure Foundry and MCP server configuration from any environment map. */
+function leerConfiguracionCroma(
+  env: Record<string, string | undefined>,
+): ConfiguracionCroma | undefined {
+  const apiKey = texto(env.CROMA_API_KEY);
+  if (apiKey === undefined) {
+    return undefined;
+  }
+
+  return {
+    url: sinBarraFinal(texto(env.CROMA_MCP_URL) ?? CROMA_MCP_URL_DEFECTO),
+    apiKey,
+    protocolo: "2025-11-25",
+    timeoutMs: numeroPositivo(env.CROMA_TIMEOUT_MS, CROMA_TIMEOUT_DEFECTO_MS),
+  };
+}
+
+function leerConfiguracionTypeSafe(
+  env: Record<string, string | undefined>,
+): ConfiguracionTypeSafe | undefined {
+  const apiKey = texto(env.TYPESAFE_API_KEY);
+  if (apiKey === undefined) {
+    return undefined;
+  }
+
+  const apiUrlCruda = texto(env.TYPESAFE_API_URL);
+  return {
+    apiKey,
+    apiUrl: apiUrlCruda === undefined ? undefined : sinBarraFinal(apiUrlCruda),
+    modelo: texto(env.TYPESAFE_MODEL) ?? TYPESAFE_MODELO_DEFECTO,
+    timeoutMs: numeroPositivo(env.TYPESAFE_TIMEOUT_MS, TYPESAFE_TIMEOUT_DEFECTO_MS),
+  };
+}
+
+const CATALOGO_MCP_TIMEOUT_DEFECTO_MS = 10_000;
+
+function normalizarUrlCatalogoMcp(urlCruda: string): string {
+  const sinBarra = sinBarraFinal(urlCruda);
+  try {
+    const parsed = new URL(sinBarra);
+    if (parsed.pathname === "/" || parsed.pathname === "") {
+      return `${sinBarra}/mcp`;
+    }
+    return sinBarra;
+  } catch {
+    return sinBarra;
+  }
+}
+
+/** Builds the `McpServidorConfig` pointing the assistant at the Cuidadores catalog MCP server. */
+export function crearServidorCatalogoMcp(urlCruda: string, tokenCrudo?: string): McpServidorConfig {
+  const url = normalizarUrlCatalogoMcp(urlCruda);
+  const token = texto(tokenCrudo);
+  if (token === undefined) {
+    return new McpServidorConfig({
+      nombre: "cuidadores",
+      url,
+      protocolo: "2026-07-28",
+      prefijo: "cuidadores__",
+      timeoutMs: CATALOGO_MCP_TIMEOUT_DEFECTO_MS,
+    });
+  }
+  return new McpServidorConfig({
+    nombre: "cuidadores",
+    url,
+    protocolo: "2026-07-28",
+    prefijo: "cuidadores__",
+    encabezados: [new EncabezadoMcp({ nombre: "Authorization", valor: `Bearer ${token}` })],
+    timeoutMs: CATALOGO_MCP_TIMEOUT_DEFECTO_MS,
+  });
+}
+
+function leerServidoresMcp(
+  env: Record<string, string | undefined>,
+): ReadonlyArray<McpServidorConfig> {
+  const limpio = texto(env.MCP_SERVERS);
+  const configurados =
+    limpio === undefined
+      ? []
+      : Option.getOrElse(Schema.decodeUnknownOption(ListaMcpServidores)(limpio), () => []);
+
+  const urlCatalogo = texto(env.CATALOGO_MCP_URL);
+  if (urlCatalogo === undefined) {
+    return configurados;
+  }
+
+  const servidorCatalogo = crearServidorCatalogoMcp(urlCatalogo, env.CATALOGO_MCP_TOKEN);
+  const yaConfigurado = configurados.some(
+    (item) => item.nombre === servidorCatalogo.nombre || item.url === servidorCatalogo.url,
+  );
+  return yaConfigurado ? configurados : [servidorCatalogo, ...configurados];
+}
+
+/**
+ * Reads the Azure Foundry, TypeSafe Jev router, Croma Code Mode, and extra MCP server
+ * configuration from any env map.
+ */
 export function leerConfiguracionAsistente(
   env: Record<string, string | undefined>,
 ): ConfiguracionAsistente {
+  const webUrlCruda = texto(env.APP_WEB_URL);
   return {
     endpoint: sinBarraFinal(texto(env.AZURE_FOUNDRY_ENDPOINT) ?? ENDPOINT_POR_DEFECTO),
     apiKey: texto(env.AZURE_FOUNDRY_API_KEY),
     deployment: texto(env.AZURE_FOUNDRY_DEPLOYMENT) ?? DEPLOYMENT_POR_DEFECTO,
-    mcpServidores: leerServidoresMcp(env.MCP_SERVERS),
+    croma: leerConfiguracionCroma(env),
+    typesafe: leerConfiguracionTypeSafe(env),
+    appWebUrl: webUrlCruda === undefined ? undefined : sinBarraFinal(webUrlCruda),
+    mcpServidores: leerServidoresMcp(env),
   };
 }
 

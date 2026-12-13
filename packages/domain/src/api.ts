@@ -23,10 +23,12 @@ import { Resultado } from "@govtech/juez";
 import {
   AsistenteNoConfigurado,
   AsistenteNoRespondio,
+  EstadisticasFuentesAsistente,
   PreguntaAsistente,
   RespuestaAsistente,
 } from "./asistente.ts";
 import {
+  ASISTENTE_FUENTES_PATH,
   ASISTENTE_PATH,
   API_PREFIX,
   AVISOS_ESTADO_PATH,
@@ -92,9 +94,14 @@ const preguntar = HttpApiEndpoint.post("preguntar", ASISTENTE_PATH, {
   error: [AsistenteNoConfigurado, AsistenteNoRespondio],
 });
 
+const estadisticasFuentes = HttpApiEndpoint.get("estadisticasFuentes", ASISTENTE_FUENTES_PATH, {
+  success: EstadisticasFuentesAsistente,
+});
+
 /** The assistant answers with the deployed model; the key stays on the server. */
 export class AsistenteGroup extends HttpApiGroup.make("Asistente")
   .add(preguntar)
+  .add(estadisticasFuentes)
   .prefix(API_PREFIX) {}
 
 const calcularResultado = HttpApiEndpoint.post("calcularResultado", RESULTADO_PATH, {

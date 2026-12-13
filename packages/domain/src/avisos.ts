@@ -59,6 +59,27 @@ export class EventoMensajeRecibido extends Schema.Class<EventoMensajeRecibido>(
     id: Schema.String,
     type: Schema.String,
     text: Schema.optional(Schema.NullOr(Schema.Struct({ body: Schema.String }))),
+    interactive: Schema.optional(
+      Schema.NullOr(
+        Schema.Struct({
+          type: Schema.String,
+          button_reply: Schema.optional(
+            Schema.NullOr(Schema.Struct({ id: Schema.String, title: Schema.String })),
+          ),
+        }),
+      ),
+    ),
+    kapso: Schema.optional(
+      Schema.NullOr(
+        Schema.Struct({
+          content: Schema.optional(Schema.NullOr(Schema.String)),
+          transcript: Schema.optional(
+            Schema.NullOr(Schema.Struct({ text: Schema.optional(Schema.NullOr(Schema.String)) })),
+          ),
+          processing_status: Schema.optional(Schema.NullOr(Schema.String)),
+        }),
+      ),
+    ),
   }),
   conversation: Schema.Struct({
     phone_number: Schema.optional(Schema.NullOr(Schema.String)),

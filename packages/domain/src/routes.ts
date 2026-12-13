@@ -1,4 +1,5 @@
 const API_PREFIX = "/api";
+const AUTH_PREFIX = "/api/auth";
 const HELLO_PATH = "/hello";
 const HEALTH_PATH = "/health";
 const AVISOS_PATH = "/avisos";
@@ -7,7 +8,9 @@ const AVISOS_ESTADO_PATH = "/avisos/:telefono";
 const KAPSO_WEBHOOK_PATH = "/webhooks/kapso";
 const ASISTENTE_PATH = "/asistente";
 const RESULTADO_PATH = "/resultado";
+const ASISTENTE_FUENTES_PATH = "/asistente/fuentes";
 const CATALOGO_PREFIX = "/api/catalogo";
+const SIMULADOR_PREFIX = "/api/simulador";
 
 /** Paths callers can use without re-typing route strings. */
 export const apiRoutes = {
@@ -19,6 +22,16 @@ export const apiRoutes = {
   kapsoWebhook: `${API_PREFIX}${KAPSO_WEBHOOK_PATH}`,
   asistente: `${API_PREFIX}${ASISTENTE_PATH}`,
   resultado: `${API_PREFIX}${RESULTADO_PATH}`,
+  asistenteFuentes: `${API_PREFIX}${ASISTENTE_FUENTES_PATH}`,
+} as const;
+
+/** Better Auth base path mounted on the API server. */
+export const authRoutes = {
+  base: AUTH_PREFIX,
+  getSession: `${AUTH_PREFIX}/get-session`,
+  signInEmail: `${AUTH_PREFIX}/sign-in/email`,
+  signUpEmail: `${AUTH_PREFIX}/sign-up/email`,
+  signOut: `${AUTH_PREFIX}/sign-out`,
 } as const;
 
 /** Catalog paths (scope §5.1). Detail paths take the id or code at the end. */
@@ -37,14 +50,39 @@ export const catalogoRoutes = {
   consolaPermisos: `${CATALOGO_PREFIX}/consola/permisos`,
   consolaVencimientos: `${CATALOGO_PREFIX}/consola/vencimientos`,
   consolaImportar: `${CATALOGO_PREFIX}/consola/importar`,
+  sesiones: `${CATALOGO_PREFIX}/sesiones`,
+  consolaSesiones: `${CATALOGO_PREFIX}/consola/sesiones`,
+  miRuta: `${CATALOGO_PREFIX}/mi-ruta`,
+  miRutaParadas: `${CATALOGO_PREFIX}/mi-ruta/paradas`,
+  cuentame: `${CATALOGO_PREFIX}/mi-ruta/cuentame`,
+  miRutaCatarsis: `${CATALOGO_PREFIX}/mi-ruta/catarsis`,
+  miRutaTelefono: `${CATALOGO_PREFIX}/mi-ruta/telefono`,
+  consolaCuentame: `${CATALOGO_PREFIX}/consola/cuentame`,
+  consolaSentimientos: `${CATALOGO_PREFIX}/consola/sentimientos`,
+  consolaTelefonos: `${CATALOGO_PREFIX}/consola/telefonos`,
+  lider: `${CATALOGO_PREFIX}/lider`,
+  adaptaciones: `${CATALOGO_PREFIX}/adaptaciones`,
+  consolaContenidosLideres: `${CATALOGO_PREFIX}/consola/contenidos-lideres`,
+  consolaEntidades: `${CATALOGO_PREFIX}/consola/entidades`,
 } as const;
 
+/** Simulator paths: cases, practice attempts and voice. Detail paths take the id at the end. */
+export const simuladorRoutes = {
+  casos: `${SIMULADOR_PREFIX}/casos`,
+  practicas: `${SIMULADOR_PREFIX}/practicas`,
+  iniciar: `${SIMULADOR_PREFIX}/practicas/iniciar`,
+  vozSesion: `${SIMULADOR_PREFIX}/voz/sesion`,
+  vozTranscribir: `${SIMULADOR_PREFIX}/voz/transcribir`,
+  vozAudio: `${SIMULADOR_PREFIX}/voz/audio`,
+} as const;
+
+export { API_PREFIX, AUTH_PREFIX, CATALOGO_PREFIX, HEALTH_PATH, HELLO_PATH, SIMULADOR_PREFIX };
 export {
-  API_PREFIX,
-  CATALOGO_PREFIX,
-  HEALTH_PATH,
-  HELLO_PATH,
-  AVISOS_PATH,
   AVISOS_PREFERENCIA_PATH,
+  AVISOS_PATH,
+  ASISTENTE_FUENTES_PATH,
+  ASISTENTE_PATH,
+  AVISOS_ESTADO_PATH,
+  KAPSO_WEBHOOK_PATH,
+  RESULTADO_PATH,
 };
-export { ASISTENTE_PATH, AVISOS_ESTADO_PATH, KAPSO_WEBHOOK_PATH, RESULTADO_PATH };

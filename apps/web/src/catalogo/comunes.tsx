@@ -83,19 +83,21 @@ export function EtiquetasContenido({ contenido }: { contenido: Contenido }) {
 export function Titulo({
   children,
   migas,
+  raiz,
   acciones,
   descripcion,
 }: {
   children: ReactNode;
   /** Where this page sits under the catalog home; the last crumb is the current page. */
   migas?: ReadonlyArray<Miga>;
+  raiz?: string;
   acciones?: ReactNode;
   descripcion?: ReactNode;
 }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="grid gap-2">
-        {migas === undefined ? null : <Migas migas={migas} />}
+        {migas === undefined ? null : <Migas migas={migas} raiz={raiz} />}
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{children}</h1>
         {descripcion === undefined ? null : (
           <p className="max-w-3xl text-muted-foreground">{descripcion}</p>

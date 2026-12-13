@@ -1,7 +1,11 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@govtech/ui/globals.css";
-import { App } from "./app/app.tsx";
+import { Toaster } from "@govtech/ui";
+import { CatalogoApp } from "./catalogo/catalogo-app.tsx";
+import { instalarNavegacionCliente } from "./navegacion-cliente.ts";
+
+instalarNavegacionCliente();
 
 const container = document.getElementById("root");
 
@@ -11,6 +15,7 @@ if (container === null) {
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <CatalogoApp />
+    <Toaster />
   </StrictMode>,
 );

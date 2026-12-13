@@ -1,6 +1,6 @@
 # Plan de implementación: Catálogo de contenidos (E02)
 
-**Estado:** en construcción en la rama `feat/catalogo-contenidos` (2026-12-12). **Alcance:**
+**Estado:** hecho y mergeado (2026-12-13). **Alcance:**
 [Alcance_Catalogo_MiRuta_RetoDiario.md](Alcance_Catalogo_MiRuta_RetoDiario.md), secciones 3 a 7.
 Mi Ruta (E03) y el Reto Diario (E04) van en planes aparte, sobre este catálogo.
 
@@ -78,8 +78,8 @@ se intercalan.
   `CATALOGO_USUARIOS_PRUEBA=true`, que solo se pone en local.
 - **C8.** En local el antivirus es simulado. La conversión con LibreOffice solo corre en el
   contenedor de Azure; en local se usa la regla de recorte 1 del alcance (descargar el original).
-- **C10.** El repo no tiene router, y para la consola y la app del cuidador hace falta uno. Agregar
-  un router es una dependencia nueva: se acuerda antes de C10.
+- **C10.** Sin router: la navegación usa parámetros de la URL (`Atom.searchParam`). Agregar un
+  router sigue siendo una dependencia nueva y se acuerda aparte.
 
 ### Avance de C3
 
@@ -142,8 +142,8 @@ se intercalan.
 
 ### Avance de C10
 
-- Hecho: `apps/web/catalogo.html`, separada de la página de inicio de ejemplo. Navegación con
-  parámetros de la URL (`Atom.searchParam`), sin router nuevo.
+- Hecho: la app React del catálogo (`apps/web/src/catalogo/`) se sirve en `/` desde
+  `apps/web/index.html`. Navegación con parámetros de la URL (`Atom.searchParam`), sin router nuevo.
   - Persona servidora: explorar los 3 ejes y 8 temas, el contenido de un tema (tarjetas con la
     respuesta detrás de "Ver la respuesta") y el protocolo con qué hacer, frases, casos y normas.
   - Consola EHS: lo que está en revisión con su lista de chequeo, aprobar o devolver, cobertura de la
@@ -228,14 +228,14 @@ acuerdo.
 
 ## 5. Necesito del equipo
 
-| Qué                                                                | Para       | Si no está                                                  |
-| ------------------------------------------------------------------ | ---------- | ----------------------------------------------------------- |
-| Acuerdo sobre Postgres y Azure (ADR 0002)                          | C0         | Se sigue en local con PGlite                                |
-| ~~Lista de competencias~~                                          | —          | **Decidido (2026-12-12):** las 6 del Manual V3, Cap. I §1.3 |
-| Formato de `SimulacionEvaluada` y quién es dueño de los casos (Q2) | C5         | El catálogo define y guarda los casos                       |
-| Un revisor del contenido semilla (Q3)                              | C3         | Todo queda como "datos de demostración"                     |
-| Router para la web                                                 | C10        | Una vista a la vez con un atom                              |
-| Suscripción de Azure y aprobación del costo                        | Despliegue | Solo local                                                  |
+| Qué                                                                | Para       | Si no está                                                                      |
+| ------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------- |
+| Acuerdo sobre Postgres y Azure (ADR 0002)                          | C0         | Se sigue en local con PGlite                                                    |
+| ~~Lista de competencias~~                                          | —          | **Decidido (2026-12-12):** las 6 del Manual V3, Cap. I §1.3                     |
+| Formato de `SimulacionEvaluada` y quién es dueño de los casos (Q2) | C5         | El catálogo define y guarda los casos                                           |
+| Un revisor del contenido semilla (Q3)                              | C3         | Todo queda como "datos de demostración"                                         |
+| ~~Router para la web~~                                             | —          | **Decidido (2026-12-13):** parámetros de URL con `Atom.searchParam`; sin router |
+| Suscripción de Azure y aprobación del costo                        | Despliegue | Solo local                                                                      |
 
 ## 6. Verificación
 

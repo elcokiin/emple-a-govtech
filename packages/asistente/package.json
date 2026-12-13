@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@effect/ai-openai-compat": "4.2.1",
+    "@effect/ai-typesafe": "4.2.1",
     "@govtech/domain": "workspace:*",
     "@govtech/utils": "workspace:*",
     "effect": "4.2.1"

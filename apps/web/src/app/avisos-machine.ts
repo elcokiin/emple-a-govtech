@@ -1,5 +1,5 @@
 import { CambioPreferencia, EstadoAviso, PreferenciaAvisos } from "@govtech/domain/avisos";
-import { apiRoutes } from "@govtech/domain/routes";
+import { apiRoutes, catalogoRoutes } from "@govtech/domain/routes";
 import { esTelefonoValido, joinUrl, normalizarTelefono } from "@govtech/utils";
 import * as Schema from "effect/Schema";
 import { assign, fromPromise, setup } from "xstate";
@@ -35,6 +35,14 @@ const guardar = fromPromise<
   if (!response.ok) {
     throw new Error(`La API respondió ${response.status}.`);
   }
+
+  // Best-effort link to the signed-in server account so WhatsApp voice catharses associate with their user/entity.
+  await fetch(joinUrl(apiBaseUrl, catalogoRoutes.miRutaTelefono), {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ telefono: input.telefono }),
+  }).catch(() => undefined);
 
   return Schema.decodeUnknownSync(PreferenciaAvisos)(await respuestaJson(response));
 });

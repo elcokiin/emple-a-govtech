@@ -1,31 +1,11 @@
-import { Asistente, AsistenteConfig, leerConfiguracionAsistente } from "@govtech/asistente";
 import { apiRoutes } from "@govtech/domain/routes";
 import { Resultado } from "@govtech/juez";
-import {
-  AvisosStoreLive,
-  WhatsApp,
-  WhatsAppConfig,
-  leerConfiguracionWhatsApp,
-} from "@govtech/whatsapp";
 import * as Context from "effect/Context";
-import * as Effect from "effect/Effect";
-import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import { afterAll, describe, expect, it } from "vitest";
-import { createWebHandler } from "../src/app.ts";
+import { createLiveDeps, createWebHandler } from "../src/app.ts";
 
-const deps = Layer.mergeAll(
-  Layer.succeed(WhatsAppConfig, leerConfiguracionWhatsApp({})),
-  AvisosStoreLive,
-  Layer.succeed(WhatsApp, {
-    enviarRecordatorio: () => Effect.succeed("wamid.recordatorio"),
-    enviarTexto: () => Effect.succeed("wamid.texto"),
-  }),
-  Layer.succeed(AsistenteConfig, leerConfiguracionAsistente({})),
-  Layer.succeed(Asistente, { responder: () => Effect.succeed("respuesta") }),
-);
-
-const app = createWebHandler(deps);
+const app = createWebHandler(createLiveDeps());
 
 afterAll(async () => {
   await app.dispose();

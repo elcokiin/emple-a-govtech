@@ -17,6 +17,7 @@
     "@govtech/ui": "workspace:*",
     "@govtech/utils": "workspace:*",
     "@xstate/react": "6.1.0",
+    "better-auth": "1.7.30",
     "effect": "4.2.1",
     "lucide-react": "1.91.0",
     "react": "19.3.1",

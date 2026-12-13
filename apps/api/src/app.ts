@@ -1,4 +1,13 @@
-import { Asistente, AsistenteConfig, AsistenteConfigLive, AsistenteLive } from "@govtech/asistente";
+import {
+  AnalizadorSentimiento,
+  AnalizadorSentimientoLive,
+  Asistente,
+  AsistenteConfig,
+  AsistenteConfigLive,
+  AsistenteLive,
+  RegistroConsultasMcp,
+  RegistroConsultasMcpMemoriaLive,
+} from "@govtech/asistente";
 import { GovtechApi } from "@govtech/domain/api";
 import { RespuestaAsistente } from "@govtech/domain/asistente";
 import {
@@ -17,6 +26,8 @@ import { armarResultado, protocoloPorId } from "@govtech/juez";
 import {
   AvisosStore,
   AvisosStoreLive,
+  CatarsisStore,
+  CatarsisStoreMemoriaLive,
   WhatsApp,
   WhatsAppConfig,
   WhatsAppConfigLive,
@@ -135,14 +146,36 @@ const AvisosLive = HttpApiBuilder.group(GovtechApi, "Avisos", (handlers) =>
 );
 
 const AsistenteLiveGroup = HttpApiBuilder.group(GovtechApi, "Asistente", (handlers) =>
-  handlers.handle("preguntar", ({ payload }) =>
-    Effect.gen(function* () {
-      const asistente = yield* Asistente;
-      const config = yield* AsistenteConfig;
-      const respuesta = yield* asistente.responder(payload.mensaje);
-      return new RespuestaAsistente({ respuesta, modelo: config.deployment });
-    }),
-  ),
+  handlers
+    .handle("preguntar", ({ payload }) =>
+      Effect.gen(function* () {
+        const asistente = yield* Asistente;
+        const config = yield* AsistenteConfig;
+        const resultado = yield* asistente.responderConRuta(payload.mensaje);
+        const base = {
+          respuesta: resultado.respuesta,
+          modelo: config.deployment,
+          enrutamiento: resultado.enrutamiento,
+        };
+        return resultado.mensajeSeguimiento === undefined
+          ? new RespuestaAsistente(base)
+          : new RespuestaAsistente({
+              ...base,
+              mensajeSeguimiento: resultado.mensajeSeguimiento,
+            });
+      }),
+    )
+    .handle("estadisticasFuentes", () =>
+      Effect.gen(function* () {
+        const config = yield* AsistenteConfig;
+        const registro = yield* RegistroConsultasMcp;
+        const cromaConectado = config.croma !== undefined;
+        return yield* registro.resumen({
+          cromaConectado,
+          modoCroma: cromaConectado ? "code-mode" : "desactivado",
+        });
+      }),
+    ),
 );
 
 const ResultadoLive = HttpApiBuilder.group(GovtechApi, "Resultado", (handlers) =>
@@ -159,14 +192,35 @@ const ResultadoLive = HttpApiBuilder.group(GovtechApi, "Resultado", (handlers) =
   }),
 );
 
-export type ApiDeps = WhatsAppConfig | AvisosStore | WhatsApp | AsistenteConfig | Asistente;
+export type ApiDeps =
+  | WhatsAppConfig
+  | AvisosStore
+  | CatarsisStore
+  | WhatsApp
+  | AsistenteConfig
+  | Asistente
+  | AnalizadorSentimiento
+  | RegistroConsultasMcp;
+
+/**
+ * Builds the live dependencies layer, allowing the server to plug in a PostgreSQL-backed
+ * `CatarsisStore` while standalone and Worker runtimes swap in memory or KV.
+ */
+export const createLiveDeps = <R = never>(
+  catarsisStore: Layer.Layer<CatarsisStore, never, R> = CatarsisStoreMemoriaLive,
+): Layer.Layer<ApiDeps, never, R> =>
+  Layer.mergeAll(
+    AvisosStoreLive,
+    catarsisStore,
+    WhatsAppLive.pipe(Layer.provideMerge(WhatsAppConfigLive)),
+    Layer.mergeAll(AsistenteLive, AnalizadorSentimientoLive).pipe(
+      Layer.provideMerge(AsistenteConfigLive),
+      Layer.provideMerge(RegistroConsultasMcpMemoriaLive),
+    ),
+  );
 
 /** Live dependencies: environment configs, in-process store, Kapso transport and Azure AI assistant. */
-const LiveDeps: Layer.Layer<ApiDeps> = Layer.mergeAll(
-  AvisosStoreLive,
-  WhatsAppLive.pipe(Layer.provideMerge(WhatsAppConfigLive)),
-  AsistenteLive.pipe(Layer.provideMerge(AsistenteConfigLive)),
-);
+const LiveDeps: Layer.Layer<ApiDeps> = createLiveDeps();
 
 /**
  * The complete HTTP application: handlers and platform services.
@@ -174,9 +228,9 @@ const LiveDeps: Layer.Layer<ApiDeps> = Layer.mergeAll(
  * It is runtime-agnostic. Bun serves it through `toWebHandler`; Alchemy serves
  * it on Cloudflare Workers through `toHttpEffect`.
  */
-export const createApiLive = (
-  deps: Layer.Layer<ApiDeps> = LiveDeps,
-): Layer.Layer<never, never, HttpRouter.HttpRouter> =>
+export const createApiLive = <R = never>(
+  deps: Layer.Layer<ApiDeps, never, R> = LiveDeps,
+): Layer.Layer<never, never, HttpRouter.HttpRouter | R> =>
   HttpApiBuilder.layer(GovtechApi).pipe(
     Layer.provide(SystemLive),
     Layer.provide(AvisosLive),
@@ -199,7 +253,7 @@ export const PlataformaHttpLive = Layer.mergeAll(
 
 export const cors = HttpMiddleware.cors({
   allowedMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["content-type", "authorization", "x-avisos-token"],
+  allowedHeaders: ["content-type", "authorization", "x-usuario-prueba", "x-avisos-token"],
 });
 
 /** Builds a standard `Request`/`Response` handler for local development and tests. */

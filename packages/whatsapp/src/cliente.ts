@@ -16,13 +16,31 @@ export interface DestinatarioWhatsApp {
   readonly bsuid?: string | undefined;
 }
 
+/** Quick-reply button rendered inside a 24-hour WhatsApp session window. */
+export interface BotonWhatsApp {
+  readonly id: string;
+  readonly titulo: string;
+}
+
 interface MensajeSaliente {
   readonly messaging_product: "whatsapp";
-  readonly type: "text" | "template";
+  readonly type: "text" | "template" | "interactive";
   readonly to?: string | undefined;
   readonly recipient?: string | undefined;
   readonly recipient_type?: "individual" | undefined;
   readonly text?: { readonly body: string; readonly preview_url: boolean } | undefined;
+  readonly interactive?:
+    | {
+        readonly type: "button";
+        readonly body: { readonly text: string };
+        readonly action: {
+          readonly buttons: ReadonlyArray<{
+            readonly type: "reply";
+            readonly reply: { readonly id: string; readonly title: string };
+          }>;
+        };
+      }
+    | undefined;
   readonly template?:
     | {
         readonly name: string;
@@ -53,6 +71,12 @@ export interface MensajeriaWhatsApp {
   readonly enviarTexto: (
     destinatario: DestinatarioWhatsApp,
     cuerpo: string,
+  ) => Effect.Effect<string, AvisoNoConfigurado | AvisoNoEnviado>;
+  /** Sends interactive quick-reply buttons inside the active 24-hour window (optional for mocks). */
+  readonly enviarBotones?: (
+    destinatario: DestinatarioWhatsApp,
+    cuerpo: string,
+    botones: ReadonlyArray<BotonWhatsApp>,
   ) => Effect.Effect<string, AvisoNoConfigurado | AvisoNoEnviado>;
 }
 
@@ -87,6 +111,28 @@ function mensajeDeTexto(destinatario: DestinatarioWhatsApp, body: string): Mensa
     ...direccion(destinatario),
     type: "text",
     text: { body, preview_url: true },
+  };
+}
+
+function mensajeDeBotones(
+  destinatario: DestinatarioWhatsApp,
+  cuerpo: string,
+  botones: ReadonlyArray<BotonWhatsApp>,
+): MensajeSaliente {
+  return {
+    messaging_product: "whatsapp",
+    ...direccion(destinatario),
+    type: "interactive",
+    interactive: {
+      type: "button",
+      body: { text: cuerpo },
+      action: {
+        buttons: botones.map((boton) => ({
+          type: "reply",
+          reply: { id: boton.id, title: boton.titulo },
+        })),
+      },
+    },
   };
 }
 
@@ -179,6 +225,8 @@ export const WhatsAppLive = Layer.effect(
             : mensajeDePlantilla(destinatario, config.kapsoTemplate, enlace),
         ),
       enviarTexto: (destinatario, cuerpo) => enviar(mensajeDeTexto(destinatario, cuerpo)),
+      enviarBotones: (destinatario, cuerpo, botones) =>
+        enviar(mensajeDeBotones(destinatario, cuerpo, botones)),
     };
   }),
 );

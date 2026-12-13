@@ -134,3 +134,48 @@ bun run infra:azure:deploy   # applies them
 Put the connection string in the root `.env` as `CATALOGO_STORAGE_CONNECTION_STRING` (see
 `.env.example`). `bun run dev` loads that file. The database is the existing HorizonDB cluster and is
 not part of this template. Delete everything with `az group delete -n rg-cuidadores-dev`.
+
+### Connecting to HorizonDB
+
+The cluster is `database` (resource group `AIFoundryHack`). Its read-write endpoint is
+`database.rw.bb2e8deadf35.eastus.horizondb.azure.com:5432`, database `postgres`, TLS required.
+Everyone shares one application user, `catalogo_app`. Never share or commit the administrator
+password.
+
+**Each person, once:**
+
+1. Get your public IP at <https://api.ipify.org>. Do not use the address your computer shows: a
+   private one (`10.x`, `192.168.x`) does not work.
+2. In the Azure portal, open the cluster, then **Networking → Public access**, add a firewall rule
+   with that IP as start and end, and save. Repeat it when you change networks. Do not open the whole
+   internet (`0.0.0.0`–`255.255.255.255`).
+3. Ask a teammate for the `CATALOGO_DATABASE_URL` and `CATALOGO_CLAVE_CIFRADO` lines over a
+   private channel and add them to the root `.env`.
+4. Test it from the repository root:
+
+   ```bash
+   bun --env-file=.env packages/catalogo/scripts/probar-horizon.ts probar
+   ```
+
+   `Connection timed out` means your IP is not in the firewall; `password authentication failed`
+   means the connection line is wrong.
+
+**Creating the application user** (already done; only for a new cluster): add
+`HORIZON_ADMIN_URL=postgresql://ADMIN:PASSWORD@HOST:5432/postgres` to `.env`, URL-encoding symbols in
+the password, run the same command without `probar`, then delete that line. The script never prints
+passwords and does not change an existing user.
+
+**Using it from the app:** the catalog tables and the Manual content were loaded on 2026-12-13. With
+`CATALOGO_DATABASE_URL` in `.env`, `bun run dev` and `bun run catalogo:cargar` use HorizonDB.
+`CATALOGO_CLAVE_CIFRADO` (see `.env.example`) must be the same key for the whole team. Empty
+`CATALOGO_DATABASE_URL` to go back to the local database. With HorizonDB:
+
+- On start, the API also creates the login tables there and the test accounts shown on the login
+  screen, whose passwords are public. Use demo data only.
+- Migrations `5_sesiones` and `6_ruta_cuentame` (#20 and #22) already ran there. Never edit a
+  migration that ran; a new one starts at number 7, or HorizonDB silently skips it.
+
+**Demo data:** `bun --env-file=.env packages/catalogo/scripts/cargar-demo.ts` loads the demo
+sessions, learning route and Cuéntame entries for the demo `servidor` account. It was run on
+2026-12-13, does nothing if there are sessions already, and everyone connected sees the data. Session
+dates are relative to the day it ran. Simulator practices are kept in memory, not in the database.

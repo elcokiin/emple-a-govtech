@@ -1,4 +1,4 @@
-export { BaseDatosAzure, BaseDatosLocal } from "./base-datos.ts";
+export { BaseDatosAzure, BaseDatosLocal, usaHorizonDb } from "./base-datos.ts";
 export { ContenidoRepo, ContenidoRepoLive } from "./contenido-repo.ts";
 export {
   COMPETENCIAS,
@@ -29,3 +29,29 @@ export { Cifrado, CifradoFallido, CifradoLive, CifradoPrueba } from "./cifrado.t
 export { USUARIO_SISTEMA } from "./flujo.ts";
 export { PermisosServicio, PermisosServicioLive } from "./permisos.ts";
 export { ProgresoServicio, ProgresoServicioLive } from "./progreso.ts";
+export { SesionesServicio, SesionesServicioLive, cerrarAutoestudios } from "./sesiones.ts";
+export { sembrarSesionesDemo } from "./sesiones-demo.ts";
+export { RutaServicio, RutaServicioLive } from "./ruta.ts";
+export { sembrarRutaDemo } from "./ruta-demo.ts";
+export { LiderServicio, LiderServicioLive, propuestaPorReglas } from "./lider.ts";
+export { sembrarLideresDemo } from "./lideres-demo.ts";
+export {
+  AdaptacionesServicio,
+  AdaptacionesServicioLive,
+  type ContextoPersonalizacion,
+  type DescargaAdaptacion,
+  listarAdaptacionesDeSesion,
+} from "./adaptaciones.ts";
+export {
+  type ArchivoGenerado,
+  type DatosExportacion,
+  type EntradaAdaptacion,
+  borradorAdaptacionPorReglas,
+  extraerTextoArchivo,
+  generarPdfAdaptado,
+  generarPdfDemo,
+  generarPptxAdaptado,
+  generarPptxDemo,
+} from "./documentos.ts";
+export { CatarsisServicio, CatarsisServicioLive, type EntradaGuardarCatarsis } from "./catarsis.ts";
+export { sembrarCatarsisDemo } from "./catarsis-demo.ts";
