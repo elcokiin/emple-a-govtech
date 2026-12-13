@@ -55,7 +55,7 @@ const RESPUESTA_AUDIO_SIN_TRANSCRIPCION =
   "Recibí tu nota de voz, pero todavía no llegó la transcripción. Intenta enviarla de nuevo en unos segundos o escríbenos brevemente cómo te sientes.";
 
 const RESPUESTA_CATARSIS_PRIVADA =
-  "Entendido. Tu catarsis quedó guardada solo para ti y no se usará para medir satisfacción ni análisis. Puedes releerla o borrarla cuando quieras en Cuéntame.";
+  "Entendido. Tu catarsis quedó guardada solo para ti y no se usará para medir satisfacción ni análisis. Puedes releerla o borrarla cuando quieras en Catarsis.";
 
 function normalizar(texto: string): string {
   return texto

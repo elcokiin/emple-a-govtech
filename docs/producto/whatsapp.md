@@ -88,7 +88,7 @@ Antes de llamar al modelo de lenguaje, cada pregunta (ya sin datos personales) p
 llamada a Jev (`DecisionModel` de Effect con `@effect/ai-typesafe`, modelo `jev-latest`):
 
 1. **Ruta del rol servidor:** decide a qué pantalla apunta el mensaje: `practicar` (simulador en
-   caliente), `cuentame` (sentirse escuchado, carga emocional o situación retadora), `temas`
+   caliente), `catarsis` (sentirse escuchado, carga emocional o situación retadora), `temas`
    (catálogo), `ruta`, `sesiones`, `insignias`, `historial`, `avisos` o `ninguna` (consulta
    directa).
 2. **Fuentes de datos requeridas:** estima probabilidades independientes para `catalogo` (servidores
@@ -98,7 +98,7 @@ llamada a Jev (`DecisionModel` de Effect con `@effect/ai-typesafe`, modelo `jev-
    descubrimiento en consecuencia.
 3. **Segundo mensaje en WhatsApp:** cuando Jev detecta una pantalla accionable del rol servidor,
    sobre todo practicar en caliente en el simulador (`?vista=practicar`) o sentirse escuchado en
-   Cuéntame (`?vista=cuentame`), el webhook envía un segundo mensaje con la invitación a entrar.
+   Catarsis (`?vista=catarsis`), el webhook envía un segundo mensaje con la invitación a entrar.
    Si `APP_WEB_URL` está definida, incluye el enlace directo. Si no, nombra la sección y no inventa
    URLs.
 

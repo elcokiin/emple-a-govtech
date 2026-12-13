@@ -12,6 +12,7 @@ import {
   ResumenSentimientosCatarsis,
   ResumenSentimientosEntidad,
   SentimientoCatarsis,
+  TTL_PENDIENTE_CATARSIS_MS,
   TelefonoYaVinculado,
   VinculoTelefonoUsuario,
   construirRegistroCatarsis,
@@ -227,8 +228,22 @@ export const crearCatarsis = Effect.gen(function* () {
         : Option.some(registroDeFila(primera));
     });
 
+  /** Purges unanswered pending transcripts older than 24h (Ley 1581 de 2012). */
+  const depurarPendientesExpiradas = (ahoraMs: number = Date.now()) =>
+    Effect.gen(function* () {
+      const limiteIso = new Date(ahoraMs - TTL_PENDIENTE_CATARSIS_MS).toISOString();
+      const borradas = yield* sql<{ readonly id: string }>`
+        DELETE FROM catalogo.catarsis
+        WHERE estado_consentimiento = 'pendiente'
+          AND es_demo = false
+          AND recibido_en < ${limiteIso}::timestamptz
+        RETURNING id::text AS id`;
+      return borradas.length;
+    });
+
   const guardarPendiente = (entrada: EntradaGuardarCatarsis) =>
     Effect.gen(function* () {
+      yield* depurarPendientesExpiradas();
       if (entrada.mensajeWhatsappId !== undefined) {
         const existentes = yield* sql`
           SELECT ${sql.literal(COLUMNAS_CATARSIS)}
@@ -288,6 +303,7 @@ export const crearCatarsis = Effect.gen(function* () {
 
   const obtenerPendiente = (identidadWhatsapp: string) =>
     Effect.gen(function* () {
+      yield* depurarPendientesExpiradas();
       const filas = yield* sql`
         SELECT ${sql.literal(COLUMNAS_CATARSIS)}
         FROM catalogo.catarsis
@@ -332,7 +348,7 @@ export const crearCatarsis = Effect.gen(function* () {
           actualizada.value.cuidadorId !== null &&
           ES_UUID.test(actualizada.value.cuidadorId)
         ) {
-          // Feeds Cuéntame's aggregated feeling counter once without ever copying the private transcript.
+          // Feeds Catarsis's aggregated feeling counter once without ever copying the private transcript.
           const entradaSensacion = {
             tipo: "sensacion",
             sensacion: analisis.sensacion,
@@ -340,7 +356,7 @@ export const crearCatarsis = Effect.gen(function* () {
             comentario: "",
           };
           yield* sql`
-            INSERT INTO catalogo.cuentame (id, cuidador_id, tipo, entrada, recibido_en)
+            INSERT INTO catalogo.catarsis_entrada (id, cuidador_id, tipo, entrada, recibido_en)
             VALUES (${crypto.randomUUID()}::uuid, ${actualizada.value.cuidadorId}::uuid, 'sensacion', ${JSON.stringify(entradaSensacion)}::jsonb, ${consentidoEn})`;
         }
 
@@ -446,6 +462,7 @@ export const crearCatarsis = Effect.gen(function* () {
 
   const misCatarsis = (usuarioId: string) =>
     Effect.gen(function* () {
+      yield* depurarPendientesExpiradas();
       const filas = yield* sql`
         SELECT ${sql.literal(COLUMNAS_CATARSIS)}
         FROM catalogo.catarsis
@@ -475,6 +492,7 @@ export const crearCatarsis = Effect.gen(function* () {
   const resumenSentimientos = (usuario: UsuarioCatalogo) =>
     Effect.gen(function* () {
       yield* verificarEquipo(usuario);
+      yield* depurarPendientesExpiradas();
 
       const filasTotales = yield* sql`
         SELECT
@@ -618,6 +636,7 @@ export const crearCatarsis = Effect.gen(function* () {
     });
 
   return {
+    depurarPendientesExpiradas,
     guardarPendiente,
     obtenerPendiente,
     autorizar,

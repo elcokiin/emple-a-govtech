@@ -303,10 +303,7 @@ export const HerramientasMcpLive = Layer.effect(
               return yield* combinarCromaConMcp(toolkitCroma.value, combinadoMcp.value, usar);
             }
             if (Option.isSome(toolkitCroma)) {
-              // The mode only discriminates the toolkit type; both branches bind the same one.
-              return toolkitCroma.value.modo === "codigo"
-                ? yield* usar(toolkitCroma.value.toolkit)
-                : yield* usar(toolkitCroma.value.toolkit);
+              return yield* usar(toolkitCroma.value.toolkit);
             }
             if (Option.isSome(combinadoMcp)) {
               return yield* usar(combinadoMcp.value);

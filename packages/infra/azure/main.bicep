@@ -52,6 +52,9 @@ param kapsoTemplateRecordatorio string = ''
 @description('Default AI provider for entity material personalization: auto | claude | foundry.')
 param personalizadorProveedor string = 'auto'
 
+@description('ElevenLabs voice id for the simulated citizen (a Colombian voice from the ElevenLabs library); empty = text only.')
+param elevenlabsVozId string = 'b2htR0pMe28pYwCY9gnP'
+
 @description('Seed fictional demo login accounts on API startup (keep false in production).')
 param sembrarCuentasDemo bool = false
 
@@ -137,6 +140,7 @@ module api 'api.bicep' = {
     kapsoPhoneNumberId: kapsoPhoneNumberId
     kapsoTemplateRecordatorio: kapsoTemplateRecordatorio
     personalizadorProveedor: personalizadorProveedor
+    elevenlabsVozId: elevenlabsVozId
     sembrarCuentasDemo: sembrarCuentasDemo
     activarJuezDemo: activarJuezDemo
   }

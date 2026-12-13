@@ -71,7 +71,7 @@ export interface ConversacionConModelo {
   /**
    * Redacts personal data, routes the prompt with TypeSafe Jev (intent, `servidor` web route,
    * and required data sources), activates only the matching tools, and returns both the main
-   * reply and an optional second follow-up message (e.g. simulator or Cuéntame).
+   * reply and an optional second follow-up message (e.g. simulator or Catarsis).
    */
   readonly responderConRuta: (
     mensaje: string,

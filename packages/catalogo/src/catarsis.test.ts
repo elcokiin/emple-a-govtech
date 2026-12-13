@@ -103,7 +103,7 @@ describe("catarsis por WhatsApp y sentimientos agregados", () => {
     expect(reasignado.deSegundo.telefono).toBe("+573008887766");
   });
 
-  test("autorizar guarda análisis, alimenta Cuéntame sin duplicar y rechazar la deja privada", async () => {
+  test("autorizar guarda análisis, alimenta indicadores de Catarsis sin duplicar y rechazar la deja privada", async () => {
     const resultado = await ejecutar(
       Effect.gen(function* () {
         const catarsis = yield* CatarsisServicio;
@@ -130,7 +130,7 @@ describe("catarsis por WhatsApp y sentimientos agregados", () => {
         });
 
         const autorizada = yield* catarsis.autorizar(primera.id, analisis);
-        // Un reintento de autorización no debe duplicar la fila en Cuéntame
+        // Un reintento de autorización no debe duplicar la fila en catarsis_entrada
         yield* catarsis.autorizar(primera.id, analisis);
 
         const { registro: segunda } = yield* catarsis.guardarPendiente({
@@ -143,7 +143,7 @@ describe("catarsis por WhatsApp y sentimientos agregados", () => {
 
         const rechazada = yield* catarsis.rechazar(segunda.id);
         const pendienteDespues = yield* catarsis.obtenerPendiente("+573009998877");
-        const entradasCuentame = yield* ruta.loQueConte(SERVIDOR_1);
+        const entradasCatarsis = yield* ruta.misEntradasCatarsis(SERVIDOR_1);
         const borradaOtraPersona = yield* catarsis.borrarMia(SERVIDOR_2, segunda.id);
         const borradaIdInvalido = yield* catarsis.borrarMia(SERVIDOR_1, "no-es-uuid");
         const borradaPropia = yield* catarsis.borrarMia(SERVIDOR_1, segunda.id);
@@ -152,7 +152,7 @@ describe("catarsis por WhatsApp y sentimientos agregados", () => {
           autorizada,
           rechazada,
           pendienteDespues,
-          entradasCuentame,
+          entradasCatarsis,
           borradaOtraPersona,
           borradaIdInvalido,
           borradaPropia,
@@ -171,8 +171,8 @@ describe("catarsis por WhatsApp y sentimientos agregados", () => {
       expect(resultado.rechazada.value.analisis).toBeNull();
     }
     expect(Option.isNone(resultado.pendienteDespues)).toBe(true);
-    expect(resultado.entradasCuentame).toHaveLength(1);
-    const primeraEntrada = resultado.entradasCuentame[0]?.entrada;
+    expect(resultado.entradasCatarsis).toHaveLength(1);
+    const primeraEntrada = resultado.entradasCatarsis[0]?.entrada;
     expect(primeraEntrada?.tipo).toBe("sensacion");
     if (primeraEntrada?.tipo === "sensacion") {
       expect(primeraEntrada.comentario).toBe("");

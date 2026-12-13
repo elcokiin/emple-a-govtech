@@ -5,7 +5,6 @@ import * as Effect from "effect/Effect";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
-import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
 import * as McpClient from "effect/ai/McpClient";
 import * as McpProtocol from "effect/ai/McpProtocol";
@@ -23,7 +22,6 @@ import type { ServicioRegistroConsultasMcp } from "./registro-consultas.ts";
 const TTL_CATALOGO_MS = 15 * 60_000;
 const MAX_LLAMADAS_POR_EJECUCION = 8;
 const MAX_SALIDA_CARACTERES = 24_000;
-const TIMEOUT_EJECUCION_MS = 25_000;
 
 const ArgumentosCroma = Schema.Record(Schema.String, Schema.Json);
 type ArgumentosCroma = typeof ArgumentosCroma.Type;
@@ -55,47 +53,20 @@ export class ClienteCromaMcp extends Context.Service<ClienteCromaMcp, ServicioCl
   "@govtech/asistente/ClienteCromaMcp",
 ) {}
 
-export type ModoEjecutorCodeMode = "codigo" | "llamadas";
-
-export type InvocadorCromaJs = (nombre: string, argumentos?: Schema.Json) => Promise<Schema.Json>;
+export type ModoEjecutorCodeMode = "llamadas";
 
 export interface ServicioEjecutorCodeMode {
   readonly modo: ModoEjecutorCodeMode;
-  readonly ejecutarCodigo: (
-    codigo: string,
-    invocar: InvocadorCromaJs,
-  ) => Effect.Effect<string, Error>;
 }
 
 /**
- * Runs LLM-authored Code Mode snippets against the `croma` proxy. Bun/Node runs confined async JS
- * (`modo: "codigo"`), while standard Cloudflare Workers without a Dynamic Worker Loader binding
- * switch cleanly to structured batch execution (`modo: "llamadas"`).
+ * Executes Croma MCP batches via structured tool calls (`modo: "llamadas"`).
+ * Dynamic JS evaluation (`new Function` / `eval`) is intentionally disabled so LLM-generated
+ * inputs can never escape into the server process or read environment secrets.
  */
 export class EjecutorCodeMode extends Context.Service<EjecutorCodeMode, ServicioEjecutorCodeMode>()(
   "@govtech/asistente/EjecutorCodeMode",
 ) {}
-
-const GLOBALS_BLOQUEADOS = [
-  "fetch",
-  "process",
-  "Bun",
-  "Deno",
-  "globalThis",
-  "window",
-  "self",
-  "require",
-  "importScripts",
-] as const;
-
-function detectarSoporteFuncionDinamica(): boolean {
-  try {
-    const prueba = new Function("return 1;");
-    return prueba() === 1;
-  } catch {
-    return false;
-  }
-}
 
 function truncarSalida(texto: string): string {
   if (texto.length <= MAX_SALIDA_CARACTERES) {
@@ -104,87 +75,13 @@ function truncarSalida(texto: string): string {
   return `${texto.slice(0, MAX_SALIDA_CARACTERES)}\n...[salida truncada a ${String(MAX_SALIDA_CARACTERES)} caracteres]`;
 }
 
-interface PuenteCroma {
-  readonly [herramienta: string]: (argumentos?: Schema.Json) => Promise<Schema.Json>;
-}
-
-function crearProxyCroma(invocar: InvocadorCromaJs): PuenteCroma {
-  const objetivo: PuenteCroma = {};
-  return new Proxy(objetivo, {
-    get(_target, prop) {
-      if (!Predicate.isString(prop) || prop === "then" || prop === "toJSON") {
-        return undefined;
-      }
-      return (argumentos?: Schema.Json) => invocar(prop, argumentos);
-    },
-  });
-}
-
-function ejecutarJsConfinado(
-  codigo: string,
-  invocar: InvocadorCromaJs,
-): Effect.Effect<string, Error> {
-  return Effect.tryPromise({
-    try: async () => {
-      // Confinement, not a security boundary: globals the snippet does not need are shadowed with
-      // `undefined`, and only the `croma` proxy reaches the network. For hard isolation, run this
-      // in a Cloudflare Dynamic Worker and pass the proxy over RPC.
-      const proxyCroma = crearProxyCroma(invocar);
-      const bloqueados = GLOBALS_BLOQUEADOS.map(() => undefined);
-      const cuerpo = `"use strict";\nreturn (async () => {\n${codigo}\n})();`;
-      const ejecutor = new Function("croma", ...GLOBALS_BLOQUEADOS, cuerpo);
-      const valor = await Promise.resolve(ejecutor(proxyCroma, ...bloqueados));
-      if (valor === undefined) {
-        return JSON.stringify({
-          aviso: "El código terminó sin valor de retorno. Agrega `return` con los datos útiles.",
-        });
-      }
-      const serializado = JSON.stringify(valor);
-      return truncarSalida(serializado ?? "null");
-    },
-    catch: (causa) =>
-      causa instanceof Error ? causa : new Error(`Error al ejecutar Code Mode: ${String(causa)}`),
-  }).pipe(
-    Effect.timeoutOrElse({
-      duration: Duration.millis(TIMEOUT_EJECUCION_MS),
-      orElse: () =>
-        Effect.fail(
-          new Error(
-            `La ejecución de Code Mode excedió el límite de ${String(TIMEOUT_EJECUCION_MS)} ms.`,
-          ),
-        ),
-    }),
-  );
-}
-
-/** Confined async JS Code Mode executor (for Bun, Node and local tests). */
-export const EjecutorCodeModeJsLive = Layer.succeed(EjecutorCodeMode, {
-  modo: "codigo",
-  ejecutarCodigo: ejecutarJsConfinado,
-});
-
-/** Zero-eval batch executor for standard Cloudflare Workers without a Worker Loader binding. */
+/** Zero-eval structured batch executor for Croma MCP (safe in Bun, Node, Docker and Workers). */
 export const EjecutorCodeModeLlamadasLive = Layer.succeed(EjecutorCodeMode, {
   modo: "llamadas",
-  ejecutarCodigo: () =>
-    Effect.fail(new Error("El entorno actual usa ejecución estructurada por lotes en vez de JS.")),
 });
 
-/** Picks JS Code Mode when the runtime allows dynamic functions, or structured batch otherwise. */
-export const EjecutorCodeModeAutoLive = Layer.sync(EjecutorCodeMode, () =>
-  detectarSoporteFuncionDinamica()
-    ? {
-        modo: "codigo" as const,
-        ejecutarCodigo: ejecutarJsConfinado,
-      }
-    : {
-        modo: "llamadas" as const,
-        ejecutarCodigo: () =>
-          Effect.fail(
-            new Error("El entorno actual usa ejecución estructurada por lotes en vez de JS."),
-          ),
-      },
-);
+/** Default Code Mode executor: always uses zero-eval structured batch execution. */
+export const EjecutorCodeModeAutoLive = EjecutorCodeModeLlamadasLive;
 
 function protocoloCromaDe(config: ConfiguracionCroma) {
   return config.protocolo === "2026-07-28" ? McpProtocol.v2026_07_28 : McpProtocol.v2025_11_25;
@@ -301,15 +198,6 @@ const BuscarCromaTool = Tool.make("croma_buscar", {
   success: Schema.String,
 });
 
-const EjecutarCromaCodigoTool = Tool.make("croma_ejecutar", {
-  description:
-    "Ejecuta JavaScript asíncrono en modo seguro con el objeto `croma` para consultar herramientas descubiertas con `croma_buscar` (puede combinar varias con `Promise.all` y filtrar resultados). Devuelve el resultado final con `return`.",
-  parameters: Schema.Struct({
-    codigo: Schema.NonEmptyString,
-  }),
-  success: Schema.String,
-});
-
 /**
  * The model occasionally renames the fields (`tool`, `name`, `args`). Accept the common aliases
  * and normalise them before invoking Croma, so a naming mismatch does not end the turn with a 502.
@@ -378,30 +266,23 @@ const EjecutarCromaLlamadasTool = Tool.make("croma_ejecutar", {
   success: Schema.String,
 });
 
-export const ToolkitCromaCodigo = Toolkit.make(BuscarCromaTool, EjecutarCromaCodigoTool);
 export const ToolkitCromaLlamadas = Toolkit.make(BuscarCromaTool, EjecutarCromaLlamadasTool);
 
-export type ToolkitCromaCodeMode =
-  | {
-      readonly modo: "codigo";
-      readonly definicion: typeof ToolkitCromaCodigo;
-      readonly capa: Layer.Layer<Tool.HandlersFor<typeof ToolkitCromaCodigo.tools>>;
-      readonly toolkit: Toolkit.WithHandler<typeof ToolkitCromaCodigo.tools>;
-    }
-  | {
-      readonly modo: "llamadas";
-      readonly definicion: typeof ToolkitCromaLlamadas;
-      readonly capa: Layer.Layer<Tool.HandlersFor<typeof ToolkitCromaLlamadas.tools>>;
-      readonly toolkit: Toolkit.WithHandler<typeof ToolkitCromaLlamadas.tools>;
-    };
+export interface ToolkitCromaCodeMode {
+  readonly modo: "llamadas";
+  readonly definicion: typeof ToolkitCromaLlamadas;
+  readonly capa: Layer.Layer<Tool.HandlersFor<typeof ToolkitCromaLlamadas.tools>>;
+  readonly toolkit: Toolkit.WithHandler<typeof ToolkitCromaLlamadas.tools>;
+}
 
 /**
  * Builds the 2-tool Code Mode toolkit (`croma_buscar` + `croma_ejecutar`) over Croma's full MCP
- * catalog and instruments every invoked tool into `RegistroConsultasMcp` with zero PII.
+ * catalog using zero-eval structured batches and instruments every invoked tool into
+ * `RegistroConsultasMcp` with zero PII.
  */
 export function crearToolkitCromaCodeMode(
   cliente: ServicioClienteCromaMcp,
-  ejecutor: ServicioEjecutorCodeMode,
+  _ejecutor: ServicioEjecutorCodeMode,
   registro: ServicioRegistroConsultasMcp,
   filtro: FiltroFuentesCroma = "todo",
 ): Effect.Effect<ToolkitCromaCodeMode> {
@@ -496,63 +377,6 @@ export function crearToolkitCromaCodeMode(
         }),
       );
     });
-
-  if (ejecutor.modo === "codigo") {
-    const capa = ToolkitCromaCodigo.toLayer({
-      croma_buscar: buscarHandler,
-      croma_ejecutar: ({ codigo }) =>
-        Effect.gen(function* () {
-          const todas = yield* cliente.listarHerramientas();
-          const porNombre = new Map(todas.map((item) => [item.name, item]));
-          const fuentesTocadas = new Set<string>();
-          const contexto = yield* Effect.context<never>();
-          const runPromise = Effect.runPromiseWith(contexto);
-
-          const salida = yield* cliente.conSesion((sesion) => {
-            let conteoLlamadas = 0;
-
-            const invocar: InvocadorCromaJs = (nombre, argumentos) => {
-              conteoLlamadas += 1;
-              if (conteoLlamadas > MAX_LLAMADAS_POR_EJECUCION) {
-                return Promise.reject(
-                  new Error(
-                    `Se superó el máximo de ${String(MAX_LLAMADAS_POR_EJECUCION)} consultas a Croma por ejecución.`,
-                  ),
-                );
-              }
-              return runPromise(
-                invocarUnaHerramienta(sesion, porNombre, nombre, argumentos, fuentesTocadas),
-              );
-            };
-
-            return ejecutor.ejecutarCodigo(codigo, invocar);
-          });
-
-          return JSON.stringify({
-            fuentesConsultadas: Array.from(fuentesTocadas),
-            resultado: Option.getOrElse(decodificarJsonTexto(salida), () => salida),
-          });
-        }).pipe(
-          Effect.catch((error) =>
-            Effect.succeed(
-              JSON.stringify({
-                error: error.message,
-              }),
-            ),
-          ),
-        ),
-    });
-
-    return ToolkitCromaCodigo.pipe(
-      Effect.provide(capa),
-      Effect.map((toolkit): ToolkitCromaCodeMode => ({
-        modo: "codigo",
-        definicion: ToolkitCromaCodigo,
-        capa,
-        toolkit,
-      })),
-    );
-  }
 
   const capa = ToolkitCromaLlamadas.toLayer({
     croma_buscar: buscarHandler,

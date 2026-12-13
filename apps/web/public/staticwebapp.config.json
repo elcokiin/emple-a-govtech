@@ -1,7 +1,13 @@
 {
   "navigationFallback": {
     "rewrite": "/index.html",
-    "exclude": ["/api/*", "/assets/*", "/*.{css,js,svg,png,jpg,jpeg,webp,woff,woff2,ico,json,txt}"]
+    "exclude": [
+      "/api/*",
+      "/assets/*",
+      "/flujo-bot/*",
+      "/capturas/*",
+      "/*.{css,js,svg,png,jpg,jpeg,webp,woff,woff2,ico,json,txt}"
+    ]
   },
   "routes": [
     {
@@ -13,7 +19,7 @@
   ],
   "globalHeaders": {
     "X-Content-Type-Options": "nosniff",
-    "X-Frame-Options": "DENY",
+    "X-Frame-Options": "SAMEORIGIN",
     "Referrer-Policy": "strict-origin-when-cross-origin"
   }
 }

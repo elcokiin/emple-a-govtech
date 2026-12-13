@@ -14,7 +14,7 @@ export type Sensacion = typeof Sensacion.Type;
 export const SobreQue = Schema.Literals(["practica", "sesion", "curso", "atencion_real"]);
 
 /** "¿Cómo me he sentido?": only totals reach the EHS team, never the comment. */
-export const CuentameSensacion = Schema.Struct({
+export const CatarsisSensacion = Schema.Struct({
   tipo: Schema.Literal("sensacion"),
   sensacion: Sensacion,
   sobre: SobreQue,
@@ -22,14 +22,14 @@ export const CuentameSensacion = Schema.Struct({
 });
 
 /** "¿Qué me gustaría mejorar?" about the courses, optionally about one content. */
-export const CuentameMejora = Schema.Struct({
+export const CatarsisMejora = Schema.Struct({
   tipo: Schema.Literal("mejora"),
   contenidoId: Schema.NullOr(Id),
   comentario: TextoObligatorio(1000),
 });
 
 /** "Una situación retadora": what happened and how it was handled. */
-export const CuentameSituacion = Schema.Struct({
+export const CatarsisSituacion = Schema.Struct({
   tipo: Schema.Literal("situacion"),
   quePaso: TextoObligatorio(2000),
   comoLaGestione: TextoObligatorio(2000),
@@ -38,11 +38,17 @@ export const CuentameSituacion = Schema.Struct({
   autorizaCompartir: Schema.Boolean,
 });
 
-export const NuevoCuentame = Schema.Union([CuentameSensacion, CuentameMejora, CuentameSituacion]);
-export type NuevoCuentame = typeof NuevoCuentame.Type;
+export const NuevaEntradaCatarsis = Schema.Union([
+  CatarsisSensacion,
+  CatarsisMejora,
+  CatarsisSituacion,
+]);
+export type NuevaEntradaCatarsis = typeof NuevaEntradaCatarsis.Type;
 
-/** What the caregiver gets back after telling something. */
-export class CuentameGuardado extends Schema.Class<CuentameGuardado>("CuentameGuardado")({
+/** What the caregiver gets back after registering a Catarsis entry. */
+export class EntradaCatarsisGuardada extends Schema.Class<EntradaCatarsisGuardada>(
+  "EntradaCatarsisGuardada",
+)({
   id: Id,
   recibidoEn: Instante,
   /** How many emails, numbers or addresses were hidden before saving. */
@@ -51,10 +57,10 @@ export class CuentameGuardado extends Schema.Class<CuentameGuardado>("CuentameGu
   apoyo: Schema.Boolean,
 }) {}
 
-/** One of the caregiver's own entries, as saved (personal data already hidden). */
-export class CuentameMio extends Schema.Class<CuentameMio>("CuentameMio")({
+/** One of the caregiver's own written Catarsis entries, as saved (personal data already hidden). */
+export class EntradaCatarsisMia extends Schema.Class<EntradaCatarsisMia>("EntradaCatarsisMia")({
   id: Id,
-  entrada: NuevoCuentame,
+  entrada: NuevaEntradaCatarsis,
   recibidoEn: Instante,
 }) {}
 
@@ -62,10 +68,10 @@ export class CuentameMio extends Schema.Class<CuentameMio>("CuentameMio")({
 export const MINIMO_PARA_TOTALES = 5;
 
 /**
- * What the EHS team sees: feelings only as totals (and only from `MINIMO_PARA_TOTALES` answers),
- * suggestions and situations without anyone's identity.
+ * What the EHS team sees from Catarsis: feelings only as totals (and only from
+ * `MINIMO_PARA_TOTALES` answers), suggestions and situations without anyone's identity.
  */
-export class ResumenCuentame extends Schema.Class<ResumenCuentame>("ResumenCuentame")({
+export class ResumenCatarsis extends Schema.Class<ResumenCatarsis>("ResumenCatarsis")({
   totalSensaciones: Schema.Int,
   sensaciones: Schema.NullOr(
     Schema.Array(Schema.Struct({ sensacion: Sensacion, cantidad: Schema.Int })),

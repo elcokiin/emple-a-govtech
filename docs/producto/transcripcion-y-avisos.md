@@ -106,11 +106,11 @@ Cuando un servidor envía una nota de voz por WhatsApp, Kapso entrega la transcr
    señales de riesgo). Si responde que no, la catarsis queda estrictamente privada y fuera de las
    métricas.
 4. **Relación por teléfono con el servidor y su entidad.** El número de WhatsApp se vincula al
-   usuario (`catalogo.telefono_usuario`) desde `Cuéntame`, el panel de avisos o el panel de
+   usuario (`catalogo.telefono_usuario`) desde `Catarsis`, el panel de avisos o el panel de
    administración, asociándolo con su entidad y supervisor (`catalogo.miembro_entidad`) para
    alimentar totales agregados.
 5. **Solo agregados para entrenadores y administradores.** El servidor puede leer y borrar sus
-   propias transcripciones en `Cuéntame`. Entrenadores y administradores solo ven conteos agregados
+   propias transcripciones en `Catarsis`. Entrenadores y administradores solo ven conteos agregados
    de sentimientos y satisfacción a partir de 5 respuestas autorizadas (`MINIMO_PARA_SENTIMIENTOS`),
    nunca transcripciones ni nombres individuales (regla 1).
 

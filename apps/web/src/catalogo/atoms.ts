@@ -17,7 +17,7 @@ import {
   Sesion,
   SesionConCupo,
   SesionDetalle,
-  ResumenCuentame,
+  ResumenCatarsis,
   AsignacionEntidad,
   Entidad,
   HabilitacionLider,
@@ -569,10 +569,10 @@ export const cancelarSesionAtom = Atom.fn<CancelacionSesion>()((entrada, get) =>
 /** The time the page opened, read once so screens render the same on every pass. */
 export const ahoraAtom = Atom.make(() => Date.now()).pipe(Atom.keepAlive);
 
-/** What caregivers told in Cuéntame, without identity, for the EHS team. */
-export const cuentameConsolaAtom = Atom.family((usuario: UsuarioPrueba) =>
-  Atom.make(pedir(catalogoRoutes.consolaCuentame, ResumenCuentame, { usuario })).pipe(
-    Atom.withLabel(`consola/cuentame/${usuario}`),
+/** What caregivers shared in Catarsis, without identity, for the EHS team. */
+export const catarsisConsolaAtom = Atom.family((usuario: UsuarioPrueba) =>
+  Atom.make(pedir(catalogoRoutes.consolaCatarsis, ResumenCatarsis, { usuario })).pipe(
+    Atom.withLabel(`consola/catarsis/${usuario}`),
   ),
 );
 

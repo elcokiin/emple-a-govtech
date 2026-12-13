@@ -317,7 +317,7 @@ function DetalleSentimientos({ resumen }: { resumen: ResumenSentimientosCatarsis
 
 /**
  * Compact aggregated sentiment card embedded in the trainer and administrator dashboards,
- * linking directly to the full `Cuéntame` console breakdown.
+ * linking directly to the full `Catarsis` console breakdown.
  */
 export function TarjetaSentimientosCompacta({ usuario }: { usuario: UsuarioPrueba }) {
   const estado = useAtomValue(sentimientosConsolaAtom(usuario));
@@ -336,10 +336,10 @@ export function TarjetaSentimientosCompacta({ usuario }: { usuario: UsuarioPrueb
               <Badge variant="info">Datos de demostración</Badge>
             ) : null}
             <a
-              href={enlace({ vista: "consola-cuentame" })}
+              href={enlace({ vista: "catarsis-equipo" })}
               className="focus-ring inline-flex items-center gap-1 text-sm font-bold text-info-foreground underline underline-offset-4"
             >
-              Ver detalle en Cuéntame
+              Ver detalle en Catarsis
               <ArrowRight aria-hidden="true" className="size-4" />
             </a>
           </div>

@@ -1,5 +1,5 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import type { CuentameMio, EjeConTemas } from "@govtech/domain/catalogo";
+import type { EjeConTemas, EntradaCatarsisMia } from "@govtech/domain/catalogo";
 import type { CatarsisMia } from "@govtech/domain/catarsis";
 import {
   Badge,
@@ -32,11 +32,11 @@ import { useEnlace } from "../catalogo/navegacion.tsx";
 import {
   type EntradaFormulario,
   borrarCatarsisAtom,
-  contarAtom,
-  loQueConteAtom,
   miTelefonoAtom,
   misCatarsisAtom,
+  misEntradasCatarsisAtom,
   pidioApoyoAtom,
+  registrarCatarsisAtom,
   vincularMiTelefonoAtom,
 } from "./atoms.ts";
 import { PestanasRuta } from "./pestanas.tsx";
@@ -84,16 +84,16 @@ function Apoyo() {
   return useAtomValue(pidioApoyoAtom) ? <TarjetaDeApoyo /> : null;
 }
 
-/** Sends an entry, clears the form only if it was saved, and says what happened. */
+/** Sends a Catarsis entry, clears the form only if it was saved, and says what happened. */
 function useEnviar() {
-  const contar = useAtomSet(contarAtom, { mode: "promiseExit" });
+  const registrar = useAtomSet(registrarCatarsisAtom, { mode: "promiseExit" });
   return (datos: EntradaFormulario, formulario: HTMLFormElement) => {
-    void contar(datos).then((exit) => {
+    void registrar(datos).then((exit) => {
       if (Exit.isSuccess(exit)) {
         formulario.reset();
       }
       avisarExit(exit, {
-        exito: "Gracias por contarnos",
+        exito: "Catarsis registrada",
         descripcionExito:
           Exit.isSuccess(exit) && exit.value.datosOcultos > 0
             ? `Lo recibimos sin tu nombre y ocultamos ${exit.value.datosOcultos} dato(s) personal(es).`
@@ -130,11 +130,11 @@ function Bloque({
 }
 
 function ComoMeSiento() {
-  const contar = useEnviar();
+  const registrar = useEnviar();
   const enviar = (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
     const datos = new FormData(evento.currentTarget);
-    contar(
+    registrar(
       {
         tipo: "sensacion",
         sensacion: texto(datos, "sensacion"),
@@ -174,7 +174,7 @@ function ComoMeSiento() {
           </Select>
         </Field>
         <Field>
-          <Label htmlFor="comentario-sentir">¿Quieres contar algo más? (opcional)</Label>
+          <Label htmlFor="comentario-sentir">¿Quieres agregar algo más? (opcional)</Label>
           <Textarea
             id="comentario-sentir"
             name="comentario"
@@ -190,11 +190,11 @@ function ComoMeSiento() {
 }
 
 function QueMejoraria() {
-  const contar = useEnviar();
+  const registrar = useEnviar();
   const enviar = (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
     const datos = new FormData(evento.currentTarget);
-    contar(
+    registrar(
       { tipo: "mejora", contenidoId: null, comentario: texto(datos, "comentario") },
       evento.currentTarget,
     );
@@ -224,7 +224,7 @@ function QueMejoraria() {
 }
 
 function SituacionRetadora({ ejes }: { ejes: ReadonlyArray<EjeConTemas> }) {
-  const contar = useEnviar();
+  const registrar = useEnviar();
   const temas = [
     { value: "", label: "No sé o ninguno" },
     ...ejes.flatMap((eje) => eje.temas).map((tema) => ({ value: tema.codigo, label: tema.nombre })),
@@ -233,7 +233,7 @@ function SituacionRetadora({ ejes }: { ejes: ReadonlyArray<EjeConTemas> }) {
     evento.preventDefault();
     const datos = new FormData(evento.currentTarget);
     const tema = texto(datos, "tema");
-    contar(
+    registrar(
       {
         tipo: "situacion",
         quePaso: texto(datos, "quePaso"),
@@ -248,7 +248,7 @@ function SituacionRetadora({ ejes }: { ejes: ReadonlyArray<EjeConTemas> }) {
     <Bloque
       id="situacion"
       titulo="Una situación retadora"
-      nota="Cuéntala sin nombres ni datos del ciudadano. Ocultamos correos, números y direcciones."
+      nota="Descríbela sin nombres ni datos del ciudadano. Ocultamos correos, números y direcciones."
     >
       <form className="grid gap-4" onSubmit={enviar}>
         <Field>
@@ -314,7 +314,7 @@ const FECHA = new Intl.DateTimeFormat("es-CO", {
   timeZone: "America/Bogota",
 });
 
-const resumenDe = ({ entrada }: CuentameMio) => {
+const resumenDe = ({ entrada }: EntradaCatarsisMia) => {
   switch (entrada.tipo) {
     case "sensacion":
       return `Me sentí: ${SENSACIONES.find((opcion) => opcion.valor === entrada.sensacion)?.texto ?? ""}`;
@@ -382,7 +382,7 @@ function TarjetaCatarsis({
   );
 }
 
-function MisCatarsis() {
+function MisCatarsisPorVoz() {
   const catarsis = useAtomValue(misCatarsisAtom);
   const miTelefono = useAtomValue(miTelefonoAtom);
   const borrar = useAtomSet(borrarCatarsisAtom, { mode: "promiseExit" });
@@ -453,12 +453,12 @@ function MisCatarsis() {
             onSubmit={guardarTelefono}
           >
             <Field className="min-w-52 flex-1">
-              <Label htmlFor="cuentame-telefono" className="flex items-center gap-1.5">
+              <Label htmlFor="catarsis-telefono" className="flex items-center gap-1.5">
                 <Phone aria-hidden="true" className="size-4" />
                 Tu número de WhatsApp vinculado
               </Label>
               <Input
-                id="cuentame-telefono"
+                id="catarsis-telefono"
                 name="telefono"
                 type="tel"
                 inputMode="tel"
@@ -496,12 +496,12 @@ function MisCatarsis() {
   );
 }
 
-function LoQueConte() {
-  const lista = useAtomValue(loQueConteAtom);
+function MisRegistrosCatarsis() {
+  const lista = useAtomValue(misEntradasCatarsisAtom);
   return (
-    <section aria-labelledby="lo-que-conte" className="grid gap-2">
-      <h2 id="lo-que-conte" className="text-xl font-extrabold">
-        Lo que me has contado
+    <section aria-labelledby="mis-registros-catarsis" className="grid gap-2">
+      <h2 id="mis-registros-catarsis" className="text-xl font-extrabold">
+        Mis registros de catarsis
       </h2>
       <Resultado
         resultado={lista}
@@ -509,7 +509,7 @@ function LoQueConte() {
       >
         {(items) =>
           items.length === 0 ? (
-            <p className="text-muted-foreground">Todavía no has contado nada.</p>
+            <p className="text-muted-foreground">Todavía no has registrado ninguna catarsis.</p>
           ) : (
             <ul className="grid gap-2">
               {items.map((item) => (
@@ -526,31 +526,31 @@ function LoQueConte() {
   );
 }
 
-/** "Cuéntame": how the caregiver feels, what to improve and a challenging situation. */
-export function Cuentame() {
+/** "Catarsis": voice catharses, how the caregiver feels, course improvements, and challenging situations. */
+export function Catarsis() {
   const ejes = useAtomValue(ejesAtom);
   const enlace = useEnlace();
   return (
     <div className="mx-auto grid w-full max-w-2xl gap-6">
       <Titulo
         raiz="Inicio"
-        migas={[{ texto: "Mi ruta", href: enlace({ vista: "ruta" }) }, { texto: "Cuéntame" }]}
-        descripcion="Tu voz mejora la ruta. El equipo lee lo que escribes sin saber quién eres, y nada de esto cuenta para tu evaluación."
+        migas={[{ texto: "Mi ruta", href: enlace({ vista: "ruta" }) }, { texto: "Catarsis" }]}
+        descripcion="Tu espacio seguro y privado de catarsis. El equipo solo ve cifras agregadas y aportes anónimos, y nada de esto cuenta para tu evaluación."
       >
-        Cuéntame
+        Catarsis
       </Titulo>
-      <PestanasRuta actual="cuentame" />
+      <PestanasRuta actual="catarsis" />
       <Apoyo />
-      <MisCatarsis />
+      <MisCatarsisPorVoz />
       <ComoMeSiento />
       <QueMejoraria />
       <Resultado
         resultado={ejes}
-        cargando={<EsqueletoFormulario etiqueta="Cargando temas para contar una situación…" />}
+        cargando={<EsqueletoFormulario etiqueta="Cargando temas para registrar una situación…" />}
       >
         {(lista) => <SituacionRetadora ejes={lista} />}
       </Resultado>
-      <LoQueConte />
+      <MisRegistrosCatarsis />
     </div>
   );
 }

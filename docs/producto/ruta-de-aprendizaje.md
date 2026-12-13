@@ -1,12 +1,12 @@
 # Ruta de aprendizaje
 
 Cada servidor ve su ruta sugerida como un **mapa**: avanza por paradas, alcanza hitos, gana
-**insignias** y lleva sus **días de racha**. En **Cuéntame** dice cómo se ha sentido, qué mejoraría
+**insignias** y lleva sus **días de racha**. En **Catarsis** dice cómo se ha sentido, qué mejoraría
 de los cursos y una situación retadora que vivió. Es la base de Mi Ruta (E03) en el
 [alcance del catálogo](Alcance_Catalogo_MiRuta_RetoDiario.md).
 
-**Dónde:** en el menú de quien entra como **servidor** (`?vista=ruta`, `insignias`, `cuentame`). El
-entrenador y el administrador leen Cuéntame en `?vista=cuentame-equipo`. **Estado:** construido con
+**Dónde:** en el menú de quien entra como **servidor** (`?vista=ruta`, `insignias`, `catarsis`). El
+entrenador y el administrador leen Catarsis en `?vista=catarsis-equipo`. **Estado:** construido con
 las cuentas de prueba del inicio de sesión; faltan las rutas diseñadas por el equipo.
 
 ## El mapa
@@ -43,7 +43,7 @@ Doce insignias: Primer paso, Explorador (3 temas), Habilidad técnica, socioemoc
 - Al ganarla se emite `InsigniaObtenida` (para gamificación, E07) y la pantalla la celebra una vez.
 - **Sin rankings:** nadie más ve las insignias ni el avance (reglas de [gamificación](gamificacion.md)).
 
-## Cuéntame
+## Catarsis
 
 | Pregunta                       | Qué se guarda                                                                              | Qué ve el equipo EHS                                         |
 | ------------------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
@@ -53,7 +53,7 @@ Doce insignias: Primer paso, Explorador (3 temas), Habilidad técnica, socioemoc
 
 - Antes de guardar se **ocultan correos, números largos (cédulas, teléfonos) y direcciones**. Los
   nombres no se detectan: el formulario pide no escribirlos.
-- Se guarda el identificador del servidor solo para que vea "Lo que me has contado". Las vistas del
+- Se guarda el identificador del servidor solo para que vea "Mis registros de catarsis". Las vistas del
   equipo nunca lo devuelven.
 - "Necesito hablar con alguien" muestra una **tarjeta fija de apoyo** (regla 6): seguridad y 123,
   respiración del Manual, relevo y bienestar o ARL.
@@ -62,17 +62,17 @@ Doce insignias: Primer paso, Explorador (3 temas), Habilidad técnica, socioemoc
 
 ## Dónde está en el código
 
-| Parte                                            | Archivo                                                                                  |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| Contrato y reglas puras (mapa, racha, insignias) | [`ruta.ts`](../../packages/domain/src/catalogo/ruta.ts)                                  |
-| Contrato de Cuéntame y ocultación de datos       | [`cuentame.ts`](../../packages/domain/src/catalogo/cuentame.ts)                          |
-| Tablas `insignia_obtenida` y `cuentame`          | [`0006_ruta_cuentame.ts`](../../packages/catalogo/src/migraciones/0006_ruta_cuentame.ts) |
-| Servicio                                         | [`packages/catalogo/src/ruta.ts`](../../packages/catalogo/src/ruta.ts)                   |
-| Pantallas del cuidador                           | [`apps/web/src/ruta/`](../../apps/web/src/ruta/)                                         |
-| Cuéntame en la consola                           | [`cuentame-consola.tsx`](../../apps/web/src/catalogo/cuentame-consola.tsx)               |
+| Parte                                            | Archivo                                                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Contrato y reglas puras (mapa, racha, insignias) | [`ruta.ts`](../../packages/domain/src/catalogo/ruta.ts)                                          |
+| Contrato de Catarsis y ocultación de datos       | [`catarsis.ts`](../../packages/domain/src/catalogo/catarsis.ts)                                  |
+| Tablas `insignia_obtenida` y `catarsis_entrada`  | [`0012_catarsis_entradas.ts`](../../packages/catalogo/src/migraciones/0012_catarsis_entradas.ts) |
+| Servicio                                         | [`packages/catalogo/src/ruta.ts`](../../packages/catalogo/src/ruta.ts)                           |
+| Pantallas del cuidador                           | [`apps/web/src/ruta/`](../../apps/web/src/ruta/)                                                 |
+| Catarsis en la consola                           | [`catarsis-consola.tsx`](../../apps/web/src/catalogo/catarsis-consola.tsx)                       |
 
 En `bun run dev` la cuenta `servidor@bogota.gov.co` trae 7 días de racha (con un comodín), dos
-paradas del ciclo 1 completas y sus insignias, y Cuéntame trae entradas de demostración de otras
+paradas del ciclo 1 completas y sus insignias, y Catarsis trae entradas de demostración de otras
 personas.
 
 ## Pendiente
@@ -80,5 +80,5 @@ personas.
 - Rutas diseñadas por el equipo EHS en la consola, asignadas por rol o canal.
 - Que las tarjetas y protocolos se puedan completar desde la app (Reto Diario, simulador): hoy solo
   el material, los microcursos y las sesiones mueven la ruta desde la pantalla.
-- "Borrar mis datos" para Cuéntame y retención de los textos (por validar con la parte jurídica).
+- "Borrar mis datos" para Catarsis y retención de los textos (por validar con la parte jurídica).
 - Validar los festivos con el calendario oficial.
