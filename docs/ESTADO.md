@@ -1,6 +1,6 @@
 # Estado y novedades
 
-**Actualizado:** 2026-12-12, noche (rama de WhatsApp con `main` al día) · **Entrega:** 13 de diciembre, 1:00 PM (Bogotá)
+**Actualizado:** 2026-12-13 (catálogo enlazado a #18) · **Entrega:** 13 de diciembre, 1:00 PM (Bogotá)
 
 ## Dónde vamos
 
@@ -60,21 +60,21 @@ La más reciente arriba. Una línea por cambio.
 | 2026-12-12 | Personaje animado para la práctica por voz (HU-04): cara ilustrada que habla, escucha, piensa y parpadea, en la página de muestra                                                                                 | #14 |
 | 2026-12-12 | Se descarta ClickHouse/Postgres: la demo queda con los manuales y la configuración del despliegue en Workers                                                                                                      | #13 |
 | 2026-12-12 | Demo desplegada en Cloudflare (`*.workers.dev`) con store de estado propio `govtech-state`                                                                                                                        | #13 |
-| 2026-12-12 | Catálogo: navegación como el prototipo: inicio con 4 tareas y "Ver como", migas de pan en cada pantalla, matriz como menú lateral en Explorar, "Revisión y permisos" y "Registrar contenido" en pantallas propias | —   |
-| 2026-12-12 | Catálogo: pantallas para ver material y microcursos con avance, registrar material con archivo y permiso, armar microcursos y bandeja de permisos                                                                 | —   |
-| 2026-12-12 | Catálogo: microcursos con lecciones publicadas, progreso del cuidador sin duplicados y con reglas de completado, regla del PIN vigente y videos de YouTube validados                                              | —   |
-| 2026-12-12 | Catálogo: archivos de material con carga directa a Azure Blob por enlace firmado, procesamiento (tipo real, tamaño, SHA-256, páginas) y lectura firmada; cuenta de almacenamiento creada en East US               | —   |
-| 2026-12-12 | Catálogo: permisos de uso con evidencia, renovación y revocación como versiones, titular de autorización de imagen cifrado y revisión diaria de vencimientos                                                      | —   |
-| 2026-12-12 | Catálogo: pantallas en `/catalogo.html` para explorar temas y protocolos, revisar en la consola y registrar tarjetas con un asistente de 3 pasos                                                                  | —   |
-| 2026-12-12 | Catálogo: verificador de lenguaje claro (sección 6.4) en la lista de chequeo, en `POST /api/catalogo/lenguaje-claro/verificar` y en `bun run catalogo:verificar-lenguaje`                                         | —   |
-| 2026-12-12 | Catálogo: consola con borradores, lista de chequeo, revisión, publicación, retiro, historial e importación; usuarios de prueba solo con `CATALOGO_USUARIOS_PRUEBA=true`                                           | —   |
-| 2026-12-12 | Catálogo: API de lectura (`CatalogoApi`): ejes, competencias, contenidos con filtros, detalle, protocolo con casos y casos; `bun run dev` la sirve con la semilla                                                 | —   |
-| 2026-12-12 | Catálogo: el equipo revisó la semilla completa; las 58 entradas quedan publicadas                                                                                                                                 | —   |
-| 2026-12-12 | Catálogo: los otros 25 protocolos del Manual V3 como borradores en revisión (extracción semiautomática corregida a mano)                                                                                          | —   |
-| 2026-12-12 | Catálogo: las 6 competencias del Manual V3 (no 8), cargador `bun run catalogo:cargar` y semilla de la demo extraída del PDF, pendiente de revisión                                                                | —   |
-| 2026-12-12 | Base de datos del catálogo en `packages/catalogo`: migraciones, matriz 2026, reglas como restricciones de Postgres y repositorios, con 19 pruebas                                                                 | —   |
-| 2026-12-12 | Contrato del catálogo en `packages/domain/catalogo`: matriz, contenido, permisos de uso, flujo de aprobación, regla del PIN y eventos, con 37 pruebas                                                             | —   |
-| 2026-12-12 | Alcance y plan del catálogo de contenidos, y ADR 0002 propuesta (Postgres y Azure)                                                                                                                                | —   |
+| 2026-12-12 | Catálogo: navegación como el prototipo: inicio con 4 tareas y "Ver como", migas de pan en cada pantalla, matriz como menú lateral en Explorar, "Revisión y permisos" y "Registrar contenido" en pantallas propias | #18 |
+| 2026-12-12 | Catálogo: pantallas para ver material y microcursos con avance, registrar material con archivo y permiso, armar microcursos y bandeja de permisos                                                                 | #18 |
+| 2026-12-12 | Catálogo: microcursos con lecciones publicadas, progreso del cuidador sin duplicados y con reglas de completado, regla del PIN vigente y videos de YouTube validados                                              | #18 |
+| 2026-12-12 | Catálogo: archivos de material con carga directa a Azure Blob por enlace firmado, procesamiento (tipo real, tamaño, SHA-256, páginas) y lectura firmada; cuenta de almacenamiento creada en East US               | #18 |
+| 2026-12-12 | Catálogo: permisos de uso con evidencia, renovación y revocación como versiones, titular de autorización de imagen cifrado y revisión diaria de vencimientos                                                      | #18 |
+| 2026-12-12 | Catálogo: pantallas en `/catalogo.html` para explorar temas y protocolos, revisar en la consola y registrar tarjetas con un asistente de 3 pasos                                                                  | #18 |
+| 2026-12-12 | Catálogo: verificador de lenguaje claro (sección 6.4) en la lista de chequeo, en `POST /api/catalogo/lenguaje-claro/verificar` y en `bun run catalogo:verificar-lenguaje`                                         | #18 |
+| 2026-12-12 | Catálogo: consola con borradores, lista de chequeo, revisión, publicación, retiro, historial e importación; usuarios de prueba solo con `CATALOGO_USUARIOS_PRUEBA=true`                                           | #18 |
+| 2026-12-12 | Catálogo: API de lectura (`CatalogoApi`): ejes, competencias, contenidos con filtros, detalle, protocolo con casos y casos; `bun run dev` la sirve con la semilla                                                 | #18 |
+| 2026-12-12 | Catálogo: el equipo revisó la semilla completa; las 58 entradas quedan publicadas                                                                                                                                 | #18 |
+| 2026-12-12 | Catálogo: los otros 25 protocolos del Manual V3 como borradores en revisión (extracción semiautomática corregida a mano)                                                                                          | #18 |
+| 2026-12-12 | Catálogo: las 6 competencias del Manual V3 (no 8), cargador `bun run catalogo:cargar` y semilla de la demo extraída del PDF, pendiente de revisión                                                                | #18 |
+| 2026-12-12 | Base de datos del catálogo en `packages/catalogo`: migraciones, matriz 2026, reglas como restricciones de Postgres y repositorios, con 19 pruebas                                                                 | #18 |
+| 2026-12-12 | Contrato del catálogo en `packages/domain/catalogo`: matriz, contenido, permisos de uso, flujo de aprobación, regla del PIN y eventos, con 37 pruebas                                                             | #18 |
+| 2026-12-12 | Alcance y plan del catálogo de contenidos, y ADR 0002 propuesta (Postgres y Azure)                                                                                                                                | #18 |
 | 2026-12-12 | Sistema de diseño: colores de Bogotá, Figtree, los 4 componentes con estilo propio, 19 nuevos y una página de muestra                                                                                             | —   |
 | 2026-12-12 | Resumen del Manual de Servicio a la Ciudadanía V3 como referencia de investigación                                                                                                                                | #11 |
 | 2026-12-12 | Transcripción en la práctica, encuestas de satisfacción para medir la atención real, HU-08 descartada y avisos por WhatsApp (HU-04, HU-18, HU-20), con contrato y pruebas                                         | —   |
