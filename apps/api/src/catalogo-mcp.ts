@@ -1122,7 +1122,12 @@ export const capaCatalogoMcp = (opciones: OpcionesCatalogoMcp = {}) =>
     version: "1.0.0",
     instructions: INSTRUCCIONES_MCP,
     path: opciones.path ?? "/mcp",
-    protocols: [McpProtocol.v2026_07_28, McpProtocol.v2025_11_25],
+    protocols: [
+      McpProtocol.v2026_07_28,
+      McpProtocol.v2025_11_25,
+      McpProtocol.v2025_06_18,
+      McpProtocol.v2025_03_26,
+    ],
     registrations: registrosCatalogoMcp({ token: opciones.token ?? tokenDelEntorno() }),
   });
 
