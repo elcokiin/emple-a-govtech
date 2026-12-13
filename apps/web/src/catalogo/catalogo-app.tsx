@@ -247,7 +247,12 @@ function seccionesDelRol(
     ];
     return [
       { id: "servidor", title: "Mi ruta", items: rutaServidor },
-      { id: "simulador", title: "Simulador", items: simulador },
+      {
+        id: "simulador",
+        title: "Simulador",
+        href: enlace({ vista: "practicar" }),
+        items: simulador,
+      },
     ];
   }
 

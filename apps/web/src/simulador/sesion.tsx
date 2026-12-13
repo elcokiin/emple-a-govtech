@@ -115,7 +115,7 @@ function Rubrica() {
 function Privacidad() {
   return (
     <Notice variant="info" title="Tu resultado es privado">
-      Solo tú ves tu devolución. Tu voz no se guarda y la atención real no se graba.
+      Solo tú ves tu feedback. Tu voz no se guarda y la atención real no se graba.
     </Notice>
   );
 }
@@ -328,7 +328,7 @@ function Conversacion({
             className="max-h-[24rem] overflow-y-auto"
           >
             <p className="text-sm text-muted-foreground">
-              Práctica con un personaje. Tu devolución es privada y es una propuesta de la IA.
+              Práctica con un personaje. Tu feedback es privado y es una propuesta de la IA.
             </p>
             {context.mensajes.map((mensaje) => (
               <Mensaje key={mensaje.id} mensaje={mensaje} nombre={nombre} />
@@ -336,7 +336,7 @@ function Conversacion({
             {enviando ? <TypingBubble label={`${nombre} está escribiendo`} /> : null}
             {context.listo ? (
               <p className="text-sm font-bold">
-                {nombre} cerró la conversación. Termina para ver tu devolución.
+                {nombre} cerró la conversación. Termina para ver tu feedback.
               </p>
             ) : null}
           </Conversation>
@@ -383,10 +383,10 @@ function Conversacion({
             <CardContent className="grid gap-2 pt-5">
               <p className="font-extrabold">Cuando termines</p>
               <p className="text-sm text-muted-foreground">
-                Recibes una devolución privada con lo que hiciste bien y un paso para mejorar.
+                Recibes un feedback privado con lo que hiciste bien y un paso para mejorar.
               </p>
               <Button disabled={!puedeTerminar} onClick={() => enviar({ type: "terminar" })}>
-                Terminar y ver devolución
+                Terminar y ver feedback
               </Button>
             </CardContent>
           </Card>
@@ -652,7 +652,7 @@ export function Sesion({
     return (
       <CargandoPractica
         paso={2}
-        titulo="Preparando tu devolución privada…"
+        titulo="Preparando tu feedback privado…"
         descripcion="Estamos evaluando tu práctica con la rúbrica. Solo tú podrás ver este resultado."
       />
     );
@@ -689,7 +689,7 @@ export function Sesion({
       return (
         <CargandoPractica
           paso={2}
-          titulo="Cargando tu devolución privada…"
+          titulo="Cargando tu feedback privado…"
           descripcion="Ya casi está listo el resumen de fortalezas y puntos para mejorar."
         />
       );
