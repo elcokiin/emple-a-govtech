@@ -44,7 +44,7 @@ param azureFoundryDeployment string = 'gpt-4.1-mini'
 param kapsoApiBaseUrl string = 'https://api.kapso.ai'
 
 @description('Meta WhatsApp phone number ID configured in Kapso.')
-param kapsoPhoneNumberId string = ''
+param kapsoPhoneNumberId string = '1447526541786355'
 
 @description('Optional approved WhatsApp UTILITY template name for practice reminders.')
 param kapsoTemplateRecordatorio string = ''
