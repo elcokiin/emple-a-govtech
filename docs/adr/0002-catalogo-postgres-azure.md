@@ -16,15 +16,15 @@ with free credits.
 
 ## Decision
 
-| Concern        | Choice                                                                          |
-| -------------- | ------------------------------------------------------------------------------- |
-| Database       | Azure Database for PostgreSQL Flexible Server (Burstable B1ms), region East US  |
-| Files          | Azure Blob Storage, private containers for material and for permit evidence     |
-| Data access    | `@effect/sql-pg` in Azure; `@effect/sql-pglite` locally and in tests (same SQL) |
-| Local files    | Azurite                                                                         |
-| Events         | Transactional `outbox` table; Azure Service Bus in the cloud                    |
-| API runtime    | The existing `ApiLive` layer, served by the Bun adapter in Azure Container Apps |
-| Infrastructure | Bicep under `packages/infra/azure`, applied after a reviewed `what-if`          |
+| Concern        | Choice                                                                                                             |
+| -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Database       | Azure HorizonDB (PostgreSQL 17 compatible), existing cluster `database` in resource group `AIFoundryHack`, East US |
+| Files          | Azure Blob Storage, private containers for material and for permit evidence                                        |
+| Data access    | `@effect/sql-pg` in Azure; `@effect/sql-pglite` locally and in tests (same SQL)                                    |
+| Local files    | Azurite                                                                                                            |
+| Events         | Transactional `outbox` table; Azure Service Bus in the cloud                                                       |
+| API runtime    | The existing `ApiLive` layer, served by the Bun adapter in Azure Container Apps                                    |
+| Infrastructure | Bicep under `packages/infra/azure`, applied after a reviewed `what-if`                                             |
 
 Catalog persistence lives in a new `packages/catalogo` that exposes Effect layers; `apps/api` stays
 runtime-agnostic. Invariants that can be database constraints are constraints (author differs from
@@ -42,7 +42,9 @@ Negative:
 
 - Two deployment targets until the team decides where the demo is published (Cloudflare or Azure).
 - New dependencies: `@effect/sql-pg`, `@effect/sql-pglite`, `@azure/storage-blob`, Azurite.
-- Free-account credits expire 30 days after sign-up; resources must be destroyed or moved before then.
+- Free-account credits expire 30 days after sign-up. The cluster stays up for about 72 hours around the
+  hackathon and is then deleted; its public access must be limited by firewall rules meanwhile.
+- HorizonDB is a new service; its cost against the free credits must be watched in Cost Management.
 - The Cloudflare Worker cannot reach this database without extra work; the catalog API runs in Azure.
 
 ## Alternatives considered

@@ -4,14 +4,14 @@
 
 ## Dónde vamos
 
-| Parte                                    | Estado                                                    |
-| ---------------------------------------- | --------------------------------------------------------- |
-| Propuesta, historias, casos y gobernanza | Hecho                                                     |
-| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial                            |
-| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                          |
-| Catálogo de contenidos                   | Plan y ADR 0002 propuestos, en `feat/catalogo-contenidos` |
-| Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio                           |
-| Publicación en Cloudflare                | Sin probar                                                |
+| Parte                                    | Estado                                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Propuesta, historias, casos y gobernanza | Hecho                                                                                      |
+| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial                                                             |
+| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                           |
+| Catálogo de contenidos                   | Contrato (C1) con pruebas; ADR 0002 propuesta con HorizonDB, en `feat/catalogo-contenidos` |
+| Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio                                                            |
+| Publicación en Cloudflare                | Sin probar                                                                                 |
 
 ## Qué sigue
 
@@ -31,6 +31,7 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                | PR  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-12 | Contrato del catálogo en `packages/domain/catalogo`: matriz, contenido, permisos de uso, flujo de aprobación, regla del PIN y eventos, con 37 pruebas                     | —   |
 | 2026-12-12 | Alcance y plan del catálogo de contenidos, y ADR 0002 propuesta (Postgres y Azure)                                                                                        | —   |
 | 2026-12-12 | Sistema de diseño: colores de Bogotá, Figtree, los 4 componentes con estilo propio, 19 nuevos y una página de muestra                                                     | —   |
 | 2026-12-12 | Resumen del Manual de Servicio a la Ciudadanía V3 como referencia de investigación                                                                                        | #11 |
