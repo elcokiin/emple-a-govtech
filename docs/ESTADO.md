@@ -4,14 +4,14 @@
 
 ## Dónde vamos
 
-| Parte                                    | Estado                                                                                                                               |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Propuesta, historias, casos y gobernanza | Hecho                                                                                                                                |
-| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial                                                                                                       |
-| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                                                                     |
-| Catálogo de contenidos                   | C1 y C2 hechos; C3 con cargador y semilla de la demo (5 protocolos, 4 casos, 24 tarjetas) en revisión, en `feat/catalogo-contenidos` |
-| Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio                                                                                                      |
-| Publicación en Cloudflare                | Sin probar                                                                                                                           |
+| Parte                                    | Estado                                                                                                                                         |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Propuesta, historias, casos y gobernanza | Hecho                                                                                                                                          |
+| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial                                                                                                                 |
+| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                                                                               |
+| Catálogo de contenidos                   | C1 y C2 hechos; C3 con cargador y semilla completa del Manual (30 protocolos, 4 casos, 24 tarjetas) en revisión, en `feat/catalogo-contenidos` |
+| Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio                                                                                                                |
+| Publicación en Cloudflare                | Sin probar                                                                                                                                     |
 
 ## Qué sigue
 
@@ -32,6 +32,7 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                | PR  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-12 | Catálogo: los otros 25 protocolos del Manual V3 como borradores en revisión (extracción semiautomática corregida a mano)                                                  | —   |
 | 2026-12-12 | Catálogo: las 6 competencias del Manual V3 (no 8), cargador `bun run catalogo:cargar` y semilla de la demo extraída del PDF, pendiente de revisión                        | —   |
 | 2026-12-12 | Base de datos del catálogo en `packages/catalogo`: migraciones, matriz 2026, reglas como restricciones de Postgres y repositorios, con 19 pruebas                         | —   |
 | 2026-12-12 | Contrato del catálogo en `packages/domain/catalogo`: matriz, contenido, permisos de uso, flujo de aprobación, regla del PIN y eventos, con 37 pruebas                     | —   |

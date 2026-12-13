@@ -86,8 +86,11 @@ se intercalan.
 - Hecho: cargador (`bun run catalogo:cargar`), validación de todo el lote antes de escribir, upsert por
   `codigo` y `version`, ids estables (UUID v5) y semilla de la demo en `packages/catalogo/semilla`:
   5 protocolos, 4 casos y 24 tarjetas, con cita y página del Manual V3.
-- Pendiente: extraer los otros 25 protocolos como borradores "en revisión", y la revisión humana
-  de la semilla. `POST /api/catalogo/importar` pasa a C5, con los grupos de la API.
+- Hecho también: los otros 25 protocolos en `protocolos-manual.json`, extraídos con un script y
+  corregidos a mano después de leer cada sección. Todos quedan "en revisión".
+- Pendiente: la revisión humana de la semilla y los casos de los 25 protocolos (sus tablas de dos
+  columnas se mezclan al extraer, riesgo R1). `POST /api/catalogo/importar` pasa a C5, con los grupos
+  de la API.
 - La cita "Ley 1755 de 2025" del P-2.7 no se cargó: el alcance pide confirmarla con la DDCS.
 
 ### Diferencias con el modelo del alcance (C2)
