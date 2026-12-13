@@ -60,7 +60,7 @@ function Intento({ intento }: { intento: ResumenIntento }) {
               href={enlace({ vista: "devolucion", intento: intento.id })}
               className={buttonVariants({ variant: "default", size: "sm" })}
             >
-              Ver mi devolución
+              Ver mi feedback
             </a>
           ) : (
             <a

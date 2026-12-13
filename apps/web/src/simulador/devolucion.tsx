@@ -30,7 +30,7 @@ import { Migas, useEnlace } from "../catalogo/navegacion.tsx";
 import { CuerpoResultado } from "../resultado/resultado-practica.tsx";
 import { intentoDetalleAtom } from "./atoms.ts";
 
-export const PASOS_DE_PRACTICA = ["Contexto", "Conversación", "Devolución"];
+export const PASOS_DE_PRACTICA = ["Contexto", "Conversación", "Feedback"];
 
 /** What each simulation flag means, in plain Spanish and without alarm. */
 const BANDERA_TEXTO = {
@@ -43,7 +43,7 @@ const BANDERA_TEXTO = {
   transcripcion_incompleta:
     "La transcripción quedó incompleta: parte de lo que dijiste no se alcanzó a registrar.",
   evaluacion_invalida:
-    "La IA no logró proponer una devolución completa. Tu conversación quedó guardada.",
+    "La IA no logró proponer un feedback completo. Tu conversación quedó guardada.",
 } satisfies { readonly [Bandera in BanderaIa]: string };
 
 export interface DatosDevolucion {
@@ -124,10 +124,10 @@ function VistaResultadoServidor({
           migas={[
             { texto: "Simulador", href: enlace({ vista: "practicar" }) },
             { texto: "Mis prácticas", href: enlace({ vista: "historial" }) },
-            { texto: "Devolución" },
+            { texto: "Feedback" },
           ]}
         />
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Tu devolución</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Tu feedback</h1>
         <p className="text-base text-muted-foreground">{caso.titulo}</p>
         <Badge variant="secondary">Datos de demostración</Badge>
         <Steps steps={PASOS_DE_PRACTICA} current={2} aria-label="Pasos de la práctica" />
@@ -166,10 +166,10 @@ function VistaDevolucionNumerica({ datos }: { datos: DatosDevolucion }) {
           migas={[
             { texto: "Simulador", href: enlace({ vista: "practicar" }) },
             { texto: "Mis prácticas", href: enlace({ vista: "historial" }) },
-            { texto: "Devolución" },
+            { texto: "Feedback" },
           ]}
         />
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Tu devolución</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Tu feedback</h1>
         <div className="flex flex-wrap gap-2">
           <Badge variant="info">
             Resultado privado · Propuesta de la IA · datos de demostración
@@ -181,7 +181,7 @@ function VistaDevolucionNumerica({ datos }: { datos: DatosDevolucion }) {
 
       {evaluacion === null ? (
         <Notice variant="hint" title="Todavía no hay una propuesta completa">
-          La IA no logró proponer una devolución con evidencia literal de lo que dijiste. Tu
+          La IA no logró proponer un feedback con evidencia literal de lo que dijiste. Tu
           conversación quedó guardada y puedes repetir el caso cuando quieras.
         </Notice>
       ) : (
@@ -230,7 +230,7 @@ function VistaDevolucionNumerica({ datos }: { datos: DatosDevolucion }) {
       {banderas.length === 0 ? null : (
         <section aria-labelledby="banderas" className="grid gap-3">
           <h2 id="banderas" className="text-xl font-extrabold">
-            Lo que debes saber de esta devolución
+            Lo que debes saber de este feedback
           </h2>
           <ul className="grid gap-2">
             {banderas.map((bandera) => (
@@ -260,8 +260,8 @@ function VistaDevolucionNumerica({ datos }: { datos: DatosDevolucion }) {
       </section>
 
       <Notice variant="info" title="Tu resultado es privado">
-        Nadie más en tu entidad ve esta devolución. El audio de la práctica no se guardó y la
-        atención real nunca se graba.
+        Nadie más en tu entidad ve este feedback. El audio de la práctica no se guardó y la atención
+        real nunca se graba.
       </Notice>
 
       <div className="flex flex-wrap gap-3">

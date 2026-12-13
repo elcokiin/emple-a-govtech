@@ -48,6 +48,8 @@ export interface NavItem {
 export interface NavSection {
   readonly id: string;
   readonly title: string;
+  /** When set, the group title is a real link (e.g. the simulator home). */
+  readonly href?: string | undefined;
   readonly items: ReadonlyArray<NavItem>;
 }
 
@@ -116,7 +118,15 @@ function Navegacion({ sections }: { sections: ReadonlyArray<NavSection> }) {
     <SidebarContent>
       {sections.map((section) => (
         <SidebarGroup key={section.id}>
-          <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
+          <SidebarGroupLabel>
+            {section.href === undefined ? (
+              section.title
+            ) : (
+              <a href={section.href} onClick={cerrarEnMovil} className="hover:underline">
+                {section.title}
+              </a>
+            )}
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {section.items.map((item) => {
