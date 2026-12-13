@@ -89,6 +89,31 @@ WhatsApp avisa y responde; la web entrena. El alcance completo del canal está e
 - **Máximo 1 aviso al día,** en horario laboral.
 - **Plantilla de utilidad aprobada por Meta,** porque el aviso sale fuera de la ventana de 24 horas.
 
+### Catarsis por voz y sentimientos agregados
+
+Cuando un servidor envía una nota de voz por WhatsApp, Kapso entrega la transcripción en el webhook
+`whatsapp.message.received` (`message.type === "audio"`, `message.kapso.transcript.text`):
+
+1. **Sin audio guardado y con PII oculta.** Nunca se descarga ni almacena el audio. Antes de guardar
+   la transcripción como `catarsis`, se limpia con `ocultarDatosPersonales`.
+2. **Consentimiento expreso en cada nota.** Al recibir la transcripción, WhatsApp pregunta (con
+   botones interactivos o texto `Sí` / `No`) si autoriza usar esa información para medir sus niveles
+   de satisfacción y acompañarlo de forma más individualizada.
+3. **Análisis con Jev solo si autoriza.** Cuando responde que sí (`sí`, `sip`, `autorizo` o botón
+   `catarsis_si`), `@govtech/asistente` clasifica sentimiento (`positivo` / `neutro` / `negativo`),
+   sensación y satisfacción con TypeSafe Jev (con respaldo determinista en español si no hay llave)
+   y responde con orientación personalizada (o la tarjeta fija de ayuda urgente de la regla 6 si hay
+   señales de riesgo). Si responde que no, la catarsis queda estrictamente privada y fuera de las
+   métricas.
+4. **Relación por teléfono con el servidor y su entidad.** El número de WhatsApp se vincula al
+   usuario (`catalogo.telefono_usuario`) desde `Cuéntame`, el panel de avisos o el panel de
+   administración, asociándolo con su entidad y supervisor (`catalogo.miembro_entidad`) para
+   alimentar totales agregados.
+5. **Solo agregados para entrenadores y administradores.** El servidor puede leer y borrar sus
+   propias transcripciones en `Cuéntame`. Entrenadores y administradores solo ven conteos agregados
+   de sentimientos y satisfacción a partir de 5 respuestas autorizadas (`MINIMO_PARA_SENTIMIENTOS`),
+   nunca transcripciones ni nombres individuales (regla 1).
+
 **Proveedor:** para la demo, el sandbox de Kapso (sus guías ya están en el repo, PR #3). Para la Alcaldía, Azure Communication Services. Queda como [decisión abierta](../gobernanza.md#decisiones-abiertas).
 
 La parte construida (paquetes `packages/whatsapp` y `packages/asistente`, rutas, webhook firmado,

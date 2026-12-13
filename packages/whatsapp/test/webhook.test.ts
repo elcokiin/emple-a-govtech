@@ -1,4 +1,9 @@
-import { Asistente } from "@govtech/asistente";
+import {
+  AnalizadorSentimiento,
+  AnalizadorSentimientoRespaldoLive,
+  Asistente,
+  TARJETA_AYUDA_URGENTE_WHATSAPP,
+} from "@govtech/asistente";
 import { DecisionEnrutamiento, type RutaServidor } from "@govtech/domain/asistente";
 import { AvisoNoEnviado } from "@govtech/domain/avisos";
 import * as Effect from "effect/Effect";
@@ -6,8 +11,12 @@ import * as Layer from "effect/Layer";
 import { createHmac } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  BOTON_CATARSIS_NO,
+  BOTON_CATARSIS_SI,
+  CatarsisStore,
   WhatsApp,
   WhatsAppConfig,
+  crearAlmacenCatarsisMemoria,
   leerConfiguracionWhatsApp,
   procesarWebhookKapso,
 } from "../src/index.ts";
@@ -19,6 +28,9 @@ const PHONE_NUMBER_ID = "1447526541786355";
 const envios: Array<{ readonly destinatario: string; readonly texto: string }> = [];
 const preguntas: Array<string> = [];
 let fallarSeguimiento = false;
+let almacenCatarsis = crearAlmacenCatarsisMemoria(
+  new Map([[TELEFONO, { cuidadorId: "servidor-1", entidadCodigo: "SG" }]]),
+);
 
 const firmar = (cuerpo: string) => createHmac("sha256", SECRETO).update(cuerpo).digest("hex");
 
@@ -64,70 +76,80 @@ const decisionPrueba = (ruta: RutaServidor, enviarSeguimiento: boolean) =>
     modelo: "jev-latest",
   });
 
-const deps = Layer.mergeAll(
-  Layer.succeed(
-    WhatsAppConfig,
-    leerConfiguracionWhatsApp({
-      KAPSO_API_KEY: "llave",
-      KAPSO_PHONE_NUMBER_ID: PHONE_NUMBER_ID,
-      KAPSO_WEBHOOK_SECRET: SECRETO,
-    }),
-  ),
-  Layer.succeed(WhatsApp, {
-    enviarRecordatorio: () => Effect.succeed("wamid.recordatorio"),
-    enviarTexto: (destinatario, cuerpo) => {
-      if (fallarSeguimiento && cuerpo.includes("?vista=")) {
-        return Effect.fail(
-          new AvisoNoEnviado({ motivo: "Kapso rechazó el mensaje de seguimiento." }),
-        );
-      }
-      return Effect.sync(() => {
-        envios.push({
-          destinatario: destinatario.bsuid ?? destinatario.telefono ?? "",
-          texto: cuerpo,
+const crearDeps = () =>
+  Layer.mergeAll(
+    Layer.succeed(
+      WhatsAppConfig,
+      leerConfiguracionWhatsApp({
+        KAPSO_API_KEY: "llave",
+        KAPSO_PHONE_NUMBER_ID: PHONE_NUMBER_ID,
+        KAPSO_WEBHOOK_SECRET: SECRETO,
+        APP_WEB_URL: "https://cuidadores.example",
+      }),
+    ),
+    Layer.succeed(CatarsisStore, almacenCatarsis),
+    AnalizadorSentimientoRespaldoLive,
+    Layer.succeed(WhatsApp, {
+      enviarRecordatorio: () => Effect.succeed("wamid.recordatorio"),
+      enviarTexto: (destinatario, cuerpo) => {
+        if (fallarSeguimiento && cuerpo.includes("?vista=")) {
+          return Effect.fail(
+            new AvisoNoEnviado({ motivo: "Kapso rechazó el mensaje de seguimiento." }),
+          );
+        }
+        return Effect.sync(() => {
+          envios.push({
+            destinatario: destinatario.bsuid ?? destinatario.telefono ?? "",
+            texto: cuerpo,
+          });
+          return "wamid.texto";
         });
-        return "wamid.texto";
-      });
-    },
-  }),
-  Layer.succeed(Asistente, {
-    responder: (mensaje) =>
-      Effect.sync(() => {
-        preguntas.push(mensaje);
-        return `Respuesta IA para: ${mensaje}`;
-      }),
-    responderConRuta: (mensaje) =>
-      Effect.sync(() => {
-        preguntas.push(mensaje);
-        if (mensaje.toLowerCase().includes("practicar")) {
+      },
+    }),
+    Layer.succeed(Asistente, {
+      responder: (mensaje) =>
+        Effect.sync(() => {
+          preguntas.push(mensaje);
+          return `Respuesta IA para: ${mensaje}`;
+        }),
+      responderConRuta: (mensaje) =>
+        Effect.sync(() => {
+          preguntas.push(mensaje);
+          if (mensaje.toLowerCase().includes("practicar")) {
+            return {
+              respuesta: `Respuesta IA para: ${mensaje}`,
+              mensajeSeguimiento:
+                "Si quieres practicar en caliente con un ciudadano simulado, puedes hacerlo aquí: https://cuidadores.example/?vista=practicar",
+              enrutamiento: decisionPrueba("practicar", true),
+            };
+          }
+          if (mensaje.toLowerCase().includes("escuchado")) {
+            return {
+              respuesta: `Respuesta IA para: ${mensaje}`,
+              mensajeSeguimiento:
+                "Si quieres un espacio seguro para contarnos cómo te has sentido, entra a Cuéntame aquí: https://cuidadores.example/?vista=cuentame",
+              enrutamiento: decisionPrueba("cuentame", true),
+            };
+          }
           return {
             respuesta: `Respuesta IA para: ${mensaje}`,
-            mensajeSeguimiento:
-              "Si quieres practicar en caliente con un ciudadano simulado, puedes hacerlo aquí: https://cuidadores.example/?vista=practicar",
-            enrutamiento: decisionPrueba("practicar", true),
+            mensajeSeguimiento: undefined,
+            enrutamiento: decisionPrueba("ninguna", false),
           };
-        }
-        if (mensaje.toLowerCase().includes("escuchado")) {
-          return {
-            respuesta: `Respuesta IA para: ${mensaje}`,
-            mensajeSeguimiento:
-              "Si quieres un espacio seguro para contarnos cómo te has sentido, entra a Cuéntame aquí: https://cuidadores.example/?vista=cuentame",
-            enrutamiento: decisionPrueba("cuentame", true),
-          };
-        }
-        return {
-          respuesta: `Respuesta IA para: ${mensaje}`,
-          mensajeSeguimiento: undefined,
-          enrutamiento: decisionPrueba("ninguna", false),
-        };
-      }),
-  }),
-);
+        }),
+    }),
+  );
+
+let deps = crearDeps();
 
 beforeEach(() => {
   envios.length = 0;
   preguntas.length = 0;
   fallarSeguimiento = false;
+  almacenCatarsis = crearAlmacenCatarsisMemoria(
+    new Map([[TELEFONO, { cuidadorId: "servidor-1", entidadCodigo: "SG" }]]),
+  );
+  deps = crearDeps();
 });
 
 describe("procesarWebhookKapso", () => {
@@ -327,5 +349,233 @@ describe("procesarWebhookKapso", () => {
 
     expect(preguntas).toHaveLength(0);
     expect(envios).toHaveLength(0);
+  });
+
+  it("saves a redacted Kapso audio transcript as pending catarsis, asks consent, and analyzes sentiment on 'sip'", async () => {
+    const audioPayload = JSON.stringify({
+      message: {
+        id: "wamid.audio.1",
+        type: "audio",
+        audio: { id: "media_456" },
+        kapso: {
+          direction: "inbound",
+          has_media: true,
+          media_url: "https://api.kapso.ai/media/should-be-dropped",
+          transcript: {
+            text: "Esta semana estuve muy agotado y frustrado, la ciudadana con cédula 1020304050 me gritó.",
+          },
+        },
+      },
+      conversation: {
+        phone_number: TELEFONO,
+        phone_number_id: PHONE_NUMBER_ID,
+      },
+    });
+
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: audioPayload,
+        firma: firmar(audioPayload),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+
+    expect(preguntas).toHaveLength(0);
+    expect(envios).toHaveLength(1);
+    expect(envios[0]?.texto).toContain("catarsis");
+    expect(envios[0]?.texto).toContain("niveles de satisfacción");
+
+    // Kapso retry of the exact same audio message ID must not spam a second consent prompt
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: audioPayload,
+        firma: firmar(audioPayload),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+    expect(envios).toHaveLength(1);
+
+    const guardadas = almacenCatarsis.todos();
+    expect(guardadas).toHaveLength(1);
+    expect(guardadas[0]?.estadoConsentimiento).toBe("pendiente");
+    expect(guardadas[0]?.cuidadorId).toBe("servidor-1");
+    expect(guardadas[0]?.entidadCodigo).toBe("SG");
+    expect(guardadas[0]?.transcripcion).toContain("[documento]");
+    expect(guardadas[0]?.transcripcion).not.toContain("1020304050");
+    expect(guardadas[0]?.analisis).toBeNull();
+
+    const siPayload = eventoTexto("sip", { phone_number: TELEFONO });
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: siPayload,
+        firma: firmar(siPayload),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+
+    expect(preguntas).toHaveLength(0);
+    expect(envios).toHaveLength(2);
+    expect(envios[1]?.texto).toContain("Gracias por autorizarlo");
+
+    const actualizadas = almacenCatarsis.todos();
+    expect(actualizadas[0]?.estadoConsentimiento).toBe("autorizado");
+    expect(actualizadas[0]?.analisis?.sentimiento).toBe("negativo");
+    expect(actualizadas[0]?.analisis?.sensacion).toBe("cargado");
+    expect(actualizadas[0]?.analisis?.satisfaccion).toBe("baja");
+  });
+
+  it("supports interactive button replies for declining consent without running sentiment analysis", async () => {
+    const audioPayload = JSON.stringify({
+      message: {
+        id: "wamid.audio.2",
+        type: "audio",
+        kapso: {
+          content: "[Audio attached] (voice.ogg)\nTranscript: Hoy me sentí tranquilo y contento.",
+        },
+      },
+      conversation: {
+        phone_number: TELEFONO,
+        phone_number_id: PHONE_NUMBER_ID,
+      },
+    });
+
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: audioPayload,
+        firma: firmar(audioPayload),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+
+    let analizado = false;
+    const depsConEspia = Layer.mergeAll(
+      deps,
+      Layer.succeed(AnalizadorSentimiento, {
+        analizar: () => {
+          analizado = true;
+          return Effect.die("No debe analizar si el servidor rechaza");
+        },
+      }),
+    );
+
+    const noButtonPayload = JSON.stringify({
+      message: {
+        id: "wamid.btn.no",
+        type: "interactive",
+        interactive: {
+          type: "button_reply",
+          button_reply: { id: BOTON_CATARSIS_NO, title: "No, solo privada" },
+        },
+      },
+      conversation: {
+        phone_number: TELEFONO,
+        phone_number_id: PHONE_NUMBER_ID,
+      },
+    });
+
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: noButtonPayload,
+        firma: firmar(noButtonPayload),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(depsConEspia)),
+    );
+
+    expect(analizado).toBe(false);
+    expect(almacenCatarsis.todos()[0]?.estadoConsentimiento).toBe("rechazado");
+    expect(almacenCatarsis.todos()[0]?.analisis).toBeNull();
+    expect(envios[1]?.texto).toContain("solo para ti");
+  });
+
+  it("includes the fixed urgent support card immediately for risk/violence audio and allows button consent", async () => {
+    const audioUrgente = JSON.stringify({
+      message: {
+        id: "wamid.audio.3",
+        type: "audio",
+        kapso: {
+          transcript: {
+            text: "Un ciudadano me amenazó en la ventanilla y no puedo más, necesito hablar con alguien.",
+          },
+        },
+      },
+      conversation: {
+        phone_number: TELEFONO,
+        phone_number_id: PHONE_NUMBER_ID,
+      },
+    });
+
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: audioUrgente,
+        firma: firmar(audioUrgente),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+
+    expect(envios[0]?.texto).toContain(TARJETA_AYUDA_URGENTE_WHATSAPP);
+
+    const siButton = JSON.stringify({
+      message: {
+        id: "wamid.btn.si",
+        type: "interactive",
+        interactive: {
+          type: "button_reply",
+          button_reply: { id: BOTON_CATARSIS_SI, title: "Sí, autorizo" },
+        },
+      },
+      conversation: {
+        phone_number: TELEFONO,
+        phone_number_id: PHONE_NUMBER_ID,
+      },
+    });
+
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: siButton,
+        firma: firmar(siButton),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+
+    expect(almacenCatarsis.todos()[0]?.analisis?.requiereApoyo).toBe(true);
+    expect(envios[1]?.texto).toContain(TARJETA_AYUDA_URGENTE_WHATSAPP);
+  });
+
+  it("does not hijack unrelated text questions while a catarsis consent is pending", async () => {
+    const audioPayload = JSON.stringify({
+      message: {
+        id: "wamid.audio.4",
+        type: "audio",
+        kapso: {
+          transcript: { text: "Hoy tuve una jornada normal." },
+        },
+      },
+      conversation: {
+        phone_number: TELEFONO,
+        phone_number_id: PHONE_NUMBER_ID,
+      },
+    });
+
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: audioPayload,
+        firma: firmar(audioPayload),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+
+    const pregunta = eventoTexto("¿Cómo atiendo a una persona sin cita?", {
+      phone_number: TELEFONO,
+    });
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: pregunta,
+        firma: firmar(pregunta),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+
+    expect(preguntas).toStrictEqual(["¿Cómo atiendo a una persona sin cita?"]);
+    expect(almacenCatarsis.todos()[0]?.estadoConsentimiento).toBe("pendiente");
   });
 });

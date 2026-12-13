@@ -5,6 +5,7 @@ import type { UsuarioPrueba } from "./api.ts";
 import { cuentameConsolaAtom } from "./atoms.ts";
 import { Resultado, Titulo } from "./comunes.tsx";
 import { NombreTema } from "./navegacion.tsx";
+import { PanelSentimientos } from "./sentimientos-panel.tsx";
 
 const NOMBRE_SENSACION = {
   bien: "Bien",
@@ -68,7 +69,7 @@ function Sensaciones({ resumen }: { resumen: ResumenCuentame }) {
   );
 }
 
-/** Cuéntame for the EHS team: totals of feelings and anonymous suggestions and situations. */
+/** Cuéntame for the EHS team: totals of feelings, voice catharsis sentiments, and anonymous texts. */
 export function CuentameConsola({ usuario }: { usuario: UsuarioPrueba }) {
   const resumen = useAtomValue(cuentameConsolaAtom(usuario));
   return (
@@ -76,10 +77,11 @@ export function CuentameConsola({ usuario }: { usuario: UsuarioPrueba }) {
       <Titulo
         raiz="Inicio"
         migas={[{ texto: "Cuéntame" }]}
-        descripcion="Lo que cuentan los Cuidadores desde su ruta de aprendizaje. Sin nombres ni identificadores."
+        descripcion="Lo que cuentan los Cuidadores desde su ruta y sus catarsis autorizadas por WhatsApp. Sin nombres ni identificadores."
       >
         Cuéntame
       </Titulo>
+      <PanelSentimientos usuario={usuario} />
       <Resultado resultado={resumen}>
         {(valor) => (
           <>

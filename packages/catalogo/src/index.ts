@@ -35,3 +35,5 @@ export { RutaServicio, RutaServicioLive } from "./ruta.ts";
 export { sembrarRutaDemo } from "./ruta-demo.ts";
 export { LiderServicio, LiderServicioLive, propuestaPorReglas } from "./lider.ts";
 export { sembrarLideresDemo } from "./lideres-demo.ts";
+export { CatarsisServicio, CatarsisServicioLive, type EntradaGuardarCatarsis } from "./catarsis.ts";
+export { sembrarCatarsisDemo } from "./catarsis-demo.ts";

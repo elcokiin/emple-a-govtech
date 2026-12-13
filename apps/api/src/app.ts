@@ -1,4 +1,6 @@
 import {
+  AnalizadorSentimiento,
+  AnalizadorSentimientoLive,
   Asistente,
   AsistenteConfig,
   AsistenteConfigLive,
@@ -22,6 +24,8 @@ import { Health, Hello } from "@govtech/domain/hello";
 import {
   AvisosStore,
   AvisosStoreLive,
+  CatarsisStore,
+  CatarsisStoreMemoriaLive,
   WhatsApp,
   WhatsAppConfig,
   WhatsAppConfigLive,
@@ -175,20 +179,32 @@ const AsistenteLiveGroup = HttpApiBuilder.group(GovtechApi, "Asistente", (handle
 export type ApiDeps =
   | WhatsAppConfig
   | AvisosStore
+  | CatarsisStore
   | WhatsApp
   | AsistenteConfig
   | Asistente
+  | AnalizadorSentimiento
   | RegistroConsultasMcp;
 
+/**
+ * Builds the live dependencies layer, allowing the server to plug in a PostgreSQL-backed
+ * `CatarsisStore` while standalone and Worker runtimes swap in memory or KV.
+ */
+export const createLiveDeps = <R = never>(
+  catarsisStore: Layer.Layer<CatarsisStore, never, R> = CatarsisStoreMemoriaLive,
+): Layer.Layer<ApiDeps, never, R> =>
+  Layer.mergeAll(
+    AvisosStoreLive,
+    catarsisStore,
+    WhatsAppLive.pipe(Layer.provideMerge(WhatsAppConfigLive)),
+    Layer.mergeAll(AsistenteLive, AnalizadorSentimientoLive).pipe(
+      Layer.provideMerge(AsistenteConfigLive),
+      Layer.provideMerge(RegistroConsultasMcpMemoriaLive),
+    ),
+  );
+
 /** Live dependencies: environment configs, in-process store, Kapso transport and Azure AI assistant. */
-const LiveDeps: Layer.Layer<ApiDeps> = Layer.mergeAll(
-  AvisosStoreLive,
-  WhatsAppLive.pipe(Layer.provideMerge(WhatsAppConfigLive)),
-  AsistenteLive.pipe(
-    Layer.provideMerge(AsistenteConfigLive),
-    Layer.provideMerge(RegistroConsultasMcpMemoriaLive),
-  ),
-);
+const LiveDeps: Layer.Layer<ApiDeps> = createLiveDeps();
 
 /**
  * The complete HTTP application: handlers and platform services.
@@ -196,9 +212,9 @@ const LiveDeps: Layer.Layer<ApiDeps> = Layer.mergeAll(
  * It is runtime-agnostic. Bun serves it through `toWebHandler`; Alchemy serves
  * it on Cloudflare Workers through `toHttpEffect`.
  */
-export const createApiLive = (
-  deps: Layer.Layer<ApiDeps> = LiveDeps,
-): Layer.Layer<never, never, HttpRouter.HttpRouter> =>
+export const createApiLive = <R = never>(
+  deps: Layer.Layer<ApiDeps, never, R> = LiveDeps,
+): Layer.Layer<never, never, HttpRouter.HttpRouter | R> =>
   HttpApiBuilder.layer(GovtechApi).pipe(
     Layer.provide(SystemLive),
     Layer.provide(AvisosLive),
