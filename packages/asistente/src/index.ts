@@ -45,6 +45,19 @@ export {
   type HerramientaCromaDescubierta,
 } from "./croma-fuentes.ts";
 export {
+  MODELO_COPILOTO,
+  ModelosCopiloto,
+  ModelosCopilotoLive,
+  clasificarSituacionJev,
+  crearModelosCopiloto,
+  type BorradorCopiloto,
+  type ClasificacionSituacion,
+  type DependenciasModelosCopiloto,
+  type PeticionRedaccion,
+  type ServicioModelosCopiloto,
+  type TurnoModelo,
+} from "./copiloto-modelos.ts";
+export {
   EntradaEnrutamiento,
   EnrutadorConDecisionModelLive,
   EnrutadorPrompt,
