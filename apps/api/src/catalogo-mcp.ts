@@ -1097,6 +1097,7 @@ export const FuenteCatalogoSemillaLive: Layer.Layer<FuenteCatalogoMcp> = Layer.e
 
 export interface OpcionesCatalogoMcp {
   readonly token?: string | undefined;
+  readonly path?: HttpRouter.PathInput | undefined;
 }
 
 const INSTRUCCIONES_MCP =
@@ -1110,7 +1111,8 @@ export const registrosCatalogoMcp = (opciones: OpcionesCatalogoMcp = {}) =>
   );
 
 /**
- * Long-lived Streamable HTTP MCP endpoint at `/mcp` (Bun / Node). Supports both sessionless
+ * Long-lived Streamable HTTP MCP endpoint (defaults to `/mcp`; also mounted at `/api/mcp` for
+ * external access via Azure Static Web Apps Linked Backend). Supports both sessionless
  * (`2026-07-28`, used by `@govtech/asistente`) and stateful (`2025-11-25`, used by standard MCP
  * clients like Claude Desktop, Cursor, or MCP Inspector).
  */
@@ -1119,7 +1121,7 @@ export const capaCatalogoMcp = (opciones: OpcionesCatalogoMcp = {}) =>
     name: "govtech-cuidadores-catalogo",
     version: "1.0.0",
     instructions: INSTRUCCIONES_MCP,
-    path: "/mcp",
+    path: opciones.path ?? "/mcp",
     protocols: [McpProtocol.v2026_07_28, McpProtocol.v2025_11_25],
     registrations: registrosCatalogoMcp({ token: opciones.token ?? tokenDelEntorno() }),
   });
