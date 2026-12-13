@@ -4,6 +4,7 @@ import { Badge, Card, CardContent, CardHeader, CardTitle, Notice } from "@govtec
 import { Check } from "lucide-react";
 import { cursoAtom } from "./atoms.ts";
 import { NOMBRE_TIPO, Resultado, Titulo } from "./comunes.tsx";
+import { NombreTema, useEnlace } from "./navegacion.tsx";
 
 /** Where a lesson opens: protocols in their page, material in the viewer, with the way back. */
 const enlaceDeLeccion = (contenido: Contenido, cursoId: string): string => {
@@ -19,10 +20,18 @@ const enlaceDeLeccion = (contenido: Contenido, cursoId: string): string => {
 function Detalle({ datos }: { datos: CursoConAvance }) {
   const { curso, lecciones, porcentaje, completado } = datos;
   const cuerpo = curso.cuerpo;
+  const enlace = useEnlace();
   return (
     <article className="grid gap-6">
       <Titulo
-        volver={{ href: `?vista=tema&tema=${curso.clasificacion.tema}`, texto: "Volver al tema" }}
+        migas={[
+          { texto: "Explorar", href: enlace({ vista: "temas" }) },
+          {
+            texto: <NombreTema codigo={curso.clasificacion.tema} />,
+            href: enlace({ vista: "tema", tema: curso.clasificacion.tema }),
+          },
+          { texto: curso.codigo },
+        ]}
       >
         {curso.titulo}
       </Titulo>

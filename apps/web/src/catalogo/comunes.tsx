@@ -5,6 +5,7 @@ import * as Cause from "effect/Cause";
 import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { ErrorCatalogo } from "./api.ts";
+import { type Miga, Migas } from "./navegacion.tsx";
 
 export const NOMBRE_TIPO = {
   protocolo: "Protocolo",
@@ -81,22 +82,26 @@ export function EtiquetasContenido({ contenido }: { contenido: Contenido }) {
 
 export function Titulo({
   children,
-  volver,
+  migas,
+  acciones,
+  descripcion,
 }: {
   children: ReactNode;
-  volver?: { href: string; texto: string };
+  /** Where this page sits under the catalog home; the last crumb is the current page. */
+  migas?: ReadonlyArray<Miga>;
+  acciones?: ReactNode;
+  descripcion?: ReactNode;
 }) {
   return (
-    <header className="grid gap-2">
-      {volver === undefined ? null : (
-        <a
-          className="text-sm font-bold text-info-foreground underline underline-offset-4"
-          href={volver.href}
-        >
-          ← {volver.texto}
-        </a>
-      )}
-      <h1 className="text-3xl font-extrabold tracking-tight">{children}</h1>
+    <header className="flex flex-wrap items-end justify-between gap-4">
+      <div className="grid gap-2">
+        {migas === undefined ? null : <Migas migas={migas} />}
+        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{children}</h1>
+        {descripcion === undefined ? null : (
+          <p className="max-w-3xl text-muted-foreground">{descripcion}</p>
+        )}
+      </div>
+      {acciones === undefined ? null : <div className="flex flex-wrap gap-2">{acciones}</div>}
     </header>
   );
 }

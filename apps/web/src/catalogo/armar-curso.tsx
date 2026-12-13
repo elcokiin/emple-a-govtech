@@ -315,9 +315,7 @@ export function ArmarCurso({ usuario }: { usuario: UsuarioPrueba }) {
   const publicados = useAtomValue(publicadosAtom);
   return (
     <div className="grid gap-8">
-      <Titulo volver={{ href: `?vista=consola&usuario=${usuario}`, texto: "Volver a la consola" }}>
-        Armar un microcurso
-      </Titulo>
+      <Titulo migas={[{ texto: "Armar un microcurso" }]}>Armar un microcurso</Titulo>
       <Resultado resultado={ejes}>
         {(lista) => (
           <Resultado resultado={publicados}>

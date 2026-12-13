@@ -1,8 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { Contenido, EjeConTemas } from "@govtech/domain/catalogo";
+import type { Contenido } from "@govtech/domain/catalogo";
 import { Card, CardContent, CardHeader, CardTitle, SourceNote } from "@govtech/ui";
-import { contenidosDelTema, ejesAtom } from "./atoms.ts";
+import { contenidosDelTema } from "./atoms.ts";
 import { EtiquetasContenido, Resultado, Titulo } from "./comunes.tsx";
+import { EjeDelTema, NombreTema, useEnlace } from "./navegacion.tsx";
 
 function Tarjeta({ contenido }: { contenido: Contenido }) {
   const cuerpo = contenido.cuerpo;
@@ -37,6 +38,7 @@ function Tarjeta({ contenido }: { contenido: Contenido }) {
 
 function Caso({ contenido }: { contenido: Contenido }) {
   const cuerpo = contenido.cuerpo;
+  const enlace = useEnlace();
   if (cuerpo.tipo !== "caso") {
     return null;
   }
@@ -50,7 +52,7 @@ function Caso({ contenido }: { contenido: Contenido }) {
         <p>{cuerpo.situacion}</p>
         <a
           className="font-bold text-info-foreground underline underline-offset-4"
-          href={`?vista=protocolo&codigo=${cuerpo.protocoloCodigo}`}
+          href={enlace({ vista: "protocolo", codigo: cuerpo.protocoloCodigo })}
         >
           Ver el protocolo {cuerpo.protocoloCodigo} y qué hacer
         </a>
@@ -60,9 +62,10 @@ function Caso({ contenido }: { contenido: Contenido }) {
 }
 
 function Protocolo({ contenido }: { contenido: Contenido }) {
+  const enlace = useEnlace();
   return (
     <a
-      href={`?vista=protocolo&codigo=${contenido.codigo}`}
+      href={enlace({ vista: "protocolo", codigo: contenido.codigo })}
       className="block rounded-2xl focus-ring"
     >
       <Card className="transition-colors hover:border-control">
@@ -79,10 +82,11 @@ function Protocolo({ contenido }: { contenido: Contenido }) {
 const ICONO_TIPO = { curso: "Microcurso", material: "Material" } as const;
 
 function EnlaceAContenido({ contenido }: { contenido: Contenido }) {
-  const href =
-    contenido.tipo === "curso"
-      ? `?vista=curso&id=${contenido.id}`
-      : `?vista=material&id=${contenido.id}`;
+  const enlace = useEnlace();
+  const href = enlace({
+    vista: contenido.tipo === "curso" ? "curso" : "material",
+    id: contenido.id,
+  });
   return (
     <a href={href} className="block rounded-2xl focus-ring">
       <Card className="transition-colors hover:border-control">
@@ -170,23 +174,38 @@ function ContenidoDelTema({
   );
 }
 
-const nombreDelTema = (ejes: ReadonlyArray<EjeConTemas>, codigo: string) =>
-  ejes.flatMap((eje) => eje.temas).find((tema) => tema.codigo === codigo)?.nombre ?? codigo;
-
-/** One topic of the matrix and its published protocols, cases and cards. */
+/** One topic of the matrix and its published content, with the matrix as a side menu. */
 export function Tema({ codigo }: { codigo: string }) {
-  const ejes = useAtomValue(ejesAtom);
   const contenidos = useAtomValue(contenidosDelTema(codigo));
+  const enlace = useEnlace();
 
   return (
     <div className="grid gap-8">
-      <Resultado resultado={ejes}>
-        {(lista) => (
-          <Titulo volver={{ href: "?vista=temas", texto: "Todos los temas" }}>
-            {nombreDelTema(lista, codigo)}
-          </Titulo>
-        )}
-      </Resultado>
+      <Titulo
+        migas={[
+          { texto: "Explorar", href: enlace({ vista: "temas" }) },
+          { texto: <EjeDelTema codigo={codigo} /> },
+          { texto: codigo },
+        ]}
+        acciones={
+          <>
+            <a
+              href={enlace({ vista: "nuevo-curso" })}
+              className="inline-flex min-h-11 items-center rounded-xl border-2 border-control bg-background px-4 font-bold focus-ring"
+            >
+              Armar microcurso
+            </a>
+            <a
+              href={enlace({ vista: "registrar" })}
+              className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 font-bold text-primary-foreground hover:bg-primary-hover focus-ring"
+            >
+              Nuevo contenido
+            </a>
+          </>
+        }
+      >
+        <NombreTema codigo={codigo} />
+      </Titulo>
       <Resultado resultado={contenidos}>
         {(lista) => <ContenidoDelTema codigo={codigo} contenidos={lista} />}
       </Resultado>

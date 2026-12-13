@@ -40,6 +40,7 @@ import {
   faltaEnContenido,
   nuevaTarjetaMachine,
 } from "./nueva-tarjeta-machine.ts";
+import { useEnlace } from "./navegacion.tsx";
 
 type Enviar = (evento: NuevaTarjetaEvent) => void;
 
@@ -369,7 +370,8 @@ function PasoRevision({
               </Button>
             }
           >
-            «{value.titulo}» ({value.codigo}) espera que un revisor la apruebe en la consola.
+            «{value.titulo}» ({value.codigo}) espera que un revisor la apruebe en «Revisión y
+            permisos».
           </Notice>
         ),
       })}
@@ -401,9 +403,15 @@ export function NuevaTarjeta({ usuario }: { usuario: UsuarioPrueba }) {
   const ejes = useAtomValue(ejesAtom);
   const paso = ESTADOS.findIndex((estado) => snapshot.matches(estado));
 
+  const enlace = useEnlace();
   return (
     <div className="grid gap-8">
-      <Titulo volver={{ href: `?vista=consola&usuario=${usuario}`, texto: "Volver a la consola" }}>
+      <Titulo
+        migas={[
+          { texto: "Registrar contenido", href: enlace({ vista: "registrar" }) },
+          { texto: "Tarjeta" },
+        ]}
+      >
         Nueva tarjeta del Reto Diario
       </Titulo>
       <Steps steps={PASOS} current={paso} aria-label="Pasos para registrar la tarjeta" />

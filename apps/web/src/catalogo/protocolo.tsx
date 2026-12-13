@@ -4,6 +4,7 @@ import { Badge, Card, CardContent, CardHeader, CardTitle, SourceNote } from "@go
 import { Check, X } from "lucide-react";
 import { protocoloAtom } from "./atoms.ts";
 import { EtiquetasContenido, NOMBRE_COMPETENCIA, Resultado, Titulo } from "./comunes.tsx";
+import { NombreTema, useEnlace } from "./navegacion.tsx";
 
 function CasoPractico({ caso }: { caso: Contenido }) {
   const cuerpo = caso.cuerpo;
@@ -39,16 +40,21 @@ function CasoPractico({ caso }: { caso: Contenido }) {
 function Detalle({ datos }: { datos: ProtocoloConCasos }) {
   const { protocolo, casos } = datos;
   const cuerpo = protocolo.cuerpo;
+  const enlace = useEnlace();
   if (cuerpo.tipo !== "protocolo") {
     return null;
   }
   return (
     <article className="grid gap-8">
       <Titulo
-        volver={{
-          href: `?vista=tema&tema=${protocolo.clasificacion.tema}`,
-          texto: "Volver al tema",
-        }}
+        migas={[
+          { texto: "Explorar", href: enlace({ vista: "temas" }) },
+          {
+            texto: <NombreTema codigo={protocolo.clasificacion.tema} />,
+            href: enlace({ vista: "tema", tema: protocolo.clasificacion.tema }),
+          },
+          { texto: protocolo.codigo },
+        ]}
       >
         {protocolo.titulo}
       </Titulo>

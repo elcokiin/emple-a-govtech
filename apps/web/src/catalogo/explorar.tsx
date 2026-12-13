@@ -3,11 +3,13 @@ import type { Contenido, EjeConTemas } from "@govtech/domain/catalogo";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@govtech/ui";
 import { ejesAtom, publicadosAtom } from "./atoms.ts";
 import { Resultado, Titulo } from "./comunes.tsx";
+import { useEnlace } from "./navegacion.tsx";
 
 const contar = (contenidos: ReadonlyArray<Contenido>, tema: string) =>
   contenidos.filter((contenido) => contenido.clasificacion.tema === tema).length;
 
 function Eje({ eje, contenidos }: { eje: EjeConTemas; contenidos: ReadonlyArray<Contenido> }) {
+  const enlace = useEnlace();
   return (
     <section className="grid gap-4" aria-labelledby={`eje-${eje.codigo}`}>
       <h2 id={`eje-${eje.codigo}`} className="text-xl font-extrabold">
@@ -19,7 +21,7 @@ function Eje({ eje, contenidos }: { eje: EjeConTemas; contenidos: ReadonlyArray<
           return (
             <li key={tema.codigo}>
               <a
-                href={`?vista=tema&tema=${tema.codigo}`}
+                href={enlace({ vista: "tema", tema: tema.codigo })}
                 className="block h-full rounded-2xl focus-ring"
               >
                 <Card className="h-full transition-colors hover:border-control">
@@ -52,11 +54,12 @@ export function Explorar() {
 
   return (
     <div className="grid gap-8">
-      <Titulo>Explora los temas</Titulo>
-      <p className="max-w-2xl text-muted-foreground">
-        Protocolos, casos y tarjetas del Manual de Servicio a la Ciudadanía V3, organizados con la
-        matriz de ejes temáticos 2026.
-      </p>
+      <Titulo
+        migas={[{ texto: "Explorar" }]}
+        descripcion="Microcursos, material, protocolos, casos y tarjetas del Manual de Servicio a la Ciudadanía V3, organizados con la matriz de ejes temáticos 2026. Elige un tema."
+      >
+        Explorar el catálogo
+      </Titulo>
       <Resultado resultado={ejes}>
         {(lista) => (
           <Resultado resultado={publicados}>

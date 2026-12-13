@@ -5,6 +5,7 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ExternalLink } from "lucide-react";
 import { contenidoAtom, materialParaVerAtom, registrarAvanceAtom } from "./atoms.ts";
 import { EtiquetasContenido, Resultado, Titulo } from "./comunes.tsx";
+import { NombreTema, useEnlace } from "./navegacion.tsx";
 
 function VistaDeArchivo({ mime, url, titulo }: { mime: string; url: string; titulo: string }) {
   if (mime.startsWith("image/")) {
@@ -122,13 +123,18 @@ function MarcarVisto({ contenido, cursoId }: { contenido: Contenido; cursoId: st
 
 function Detalle({ contenido, cursoId }: { contenido: Contenido; cursoId: string }) {
   const cuerpo = contenido.cuerpo;
+  const enlace = useEnlace();
   return (
     <article className="grid gap-6">
       <Titulo
-        volver={{
-          href: `?vista=tema&tema=${contenido.clasificacion.tema}`,
-          texto: "Volver al tema",
-        }}
+        migas={[
+          { texto: "Explorar", href: enlace({ vista: "temas" }) },
+          {
+            texto: <NombreTema codigo={contenido.clasificacion.tema} />,
+            href: enlace({ vista: "tema", tema: contenido.clasificacion.tema }),
+          },
+          { texto: contenido.codigo },
+        ]}
       >
         {contenido.titulo}
       </Titulo>

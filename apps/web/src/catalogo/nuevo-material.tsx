@@ -35,6 +35,7 @@ import {
   nuevoMaterialMachine,
   permisoDelMaterial,
 } from "./nuevo-material-machine.ts";
+import { useEnlace } from "./navegacion.tsx";
 
 type Enviar = (evento: NuevoMaterialEvent) => void;
 
@@ -470,9 +471,15 @@ export function NuevoMaterial({ usuario }: { usuario: UsuarioPrueba }) {
   const ejes = useAtomValue(ejesAtom);
   const paso = ESTADOS.findIndex((estado) => snapshot.matches(estado));
   const c = snapshot.context;
+  const enlace = useEnlace();
   return (
     <div className="grid gap-8">
-      <Titulo volver={{ href: `?vista=consola&usuario=${usuario}`, texto: "Volver a la consola" }}>
+      <Titulo
+        migas={[
+          { texto: "Registrar contenido", href: enlace({ vista: "registrar" }) },
+          { texto: "Material" },
+        ]}
+      >
         Registrar material
       </Titulo>
       <Steps steps={PASOS} current={paso} aria-label="Pasos para registrar material" />
