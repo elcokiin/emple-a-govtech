@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Flujo del simulacro, juez y retroalimentación · Emple-a</title>
+    <link rel="stylesheet" href="./flujo.css" />
+  </head>
+  <body>
+    <div class="stage" id="stage">
+      <header class="topbar">
+        <div class="topbar-meta">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="eyebrow">Arquitectura de evaluación en 3 capas · Simulador y Juez</span>
+        </div>
+        <div class="scenarios" role="tablist" aria-label="Recorridos del simulador">
+          <button
+            type="button"
+            class="pill is-active"
+            data-scenario="all"
+            role="tab"
+            aria-selected="true"
+          >
+            Flujo completo
+          </button>
+          <button type="button" class="pill" data-scenario="voz" role="tab" aria-selected="false">
+            Práctica por voz
+          </button>
+          <button
+            type="button"
+            class="pill"
+            data-scenario="juicio"
+            role="tab"
+            aria-selected="false"
+          >
+            Juicio y devolución
+          </button>
+          <button type="button" class="pill" data-scenario="tenso" role="tab" aria-selected="false">
+            Negativa o tensión
+          </button>
+          <button
+            type="button"
+            class="pill"
+            data-scenario="mentora"
+            role="tab"
+            aria-selected="false"
+          >
+            Revisión y mentora
+          </button>
+        </div>
+      </header>
+
+      <div class="canvas-scroll">
+        <div class="canvas" id="canvas">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+
+          <!-- Columna 1: Entradas de la práctica -->
+          <div class="col col-inputs" data-col="inputs">
+            <div class="col-label">Entradas · Práctica</div>
+
+            <button
+              type="button"
+              class="node node-left"
+              data-id="in-servidor"
+              data-title="Servidor público · Chat o voz (ElevenLabs)"
+              data-desc="El servidor practica por texto o voz en tiempo real. El audio se transcribe al vuelo y nunca se guarda ni se graban atenciones reales."
+            >
+              <span class="node-label">Chat o Voz</span>
+              <span class="icon-box icon-voice" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                  <line x1="12" x2="12" y1="19" y2="22" />
+                </svg>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="node node-left"
+              data-id="in-caso"
+              data-title="Caso oficial · Catálogo y Manual V3"
+              data-desc="Cada simulacro carga un caso publicado del catálogo (C01–C25), su protocolo vigente del Manual V3, el objetivo del trámite y pistas de Sofía."
+            >
+              <span class="node-label">Caso y Manual V3</span>
+              <span class="icon-box icon-cat" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+                </svg>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="node node-left"
+              data-id="in-emocion"
+              data-title="Pulso emocional · Escala 1 a 4 por turno"
+              data-desc="El motor sigue la intensidad emocional del ciudadano turno a turno (nivel 3 o 4 activa modo tenso) y detecta si el caso implica explicar una negativa."
+            >
+              <span class="node-label">Pulso emocional</span>
+              <span class="icon-box icon-clients" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                </svg>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="node node-left"
+              data-id="in-alertas"
+              data-title="Guardas de sesión · Reglas deterministas"
+              data-desc="El código detecta prácticas muy cortas, intentos de manipulación, datos personales o fallas del juez antes de armar la devolución."
+            >
+              <span class="node-label">Guardas de sesión</span>
+              <span class="icon-box icon-web" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="M12 8v4" />
+                  <path d="M12 16h.01" />
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <!-- Columna 2: Capa 1 · Simulacro y Propuesta -->
+          <div class="col col-layer1" data-col="layer1">
+            <div class="col-label">Capa 1 · Simulacro</div>
+
+            <button
+              type="button"
+              class="hub hub-shield"
+              data-id="l1-ciudadano"
+              data-title="Capa 1 · Ciudadano simulado (Claude + ElevenLabs)"
+              data-desc="Interpreta al ciudadano según el guion y responde al trato recibido con cambios reales de ánimo. Nunca rompe personaje ni da notas durante la charla."
+            >
+              <span class="hub-badge" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+              </span>
+              <span class="hub-title">Ciudadano IA</span>
+              <span class="hub-sub">Guion + voz y emoción</span>
+            </button>
+
+            <button
+              type="button"
+              class="hub hub-consent"
+              data-id="l1-evaluador"
+              data-title="Capa 1 · Evaluador de rúbrica (Claude Sonnet)"
+              data-desc="Al terminar, revisa la transcripción con evidencia literal en 4 criterios y valida banderas de calidad. Su nota numérica nunca se muestra al servidor."
+            >
+              <span class="hub-badge hub-badge-amber" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M9 11l3 3L22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+              </span>
+              <span class="hub-title">Evaluador IA</span>
+              <span class="hub-sub">Rúbrica + evidencia</span>
+            </button>
+          </div>
+
+          <!-- Columna 3: Capa 2 · Juez de Práctica -->
+          <div class="col col-layer2" data-col="layer2">
+            <div class="col-label">Capa 2 · Juez</div>
+
+            <button
+              type="button"
+              class="hub hub-core"
+              data-id="l2-juez"
+              data-title="Capa 2 · Juez @govtech/juez (armarResultado)"
+              data-desc="Evalúa 11 preguntas de calidad sobre 6 conductas del Manual V3, cruza tensión/negativa y alertas, y decide el modo de entrega sin mostrar nota numérica."
+            >
+              <span class="hub-emblem" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+                  <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+                  <path d="M7 21h10" />
+                  <path d="M12 3v18" />
+                  <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
+                </svg>
+              </span>
+              <span class="hub-title">Juez de Práctica</span>
+              <span class="hub-sub">6 conductas · Sin nota</span>
+            </button>
+          </div>
+
+          <!-- Columna 4: Capa 3 · Entrega de Retroalimentación -->
+          <div class="col col-outputs" data-col="outputs">
+            <div class="col-label">Capa 3 · Retroalimentación</div>
+
+            <button
+              type="button"
+              class="node node-right"
+              data-id="out-fortaleza"
+              data-title="1 Fortaleza lograda · Refuerzo concreto"
+              data-desc="Resalta el primer comportamiento logrado entre empatía, escucha, claridad, manejo de negativa, siguiente paso y cierre para afianzar lo que ya funciona."
+            >
+              <span class="icon-box icon-cat" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+                  />
+                </svg>
+              </span>
+              <span class="node-label">1 Fortaleza</span>
+            </button>
+
+            <button
+              type="button"
+              class="node node-right"
+              data-id="out-mejoras"
+              data-title="Máximo 2 mejoras · Prioridad y cita del Manual"
+              data-desc="Ordena trato digno, dato sin respaldo y paso faltante del protocolo (con página del Manual V3 cuando aplica), acotado a 2 mejoras accionables."
+            >
+              <span class="icon-box icon-voice" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="m12 8 4 4-4 4" />
+                  <path d="M8 12h8" />
+                </svg>
+              </span>
+              <span class="node-label">1–2 Mejoras</span>
+            </button>
+
+            <button
+              type="button"
+              class="node node-right"
+              data-id="out-modos"
+              data-title="Modos seguros · Sin inventar veredictos"
+              data-desc="Ante práctica corta, ≥ 4 respuestas dudosas, protocolo de texto fijo o juez no disponible, entrega un aviso honesto en lugar de forzar una crítica."
+            >
+              <span class="icon-box icon-globe" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </span>
+              <span class="node-label">Modos seguros</span>
+            </button>
+
+            <button
+              type="button"
+              class="node node-right"
+              data-id="out-privado"
+              data-title="Devolución privada · Solo para el servidor"
+              data-desc="Sin calificación numérica, sin barras ni tablas de comparación. Solo quien practicó ve su devolución y puede repetir el caso al instante."
+            >
+              <span class="icon-box icon-web" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <span class="node-label">Vista privada</span>
+            </button>
+
+            <button
+              type="button"
+              class="node node-right"
+              data-id="out-mentora"
+              data-title="Cola de mentora · Calibración y acompañamiento"
+              data-desc="La propuesta numérica y los casos con revisión dudosa o alertas quedan reservados para el equipo mentor, nunca con fines punitivos."
+            >
+              <span class="icon-box icon-clients" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+              </span>
+              <span class="node-label">Cola de mentora</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="inspector" id="inspector" aria-live="polite">
+        <div class="inspector-badge" id="inspector-badge">Simulador y Juez</div>
+        <div class="inspector-copy">
+          <strong id="inspector-title"
+            >Práctica segura · Juicio estructurado y devolución privada sin nota</strong
+          >
+          <p id="inspector-desc">
+            Selecciona un recorrido o toca cualquier nodo para ver cómo conversa el ciudadano
+            simulado, cómo decide el juez y cómo se entrega la retroalimentación.
+          </p>
+        </div>
+      </footer>
+    </div>
+
+    <script src="./flujo.js" defer></script>
+  </body>
+</html>

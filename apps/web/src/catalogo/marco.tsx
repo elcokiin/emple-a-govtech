@@ -25,6 +25,7 @@ import {
   Spinner,
   useSidebar,
 } from "@govtech/ui";
+import { useMachine } from "@xstate/react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { LucideIcon } from "lucide-react";
 import { LogOut } from "lucide-react";
@@ -32,6 +33,8 @@ import type { ReactNode } from "react";
 import { cerrarSesionAtom } from "../auth/atoms.ts";
 import { BotonTema } from "../boton-tema.tsx";
 import { menuAbiertoAtom, menuMovilAtom } from "./atoms.ts";
+import { buscadorRutasMachine } from "./buscador-rutas-machine.ts";
+import { BotonBuscarRutas, BuscadorRutasDialog } from "./buscador-rutas.tsx";
 import { useEnlace } from "./navegacion.tsx";
 
 /** One destination in the sidebar. `href` is a real link, not a handler. */
@@ -105,7 +108,13 @@ function Cabecera({ sections }: { sections: ReadonlyArray<NavSection> }) {
   );
 }
 
-function Navegacion({ sections }: { sections: ReadonlyArray<NavSection> }) {
+function Navegacion({
+  sections,
+  alVisitar,
+}: {
+  sections: ReadonlyArray<NavSection>;
+  alVisitar: (id: string) => void;
+}) {
   const { isMobile, setOpenMobile } = useSidebar();
 
   const cerrarEnMovil = () => {
@@ -137,7 +146,10 @@ function Navegacion({ sections }: { sections: ReadonlyArray<NavSection> }) {
                     <SidebarMenuButton
                       isActive={item.active === true}
                       tooltip={item.label}
-                      onClick={cerrarEnMovil}
+                      onClick={() => {
+                        alVisitar(item.id);
+                        cerrarEnMovil();
+                      }}
                       render={
                         <a
                           href={item.href}
@@ -162,7 +174,7 @@ function Navegacion({ sections }: { sections: ReadonlyArray<NavSection> }) {
   );
 }
 
-function Marca() {
+function Marca({ alAbrirBuscador }: { alAbrirBuscador: () => void }) {
   const enlace = useEnlace();
 
   return (
@@ -188,6 +200,7 @@ function Marca() {
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
+      <BotonBuscarRutas alAbrir={alAbrirBuscador} />
     </SidebarHeader>
   );
 }
@@ -243,28 +256,20 @@ export interface MarcoProps {
   readonly children: ReactNode;
 }
 
-/**
- * App frame: shadcn sidebar with the brand, the role's destinations and the account, plus a mini
- * header with the trigger and the breadcrumb of the current screen. Below `lg` the sidebar is a
- * sheet opened from that trigger.
- */
-export function Marco({ sections, usuario, inmersivo = false, children }: MarcoProps) {
+function MarcoConBarra({
+  sections,
+  usuario,
+  contenido,
+}: {
+  sections: ReadonlyArray<NavSection>;
+  usuario: UsuarioAutenticado;
+  contenido: ReactNode;
+}) {
   const abierto = useAtomValue(menuAbiertoAtom);
   const setAbierto = useAtomSet(menuAbiertoAtom);
   const abiertoMovil = useAtomValue(menuMovilAtom);
   const setAbiertoMovil = useAtomSet(menuMovilAtom);
-
-  const contenido = <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-7">{children}</div>;
-
-  if (inmersivo) {
-    return (
-      <div className="min-h-svh bg-background text-foreground">
-        <main id="contenido-principal" tabIndex={-1} className="min-w-0">
-          {contenido}
-        </main>
-      </div>
-    );
-  }
+  const [buscador, enviarBuscador] = useMachine(buscadorRutasMachine);
 
   return (
     <SidebarProvider
@@ -281,8 +286,11 @@ export function Marco({ sections, usuario, inmersivo = false, children }: MarcoP
         Saltar al contenido
       </a>
       <Sidebar>
-        <Marca />
-        <Navegacion sections={sections} />
+        <Marca alAbrirBuscador={() => enviarBuscador({ type: "abrir" })} />
+        <Navegacion
+          sections={sections}
+          alVisitar={(id) => enviarBuscador({ type: "registrarVisita", id })}
+        />
         <Cuenta usuario={usuario} />
         <SidebarRail />
       </Sidebar>
@@ -290,6 +298,39 @@ export function Marco({ sections, usuario, inmersivo = false, children }: MarcoP
         <Cabecera sections={sections} />
         {contenido}
       </SidebarInset>
+      <BuscadorRutasDialog
+        abierto={buscador.matches("abierto")}
+        consulta={buscador.context.consulta}
+        indiceActivo={buscador.context.indiceActivo}
+        recientes={buscador.context.recientes}
+        sections={sections}
+        alCerrar={() => enviarBuscador({ type: "cerrar" })}
+        alBuscar={(consulta) => enviarBuscador({ type: "buscar", consulta })}
+        alMover={(delta, total) => enviarBuscador({ type: "mover", delta, total })}
+        alEnfocar={(indice) => enviarBuscador({ type: "enfocar", indice })}
+        alSeleccionar={(id) => enviarBuscador({ type: "seleccionar", id })}
+      />
     </SidebarProvider>
   );
+}
+
+/**
+ * App frame: shadcn sidebar with the brand, the role's destinations and the account, plus a mini
+ * header with the trigger and the breadcrumb of the current screen. Below `lg` the sidebar is a
+ * sheet opened from that trigger.
+ */
+export function Marco({ sections, usuario, inmersivo = false, children }: MarcoProps) {
+  const contenido = <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-7">{children}</div>;
+
+  if (inmersivo) {
+    return (
+      <div className="min-h-svh bg-background text-foreground">
+        <main id="contenido-principal" tabIndex={-1} className="min-w-0">
+          {contenido}
+        </main>
+      </div>
+    );
+  }
+
+  return <MarcoConBarra sections={sections} usuario={usuario} contenido={contenido} />;
 }
