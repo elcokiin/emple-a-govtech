@@ -1,0 +1,328 @@
+import * as HttpApi from "effect/http-api/HttpApi";
+import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint";
+import * as HttpApiGroup from "effect/http-api/HttpApiGroup";
+import * as Schema from "effect/Schema";
+import { CATALOGO_PREFIX } from "../routes.ts";
+import { Id } from "./comunes.ts";
+import { Competencia } from "./competencia.ts";
+import {
+  CodigoContenido,
+  Contenido,
+  CursoConAvance,
+  EstadoContenido,
+  ProtocoloConCasos,
+} from "./contenido.ts";
+import { AvanceContenido, ResultadoAvances } from "./progreso.ts";
+import { ReglaPin } from "./regla-pin.ts";
+import { Archivo, CargaAutorizada, MaterialParaVer, SolicitudCarga } from "./archivo.ts";
+import {
+  BorradorExistente,
+  ContenidoNoEncontrado,
+  EvidenciaInvalida,
+  PermisoInvalido,
+  PermisoNoEncontrado,
+  ListaDeChequeoIncompleta,
+  NoEsElAutor,
+  RevisorEsAutor,
+  RolNoAutorizado,
+  TransicionNoPermitida,
+} from "./errores.ts";
+import { FiltroCasos, FiltroContenidos } from "./filtros.ts";
+import { Hallazgo, TextoAVerificar } from "./lenguaje-claro.ts";
+import { EjeConTemas } from "./matriz.ts";
+import {
+  EvidenciaDescargada,
+  MotivoRevocacion,
+  NuevaEvidencia,
+  NuevoPermiso,
+  PermisoConEstado,
+  ResumenVencimientos,
+} from "./permiso.ts";
+import {
+  ComentarioDevolucion,
+  DatosContenido,
+  MotivoRetiro,
+  ResultadoChequeo,
+  ResumenCarga,
+  SemillaInvalida,
+  UsuarioNoIdentificado,
+} from "./registro.ts";
+import { RevisionContenido } from "./revision.ts";
+
+/**
+ * Read access to the catalog (scope §5.1). Everything here is published content: drafts and
+ * content in review never leave the console. Query values travel as strings and are decoded by
+ * the same schemas the repository uses.
+ */
+export class CatalogoLecturaGroup extends HttpApiGroup.make("CatalogoLectura")
+  .add(HttpApiEndpoint.get("ejes", "/ejes", { success: Schema.Array(EjeConTemas) }))
+  .add(HttpApiEndpoint.get("competencias", "/competencias", { success: Schema.Array(Competencia) }))
+  .add(
+    HttpApiEndpoint.get("contenidos", "/contenidos", {
+      query: FiltroContenidos.fields,
+      success: Schema.Array(Contenido),
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("contenido", "/contenidos/:id", {
+      params: { id: Id },
+      success: Contenido,
+      error: ContenidoNoEncontrado,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("protocolo", "/protocolos/:codigo", {
+      params: { codigo: CodigoContenido },
+      success: ProtocoloConCasos,
+      error: ContenidoNoEncontrado,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("casos", "/casos", {
+      query: FiltroCasos.fields,
+      success: Schema.Array(Contenido),
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("verMaterial", "/contenidos/:id/ver", {
+      params: { id: Id },
+      success: MaterialParaVer,
+      error: ContenidoNoEncontrado,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("reglaPin", "/config/regla-pin", {
+      success: ReglaPin,
+      error: ContenidoNoEncontrado,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("verificarLenguaje", "/lenguaje-claro/verificar", {
+      payload: TextoAVerificar,
+      success: Schema.Array(Hallazgo),
+    }),
+  )
+  .prefix(CATALOGO_PREFIX) {}
+
+/**
+ * Test users of the console, until the login of E01 exists. The server only accepts this header
+ * when `CATALOGO_USUARIOS_PRUEBA=true`; otherwise every console endpoint answers 401.
+ */
+export const UsuarioPrueba = Schema.Literals(["autor", "revisor", "cuidador"]);
+const identidad = { "x-usuario-prueba": Schema.optionalKey(UsuarioPrueba) };
+
+const erroresDeAcceso = [UsuarioNoIdentificado, RolNoAutorizado, ContenidoNoEncontrado] as const;
+const erroresDelFlujo = [
+  ...erroresDeAcceso,
+  NoEsElAutor,
+  TransicionNoPermitida,
+  RevisorEsAutor,
+  ListaDeChequeoIncompleta,
+] as const;
+
+/**
+ * Registration and approval in the console (scope §3.7): drafts in any status, checklist, review,
+ * publish, retire, history and bulk import. Authors create and send; reviewers send back, publish
+ * and retire, never what they created.
+ */
+export class CatalogoRegistroGroup extends HttpApiGroup.make("CatalogoRegistro")
+  .add(
+    HttpApiEndpoint.get("listar", "/contenidos", {
+      headers: identidad,
+      query: { estado: Schema.optionalKey(EstadoContenido) },
+      success: Schema.Array(Contenido),
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("obtener", "/contenidos/:id", {
+      headers: identidad,
+      params: { id: Id },
+      success: Contenido,
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("crear", "/contenidos", {
+      headers: identidad,
+      payload: DatosContenido,
+      success: Contenido,
+      error: [...erroresDeAcceso, BorradorExistente],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.put("editar", "/contenidos/:id", {
+      headers: identidad,
+      params: { id: Id },
+      payload: DatosContenido,
+      success: Contenido,
+      error: erroresDelFlujo,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("listaDeChequeo", "/contenidos/:id/lista-chequeo", {
+      headers: identidad,
+      params: { id: Id },
+      success: ResultadoChequeo,
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("enviarARevision", "/contenidos/:id/enviar-revision", {
+      headers: identidad,
+      params: { id: Id },
+      success: Contenido,
+      error: erroresDelFlujo,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("devolver", "/contenidos/:id/devolver", {
+      headers: identidad,
+      params: { id: Id },
+      payload: ComentarioDevolucion,
+      success: Contenido,
+      error: erroresDelFlujo,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("publicar", "/contenidos/:id/publicar", {
+      headers: identidad,
+      params: { id: Id },
+      success: Contenido,
+      error: erroresDelFlujo,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("retirar", "/contenidos/:id/retirar", {
+      headers: identidad,
+      params: { id: Id },
+      payload: MotivoRetiro,
+      success: Contenido,
+      error: erroresDelFlujo,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("historial", "/contenidos/:id/historial", {
+      headers: identidad,
+      params: { id: Id },
+      success: Schema.Array(RevisionContenido),
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("solicitarCarga", "/contenidos/:id/archivos", {
+      headers: identidad,
+      params: { id: Id },
+      payload: SolicitudCarga,
+      success: CargaAutorizada,
+      error: [...erroresDeAcceso, EvidenciaInvalida, NoEsElAutor, TransicionNoPermitida],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("confirmarCarga", "/archivos/:id/confirmar", {
+      headers: identidad,
+      params: { id: Id },
+      success: Archivo,
+      error: [...erroresDeAcceso, NoEsElAutor, TransicionNoPermitida],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("listarArchivos", "/contenidos/:id/archivos", {
+      headers: identidad,
+      params: { id: Id },
+      success: Schema.Array(Archivo),
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("subirEvidencia", "/contenidos/:id/evidencias", {
+      headers: identidad,
+      params: { id: Id },
+      payload: NuevaEvidencia,
+      success: Archivo,
+      error: [...erroresDeAcceso, EvidenciaInvalida],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("descargarEvidencia", "/evidencias/:id", {
+      headers: identidad,
+      params: { id: Id },
+      success: EvidenciaDescargada,
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("listarPermisos", "/contenidos/:id/permisos", {
+      headers: identidad,
+      params: { id: Id },
+      success: Schema.Array(PermisoConEstado),
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("registrarPermiso", "/contenidos/:id/permisos", {
+      headers: identidad,
+      params: { id: Id },
+      payload: NuevoPermiso,
+      success: PermisoConEstado,
+      error: [...erroresDeAcceso, EvidenciaInvalida, PermisoInvalido, PermisoNoEncontrado],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("revocarPermiso", "/permisos/:id/revocar", {
+      headers: identidad,
+      params: { id: Id },
+      payload: MotivoRevocacion,
+      success: PermisoConEstado,
+      error: [...erroresDeAcceso, PermisoInvalido, PermisoNoEncontrado],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("revisarVencimientos", "/vencimientos", {
+      headers: identidad,
+      success: ResumenVencimientos,
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("importar", "/importar", {
+      headers: identidad,
+      payload: Schema.Array(Schema.Unknown),
+      success: ResumenCarga,
+      error: [...erroresDeAcceso, SemillaInvalida],
+    }),
+  )
+  .prefix(`${CATALOGO_PREFIX}/consola`) {}
+
+/**
+ * What the caregiver does with catalog content (scope §5.1): report progress on material, possibly
+ * in batches after being offline, and follow a micro-course.
+ */
+export class CatalogoCuidadorGroup extends HttpApiGroup.make("CatalogoCuidador")
+  .add(
+    HttpApiEndpoint.post("registrarProgreso", "/progreso", {
+      headers: identidad,
+      payload: Schema.Array(AvanceContenido),
+      success: ResultadoAvances,
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("curso", "/cursos/:id", {
+      headers: identidad,
+      params: { id: Id },
+      success: CursoConAvance,
+      error: erroresDeAcceso,
+    }),
+  )
+  .prefix(CATALOGO_PREFIX) {}
+
+/**
+ * The catalog API. It is separate from `GovtechApi` because it needs the catalog database: it is
+ * served where that database is reachable (Bun locally, Azure Container Apps), not by the
+ * stateless Cloudflare Worker.
+ */
+export class CatalogoApi extends HttpApi.make("CatalogoApi")
+  .add(CatalogoLecturaGroup)
+  .add(CatalogoRegistroGroup)
+  .add(CatalogoCuidadorGroup) {}

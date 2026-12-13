@@ -28,6 +28,9 @@ packages/asistente
   ├─ packages/domain
   └─ packages/utils
 
+packages/catalogo       (content catalog: migrations, repositories, Postgres layers)
+  └─ packages/domain
+
 packages/infra
   ├─ apps/api           (Worker fetch handler)
   ├─ packages/asistente (Azure Foundry + MCP layers)
@@ -86,6 +89,11 @@ dependencies, and two adapters:
 
 - `createWebHandler` → `HttpRouter.toWebHandler` → Bun and the handler tests.
 - `createApiFetch` → `HttpRouter.toHttpEffect` → Cloudflare Worker.
+
+The content catalog has its own `CatalogoApi` (`packages/domain/src/catalogo/api.ts`), implemented in
+`apps/api/src/catalogo.ts`. It needs a database, so the Worker does not serve it: `apps/api/src/servidor.ts`
+merges `ApiLive` and `CatalogoApiLive` for Bun, with in-memory PGlite and the repository seed locally
+or HorizonDB when `CATALOGO_DATABASE_URL` is set (ADR 0002).
 
 The handlers, schemas, validation, CORS and logging are identical in both environments. The only
 difference is how bytes reach the host.

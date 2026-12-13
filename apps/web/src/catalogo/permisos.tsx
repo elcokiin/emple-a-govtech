@@ -1,0 +1,170 @@
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import type { Contenido, EstadoPermiso } from "@govtech/domain/catalogo";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Input,
+  Label,
+  Notice,
+} from "@govtech/ui";
+import * as Option from "effect/Option";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Schema from "effect/Schema";
+import type { FormEvent } from "react";
+import type { UsuarioPrueba } from "./api.ts";
+import { materialesAtom, permisosAtom, revocarAtom, vencimientosAtom } from "./atoms.ts";
+import { NOMBRE_TIPO, Resultado } from "./comunes.tsx";
+
+const ESTADO = {
+  vigente: { texto: "Vigente", variante: "good" },
+  por_vencer: { texto: "Por vencer", variante: "improve" },
+  vencido: { texto: "Vencido", variante: "destructive" },
+  revocado: { texto: "Revocado", variante: "secondary" },
+} as const satisfies {
+  readonly [Estado in EstadoPermiso]: {
+    readonly texto: string;
+    readonly variante: "good" | "improve" | "destructive" | "secondary";
+  };
+};
+
+const leerMotivo = Schema.decodeUnknownOption(Schema.Trim.pipe(Schema.check(Schema.isNonEmpty())));
+
+function PermisosDelMaterial({
+  contenido,
+  usuario,
+}: {
+  contenido: Contenido;
+  usuario: UsuarioPrueba;
+}) {
+  const permisos = useAtomValue(permisosAtom(`${usuario}|${contenido.id}`));
+  const revocar = useAtomSet(revocarAtom);
+  return (
+    <Card>
+      <CardHeader className="grid gap-2">
+        <CardTitle className="text-lg">
+          {contenido.codigo} · {contenido.titulo}
+        </CardTitle>
+        <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
+          <Badge variant="secondary">{NOMBRE_TIPO[contenido.tipo]}</Badge>
+          <span>Estado del material: {contenido.estado}</span>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <Resultado resultado={permisos}>
+          {(lista) =>
+            lista.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Sin permisos registrados.</p>
+            ) : (
+              <ul className="grid gap-3">
+                {lista
+                  .filter((item) => item.actual)
+                  .map(({ permiso, estado }) => {
+                    const revocarConMotivo = (evento: FormEvent<HTMLFormElement>) => {
+                      evento.preventDefault();
+                      const motivo = leerMotivo(new FormData(evento.currentTarget).get("motivo"));
+                      if (Option.isSome(motivo)) {
+                        revocar({
+                          permisoId: permiso.id,
+                          contenidoId: contenido.id,
+                          motivo: motivo.value,
+                          usuario,
+                        });
+                      }
+                    };
+                    return (
+                      <li
+                        key={permiso.id}
+                        className="grid gap-2 rounded-xl border border-border p-3"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant={ESTADO[estado].variante}>{ESTADO[estado].texto}</Badge>
+                          <strong>{permiso.titular}</strong>
+                          <span className="text-sm text-muted-foreground">
+                            v{permiso.version} · {permiso.licenciaCondiciones} ·{" "}
+                            {permiso.vigenteHasta === null
+                              ? "Sin vencimiento"
+                              : `Hasta ${permiso.vigenteHasta}`}
+                          </span>
+                        </div>
+                        {usuario === "revisor" && estado !== "revocado" ? (
+                          <form
+                            className="flex flex-wrap items-end gap-2"
+                            onSubmit={revocarConMotivo}
+                          >
+                            <Label htmlFor={`motivo-${permiso.id}`} className="sr-only">
+                              Motivo de la revocación
+                            </Label>
+                            <Input
+                              id={`motivo-${permiso.id}`}
+                              name="motivo"
+                              placeholder="Motivo de la revocación"
+                              required
+                            />
+                            <Button type="submit" variant="outline">
+                              Revocar
+                            </Button>
+                          </form>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+              </ul>
+            )
+          }
+        </Resultado>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** The permits tray of the console (scope §3.8): status of every material's permit. */
+export function BandejaPermisos({ usuario }: { usuario: UsuarioPrueba }) {
+  const materiales = useAtomValue(materialesAtom(usuario));
+  const revisar = useAtomSet(vencimientosAtom);
+  const resumen = useAtomValue(vencimientosAtom);
+  return (
+    <section className="grid gap-4" aria-labelledby="permisos">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="permisos" className="text-xl font-extrabold">
+          Permisos de uso del material
+        </h2>
+        {usuario === "revisor" ? (
+          <Button variant="outline" onClick={() => revisar(usuario)}>
+            Revisar vencimientos
+          </Button>
+        ) : null}
+      </div>
+      {AsyncResult.match(resumen, {
+        onInitial: () => null,
+        onFailure: () => (
+          <Notice variant="danger" title="No se pudo revisar">
+            Inténtalo otra vez.
+          </Notice>
+        ),
+        onSuccess: ({ value }) => (
+          <Notice variant="good" title="Vencimientos revisados">
+            {value.avisados.length} avisos de permisos por vencer · {value.retirados.length}{" "}
+            materiales retirados.
+          </Notice>
+        ),
+      })}
+      <Resultado resultado={materiales}>
+        {(lista) =>
+          lista.length === 0 ? (
+            <p className="text-muted-foreground">Todavía no hay material registrado.</p>
+          ) : (
+            <div className="grid gap-4">
+              {lista.map((contenido) => (
+                <PermisosDelMaterial key={contenido.id} contenido={contenido} usuario={usuario} />
+              ))}
+            </div>
+          )
+        }
+      </Resultado>
+    </section>
+  );
+}
