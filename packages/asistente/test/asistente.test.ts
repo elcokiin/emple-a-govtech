@@ -910,4 +910,36 @@ describe("Enrutador Jev (@effect/ai-typesafe)", () => {
     );
     expect(conUrl).toContain("https://cuidadores.example/?vista=temas");
   });
+
+  it("wires CATALOGO_MCP_URL and CATALOGO_MCP_TOKEN into mcpServidores without duplicating MCP_SERVERS", () => {
+    const configBase = leerConfiguracionAsistente({
+      CATALOGO_MCP_URL: "https://govtech-catalogo-mcp.example.workers.dev/",
+      CATALOGO_MCP_TOKEN: "secreto-catalogo",
+    });
+
+    expect(configBase.mcpServidores).toHaveLength(1);
+    const [servidor] = configBase.mcpServidores;
+    expect(servidor?.nombre).toBe("cuidadores");
+    expect(servidor?.url).toBe("https://govtech-catalogo-mcp.example.workers.dev/mcp");
+    expect(servidor?.protocolo).toBe("2026-07-28");
+    expect(servidor?.prefijo).toBe("cuidadores__");
+    expect(servidor?.encabezados?.[0]?.nombre).toBe("Authorization");
+    expect(servidor?.encabezados?.[0]?.valor).toBe("Bearer secreto-catalogo");
+
+    const configConRuta = leerConfiguracionAsistente({
+      CATALOGO_MCP_URL: "http://localhost:3001/mcp",
+    });
+    expect(configConRuta.mcpServidores[0]?.url).toBe("http://localhost:3001/mcp");
+    expect(configConRuta.mcpServidores[0]?.encabezados).toBeUndefined();
+
+    const configSinDuplicar = leerConfiguracionAsistente({
+      CATALOGO_MCP_URL: "http://localhost:3001/mcp",
+      MCP_SERVERS: JSON.stringify([
+        { nombre: "cuidadores", url: "https://custom.example/mcp", protocolo: "2026-07-28" },
+        { nombre: "otro", url: "https://otro.example/mcp", protocolo: "2025-11-25" },
+      ]),
+    });
+    expect(configSinDuplicar.mcpServidores).toHaveLength(2);
+    expect(configSinDuplicar.mcpServidores[0]?.url).toBe("https://custom.example/mcp");
+  });
 });

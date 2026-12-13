@@ -15,6 +15,7 @@ export {
   McpServidorConfig,
   ProtocoloMcp,
   TYPESAFE_MODELO_DEFECTO,
+  crearServidorCatalogoMcp,
   leerConfiguracionAsistente,
   type ConfiguracionAsistente,
   type ConfiguracionCroma,
