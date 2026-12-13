@@ -11,6 +11,7 @@ import { LoadingState, Notice, buttonVariants } from "@govtech/ui";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
+  BookOpen,
   Award,
   BellRing,
   Building2,
@@ -43,6 +44,7 @@ import { Catarsis } from "../ruta/catarsis.tsx";
 import { Insignias } from "../ruta/insignias.tsx";
 import { Mapa } from "../ruta/mapa.tsx";
 import { ParadaVista } from "../ruta/parada.tsx";
+import { Academia } from "../academia/academia.tsx";
 import { RetoDiario } from "../ruta/reto-diario.tsx";
 import { InicioServidor } from "../servidor/inicio-servidor.tsx";
 import { casoParamAtom, intentoParamAtom, modoParamAtom } from "../simulador/atoms.ts";
@@ -91,8 +93,33 @@ function ConMatriz({ tema, children }: { tema: string; children: ReactNode }) {
 
 type Enlace = (parametros?: Readonly<Record<string, string>>) => string;
 
+/** Help for every role: the end-to-end tour of the product. */
+function seccionAyuda(vista: string, enlace: Enlace): NavSection {
+  return {
+    id: "ayuda",
+    title: "Ayuda",
+    items: [
+      {
+        id: "academia",
+        label: "Academia",
+        href: enlace({ vista: "academia" }),
+        icon: BookOpen,
+        active: vista === "academia",
+      },
+    ],
+  };
+}
+
 /** Side menu adapted to the authenticated user's Better Auth role (`servidor`, `entrenador`, `admin`). */
 function seccionesPorRol(
+  rol: RolUsuario,
+  vista: string,
+  enlace: Enlace,
+): ReadonlyArray<NavSection> {
+  return [...seccionesDelRol(rol, vista, enlace), seccionAyuda(vista, enlace)];
+}
+
+function seccionesDelRol(
   rol: RolUsuario,
   vista: string,
   enlace: Enlace,
@@ -360,6 +387,9 @@ function Vista({ actual }: { actual: UsuarioAutenticado }) {
   const intento = useAtomValue(intentoParamAtom);
   const ciclo = useAtomValue(cicloAtom);
 
+  if (vista === "academia") {
+    return <Academia rol={actual.role} />;
+  }
   if (vista === "admin") {
     return puedeGestionarUsuarios(actual.role) ? (
       <PanelAdmin actual={actual} />
