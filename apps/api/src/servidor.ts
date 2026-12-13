@@ -22,6 +22,8 @@ import * as SqlClient from "effect/sql/SqlClient";
 import { createApiLive, createLiveDeps, PlataformaHttpLive } from "./app.ts";
 import { AuthApiLive, AuthServicio, AuthSqlLive, origenesConfiables } from "./auth.ts";
 import { CatalogoApiLive, ConfigConsola, ConfigConsolaLive } from "./catalogo.ts";
+import { capaCatalogoMcp } from "./catalogo-mcp.ts";
+import { FuenteCatalogoPostgresLive } from "./catalogo-mcp-postgres.ts";
 import { crearSimuladorApiLive } from "./simulador.ts";
 
 /**
@@ -47,7 +49,16 @@ const CatarsisStoreSqlLive: Layer.Layer<CatarsisStore, never, SqlClient.SqlClien
 const corsServidor = HttpMiddleware.cors({
   allowedOrigins: (origen) => origenesConfiables().includes(origen),
   allowedMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["content-type", "authorization", "x-usuario-prueba", "x-avisos-token"],
+  allowedHeaders: [
+    "content-type",
+    "authorization",
+    "x-usuario-prueba",
+    "x-avisos-token",
+    "mcp-session-id",
+    "mcp-protocol-version",
+    "mcp-method",
+    "mcp-name",
+  ],
   credentials: true,
 });
 
@@ -121,6 +132,7 @@ export const crearServidor = <E>(
       AuthApiLive,
       CatalogoApiLive.pipe(Layer.provide(PlataformaHttpLive)),
       crearSimuladorApiLive(capaSimulador).pipe(Layer.provide(PlataformaHttpLive)),
+      capaCatalogoMcp().pipe(Layer.provide(FuenteCatalogoPostgresLive)),
       capaDemo,
     ).pipe(Layer.provide(capaAuth), Layer.provide(baseDatos), Layer.provide(configConsola)),
     { middleware: corsServidor },
