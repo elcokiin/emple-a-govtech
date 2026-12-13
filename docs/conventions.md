@@ -105,7 +105,8 @@ field.
 - See every component in both themes at `/muestra.html` while `bun run dev:web` is running. The page
   is not part of the production build.
 - Re-export public components from `packages/ui/src/index.ts`.
-- App-specific composition belongs in `apps/web/src/components` or `apps/web/src/app`.
+- App-specific composition belongs in `apps/web/src/catalogo` (product screens) or
+  `apps/web/src/showcase` (design-system samples).
 - Tailwind scans `packages/ui/src` and `apps/web/src`; see `packages/ui/src/styles/globals.css`.
 
 ## HTTP API

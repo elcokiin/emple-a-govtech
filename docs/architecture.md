@@ -41,24 +41,36 @@ packages/infra
 `packages/domain` and `packages/utils` have no workspace dependencies. That keeps them importable
 from any runtime, including a Worker bundle.
 
+## Web entry points
+
+The product is a single React app. The HTML file is only the Vite mount shell:
+
+- `apps/web/index.html` → `src/main.tsx` → `CatalogoApp`, served at `/`.
+- `apps/web/muestra.html` → `src/showcase/main.tsx`, the design-system showcase. Dev only.
+
+The catalog navigates with URL search params (`Atom.searchParam`). A delegated click listener
+(`apps/web/src/navegacion-cliente.ts`) pushes the new URL and notifies the atoms, so screens change
+without reloading the document and the shell, the atom cache and the scroll position survive. It
+needs no router.
+
 ## Request lifecycle
 
 ```text
 browser
-  │  GET /api/hello
+  │  GET /api/catalogo/ejes
   ▼
-apps/web/src/app/hello-atom.ts
-  │  Effect Atom starts requestHello
+apps/web/src/catalogo/atoms.ts
+  │  Effect Atom runs pedir(...)
   ▼
 fetch (same origin in dev, VITE_API_URL in production)
   │
   ▼
-apps/api/src/app.ts
-  │  HttpApiBuilder.group implements the contract
-  │  routes.ts owns the paths, Hello owns the shape
+apps/api/src/catalogo.ts
+  │  HttpApiBuilder.group implements the CatalogoApi contract
+  │  routes.ts owns the paths, domain schemas own the shapes
   │  Effect Schema encodes the response
   ▼
-packages/domain/src/api.ts
+packages/domain/src/catalogo/api.ts
   │  endpoint + schema are the single source of truth
   ▼
 apps/web decodes the payload with the same schema, then React renders AsyncResult
@@ -71,10 +83,10 @@ In development Vite proxies `/api` to `http://localhost:3001`. In production Alc
 
 There are exactly two places where state can live:
 
-| Kind                                  | Tool        | Where                           |
-| ------------------------------------- | ----------- | ------------------------------- |
-| Async, derived, shared, server-backed | Effect Atom | `apps/web/src/app/*-atom.ts`    |
-| Interactive flows with transitions    | XState      | `apps/web/src/app/*-machine.ts` |
+| Kind                                  | Tool        | Where                                |
+| ------------------------------------- | ----------- | ------------------------------------ |
+| Async, derived, shared, server-backed | Effect Atom | `apps/web/src/catalogo/atoms.ts`     |
+| Interactive flows with transitions    | XState      | `apps/web/src/catalogo/*-machine.ts` |
 
 React components are render functions over atom values and machine snapshots. They do not own
 request lifecycle, loading flags, retries, or multi-step transitions.
@@ -110,7 +122,7 @@ See [`infrastructure.md`](infrastructure.md).
 
 ## Why not a framework?
 
-The starter stays framework-free at the boundaries:
+The app stays framework-free at the boundaries:
 
 - No meta-framework owns routing or data fetching.
 - No generated API client to keep in sync; the Effect `HttpApi` description is the client contract.

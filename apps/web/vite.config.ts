@@ -10,15 +10,7 @@ export default defineConfig({
       "@": resolve(import.meta.dirname, "./src"),
     },
   },
-  build: {
-    rollupOptions: {
-      // The showcase (muestra.html) stays out of the production build on purpose.
-      input: {
-        main: resolve(import.meta.dirname, "index.html"),
-        catalogo: resolve(import.meta.dirname, "catalogo.html"),
-      },
-    },
-  },
+  // Vite builds only index.html. The component showcase (muestra.html) is dev-only.
   server: {
     host: "127.0.0.1",
     port: 3000,

@@ -9,3 +9,5 @@ dist
 coverage
 *.tsbuildinfo
 .datos
+repos/*
+!repos/README.md

@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { cn } from "cn";
+import { CheckIcon } from "lucide-react";
 
 /** A question with a few visible answers. Use `type="checkbox"` on `Choice` to allow several. */
 function ChoiceGroup({
@@ -11,11 +12,9 @@ function ChoiceGroup({
 }: ComponentProps<"fieldset"> & { legend: string; note?: string }) {
   return (
     <fieldset data-slot="choice-group" className={cn("min-w-0", className)} {...props}>
-      <legend className="mb-2.5 text-xl leading-tight font-extrabold">{legend}</legend>
-      {note === undefined ? null : (
-        <p className="-mt-1.5 mb-2.5 text-sm text-muted-foreground">{note}</p>
-      )}
-      <div className="flex flex-wrap gap-2">{children}</div>
+      <legend className="mb-1.5 text-sm leading-snug font-bold text-foreground">{legend}</legend>
+      {note === undefined ? null : <p className="mb-3 text-sm text-muted-foreground">{note}</p>}
+      <div className="flex flex-wrap gap-2.5">{children}</div>
     </fieldset>
   );
 }
@@ -30,12 +29,17 @@ function Choice({
     <label
       data-slot="choice"
       className={cn(
-        "relative flex min-h-12 cursor-pointer items-center rounded-lg border-2 border-control px-3.5 py-2 leading-tight font-semibold has-checked:bg-foreground has-checked:font-extrabold has-checked:text-background has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
+        "group/choice relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border-2 border-input bg-background px-3.5 py-2 text-sm leading-tight font-semibold text-foreground shadow-xs transition-colors hover:border-control hover:bg-card has-checked:border-foreground has-checked:bg-foreground has-checked:font-bold has-checked:text-background has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
         className,
       )}
     >
-      <input type={type} className="absolute inset-0 cursor-pointer opacity-0" {...props} />
-      {children}
+      <input type={type} className="peer absolute inset-0 cursor-pointer opacity-0" {...props} />
+      <CheckIcon
+        aria-hidden="true"
+        strokeWidth={3}
+        className="hidden size-4 shrink-0 peer-checked:inline-block"
+      />
+      <span>{children}</span>
     </label>
   );
 }
