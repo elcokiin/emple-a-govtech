@@ -2,7 +2,7 @@ import { BaseDatosLocal, ContenidoRepoLive, prepararCatalogo } from "@govtech/ca
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as ManagedRuntime from "effect/ManagedRuntime";
-import { SimuladorMockLive } from "../src/index.ts";
+import { SimuladorMockLive, SimuladorMockSinJuezLive } from "../src/index.ts";
 import type { SimuladorServicio } from "../src/index.ts";
 
 /**
@@ -23,4 +23,14 @@ export const runtime = ManagedRuntime.make(capa);
 export const ejecutar = <A, E>(programa: Effect.Effect<A, E, SimuladorServicio>): Promise<A> =>
   runtime.runPromise(programa);
 
-export const liberar = (): Promise<void> => runtime.dispose();
+export const liberar = (): Promise<void> =>
+  Promise.all([runtime.dispose(), runtimeSinJuez.dispose()]).then(() => undefined);
+
+/** Same simulator without a judge: the default of production when no provider is configured. */
+const runtimeSinJuez = ManagedRuntime.make(
+  SimuladorMockSinJuezLive.pipe(Layer.provideMerge(infraestructura)),
+);
+
+export const ejecutarSinJuez = <A, E>(
+  programa: Effect.Effect<A, E, SimuladorServicio>,
+): Promise<A> => runtimeSinJuez.runPromise(programa);

@@ -1,5 +1,6 @@
 import { IntentoCerrado, IntentoNoEncontrado } from "@govtech/domain/simulador";
-import type { EvaluacionIa, MensajePractica } from "@govtech/domain/simulador";
+import type { EmocionCiudadano, EvaluacionIa, MensajePractica } from "@govtech/domain/simulador";
+import type { Resultado } from "@govtech/juez";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Ref from "effect/Ref";
@@ -71,6 +72,7 @@ export const RepositorioIntentosMemoriaLive = Layer.effect(
       usuarioId: string,
       id: string,
       mensajes: ReadonlyArray<MensajePractica>,
+      emocion: EmocionCiudadano,
     ): Effect.Effect<IntentoGuardado, IntentoNoEncontrado | IntentoCerrado> =>
       Effect.gen(function* () {
         const actual = yield* Ref.get(estado);
@@ -84,6 +86,7 @@ export const RepositorioIntentosMemoriaLive = Layer.effect(
         const actualizado: IntentoGuardado = {
           ...intento,
           mensajes: [...intento.mensajes, ...mensajes],
+          emocionMaxima: emocion > intento.emocionMaxima ? emocion : intento.emocionMaxima,
           actualizadoEn: new Date().toISOString(),
         };
         yield* Ref.set(estado, escribir(actual, usuarioId, actualizado));
@@ -94,6 +97,7 @@ export const RepositorioIntentosMemoriaLive = Layer.effect(
       usuarioId: string,
       id: string,
       evaluacion: EvaluacionIa | null,
+      resultadoServidor: Resultado | null,
     ): Effect.Effect<IntentoGuardado, IntentoNoEncontrado> =>
       Effect.gen(function* () {
         const actual = yield* Ref.get(estado);
@@ -105,6 +109,7 @@ export const RepositorioIntentosMemoriaLive = Layer.effect(
           ...intento,
           estado: "evaluado",
           evaluacion,
+          resultadoServidor,
           actualizadoEn: new Date().toISOString(),
         };
         yield* Ref.set(estado, escribir(actual, usuarioId, actualizado));

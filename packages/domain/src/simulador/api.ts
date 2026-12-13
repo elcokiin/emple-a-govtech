@@ -1,3 +1,4 @@
+import { Resultado } from "@govtech/juez";
 import * as HttpApi from "effect/http-api/HttpApi";
 import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint";
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup";
@@ -96,6 +97,12 @@ export const RespuestaTerminarPractica = Schema.Struct({
   intento: IntentoPractica,
   evaluacion: Schema.NullOr(EvaluacionIa),
   banderas: Schema.Array(BanderaIa),
+  /**
+   * What the servant sees: one strength, up to two improvements and the next actions, built from
+   * the judge. Null only for a client or record that predates the judge. The numeric `evaluacion`
+   * stays for the mentor and is not shown to the servant.
+   */
+  resultadoServidor: Schema.NullOr(Resultado),
 });
 export type RespuestaTerminarPractica = typeof RespuestaTerminarPractica.Type;
 
@@ -105,6 +112,8 @@ export const RespuestaDetalleIntento = Schema.Struct({
   caso: CasoSimulador,
   mensajes: Schema.Array(MensajePractica),
   evaluacion: Schema.NullOr(EvaluacionIa),
+  /** See `RespuestaTerminarPractica.resultadoServidor`; null while the attempt is open. */
+  resultadoServidor: Schema.NullOr(Resultado),
 });
 export type RespuestaDetalleIntento = typeof RespuestaDetalleIntento.Type;
 

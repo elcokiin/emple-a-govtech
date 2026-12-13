@@ -12,7 +12,7 @@ import {
   SesionVoz,
   totalPonderado,
 } from "@govtech/domain/simulador";
-import { SimuladorMockLive } from "@govtech/simulador";
+import { SimuladorMockLive, SimuladorMockSinJuezLive } from "@govtech/simulador";
 import * as Context from "effect/Context";
 import * as Schema from "effect/Schema";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -194,7 +194,55 @@ describe("simulator API", () => {
     const detalle = decodificarDetalle(await detalleRespuesta.json());
     expect(detalle.mensajes).toHaveLength(1 + turnosDelServidor.length * 2);
     expect(detalle.evaluacion?.total).toBe(evaluacion.total);
+
+    // What the servant sees: the judge's result, with no numbers or question codes.
+    expect(evaluado.resultadoServidor?.modo).toBe("normal");
+    expect(detalle.resultadoServidor).toEqual(evaluado.resultadoServidor);
+    expect(JSON.stringify(evaluado.resultadoServidor)).not.toMatch(/puntaje|total|\bQ\d+/u);
+
+    // Another person never gets that result.
+    const ajeno = await pedir(`${simuladorRoutes.practicas}/${abierto.intento.id}`, {
+      usuario: "servidor-ajeno-resultado",
+    });
+    expect(ajeno.status).toBe(404);
   });
+
+  it("returns the result in juezNoDisponible mode when there is no judge", async () => {
+    const sinJuez = crearServidor(
+      conSemilla(BaseDatosLocal()),
+      ConfigConsolaLive,
+      SimuladorMockSinJuezLive,
+    );
+    const pedirSinJuez = (ruta: string, cuerpo?: string) =>
+      sinJuez.handler(
+        new Request(`http://localhost${ruta}`, {
+          method: "POST",
+          headers: new Headers({
+            "content-type": "application/json",
+            "x-usuario-prueba": "servidor-sin-juez",
+          }),
+          body: cuerpo,
+        }),
+        Context.empty(),
+      );
+    try {
+      const abierto = decodificarInicio(
+        await (await pedirSinJuez(simuladorRoutes.iniciar, '{"casoId":"CASO-2.7"}')).json(),
+      );
+      const turno = await pedirSinJuez(
+        `${simuladorRoutes.practicas}/${abierto.intento.id}/turno`,
+        JSON.stringify({ texto: turnosDelServidor[0] }),
+      );
+      expect(turno.status).toBe(200);
+      const fin = await pedirSinJuez(`${simuladorRoutes.practicas}/${abierto.intento.id}/terminar`);
+      expect(fin.status).toBe(200);
+      const evaluado = decodificarTerminar(await fin.json());
+      expect(evaluado.resultadoServidor?.modo).toBe("juezNoDisponible");
+      expect(evaluado.evaluacion).not.toBeNull();
+    } finally {
+      await sinJuez.dispose();
+    }
+  }, 60_000);
 
   it("keeps practice attempts private, including anonymous local sessions", async () => {
     // No header: the attempt belongs to the anonymous local session.

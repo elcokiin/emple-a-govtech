@@ -17,6 +17,7 @@ import type {
   SolicitudTranscripcionVoz,
   VozNoDisponible,
 } from "@govtech/domain/simulador";
+import type { Resultado } from "@govtech/juez";
 import * as Context from "effect/Context";
 import type * as Effect from "effect/Effect";
 
@@ -86,6 +87,10 @@ export interface IntentoGuardado {
   readonly actualizadoEn: string;
   readonly mensajes: ReadonlyArray<MensajePractica>;
   readonly evaluacion: EvaluacionIa | null;
+  /** The highest intensity the citizen reached; the judge uses it to know if there was tension. */
+  readonly emocionMaxima: EmocionCiudadano;
+  /** What the servant sees (built by the judge). Null while the attempt is open. */
+  readonly resultadoServidor: Resultado | null;
 }
 
 /** The simulated citizen of a practice. Never says it is an AI and never gives a grade. */
@@ -168,12 +173,17 @@ export class RepositorioIntentos extends Context.Service<
       usuarioId: string,
       id: string,
       mensajes: ReadonlyArray<MensajePractica>,
+      emocion: EmocionCiudadano,
     ) => Effect.Effect<IntentoGuardado, IntentoNoEncontrado | IntentoCerrado>;
-    /** Saves the validated proposal (or its absence) and closes the attempt. */
+    /**
+     * Saves the validated proposal (or its absence) and the result the servant sees, and closes
+     * the attempt.
+     */
     readonly guardarEvaluacion: (
       usuarioId: string,
       id: string,
       evaluacion: EvaluacionIa | null,
+      resultadoServidor: Resultado | null,
     ) => Effect.Effect<IntentoGuardado, IntentoNoEncontrado>;
   }
 >()("@govtech/simulador/RepositorioIntentos") {}
