@@ -46,7 +46,7 @@ const video = (codigo: string, personasIdentificables = false) =>
       tipo: "video",
       formato: "url",
       proveedorVideo: "youtube",
-      urlExterna: "https://www.youtube-nocookie.com/embed/demo",
+      urlExterna: "https://www.youtube-nocookie.com/embed/aBcDeFgHiJk",
       autorFuente: "DDCS",
       permiteDescarga: false,
       transcripcion: "Transcripción de demostración.",

@@ -5,7 +5,15 @@ import * as Schema from "effect/Schema";
 import { CATALOGO_PREFIX } from "../routes.ts";
 import { Id } from "./comunes.ts";
 import { Competencia } from "./competencia.ts";
-import { CodigoContenido, Contenido, EstadoContenido, ProtocoloConCasos } from "./contenido.ts";
+import {
+  CodigoContenido,
+  Contenido,
+  CursoConAvance,
+  EstadoContenido,
+  ProtocoloConCasos,
+} from "./contenido.ts";
+import { AvanceContenido, ResultadoAvances } from "./progreso.ts";
+import { ReglaPin } from "./regla-pin.ts";
 import { Archivo, CargaAutorizada, MaterialParaVer, SolicitudCarga } from "./archivo.ts";
 import {
   BorradorExistente,
@@ -83,6 +91,12 @@ export class CatalogoLecturaGroup extends HttpApiGroup.make("CatalogoLectura")
     }),
   )
   .add(
+    HttpApiEndpoint.get("reglaPin", "/config/regla-pin", {
+      success: ReglaPin,
+      error: ContenidoNoEncontrado,
+    }),
+  )
+  .add(
     HttpApiEndpoint.post("verificarLenguaje", "/lenguaje-claro/verificar", {
       payload: TextoAVerificar,
       success: Schema.Array(Hallazgo),
@@ -94,7 +108,7 @@ export class CatalogoLecturaGroup extends HttpApiGroup.make("CatalogoLectura")
  * Test users of the console, until the login of E01 exists. The server only accepts this header
  * when `CATALOGO_USUARIOS_PRUEBA=true`; otherwise every console endpoint answers 401.
  */
-export const UsuarioPrueba = Schema.Literals(["autor", "revisor"]);
+export const UsuarioPrueba = Schema.Literals(["autor", "revisor", "cuidador"]);
 const identidad = { "x-usuario-prueba": Schema.optionalKey(UsuarioPrueba) };
 
 const erroresDeAcceso = [UsuarioNoIdentificado, RolNoAutorizado, ContenidoNoEncontrado] as const;
@@ -281,10 +295,34 @@ export class CatalogoRegistroGroup extends HttpApiGroup.make("CatalogoRegistro")
   .prefix(`${CATALOGO_PREFIX}/consola`) {}
 
 /**
+ * What the caregiver does with catalog content (scope §5.1): report progress on material, possibly
+ * in batches after being offline, and follow a micro-course.
+ */
+export class CatalogoCuidadorGroup extends HttpApiGroup.make("CatalogoCuidador")
+  .add(
+    HttpApiEndpoint.post("registrarProgreso", "/progreso", {
+      headers: identidad,
+      payload: Schema.Array(AvanceContenido),
+      success: ResultadoAvances,
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("curso", "/cursos/:id", {
+      headers: identidad,
+      params: { id: Id },
+      success: CursoConAvance,
+      error: erroresDeAcceso,
+    }),
+  )
+  .prefix(CATALOGO_PREFIX) {}
+
+/**
  * The catalog API. It is separate from `GovtechApi` because it needs the catalog database: it is
  * served where that database is reachable (Bun locally, Azure Container Apps), not by the
  * stateless Cloudflare Worker.
  */
 export class CatalogoApi extends HttpApi.make("CatalogoApi")
   .add(CatalogoLecturaGroup)
-  .add(CatalogoRegistroGroup) {}
+  .add(CatalogoRegistroGroup)
+  .add(CatalogoCuidadorGroup) {}

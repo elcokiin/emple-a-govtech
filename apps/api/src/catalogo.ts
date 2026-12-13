@@ -11,6 +11,8 @@ import {
   CifradoLive,
   PermisosServicio,
   PermisosServicioLive,
+  ProgresoServicio,
+  ProgresoServicioLive,
   importarSemilla,
 } from "@govtech/catalogo";
 import {
@@ -44,6 +46,10 @@ const USUARIOS_PRUEBA = {
   revisor: new UsuarioCatalogo({
     id: "c0de0000-0000-4000-8000-00000000a002",
     roles: ["autor", "revisor"],
+  }),
+  cuidador: new UsuarioCatalogo({
+    id: "c0de0000-0000-4000-8000-00000000c001",
+    roles: ["cuidador"],
   }),
 } satisfies { readonly [Codigo in typeof UsuarioPrueba.Type]: UsuarioCatalogo };
 
@@ -86,6 +92,7 @@ const CatalogoLecturaLive = HttpApiBuilder.group(CatalogoApi, "CatalogoLectura",
     const matriz = yield* MatrizRepo;
     const contenidos = yield* ContenidoRepo;
     const archivos = yield* ArchivosServicio;
+    const progreso = yield* ProgresoServicio;
     return handlers
       .handle("ejes", () => sinFallasDeInfraestructura(matriz.listarArbol))
       .handle("competencias", () => sinFallasDeInfraestructura(matriz.listarCompetencias))
@@ -102,6 +109,7 @@ const CatalogoLecturaLive = HttpApiBuilder.group(CatalogoApi, "CatalogoLectura",
       .handle("verMaterial", ({ params }) =>
         sinFallasDeInfraestructura(archivos.paraVer(params.id)),
       )
+      .handle("reglaPin", () => sinFallasDeInfraestructura(progreso.reglaPinVigente))
       .handle("verificarLenguaje", ({ payload }) =>
         Effect.succeed(verificarLenguajeClaro(payload)),
       );
@@ -258,14 +266,44 @@ const CatalogoRegistroLive = HttpApiBuilder.group(CatalogoApi, "CatalogoRegistro
   }),
 );
 
+const CatalogoCuidadorLive = HttpApiBuilder.group(CatalogoApi, "CatalogoCuidador", (handlers) =>
+  Effect.gen(function* () {
+    const progreso = yield* ProgresoServicio;
+    const { usuariosPrueba } = yield* ConfigConsola;
+    const comoCuidador = (headers: { readonly "x-usuario-prueba"?: typeof UsuarioPrueba.Type }) =>
+      Effect.gen(function* () {
+        const usuario = yield* identificar(usuariosPrueba, headers);
+        if (!usuario.roles.includes("cuidador")) {
+          return yield* new RolNoAutorizado({ rolRequerido: "cuidador" });
+        }
+        return usuario;
+      });
+    return handlers
+      .handle("registrarProgreso", ({ headers, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) =>
+            progreso.registrarAvances(usuario.id, payload),
+          ),
+        ),
+      )
+      .handle("curso", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) =>
+            progreso.cursoConAvance(params.id, usuario.id),
+          ),
+        ),
+      );
+  }),
+);
+
 /**
  * The catalog HTTP API. It needs a `SqlClient`: the caller decides which database (PGlite locally
  * and in tests, HorizonDB in Azure).
  */
 export const CatalogoApiLive = HttpApiBuilder.layer(CatalogoApi).pipe(
-  Layer.provide(Layer.mergeAll(CatalogoLecturaLive, CatalogoRegistroLive)),
+  Layer.provide(Layer.mergeAll(CatalogoLecturaLive, CatalogoRegistroLive, CatalogoCuidadorLive)),
   Layer.provide(
-    Layer.mergeAll(PermisosServicioLive, ArchivosServicioLive).pipe(
+    Layer.mergeAll(PermisosServicioLive, ArchivosServicioLive, ProgresoServicioLive).pipe(
       Layer.provideMerge(Layer.mergeAll(AlmacenLive, CifradoLive)),
       Layer.provideMerge(FlujoContenidoLive),
       Layer.provideMerge(Layer.mergeAll(ContenidoRepoLive, MatrizRepoLive)),

@@ -2,7 +2,13 @@ import * as Schema from "effect/Schema";
 import type { Archivo } from "./archivo.ts";
 import { Cita, Fecha, Id } from "./comunes.ts";
 import { sinErroresDeLenguaje } from "./lenguaje-claro.ts";
-import { Clasificacion, CodigoContenido, type Contenido, CuerpoContenido } from "./contenido.ts";
+import {
+  Clasificacion,
+  CodigoContenido,
+  type Contenido,
+  CuerpoContenido,
+  type EstadoContenido,
+} from "./contenido.ts";
 import { type PermisoUso, permisoEnVigor, permiteUso, versionesActuales } from "./permiso.ts";
 
 /**
@@ -28,7 +34,7 @@ export type DatosContenido = typeof DatosContenido.Type;
 // People
 // ---------------------------------------------------------------------------------------------
 
-export const RolCatalogo = Schema.Literals(["autor", "revisor"]);
+export const RolCatalogo = Schema.Literals(["autor", "revisor", "cuidador"]);
 export type RolCatalogo = typeof RolCatalogo.Type;
 
 /** Who is acting in the console. Only the id and roles travel: never a name or an email. */
@@ -96,6 +102,7 @@ export const verificarListaDeChequeo = (
   permisos: ReadonlyArray<PermisoUso>,
   hoy: string,
   archivos: ReadonlyArray<Pick<Archivo, "rol" | "estado">> = [],
+  estadosLecciones: ReadonlyArray<EstadoContenido> = [],
 ): ResultadoChequeo => {
   const cuerpo = contenido.cuerpo;
   const esMaterial =
@@ -176,6 +183,16 @@ export const verificarListaDeChequeo = (
         cuerpo.formato === "url" ||
         (archivos.some((archivo) => archivo.rol === "original" && archivo.estado === "listo") &&
           archivos.every((archivo) => archivo.rol === "evidencia" || archivo.estado === "listo")),
+    }),
+    new ItemChequeo({
+      id: "lecciones",
+      descripcion: "Lecciones que apuntan a contenido publicado",
+      obligatorio: true,
+      cumple:
+        cuerpo.tipo !== "curso" ||
+        (cuerpo.lecciones.length > 0 &&
+          estadosLecciones.length === cuerpo.lecciones.length &&
+          estadosLecciones.every((estado) => estado === "publicado")),
     }),
     new ItemChequeo({
       id: "duracion",

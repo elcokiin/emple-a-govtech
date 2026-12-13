@@ -217,6 +217,12 @@ export const CuerpoRecurso = Schema.Struct({
         : undefined,
     ),
     Schema.makeFilter((recurso) =>
+      recurso.proveedorVideo === "youtube" &&
+      (recurso.urlExterna === null || urlYouTube(recurso.urlExterna) === undefined)
+        ? { path: ["urlExterna"], issue: "el enlace no es un video de YouTube" }
+        : undefined,
+    ),
+    Schema.makeFilter((recurso) =>
       (recurso.tipo === "video") === (recurso.proveedorVideo !== null)
         ? undefined
         : {
@@ -331,3 +337,34 @@ export class ProtocoloConCasos extends Schema.Class<ProtocoloConCasos>("Protocol
   protocolo: Contenido,
   casos: Schema.Array(Contenido),
 }) {}
+
+/** One lesson of a course with the caregiver's progress on it. */
+export class LeccionConAvance extends Schema.Class<LeccionConAvance>("LeccionConAvance")({
+  orden: Schema.Int,
+  titulo: Schema.NonEmptyString,
+  contenido: Contenido,
+  porcentaje: Schema.Int,
+  completada: Schema.Boolean,
+}) {}
+
+/** A published micro-course as the caregiver sees it (`GET /cursos/{id}`). */
+export class CursoConAvance extends Schema.Class<CursoConAvance>("CursoConAvance")({
+  curso: Contenido,
+  lecciones: Schema.Array(LeccionConAvance),
+  porcentaje: Schema.Int,
+  completado: Schema.Boolean,
+}) {}
+
+/**
+ * The embeddable player URL of a YouTube video (decision D2), always on youtube-nocookie.com.
+ * Accepts watch, short and embed links; anything else is not a YouTube video.
+ */
+export const urlYouTube = (url: string): string | undefined => {
+  const coincidencia =
+    /^https:\/\/(?:www\.)?(?:youtube\.com\/watch\?(?:.*&)?v=|youtu\.be\/|(?:youtube|youtube-nocookie)\.com\/embed\/)([\w-]{11})(?:[?&#].*)?$/u.exec(
+      url,
+    );
+  return coincidencia?.[1] === undefined
+    ? undefined
+    : `https://www.youtube-nocookie.com/embed/${coincidencia[1]}`;
+};

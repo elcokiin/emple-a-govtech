@@ -135,7 +135,7 @@ describe("Contenido", () => {
       tipo: "video",
       formato: "url",
       proveedorVideo: "youtube",
-      urlExterna: "https://www.youtube-nocookie.com/embed/demo",
+      urlExterna: "https://www.youtube-nocookie.com/embed/aBcDeFgHiJk",
       autorFuente: "DDCS",
       permiteDescarga: false,
       transcripcion: "Transcripción manual de la demo.",

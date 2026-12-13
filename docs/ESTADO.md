@@ -4,14 +4,14 @@
 
 ## Dónde vamos
 
-| Parte                                    | Estado                                                                                                      |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Propuesta, historias, casos y gobernanza | Hecho                                                                                                       |
-| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial                                                                              |
-| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                                            |
-| Catálogo de contenidos                   | C1 a C8 hechos y C10 en curso; almacenamiento en Azure (`rg-cuidadores-dev`), en `feat/catalogo-contenidos` |
-| Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio                                                                             |
-| Publicación en Cloudflare                | Sin probar                                                                                                  |
+| Parte                                    | Estado                                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Propuesta, historias, casos y gobernanza | Hecho                                                                                       |
+| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial                                                              |
+| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                            |
+| Catálogo de contenidos                   | C1 a C9 hechos y C10 en curso (pantallas en `catalogo.html`), en `feat/catalogo-contenidos` |
+| Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio                                                             |
+| Publicación en Cloudflare                | Sin probar                                                                                  |
 
 ## Qué sigue
 
@@ -31,6 +31,7 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                                          | PR  |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-12 | Catálogo: microcursos con lecciones publicadas, progreso del cuidador sin duplicados y con reglas de completado, regla del PIN vigente y videos de YouTube validados                                | —   |
 | 2026-12-12 | Catálogo: archivos de material con carga directa a Azure Blob por enlace firmado, procesamiento (tipo real, tamaño, SHA-256, páginas) y lectura firmada; cuenta de almacenamiento creada en East US | —   |
 | 2026-12-12 | Catálogo: permisos de uso con evidencia, renovación y revocación como versiones, titular de autorización de imagen cifrado y revisión diaria de vencimientos                                        | —   |
 | 2026-12-12 | Catálogo: pantallas en `/catalogo.html` para explorar temas y protocolos, revisar en la consola y registrar tarjetas con un asistente de 3 pasos                                                    | —   |

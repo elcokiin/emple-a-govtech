@@ -94,6 +94,21 @@ se intercalan.
   de la API.
 - La cita "Ley 1755 de 2025" del P-2.7 no se cargó: el alcance pide confirmarla con la DDCS.
 
+### Avance de C9
+
+- Microcursos: se crean con el flujo de C6 y la lista de chequeo exige que todas sus lecciones
+  apunten a contenido publicado. `GET /api/catalogo/cursos/:id` muestra las lecciones con el avance
+  del cuidador.
+- Progreso: `POST /api/catalogo/progreso` recibe lotes; cada `clientId` se aplica una vez (sincronizar
+  después de estar sin conexión no duplica). El porcentaje nunca baja. Reglas de completado de la
+  sección 3.7 (`completaContenido`): video y audio al 80 %, documento y presentación en la última
+  página o tras la mitad del tiempo estimado, imagen y enlace al abrirse. El curso se completa al
+  terminar todas sus lecciones. `ContenidoCompletado` se encola una vez.
+- `GET /api/catalogo/config/regla-pin`: la regla vigente (pesos D4). Editarla es de E08.
+- Videos de YouTube (D2): `urlYouTube` acepta enlaces de ver, cortos o embebidos y siempre devuelve el
+  reproductor de youtube-nocookie.com; un video de YouTube con otro enlace no pasa el contrato.
+- Usuario de prueba nuevo: `cuidador`, para el progreso, mientras no exista el login de E01.
+
 ### Avance de C8
 
 - Azure: `packages/infra/azure/main.bicep` creó `rg-cuidadores-dev` y la cuenta de almacenamiento

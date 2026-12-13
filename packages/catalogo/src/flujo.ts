@@ -106,7 +106,14 @@ export const crearFlujo = Effect.gen(function* () {
       const decodificados = yield* Schema.decodeUnknownEffect(
         Schema.Array(Schema.Struct({ rol: RolArchivo, estado: EstadoArchivo })),
       )(archivos);
-      return verificarListaDeChequeo(contenido, permisos, hoy(), decodificados);
+      const lecciones = contenido.cuerpo.tipo === "curso" ? contenido.cuerpo.lecciones : [];
+      const estados = yield* Effect.forEach(lecciones, (leccion) =>
+        repo.obtener(leccion.contenidoId).pipe(
+          Effect.map((item) => item.estado),
+          Effect.catchTag("ContenidoNoEncontrado", () => Effect.succeed("borrador" as const)),
+        ),
+      );
+      return verificarListaDeChequeo(contenido, permisos, hoy(), decodificados, estados);
     });
 
   const exigirChequeo = (contenido: Contenido) =>

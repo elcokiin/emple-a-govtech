@@ -23,7 +23,9 @@ export {
   CuerpoProtocolo,
   CuerpoRecurso,
   CuerpoTarjeta,
+  CursoConAvance,
   CursoLeccion,
+  LeccionConAvance,
   Dificultad,
   EstadoContenido,
   FORMATOS_POR_TIPO,
@@ -40,6 +42,7 @@ export {
   TipoContenido,
   TipoProtocolo,
   TipoRecurso,
+  urlYouTube,
 } from "./contenido.ts";
 export {
   BorradorExistente,
@@ -99,7 +102,14 @@ export {
   permiteUso,
   versionesActuales,
 } from "./permiso.ts";
-export { AvanceContenido, EstadoProgreso, ProgresoContenido } from "./progreso.ts";
+export {
+  AvanceContenido,
+  EstadoProgreso,
+  PORCENTAJE_COMPLETADO_REPRODUCCION,
+  ProgresoContenido,
+  ResultadoAvances,
+  completaContenido,
+} from "./progreso.ts";
 export { PESOS_PIN_SUGERIDOS, ReglaPin, reglaVigente } from "./regla-pin.ts";
 export { AccionRevision, RevisionContenido } from "./revision.ts";
 export {

@@ -17,7 +17,7 @@ const servidorSinPrueba = crearServidor(conSemilla(BaseDatosLocal()), conUsuario
 const pedir = (
   metodo: string,
   ruta: string,
-  usuario?: "autor" | "revisor",
+  usuario?: "autor" | "revisor" | "cuidador",
   cuerpo?: string,
 ): Promise<Response> => {
   const headers = new Headers({ "content-type": "application/json" });
@@ -182,7 +182,7 @@ describe("catalog console API", () => {
             tipo: "video",
             formato: "url",
             proveedorVideo: "youtube",
-            urlExterna: "https://www.youtube-nocookie.com/embed/demo",
+            urlExterna: "https://www.youtube-nocookie.com/embed/aBcDeFgHiJk",
             autorFuente: "DDCS",
             permiteDescarga: false,
             transcripcion: "Transcripción de demostración.",
@@ -247,6 +247,34 @@ describe("catalog console API", () => {
     expect(registro.status).toBe(200);
     expect(sinDeclaracion.status).toBe(400);
     expect(paraRevisor).toContain("Persona de demostración");
+  });
+
+  it("serves the PIN rule and records caregiver progress once per report", async () => {
+    const regla: unknown = await (await pedir("GET", catalogoRoutes.reglaPin)).json();
+    const [protocolo] = Schema.decodeUnknownSync(Schema.Array(Contenido))(
+      await (await pedir("GET", `${catalogoRoutes.contenidos}?tipo=protocolo`)).json(),
+    );
+    const reporte = JSON.stringify([
+      {
+        clientId: crypto.randomUUID(),
+        contenidoId: protocolo?.id ?? "",
+        porcentaje: 100,
+        ultimaPosicion: 0,
+        segundosVistos: 120,
+      },
+    ]);
+    const porAutor = await pedir("POST", catalogoRoutes.progreso, "autor", reporte);
+    const primera: unknown = await (
+      await pedir("POST", catalogoRoutes.progreso, "cuidador", reporte)
+    ).json();
+    const segunda: unknown = await (
+      await pedir("POST", catalogoRoutes.progreso, "cuidador", reporte)
+    ).json();
+
+    expect(regla).toMatchObject({ umbral: 3, pesoMicrocurso: 0.5 });
+    expect(porAutor.status).toBe(403);
+    expect(primera).toMatchObject({ aplicados: 1, repetidos: 0, completados: [protocolo?.codigo] });
+    expect(segunda).toMatchObject({ aplicados: 0, repetidos: 1, completados: [] });
   });
 
   it("lets only reviewers import a seed", async () => {

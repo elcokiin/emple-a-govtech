@@ -9,6 +9,7 @@ import { ArchivosServicio, ArchivosServicioLive } from "./archivos.ts";
 import { CifradoPrueba } from "./cifrado.ts";
 import { FlujoContenido, FlujoContenidoLive } from "./flujo.ts";
 import { PermisosServicio, PermisosServicioLive } from "./permisos.ts";
+import { ProgresoServicio, ProgresoServicioLive } from "./progreso.ts";
 import { sembrarMaestros } from "./maestros.ts";
 import { MatrizRepo, MatrizRepoLive } from "./matriz-repo.ts";
 import { migrar } from "./migraciones/index.ts";
@@ -19,11 +20,16 @@ type Servicios =
   | FlujoContenido
   | PermisosServicio
   | ArchivosServicio
+  | ProgresoServicio
   | AlmacenArchivos
   | SqlClient.SqlClient;
 
 /** A fresh in-memory database per call, migrated and seeded, with the repositories wired. */
-const baseNueva = Layer.mergeAll(PermisosServicioLive, ArchivosServicioLive).pipe(
+const baseNueva = Layer.mergeAll(
+  PermisosServicioLive,
+  ArchivosServicioLive,
+  ProgresoServicioLive,
+).pipe(
   Layer.provideMerge(Layer.mergeAll(AlmacenMemoria, CifradoPrueba)),
   Layer.provideMerge(FlujoContenidoLive),
   Layer.provideMerge(Layer.mergeAll(ContenidoRepoLive, MatrizRepoLive)),

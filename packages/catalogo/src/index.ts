@@ -28,3 +28,4 @@ export { ArchivosServicio, ArchivosServicioLive } from "./archivos.ts";
 export { Cifrado, CifradoFallido, CifradoLive, CifradoPrueba } from "./cifrado.ts";
 export { USUARIO_SISTEMA } from "./flujo.ts";
 export { PermisosServicio, PermisosServicioLive } from "./permisos.ts";
+export { ProgresoServicio, ProgresoServicioLive } from "./progreso.ts";
