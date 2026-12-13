@@ -10,6 +10,7 @@
     "./hello": "./src/hello.ts",
     "./routes": "./src/routes.ts",
     "./avisos": "./src/avisos.ts",
+    "./catarsis": "./src/catarsis.ts",
     "./transcripcion": "./src/transcripcion.ts",
     "./encuesta": "./src/encuesta.ts",
     "./asistente": "./src/asistente.ts",

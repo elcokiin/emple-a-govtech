@@ -2,6 +2,14 @@ import * as HttpApi from "effect/http-api/HttpApi";
 import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint";
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup";
 import * as Schema from "effect/Schema";
+import {
+  AsignacionTelefono,
+  CatarsisBorrada,
+  CatarsisMia,
+  ResumenSentimientosCatarsis,
+  TelefonoYaVinculado,
+  VinculoTelefonoUsuario,
+} from "../catarsis.ts";
 import { CATALOGO_PREFIX } from "../routes.ts";
 import { Id } from "./comunes.ts";
 import { Competencia } from "./competencia.ts";
@@ -502,14 +510,51 @@ export class MiRutaGroup extends HttpApiGroup.make("MiRuta")
       error: erroresDeRuta,
     }),
   )
+  .add(
+    HttpApiEndpoint.get("misCatarsis", "/mi-ruta/catarsis", {
+      headers: identidad,
+      success: Schema.Array(CatarsisMia),
+      error: erroresDeRuta,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.delete("borrarCatarsis", "/mi-ruta/catarsis/:id", {
+      headers: identidad,
+      params: { id: Id },
+      success: CatarsisBorrada,
+      error: erroresDeRuta,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("miTelefono", "/mi-ruta/telefono", {
+      headers: identidad,
+      success: AsignacionTelefono,
+      error: erroresDeRuta,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.put("vincularTelefono", "/mi-ruta/telefono", {
+      headers: identidad,
+      payload: AsignacionTelefono,
+      success: AsignacionTelefono,
+      error: [...erroresDeRuta, TelefonoYaVinculado],
+    }),
+  )
   .prefix(CATALOGO_PREFIX) {}
 
-/** What the EHS team reads from "Cuéntame": totals of feelings and anonymous texts. */
+/** What the EHS team reads from "Cuéntame": totals of feelings, voice catharsis sentiments, and anonymous texts. */
 export class CuentameConsolaGroup extends HttpApiGroup.make("CuentameConsola")
   .add(
     HttpApiEndpoint.get("resumen", "/cuentame", {
       headers: identidad,
       success: ResumenCuentame,
+      error: erroresDeRuta,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("sentimientos", "/sentimientos", {
+      headers: identidad,
+      success: ResumenSentimientosCatarsis,
       error: erroresDeRuta,
     }),
   )
@@ -623,6 +668,22 @@ export class ConsolaLideresGroup extends HttpApiGroup.make("ConsolaLideres")
       payload: AsignacionEntidad,
       success: AsignacionEntidad,
       error: [...erroresDeAcceso, SinEntidad],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("telefonos", "/telefonos", {
+      headers: identidad,
+      success: Schema.Array(VinculoTelefonoUsuario),
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.put("asignarTelefono", "/telefonos/:usuarioId", {
+      headers: identidad,
+      params: { usuarioId: Schema.NonEmptyString },
+      payload: AsignacionTelefono,
+      success: AsignacionTelefono,
+      error: erroresDeAcceso,
     }),
   )
   .prefix(`${CATALOGO_PREFIX}/consola`) {}
