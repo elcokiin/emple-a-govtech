@@ -207,9 +207,7 @@ const AvisosLive = HttpApiBuilder.group(GovtechApi, "Avisos", (handlers) =>
 
         if (!bloqueado && config.practicaUrl !== undefined) {
           const whatsapp = yield* WhatsApp;
-          yield* whatsapp
-            .enviarTexto(destinatario, textoDeAviso(config.practicaUrl))
-            .pipe(Effect.ignore);
+          yield* whatsapp.enviarTexto(destinatario, textoDeAviso(config.practicaUrl));
         }
 
         return { ok: true };
