@@ -1,8 +1,11 @@
 import {
+  CatarsisServicio,
+  CatarsisServicioLive,
   ContenidoRepoLive,
   LiderServicioLive,
   SesionesServicioLive,
   prepararCatalogo,
+  sembrarCatarsisDemo,
   sembrarLideresDemo,
   sembrarRutaDemo,
   sembrarSesionesDemo,
@@ -10,15 +13,35 @@ import {
 import type { ContenidoRepo } from "@govtech/catalogo";
 import type { SimuladorServicio } from "@govtech/simulador";
 import { SimuladorLive } from "@govtech/simulador";
+import { CatarsisStore } from "@govtech/whatsapp";
 import * as Effect from "effect/Effect";
 import * as HttpMiddleware from "effect/http/HttpMiddleware";
 import * as HttpRouter from "effect/http/HttpRouter";
 import * as Layer from "effect/Layer";
 import * as SqlClient from "effect/sql/SqlClient";
-import { createApiLive, PlataformaHttpLive } from "./app.ts";
+import { createApiLive, createLiveDeps, PlataformaHttpLive } from "./app.ts";
 import { AuthApiLive, AuthServicio, AuthSqlLive, origenesConfiables } from "./auth.ts";
 import { CatalogoApiLive, ConfigConsola, ConfigConsolaLive } from "./catalogo.ts";
 import { crearSimuladorApiLive } from "./simulador.ts";
+
+/**
+ * Bridges the PostgreSQL `CatarsisServicio` to the `@govtech/whatsapp` `CatarsisStore` contract
+ * so incoming Kapso voice transcripts persist directly to PostgreSQL (PGlite locally, HorizonDB in
+ * Azure) and immediately link to `servidor` users and their entity/supervisor.
+ */
+const CatarsisStoreSqlLive: Layer.Layer<CatarsisStore, never, SqlClient.SqlClient> = Layer.effect(
+  CatarsisStore,
+  Effect.gen(function* () {
+    const servicio = yield* CatarsisServicio;
+    return {
+      guardarPendiente: (entrada) => servicio.guardarPendiente(entrada).pipe(Effect.orDie),
+      obtenerPendiente: (identidadWhatsapp) =>
+        servicio.obtenerPendiente(identidadWhatsapp).pipe(Effect.orDie),
+      autorizar: (id, analisis) => servicio.autorizar(id, analisis).pipe(Effect.orDie),
+      rechazar: (id) => servicio.rechazar(id).pipe(Effect.orDie),
+    };
+  }),
+).pipe(Layer.provide(CatarsisServicioLive));
 
 /** Cookies travel on every request, so only the origins listed for Better Auth may call the API. */
 const corsServidor = HttpMiddleware.cors({
@@ -69,6 +92,7 @@ export const DatosDemoLive = Layer.effectDiscard(
         .filter((cuenta) => /^servidor\d*@/u.test(cuenta.email))
         .map((cuenta) => cuenta.id);
       yield* sembrarLideresDemo(lider, servidores);
+      yield* sembrarCatarsisDemo(servidores);
     }
     yield* Effect.logInfo("Datos de demostración listos");
   }).pipe(Effect.orDie),
@@ -89,10 +113,11 @@ export const crearServidor = <E>(
   capaSimulador: Layer.Layer<SimuladorServicio, never, ContenidoRepo> = SimuladorLive,
   capaAuth: Layer.Layer<AuthServicio, never, SqlClient.SqlClient> = AuthSqlLive(),
   capaDemo: Layer.Layer<never, never, AuthServicio | SqlClient.SqlClient> = Layer.empty,
+  capaApi?: Layer.Layer<never, never, HttpRouter.HttpRouter | SqlClient.SqlClient>,
 ) =>
   HttpRouter.toWebHandler(
     Layer.mergeAll(
-      createApiLive(),
+      capaApi ?? createApiLive(createLiveDeps(CatarsisStoreSqlLive)),
       AuthApiLive,
       CatalogoApiLive.pipe(Layer.provide(PlataformaHttpLive)),
       crearSimuladorApiLive(capaSimulador).pipe(Layer.provide(PlataformaHttpLive)),
