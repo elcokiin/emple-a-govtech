@@ -21,6 +21,7 @@ import * as Layer from "effect/Layer";
 import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createWebHandler } from "../src/app.ts";
+import { ChatCopilotoSinUso } from "./chat-copiloto-sin-uso.ts";
 
 const TELEFONO = "+573001234567";
 const SECRETO = "secreto-de-prueba";
@@ -55,6 +56,7 @@ const WhatsAppTest = Layer.succeed(WhatsApp, {
 });
 
 const deps = Layer.mergeAll(
+  ChatCopilotoSinUso,
   Layer.succeed(
     WhatsAppConfig,
     leerConfiguracionWhatsApp({

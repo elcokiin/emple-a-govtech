@@ -28,6 +28,7 @@ import * as Schema from "effect/Schema";
 import { createHmac } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApiLive } from "../src/app.ts";
+import { ChatCopilotoSinUso } from "./chat-copiloto-sin-uso.ts";
 import { ConfigConsola } from "../src/catalogo.ts";
 import { conSemilla, crearServidor } from "../src/servidor.ts";
 
@@ -64,6 +65,7 @@ const CatarsisSqlPrueba = Layer.effect(
 ).pipe(Layer.provide(CatarsisServicioLive));
 
 const depsApi = Layer.mergeAll(
+  ChatCopilotoSinUso,
   Layer.succeed(
     WhatsAppConfig,
     leerConfiguracionWhatsApp({
