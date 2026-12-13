@@ -55,7 +55,7 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                                                            | PR  |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
-| 2026-12-13 | Ruta de aprendizaje: mapa por ciclos y temas con siguiente paso, días de racha (fines de semana y festivos no cortan, 2 comodines al mes), 12 insignias y Cuéntame con datos ocultos y lectura anónima del equipo EHS | —   |
+| 2026-12-13 | Ruta de aprendizaje: mapa por ciclos y temas con siguiente paso, días de racha (fines de semana y festivos no cortan, 2 comodines al mes), 12 insignias y Cuéntame con datos ocultos y lectura anónima del equipo EHS | #22 |
 | 2026-12-13 | Sesiones: el equipo EHS programa sesiones presenciales, virtuales en vivo y de autoestudio con contenido del catálogo; el cuidador se inscribe, hay lista de espera y la asistencia cuenta para el PIN                | #20 |
 | 2026-12-12 | WhatsApp y asistente en paquetes propios (`@govtech/whatsapp`, `@govtech/asistente`): el asistente usa Azure Foundry y servidores MCP (`MCP_SERVERS`); los avisos se desactivan desde la web                          | —   |
 | 2026-12-12 | La rama de WhatsApp se pone al día con `main`: un solo servidor sirve la API del sistema y la del catálogo, y `bun run dev` levanta ambas                                                                             | —   |
