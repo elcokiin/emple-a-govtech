@@ -89,27 +89,41 @@ WhatsApp avisa y responde; la web entrena. El alcance completo del canal está e
 - **Máximo 1 aviso al día,** en horario laboral.
 - **Plantilla de utilidad aprobada por Meta,** porque el aviso sale fuera de la ventana de 24 horas.
 
-### Catarsis por voz y sentimientos agregados
+### Catarsis por voz, consultas por audio y sentimientos agregados
 
 Cuando un servidor envía una nota de voz por WhatsApp, Kapso entrega la transcripción en el webhook
 `whatsapp.message.received` (`message.type === "audio"`, `message.kapso.transcript.text`):
 
 1. **Sin audio guardado y con PII oculta.** Nunca se descarga ni almacena el audio. Antes de guardar
-   la transcripción como `catarsis`, se limpia con `ocultarDatosPersonales`.
-2. **Consentimiento expreso en cada nota.** Al recibir la transcripción, WhatsApp pregunta (con
-   botones interactivos o texto `Sí` / `No`) si autoriza usar esa información para medir sus niveles
-   de satisfacción y acompañarlo de forma más individualizada.
-3. **Análisis con Jev solo si autoriza.** Cuando responde que sí (`sí`, `sip`, `autorizo` o botón
-   `catarsis_si`), `@govtech/asistente` clasifica sentimiento (`positivo` / `neutro` / `negativo`),
-   sensación y satisfacción con TypeSafe Jev (con respaldo determinista en español si no hay llave)
-   y responde con orientación personalizada (o la tarjeta fija de ayuda urgente de la regla 6 si hay
-   señales de riesgo). Si responde que no, la catarsis queda estrictamente privada y fuera de las
-   métricas.
-4. **Relación por teléfono con el servidor y su entidad.** El número de WhatsApp se vincula al
+   o enrutar la transcripción, se limpia con `ocultarDatosPersonales`.
+2. **Clasificación con Jev (`catarsis` vs `consulta`).** `@govtech/asistente` clasifica primero si la
+   nota de voz es una consulta operativa normal (ej. cómo atender un trámite o a una persona sin
+   documento) o una catarsis/desahogo emocional. Si hay señales de riesgo o violencia (regla 6),
+   siempre pasa por el flujo de catarsis con tarjeta de ayuda urgente.
+   - Si es **`consulta`**, responde el asistente normal (con fuentes del catálogo/MCP cuando aplica)
+     y no abre flujo de consentimiento de catarsis.
+   - Si es **`catarsis`**, se guarda en `catalogo.catarsis`.
+3. **Consentimiento recordado por identidad/número.** La primera vez que el servidor envía una
+   catarsis, WhatsApp pregunta (con botones interactivos o texto `Sí` / `No`) si autoriza usar esa
+   información para medir niveles de satisfacción y acompañarlo mejor. Cuando autoriza (`sí`, `sip`,
+   `autorizo` o botón `catarsis_si`), el permiso queda guardado en `catalogo.catarsis_consentimiento`
+   (con precarga automática de autorizaciones previas en migración 13) para no volver a preguntárselo
+   en notas de voz futuras.
+4. **Análisis con Jev solo si autoriza.** Con autorización previa o recién otorgada,
+   `@govtech/asistente` clasifica sentimiento (`positivo` / `neutro` / `negativo`), sensación y
+   satisfacción con TypeSafe Jev (con respaldo determinista en español si no hay llave) y responde
+   con orientación personalizada (o la tarjeta fija de ayuda urgente de la regla 6). Si responde que
+   no, la catarsis queda estrictamente privada y fuera de las métricas.
+5. **Registro completo de interacciones para indicadores (sin PII).** Todas las transcripciones de
+   audio (`consulta` y `catarsis`) y conversaciones de texto por WhatsApp se persisten en
+   `catalogo.interaccion_whatsapp` con datos personales ocultos, respuesta del asistente y vínculo
+   al servidor y entidad (`cuidador_id`, `entidad_codigo`) para cruzar estadísticas e indicadores
+   agregados sin exponer textos individuales.
+6. **Relación por teléfono con el servidor y su entidad.** El número de WhatsApp se vincula al
    usuario (`catalogo.telefono_usuario`) desde `Catarsis`, el panel de avisos o el panel de
-   administración, asociándolo con su entidad y supervisor (`catalogo.miembro_entidad`) para
-   alimentar totales agregados.
-5. **Solo agregados para entrenadores y administradores.** El servidor puede leer y borrar sus
+   administración, asociándolo retroactivamente tanto en `catalogo.catarsis` como en
+   `catalogo.interaccion_whatsapp` con su entidad y supervisor (`catalogo.miembro_entidad`).
+7. **Solo agregados para entrenadores y administradores.** El servidor puede leer y borrar sus
    propias transcripciones en `Catarsis`. Entrenadores y administradores solo ven conteos agregados
    de sentimientos y satisfacción a partir de 5 respuestas autorizadas (`MINIMO_PARA_SENTIMIENTOS`),
    nunca transcripciones ni nombres individuales (regla 1).

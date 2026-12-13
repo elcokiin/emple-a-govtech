@@ -2,6 +2,7 @@ import { RolNoAutorizado, Sensacion, type UsuarioCatalogo } from "@govtech/domai
 import {
   AnalisisSentimientoCatarsis,
   AsignacionTelefono,
+  type CanalInteraccionWhatsapp,
   CatarsisBorrada,
   CatarsisMia,
   EstadoConsentimientoCatarsis,
@@ -14,6 +15,7 @@ import {
   SentimientoCatarsis,
   TTL_PENDIENTE_CATARSIS_MS,
   TelefonoYaVinculado,
+  type TipoAudioWhatsapp,
   VinculoTelefonoUsuario,
   construirRegistroCatarsis,
 } from "@govtech/domain/catarsis";
@@ -142,6 +144,22 @@ export interface EntradaGuardarCatarsis {
   readonly telefono?: string | undefined;
   readonly transcripcion: string;
   readonly datosOcultos: number;
+}
+
+export interface EntradaInteraccionWhatsapp {
+  readonly mensajeWhatsappId?: string | undefined;
+  readonly identidadWhatsapp: string;
+  readonly telefono?: string | undefined;
+  readonly canal: CanalInteraccionWhatsapp;
+  readonly tipoInteraccion: TipoAudioWhatsapp;
+  readonly mensajeSeguro: string;
+  readonly respuestaAsistente?: string | undefined;
+  readonly datosOcultos: number;
+  readonly rutaJev?: string | undefined;
+  readonly fuentesJev?: ReadonlyArray<string> | undefined;
+  readonly confianzaClasificacion?: number | undefined;
+  readonly origenClasificacion?: OrigenAnalisisSentimiento | undefined;
+  readonly modeloClasificacion?: string | undefined;
 }
 
 const FilaTotales = Schema.Struct({
@@ -318,6 +336,95 @@ export const crearCatarsis = Effect.gen(function* () {
         : Option.some(registroDeFila(primera));
     });
 
+  const tieneConsentimientoAutorizado = (identidadWhatsapp: string, telefono?: string) =>
+    Effect.gen(function* () {
+      const filas =
+        telefono !== undefined
+          ? yield* sql<{ readonly autorizado: boolean }>`
+              SELECT autorizado
+              FROM catalogo.catarsis_consentimiento
+              WHERE (identidad_whatsapp = ${identidadWhatsapp} OR telefono = ${telefono})
+                AND autorizado = true
+              LIMIT 1`
+          : yield* sql<{ readonly autorizado: boolean }>`
+              SELECT autorizado
+              FROM catalogo.catarsis_consentimiento
+              WHERE identidad_whatsapp = ${identidadWhatsapp}
+                AND autorizado = true
+              LIMIT 1`;
+      return filas.length > 0;
+    });
+
+  const registrarConsentimiento = (
+    identidadWhatsapp: string,
+    telefono: string | undefined,
+    autorizado: boolean,
+  ) =>
+    Effect.gen(function* () {
+      yield* sql`
+        INSERT INTO catalogo.catarsis_consentimiento (
+          identidad_whatsapp, telefono, autorizado, actualizado_en
+        )
+        VALUES (${identidadWhatsapp}, ${telefono ?? null}, ${autorizado}, now())
+        ON CONFLICT (identidad_whatsapp) DO UPDATE SET
+          telefono = COALESCE(EXCLUDED.telefono, catalogo.catarsis_consentimiento.telefono),
+          autorizado = EXCLUDED.autorizado,
+          actualizado_en = now()`;
+    });
+
+  const registrarInteraccionWhatsapp = (entrada: EntradaInteraccionWhatsapp) =>
+    Effect.gen(function* () {
+      if (entrada.mensajeWhatsappId !== undefined) {
+        const existentes = yield* sql<{ readonly id: string }>`
+          SELECT id::text AS id
+          FROM catalogo.interaccion_whatsapp
+          WHERE mensaje_whatsapp_id = ${entrada.mensajeWhatsappId}
+          LIMIT 1`;
+        const existente = existentes[0];
+        if (existente !== undefined) {
+          return { id: existente.id, creado: false };
+        }
+      }
+
+      const vinculo = yield* resolverServidorPorTelefono(
+        entrada.telefono,
+        entrada.identidadWhatsapp,
+      );
+      const id = crypto.randomUUID();
+      const recibidoEn = new Date().toISOString();
+      const fuentesJson = JSON.stringify(entrada.fuentesJev ?? []);
+
+      yield* sql`
+        INSERT INTO catalogo.interaccion_whatsapp (
+          id, mensaje_whatsapp_id, identidad_whatsapp, telefono,
+          cuidador_id, entidad_codigo, canal, tipo_interaccion,
+          mensaje_seguro, respuesta_asistente, datos_ocultos,
+          ruta_jev, fuentes_jev, confianza_clasificacion,
+          origen_clasificacion, modelo_clasificacion, recibido_en
+        )
+        VALUES (
+          ${id}::uuid,
+          ${entrada.mensajeWhatsappId ?? null},
+          ${entrada.identidadWhatsapp},
+          ${entrada.telefono ?? null},
+          ${vinculo?.usuarioId ?? null},
+          ${vinculo?.entidadCodigo ?? null},
+          ${entrada.canal},
+          ${entrada.tipoInteraccion},
+          ${entrada.mensajeSeguro},
+          ${entrada.respuestaAsistente ?? null},
+          ${Math.max(0, Math.round(entrada.datosOcultos))},
+          ${entrada.rutaJev ?? null},
+          ${fuentesJson}::jsonb,
+          ${entrada.confianzaClasificacion ?? null},
+          ${entrada.origenClasificacion ?? null},
+          ${entrada.modeloClasificacion ?? null},
+          ${recibidoEn}
+        )`;
+
+      return { id, creado: true };
+    });
+
   const autorizar = (id: string, analisis: AnalisisSentimientoCatarsis) =>
     sql.withTransaction(
       Effect.gen(function* () {
@@ -342,6 +449,13 @@ export const crearCatarsis = Effect.gen(function* () {
           RETURNING id::text AS id`;
 
         const actualizada = yield* obtenerPorId(id);
+        if (transicionadas.length > 0 && Option.isSome(actualizada)) {
+          yield* registrarConsentimiento(
+            actualizada.value.identidadWhatsapp,
+            actualizada.value.telefono,
+            true,
+          );
+        }
         if (
           transicionadas.length > 0 &&
           Option.isSome(actualizada) &&
@@ -429,9 +543,16 @@ export const crearCatarsis = Effect.gen(function* () {
           SELECT entidad_codigo FROM catalogo.miembro_entidad WHERE usuario_id = ${usuarioId} LIMIT 1`;
         const entidadCodigo = entidades[0]?.entidadCodigo ?? null;
 
-        // Backfill previous unlinked voice catharses sent from this phone number.
+        // Backfill previous unlinked voice catharses and WhatsApp interactions sent from this phone number.
         yield* sql`
           UPDATE catalogo.catarsis
+          SET cuidador_id = ${usuarioId},
+              entidad_codigo = COALESCE(entidad_codigo, ${entidadCodigo})
+          WHERE telefono = ${telefono}
+            AND cuidador_id IS NULL`;
+
+        yield* sql`
+          UPDATE catalogo.interaccion_whatsapp
           SET cuidador_id = ${usuarioId},
               entidad_codigo = COALESCE(entidad_codigo, ${entidadCodigo})
           WHERE telefono = ${telefono}
@@ -639,6 +760,9 @@ export const crearCatarsis = Effect.gen(function* () {
     depurarPendientesExpiradas,
     guardarPendiente,
     obtenerPendiente,
+    tieneConsentimientoAutorizado,
+    registrarConsentimiento,
+    registrarInteraccionWhatsapp,
     autorizar,
     rechazar,
     vincularTelefono,

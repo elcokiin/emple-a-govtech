@@ -1,6 +1,7 @@
-import { BaseDatosAzure, usaHorizonDb } from "@govtech/catalogo";
+import { BaseDatosAzure, migrar, usaHorizonDb } from "@govtech/catalogo";
 import { SimuladorLive } from "@govtech/simulador";
 import * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { AuthSqlLive, CUENTAS_DEMO } from "./auth.ts";
 import { ConfigConsolaLive } from "./catalogo.ts";
@@ -30,8 +31,20 @@ if ((process.env["CATALOGO_MCP_URL"] ?? "").trim() === "") {
 
 const sembrarDemo = process.env["SEMBRAR_CUENTAS_DEMO"] === "true";
 
+const BaseDatosAzureMigrada = Layer.effectDiscard(
+  migrar.pipe(
+    Effect.tap((aplicadas) =>
+      aplicadas.length > 0
+        ? Effect.logInfo(
+            `Migraciones aplicadas en PostgreSQL: ${aplicadas.map(([, nombre]) => nombre).join(", ")}`,
+          )
+        : Effect.logInfo("Esquema de PostgreSQL al día"),
+    ),
+  ),
+).pipe(Layer.provideMerge(BaseDatosAzure));
+
 const { handler, dispose } = crearServidor(
-  BaseDatosAzure,
+  BaseDatosAzureMigrada,
   ConfigConsolaLive,
   SimuladorLive,
   AuthSqlLive(sembrarDemo ? CUENTAS_DEMO : []),

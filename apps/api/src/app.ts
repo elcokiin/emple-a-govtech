@@ -158,7 +158,7 @@ const AsistenteLiveGroup = HttpApiBuilder.group(GovtechApi, "Asistente", (handle
         const resultado = yield* asistente.responderConRuta(payload.mensaje);
         const base = {
           respuesta: resultado.respuesta,
-          modelo: config.deployment,
+          modelo: resultado.modelo ?? config.deployment,
           enrutamiento: resultado.enrutamiento,
         };
         return resultado.mensajeSeguimiento === undefined

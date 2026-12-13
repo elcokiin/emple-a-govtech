@@ -58,6 +58,12 @@ const CatarsisSqlPrueba = Layer.effect(
     return {
       guardarPendiente: (entrada) => servicio.guardarPendiente(entrada).pipe(Effect.orDie),
       obtenerPendiente: (identidad) => servicio.obtenerPendiente(identidad).pipe(Effect.orDie),
+      tieneConsentimientoAutorizado: (identidad, telefono) =>
+        servicio.tieneConsentimientoAutorizado(identidad, telefono).pipe(Effect.orDie),
+      registrarConsentimiento: (identidad, telefono, autorizado) =>
+        servicio.registrarConsentimiento(identidad, telefono, autorizado).pipe(Effect.orDie),
+      registrarInteraccion: (entrada) =>
+        servicio.registrarInteraccionWhatsapp(entrada).pipe(Effect.orDie),
       autorizar: (id, analisis) => servicio.autorizar(id, analisis).pipe(Effect.orDie),
       rechazar: (id) => servicio.rechazar(id).pipe(Effect.orDie),
     };
@@ -221,5 +227,60 @@ describe("flujo completo de catarsis por WhatsApp -> PostgreSQL -> consola de se
     );
     expect(resBorrar.status).toBe(200);
     expect(Schema.decodeUnknownSync(CatarsisBorrada)(await resBorrar.json()).borrada).toBe(true);
+
+    // 7. Como este usuario ya autorizó antes, una segunda catarsis por voz se analiza sin volver a pedir botones
+    const enviadosAntesSegunda = mensajesEnviados.length;
+    const resSegundaCatarsis = await webhook(
+      JSON.stringify({
+        message: {
+          id: "wamid.audio.e2e.2",
+          type: "audio",
+          kapso: {
+            transcript: {
+              text: "Hoy me sentí tranquilo y satisfecho porque pude orientar a todas las familias.",
+            },
+          },
+        },
+        conversation: { phone_number: TELEFONO, phone_number_id: "1447526541786355" },
+      }),
+    );
+    expect(resSegundaCatarsis.status).toBe(200);
+    const enviadosSegunda = mensajesEnviados.slice(enviadosAntesSegunda);
+    expect(enviadosSegunda.some((item) => item.tipo === "botones")).toBe(false);
+    expect(enviadosSegunda.some((item) => item.texto.includes("Recibí tu nota de voz"))).toBe(true);
+
+    const miasDespuesSegunda = Schema.decodeUnknownSync(Schema.Array(CatarsisMia))(
+      await (await pedir("GET", catalogoRoutes.miRutaCatarsis, "cuidador")).json(),
+    );
+    expect(miasDespuesSegunda).toHaveLength(1);
+    expect(miasDespuesSegunda[0]?.estadoConsentimiento).toBe("autorizado");
+    expect(miasDespuesSegunda[0]?.analisis?.sentimiento).toBe("positivo");
+
+    // 8. Una nota de voz con consulta operativa normal va al asistente y NO se registra como catarsis
+    const enviadosAntesConsulta = mensajesEnviados.length;
+    const resAudioConsulta = await webhook(
+      JSON.stringify({
+        message: {
+          id: "wamid.audio.e2e.consulta.1",
+          type: "audio",
+          kapso: {
+            transcript: {
+              text: "Si la persona no tiene documento de identidad físico y tampoco se acuerda del número de la cédula, ¿cómo le hago? ¿Qué hago?",
+            },
+          },
+        },
+        conversation: { phone_number: TELEFONO, phone_number_id: "1447526541786355" },
+      }),
+    );
+    expect(resAudioConsulta.status).toBe(200);
+    const enviadosConsulta = mensajesEnviados.slice(enviadosAntesConsulta);
+    expect(enviadosConsulta).toHaveLength(1);
+    expect(enviadosConsulta[0]?.tipo).toBe("texto");
+    expect(enviadosConsulta[0]?.texto).toBe("Respuesta de apoyo.");
+
+    const miasDespuesConsulta = Schema.decodeUnknownSync(Schema.Array(CatarsisMia))(
+      await (await pedir("GET", catalogoRoutes.miRutaCatarsis, "cuidador")).json(),
+    );
+    expect(miasDespuesConsulta).toHaveLength(1);
   });
 });

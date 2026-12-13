@@ -43,6 +43,14 @@ const CatarsisStoreSqlLive: Layer.Layer<CatarsisStore, never, SqlClient.SqlClien
       guardarPendiente: (entrada) => servicio.guardarPendiente(entrada).pipe(Effect.orDie),
       obtenerPendiente: (identidadWhatsapp) =>
         servicio.obtenerPendiente(identidadWhatsapp).pipe(Effect.orDie),
+      tieneConsentimientoAutorizado: (identidadWhatsapp, telefono) =>
+        servicio.tieneConsentimientoAutorizado(identidadWhatsapp, telefono).pipe(Effect.orDie),
+      registrarConsentimiento: (identidadWhatsapp, telefono, autorizado) =>
+        servicio
+          .registrarConsentimiento(identidadWhatsapp, telefono, autorizado)
+          .pipe(Effect.orDie),
+      registrarInteraccion: (entrada) =>
+        servicio.registrarInteraccionWhatsapp(entrada).pipe(Effect.orDie),
       autorizar: (id, analisis) => servicio.autorizar(id, analisis).pipe(Effect.orDie),
       rechazar: (id) => servicio.rechazar(id).pipe(Effect.orDie),
     };

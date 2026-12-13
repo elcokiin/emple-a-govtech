@@ -9,6 +9,7 @@ import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Result from "effect/Result";
 import * as Chat from "effect/ai/Chat";
 import type * as AiError from "effect/ai/AiError";
 import type * as LanguageModel from "effect/ai/LanguageModel";
@@ -24,16 +25,16 @@ import {
   type ServicioEnrutadorPrompt,
 } from "./enrutador.ts";
 import { HerramientasAsistente, HerramientasMcpLive } from "./mcp.ts";
-import { crearCapaModeloAzure } from "./modelo.ts";
+import { resolverCapasModelo } from "./modelo.ts";
 
 const ESPERA_MAXIMA = Duration.seconds(60);
 const MAX_PASOS_HERRAMIENTAS = 5;
 
 /** Keeps answers short, in Spanish, and grounded in official sources. */
 export const INSTRUCCIONES_ASISTENTE = [
-  "Eres el asistente para servidores públicos de Bogotá.",
+  "Eres el asistente para servidores públicos de Bogotá en Emple-a · Cuidadores de la Confianza.",
   "Respondes en español claro, en máximo cuatro oraciones, con un paso concreto.",
-  "No incluyas enlaces ni direcciones web si no aparecen en la pregunta o en una herramienta oficial.",
+  "No incluyas enlaces ni direcciones web si no aparecen en la pregunta, en los datos de la plataforma o en una herramienta oficial.",
   "Cuando tengas herramientas conectadas (MCP), consúltalas antes de responder y cita la fuente y la fecha.",
   "Si tienes `croma_buscar` y `croma_ejecutar` (Code Mode), busca primero la herramienta oficial con `croma_buscar` y luego consúltala en un paso con `croma_ejecutar`.",
   "Si no tienes la fuente oficial (el Manual de Servicio a la Ciudadanía o la información de la entidad),",
@@ -46,19 +47,32 @@ export const INSTRUCCIONES_ASISTENTE = [
  * system message must state the truth: this turn has no tools and no external sources.
  */
 export const INSTRUCCIONES_SIN_HERRAMIENTAS = [
-  "Eres el asistente para servidores públicos de Bogotá.",
+  "Eres el asistente para servidores públicos de Bogotá en Emple-a · Cuidadores de la Confianza.",
   "Respondes en español claro, en máximo cuatro oraciones, con un paso concreto.",
-  "No incluyas enlaces ni direcciones web si no aparecen en la pregunta.",
+  "No incluyas enlaces ni direcciones web si no aparecen en la pregunta o en los datos de la plataforma.",
   "En este turno no tienes herramientas conectadas ni acceso a bases de datos, así que no intentes consultar ninguna.",
   "Si la pregunta necesita el Manual de Servicio a la Ciudadanía o un dato oficial que no conoces, dilo y sugiere escalar al área responsable;",
   "no inventes normas, plazos ni datos.",
 ].join(" ");
+
+/** Provides the configured web portal URL so the assistant answers portal-link questions directly. */
+export function construirContextoPlataforma(appWebUrl: string | undefined): string {
+  if (appWebUrl === undefined || appWebUrl.trim() === "") {
+    return "";
+  }
+  const base = appWebUrl.endsWith("/") ? appWebUrl.slice(0, -1) : appWebUrl;
+  return [
+    `Portal web oficial de esta plataforma (Emple-a · Cuidadores de la Confianza): ${base}.`,
+    `Si el servidor pregunta cuál es la web, el portal, la página o el enlace para entrar, responde directamente con ${base} y ofrece acceso directo a las secciones si le sirven (Simulador: ${base}/?vista=practicar, Catálogo y Manual V3: ${base}/?vista=temas, Mi ruta: ${base}/?vista=ruta, Catarsis: ${base}/?vista=catarsis, Sesiones: ${base}/?vista=sesiones, Insignias: ${base}/?vista=insignias, Avisos: ${base}/?vista=avisos).`,
+  ].join(" ");
+}
 
 /** Full result of one assistant turn: primary reply, optional follow-up message, and Jev routing metadata. */
 export interface ResultadoTurnoAsistente {
   readonly respuesta: string;
   readonly mensajeSeguimiento: string | undefined;
   readonly enrutamiento: DecisionEnrutamiento;
+  readonly modelo?: string | undefined;
 }
 
 export interface ConversacionConModelo {
@@ -174,17 +188,24 @@ function responderCon(
   enrutador: ServicioEnrutadorPrompt,
   appWebUrl: string | undefined,
   mensaje: string,
+  modelo?: string,
 ): Effect.Effect<ResultadoTurnoAsistente, AsistenteNoRespondio, LanguageModel.LanguageModel> {
   return Effect.gen(function* () {
     const mensajeSeguro = ocultarDatosPersonales(mensaje).trim();
     const enrutamiento = yield* enrutador.clasificar(mensajeSeguro);
     const seleccion = seleccionHerramientasDe(enrutamiento);
+    const contextoPlataforma = construirContextoPlataforma(appWebUrl);
     const instrucciones = {
-      conHerramientas: [INSTRUCCIONES_ASISTENTE, construirGuiaEnrutamiento(enrutamiento, true)]
+      conHerramientas: [
+        INSTRUCCIONES_ASISTENTE,
+        contextoPlataforma,
+        construirGuiaEnrutamiento(enrutamiento, true),
+      ]
         .filter((parte) => parte !== "")
         .join(" "),
       sinHerramientas: [
         INSTRUCCIONES_SIN_HERRAMIENTAS,
+        contextoPlataforma,
         construirGuiaEnrutamiento(enrutamiento, false),
       ]
         .filter((parte) => parte !== "")
@@ -193,10 +214,19 @@ function responderCon(
     const respuesta = yield* ejecutarTurno(mensajeSeguro, herramientas, seleccion, instrucciones);
     const mensajeSeguimiento = construirMensajeSeguimiento(enrutamiento, appWebUrl);
 
+    if (modelo === undefined) {
+      return {
+        respuesta,
+        mensajeSeguimiento,
+        enrutamiento,
+      };
+    }
+
     return {
       respuesta,
       mensajeSeguimiento,
       enrutamiento,
+      modelo,
     };
   });
 }
@@ -232,9 +262,9 @@ export const AsistenteConModeloLive = Layer.effect(
 
 /**
  * Production layer: routes each PII-redacted prompt with TypeSafe Jev (`@effect/ai-typesafe`),
- * connects lazily to Azure AI Foundry (`@effect/ai-openai-compat`), and activates only the
- * Croma / MCP tools required for that turn.
- * Missing `AZURE_FOUNDRY_API_KEY` fails with `AsistenteNoConfigurado` when a turn is executed.
+ * activates only the Croma / MCP tools required for that turn, and calls Anthropic Claude first
+ * when `ANTHROPIC_API_KEY` is configured, falling back automatically to Azure AI Foundry if
+ * Anthropic is unavailable or fails.
  */
 export const AsistenteLive = Layer.effect(
   Asistente,
@@ -245,9 +275,37 @@ export const AsistenteLive = Layer.effect(
 
     const atender = (mensaje: string) =>
       Effect.gen(function* () {
-        const capaModelo = yield* crearCapaModeloAzure(config);
-        return yield* responderCon(herramientas, enrutador, config.appWebUrl, mensaje).pipe(
-          Effect.provide(capaModelo),
+        const proveedores = yield* resolverCapasModelo(config);
+        let ultimoError: AsistenteNoRespondio | undefined;
+
+        for (let indice = 0; indice < proveedores.length; indice += 1) {
+          const candidato = proveedores[indice];
+          if (candidato === undefined) {
+            continue;
+          }
+          const resultado = yield* responderCon(
+            herramientas,
+            enrutador,
+            config.appWebUrl,
+            mensaje,
+            candidato.modelo,
+          ).pipe(Effect.provide(candidato.capa), Effect.result);
+
+          if (Result.isSuccess(resultado)) {
+            return resultado.success;
+          }
+
+          ultimoError = resultado.failure;
+          const siguiente = proveedores[indice + 1];
+          if (siguiente !== undefined) {
+            yield* Effect.logWarning(
+              `Asistente: proveedor '${candidato.proveedor}' (${candidato.modelo}) falló (${resultado.failure.motivo}); usando respaldo '${siguiente.proveedor}' (${siguiente.modelo}).`,
+            );
+          }
+        }
+
+        return yield* Effect.fail(
+          ultimoError ?? new AsistenteNoRespondio({ motivo: "Ningún proveedor de IA respondió." }),
         );
       });
 

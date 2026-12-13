@@ -3,8 +3,10 @@ import * as TypeSafeDecisionModel from "@effect/ai-typesafe/TypeSafeDecisionMode
 import type { Sensacion } from "@govtech/domain/catalogo";
 import {
   AnalisisSentimientoCatarsis,
+  ClasificacionAudioWhatsapp,
   type NivelSatisfaccionCatarsis,
   type SentimientoCatarsis,
+  type TipoAudioWhatsapp,
 } from "@govtech/domain/catarsis";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
@@ -87,7 +89,31 @@ export const SentimientoCatarsisPrompt = Decision.make({
   },
 });
 
+/**
+ * Single-pass TypeSafe Jev System One decision schema that distinguishes an emotional catharsis
+ * voice note (or urgent support request) from a normal operational/protocol question.
+ */
+export const TipoAudioPrompt = Decision.make({
+  input: EntradaSentimiento,
+  decisions: {
+    tipo: Decision.classify({
+      instructions:
+        "Clasifica la intención principal de esta nota de voz transcrita enviada por un servidor público de Bogotá al asistente de WhatsApp.",
+      criteria: {
+        consulta:
+          "Hace una pregunta operativa, práctica o informativa sobre un trámite, documento o cédula, protocolo del Manual de Servicio, normativa, entidad o uso de la plataforma (practicar en el simulador, ruta, sesiones, insignias, avisos) o saluda. Si pregunta '¿qué hago?' o '¿cómo le hago?' frente a un requisito o procedimiento ciudadano, es consulta.",
+        catarsis:
+          "Se desahoga emocionalmente o comparte cómo se siente en su jornada o semana (cansancio, estrés, frustración, agotamiento, rabia, tristeza, tranquilidad, orgullo, satisfacción, balance del día), relata un trato difícil o sobrecarga emocional para sentirse escuchado, o reporta una emergencia, amenaza, violencia o agresión.",
+      },
+    }),
+  },
+});
+
 export interface ServicioAnalizadorSentimiento {
+  /** Classifies whether a PII-redacted WhatsApp audio transcript is `catarsis` or a normal `consulta`. */
+  readonly clasificarTipoAudio: (
+    transcripcionSegura: string,
+  ) => Effect.Effect<ClasificacionAudioWhatsapp>;
   /** Classifies sentiment, feeling, and satisfaction from a PII-redacted catharsis transcript. */
   readonly analizar: (transcripcionSegura: string) => Effect.Effect<AnalisisSentimientoCatarsis>;
 }
@@ -110,7 +136,7 @@ function redondearProbabilidad(valor: number): number {
 }
 
 const PATRONES_URGENCIA: ReadonlyArray<RegExp> = [
-  /\b(amenaz[oa]|golpe[oa]|agredi|agresion|violencia|arma|peligro|emergencia|me peg)\b/u,
+  /\b(amenaz[oa]|golpe[oa]|agredi|agresion|violencia|arma|machete|cuchillo|navaja|punal|peligro|emergencia|me peg)\b/u,
   /\b(no puedo mas|no aguanto mas|me quiero morir|hacerme dano|crisis de panico|ataque de panico)\b/u,
   /\b(necesito hablar con alguien|necesito ayuda urgente|estoy desesperad[oa]|llorando sin parar)\b/u,
 ];
@@ -130,6 +156,18 @@ const PATRONES_REGULAR: ReadonlyArray<RegExp> = [
   /\b(regular|mas o menos|asi asi|normal|ni bien ni mal|altibajos|algo cansad[oa]|un poco pesad[oa])\b/u,
 ];
 
+const PATRONES_REFLEXION_CATARSIS: ReadonlyArray<RegExp> = [
+  /\b(catarsis|desahogar(me)?|sentirme escuchad[oa]|necesito que me escuchen)\b/u,
+  /\b(me siento|me senti|estuve muy|estoy muy|tuve una jornada|tuve un dia|tuve una semana|mi jornada|mi semana)\b/u,
+];
+
+const PATRONES_CONSULTA_AUDIO: ReadonlyArray<RegExp> = [
+  /\b(como le hago|como hago|que hago|que debo hacer|como atiendo|como atender|como le explico|como procedo|como responder)\b/u,
+  /\b(cual es|cuales son|donde queda|cuando|cuanto|requisitos?|tramite(s)?|sin cita|sin documento|documento de identidad|no tiene documento|no se acuerda)\b/u,
+  /\b(manual|protocolo(s)?|norma(tiva|s)?|ley(es)?|decreto|certificado|practicar|simulador|mi ruta|sesiones?|insignias?|avisos)\b/u,
+  /^\s*(hola|buenos dias|buenas tardes|buenas noches)\b/u,
+];
+
 /**
  * Pure safety detector for urgent distress, threats, violence, or emergency signals (rule 6).
  * Runs deterministically even if external AI models are unavailable.
@@ -137,6 +175,64 @@ const PATRONES_REGULAR: ReadonlyArray<RegExp> = [
 export function detectarSenalUrgente(texto: string): boolean {
   const normalizado = normalizarTexto(texto);
   return PATRONES_URGENCIA.some((patron) => patron.test(normalizado));
+}
+
+/**
+ * Deterministic Spanish fallback classifier that separates emotional catharsis voice notes from
+ * normal operational/protocol queries when TypeSafe Jev is absent or temporarily unavailable.
+ */
+export function clasificarTipoAudioRespaldo(
+  transcripcionSegura: string,
+): ClasificacionAudioWhatsapp {
+  if (detectarSenalUrgente(transcripcionSegura)) {
+    return new ClasificacionAudioWhatsapp({
+      tipo: "catarsis",
+      confianza: 0.95,
+      origen: "respaldo",
+    });
+  }
+
+  const normalizado = normalizarTexto(transcripcionSegura);
+  const tienePregunta = transcripcionSegura.includes("?");
+  const golpesCatarsis =
+    contarCoincidencias(normalizado, PATRONES_CARGADO) +
+    contarCoincidencias(normalizado, PATRONES_POSITIVO) +
+    contarCoincidencias(normalizado, PATRONES_REGULAR) +
+    contarCoincidencias(normalizado, PATRONES_REFLEXION_CATARSIS);
+  const golpesConsulta =
+    contarCoincidencias(normalizado, PATRONES_CONSULTA_AUDIO) + (tienePregunta ? 1 : 0);
+
+  if (golpesConsulta > 0 && golpesCatarsis === 0) {
+    return new ClasificacionAudioWhatsapp({
+      tipo: "consulta",
+      confianza: 0.85,
+      origen: "respaldo",
+    });
+  }
+
+  if (golpesCatarsis > 0 && golpesConsulta === 0) {
+    return new ClasificacionAudioWhatsapp({
+      tipo: "catarsis",
+      confianza: 0.85,
+      origen: "respaldo",
+    });
+  }
+
+  if (golpesConsulta > 0 && golpesCatarsis > 0) {
+    const tipo: TipoAudioWhatsapp =
+      tienePregunta || golpesConsulta > golpesCatarsis ? "consulta" : "catarsis";
+    return new ClasificacionAudioWhatsapp({
+      tipo,
+      confianza: 0.72,
+      origen: "respaldo",
+    });
+  }
+
+  return new ClasificacionAudioWhatsapp({
+    tipo: "consulta",
+    confianza: 0.6,
+    origen: "respaldo",
+  });
 }
 
 function contarCoincidencias(texto: string, patrones: ReadonlyArray<RegExp>): number {
@@ -299,13 +395,61 @@ export function analizarSentimientoConDecisionModel(
 }
 
 /**
+ * Runs `TipoAudioPrompt` against any `DecisionModel` (TypeSafe Jev in production, or an in-memory
+ * `DecisionModel` in tests) to decide if a voice note is emotional `catarsis` or a normal `consulta`.
+ * Urgent safety signals (rule 6) always classify deterministically as `catarsis` even if Jev fails.
+ */
+export function clasificarTipoAudioConDecisionModel(
+  transcripcionSegura: string,
+  modeloSolicitado?: string,
+): Effect.Effect<ClasificacionAudioWhatsapp, never, DecisionModel.DecisionModel> {
+  if (detectarSenalUrgente(transcripcionSegura)) {
+    return Effect.succeed(
+      new ClasificacionAudioWhatsapp({
+        tipo: "catarsis",
+        confianza: 0.95,
+        origen: "respaldo",
+      }),
+    );
+  }
+
+  return DecisionModel.decide(TipoAudioPrompt, {
+    input: { transcripcion: transcripcionSegura },
+  }).pipe(
+    Effect.map((respuesta) => {
+      const { answers } = respuesta;
+      const tipo: TipoAudioWhatsapp = answers.tipo.label;
+      const probabilidad = answers.tipo.probabilities[tipo];
+      const confianza = redondearProbabilidad(answers.tipo.confidence ?? probabilidad);
+      const modeloResuelto = respuesta.modelId ?? modeloSolicitado;
+      const base = {
+        tipo,
+        confianza,
+        origen: "jev" as const,
+      };
+      return modeloResuelto === undefined
+        ? new ClasificacionAudioWhatsapp(base)
+        : new ClasificacionAudioWhatsapp({ ...base, modelo: modeloResuelto });
+    }),
+    Effect.catch((error) =>
+      Effect.logWarning(
+        `Clasificador de intención de audio Jev no disponible (${error.message}); se usa el clasificador de respaldo.`,
+      ).pipe(Effect.as(clasificarTipoAudioRespaldo(transcripcionSegura))),
+    ),
+  );
+}
+
+/**
  * Builds a warm, individualized WhatsApp reply after the public servant consents to analyzing
- * their catharsis, including the fixed urgent support card when needed (rule 6).
+ * their catharsis (either explicitly now or via remembered prior consent), including the fixed
+ * urgent support card when needed (rule 6).
  */
 export function construirRespuestaPersonalizadaCatarsis(
   analisis: AnalisisSentimientoCatarsis,
   appWebUrl?: string,
+  opciones?: { readonly consentimientoPrevio?: boolean },
 ): string {
+  const consentimientoPrevio = opciones?.consentimientoPrevio === true;
   const baseUrl =
     appWebUrl === undefined
       ? undefined
@@ -316,51 +460,54 @@ export function construirRespuestaPersonalizadaCatarsis(
   const enlacePracticar = baseUrl === undefined ? undefined : `${baseUrl}/?vista=practicar`;
 
   if (analisis.requiereApoyo || analisis.sensacion === "necesito_hablar") {
+    const apertura = consentimientoPrevio
+      ? "Recibí tu nota de voz y la guardé en tu espacio privado de Catarsis. Notamos que estás pasando por un momento muy exigente y tu bienestar es primero."
+      : "Gracias por confiar en nosotros y autorizar este registro. Notamos que estás pasando por un momento muy exigente y tu bienestar es primero.";
     const cierre =
       enlaceCatarsis === undefined
         ? "Tu catarsis quedó guardada en tu espacio privado de Catarsis."
         : `También puedes abrir tu espacio privado de Catarsis aquí: ${enlaceCatarsis}`;
-    return [
-      "Gracias por confiar en nosotros y autorizar este registro. Notamos que estás pasando por un momento muy exigente y tu bienestar es primero.",
-      "",
-      TARJETA_AYUDA_URGENTE_WHATSAPP,
-      "",
-      cierre,
-    ].join("\n");
+    return [apertura, "", TARJETA_AYUDA_URGENTE_WHATSAPP, "", cierre].join("\n");
   }
 
   if (analisis.sensacion === "cargado" || analisis.sentimiento === "negativo") {
+    const apertura = consentimientoPrevio
+      ? "Recibí tu nota de voz y la guardé en tu espacio privado de Catarsis (sumando tu voz de forma anónima y agregada según tu autorización previa)."
+      : "Gracias por autorizarlo. Registramos tu catarsis para acompañarte mejor y sumar tu voz de forma anónima y agregada.";
     const sugerencia =
       enlacePracticar === undefined
         ? "Si quieres ensayar una conversación difícil a tu ritmo o desahogarte más, entra a tu plataforma Ruta del Cuidador."
         : `Si quieres ensayar una conversación retadora a tu ritmo, puedes practicar aquí: ${enlacePracticar}`;
     return [
-      "Gracias por autorizarlo. Registramos tu catarsis para acompañarte mejor y sumar tu voz de forma anónima y agregada.",
+      apertura,
       "Percibimos una carga importante en lo que nos cuentas: date un respiro breve si puedes y recuerda que no tienes que cargar todo solo.",
       sugerencia,
     ].join("\n");
   }
 
   if (analisis.sensacion === "bien" || analisis.sentimiento === "positivo") {
+    const apertura = consentimientoPrevio
+      ? "Recibí tu nota de voz y la guardé en tu espacio privado de Catarsis. Nos alegra sentir un balance positivo en lo que compartiste."
+      : "Gracias por autorizarlo. Nos alegra sentir un balance positivo en lo que compartiste.";
     const sugerencia =
       enlaceCatarsis === undefined
         ? "Puedes revisar o borrar tus catarsis cuando quieras en la sección Catarsis."
         : `Puedes revisar o borrar tus catarsis cuando quieras en Catarsis: ${enlaceCatarsis}`;
     return [
-      "Gracias por autorizarlo. Nos alegra sentir un balance positivo en lo que compartiste.",
+      apertura,
       "Tu aporte ya alimenta los indicadores agregados de bienestar (sin mostrar tu texto ni tu nombre) y nos ayuda a personalizar tu acompañamiento.",
       sugerencia,
     ].join("\n");
   }
 
+  const apertura = consentimientoPrevio
+    ? "Recibí tu nota de voz y la guardé en tu espacio privado de Catarsis. Registramos tu nivel de bienestar y satisfacción de forma anónima y agregada según tu autorización previa."
+    : "Gracias por autorizarlo. Guardamos tu nivel de bienestar y satisfacción de forma anónima y agregada para acompañarte mejor.";
   const sugerencia =
     enlaceCatarsis === undefined
       ? "Puedes revisar o borrar tu catarsis cuando quieras en la sección Catarsis."
       : `Puedes ver tus registros privados o compartir una mejora en Catarsis: ${enlaceCatarsis}`;
-  return [
-    "Gracias por autorizarlo. Guardamos tu nivel de bienestar y satisfacción de forma anónima y agregada para acompañarte mejor.",
-    sugerencia,
-  ].join("\n");
+  return [apertura, sugerencia].join("\n");
 }
 
 /** Builds an `AnalizadorSentimiento` layer backed by any `DecisionModel` in context (ideal for tests). */
@@ -372,6 +519,10 @@ export function AnalizadorSentimientoConDecisionModelLive(
     Effect.gen(function* () {
       const contexto = yield* Effect.context<DecisionModel.DecisionModel>();
       return {
+        clasificarTipoAudio: (transcripcionSegura) =>
+          clasificarTipoAudioConDecisionModel(transcripcionSegura, modeloSolicitado).pipe(
+            Effect.provideContext(contexto),
+          ),
         analizar: (transcripcionSegura) =>
           analizarSentimientoConDecisionModel(transcripcionSegura, modeloSolicitado).pipe(
             Effect.provideContext(contexto),
@@ -385,6 +536,8 @@ export function AnalizadorSentimientoConDecisionModelLive(
 export const AnalizadorSentimientoRespaldoLive: Layer.Layer<AnalizadorSentimiento> = Layer.succeed(
   AnalizadorSentimiento,
   {
+    clasificarTipoAudio: (transcripcionSegura) =>
+      Effect.succeed(clasificarTipoAudioRespaldo(transcripcionSegura)),
     analizar: (transcripcionSegura) =>
       Effect.succeed(analizarSentimientoRespaldo(transcripcionSegura)),
   },
@@ -418,6 +571,8 @@ export const AnalizadorSentimientoLive: Layer.Layer<AnalizadorSentimiento, never
 
       if (typesafe === undefined) {
         return {
+          clasificarTipoAudio: (transcripcionSegura) =>
+            Effect.succeed(clasificarTipoAudioRespaldo(transcripcionSegura)),
           analizar: (transcripcionSegura) =>
             Effect.succeed(analizarSentimientoRespaldo(transcripcionSegura)),
         };
@@ -427,6 +582,17 @@ export const AnalizadorSentimientoLive: Layer.Layer<AnalizadorSentimiento, never
       const esperaMaxima = Duration.millis(typesafe.timeoutMs);
 
       return {
+        clasificarTipoAudio: (transcripcionSegura) =>
+          clasificarTipoAudioConDecisionModel(transcripcionSegura, typesafe.modelo).pipe(
+            Effect.provide(capaDecision),
+            Effect.timeoutOrElse({
+              duration: esperaMaxima,
+              orElse: () =>
+                Effect.logWarning(
+                  `Clasificador de intención de audio Jev excedió ${String(typesafe.timeoutMs)} ms; se usa el clasificador de respaldo.`,
+                ).pipe(Effect.as(clasificarTipoAudioRespaldo(transcripcionSegura))),
+            }),
+          ),
         analizar: (transcripcionSegura) =>
           analizarSentimientoConDecisionModel(transcripcionSegura, typesafe.modelo).pipe(
             Effect.provide(capaDecision),

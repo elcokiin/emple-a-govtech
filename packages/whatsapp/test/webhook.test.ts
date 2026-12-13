@@ -451,6 +451,12 @@ describe("procesarWebhookKapso", () => {
     const depsConEspia = Layer.mergeAll(
       deps,
       Layer.succeed(AnalizadorSentimiento, {
+        clasificarTipoAudio: () =>
+          Effect.succeed({
+            tipo: "catarsis",
+            confianza: 0.9,
+            origen: "respaldo",
+          }),
         analizar: () => {
           analizado = true;
           return Effect.die("No debe analizar si el servidor rechaza");
@@ -541,7 +547,7 @@ describe("procesarWebhookKapso", () => {
     expect(envios[1]?.texto).toContain(TARJETA_AYUDA_URGENTE_WHATSAPP);
   });
 
-  it("does not hijack unrelated text questions while a catarsis consent is pending", async () => {
+  it("does not hijack unrelated text questions while a catarsis consent is pending and logs the text interaction", async () => {
     const audioPayload = JSON.stringify({
       message: {
         id: "wamid.audio.4",
@@ -564,7 +570,7 @@ describe("procesarWebhookKapso", () => {
       }).pipe(Effect.provide(deps)),
     );
 
-    const pregunta = eventoTexto("¿Cómo atiendo a una persona sin cita?", {
+    const pregunta = eventoTexto("¿Cómo atiendo a una persona sin cita? Su cédula es 1020304050.", {
       phone_number: TELEFONO,
     });
     await Effect.runPromise(
@@ -575,7 +581,157 @@ describe("procesarWebhookKapso", () => {
       }).pipe(Effect.provide(deps)),
     );
 
-    expect(preguntas).toStrictEqual(["¿Cómo atiendo a una persona sin cita?"]);
+    expect(preguntas).toStrictEqual([
+      "¿Cómo atiendo a una persona sin cita? Su cédula es 1020304050.",
+    ]);
     expect(almacenCatarsis.todos()[0]?.estadoConsentimiento).toBe("pendiente");
+
+    const interacciones = almacenCatarsis.interacciones();
+    const consultaTexto = interacciones.find((item) => item.canal === "texto");
+    expect(consultaTexto?.tipoInteraccion).toBe("consulta");
+    expect(consultaTexto?.mensajeSeguro).toContain("[documento]");
+    expect(consultaTexto?.mensajeSeguro).not.toContain("1020304050");
+    expect(consultaTexto?.respuestaAsistente).toContain("Respuesta IA para:");
+  });
+
+  it("remembers user consent and auto-analyzes subsequent catharsis audios without re-asking", async () => {
+    const primerAudio = JSON.stringify({
+      message: {
+        id: "wamid.audio.mem.1",
+        type: "audio",
+        kapso: {
+          transcript: { text: "Hoy estuve muy agotado y frustrado en la ventanilla." },
+        },
+      },
+      conversation: {
+        phone_number: TELEFONO,
+        phone_number_id: PHONE_NUMBER_ID,
+      },
+    });
+
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: primerAudio,
+        firma: firmar(primerAudio),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+    expect(envios).toHaveLength(1);
+    expect(envios[0]?.texto).toContain("¿Podemos usar esta información");
+
+    const siPayload = eventoTexto("sí", { phone_number: TELEFONO });
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: siPayload,
+        firma: firmar(siPayload),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+    expect(envios).toHaveLength(2);
+    expect(envios[1]?.texto).toContain("Gracias por autorizarlo");
+
+    // Second catharsis audio from the same user must skip the consent prompt completely
+    const segundoAudio = JSON.stringify({
+      message: {
+        id: "wamid.audio.mem.2",
+        type: "audio",
+        kapso: {
+          transcript: { text: "Hoy me sentí tranquilo y satisfecho ayudando a las familias." },
+        },
+      },
+      conversation: {
+        phone_number: TELEFONO,
+        phone_number_id: PHONE_NUMBER_ID,
+      },
+    });
+
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: segundoAudio,
+        firma: firmar(segundoAudio),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+
+    expect(envios).toHaveLength(3);
+    expect(envios[2]?.texto).not.toContain("¿Podemos usar esta información");
+    expect(envios[2]?.texto).not.toContain("Gracias por autorizarlo");
+    expect(envios[2]?.texto).toContain("Recibí tu nota de voz");
+
+    const guardadas = almacenCatarsis.todos();
+    expect(guardadas).toHaveLength(2);
+    expect(guardadas[1]?.estadoConsentimiento).toBe("autorizado");
+    expect(guardadas[1]?.analisis?.sentimiento).toBe("positivo");
+  });
+
+  it("routes normal operational audio questions to Asistente and persists the redacted transcript", async () => {
+    const audioConsulta = JSON.stringify({
+      message: {
+        id: "wamid.audio.consulta.1",
+        type: "audio",
+        kapso: {
+          transcript: {
+            text: "Si la persona con cédula 1020304050 no tiene documento de identidad físico y tampoco se acuerda del número de la cédula, ¿cómo le hago? ¿Qué hago?",
+          },
+        },
+      },
+      conversation: {
+        phone_number: TELEFONO,
+        phone_number_id: PHONE_NUMBER_ID,
+      },
+    });
+
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: audioConsulta,
+        firma: firmar(audioConsulta),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+
+    expect(preguntas).toHaveLength(1);
+    expect(preguntas[0]).toContain("[documento]");
+    expect(preguntas[0]).not.toContain("1020304050");
+    expect(almacenCatarsis.todos()).toHaveLength(0);
+    expect(envios).toHaveLength(1);
+    expect(envios[0]?.texto).toContain("Respuesta IA para:");
+
+    const interacciones = almacenCatarsis.interacciones();
+    expect(interacciones).toHaveLength(1);
+    expect(interacciones[0]?.canal).toBe("audio");
+    expect(interacciones[0]?.tipoInteraccion).toBe("consulta");
+    expect(interacciones[0]?.mensajeSeguro).not.toContain("1020304050");
+    expect(interacciones[0]?.respuestaAsistente).toContain("Respuesta IA para:");
+  });
+
+  it("records consent and confirms cleanly when tapping an old catarsis_si button with no pending audio", async () => {
+    const botonViejo = JSON.stringify({
+      message: {
+        id: "wamid.btn.stale",
+        type: "interactive",
+        interactive: {
+          type: "button_reply",
+          button_reply: { id: BOTON_CATARSIS_SI, title: "Sí, autorizo" },
+        },
+      },
+      conversation: {
+        phone_number: TELEFONO,
+        phone_number_id: PHONE_NUMBER_ID,
+      },
+    });
+
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: botonViejo,
+        firma: firmar(botonViejo),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+
+    expect(envios).toHaveLength(1);
+    expect(envios[0]?.texto).toContain("autorización");
+    expect(
+      await Effect.runPromise(almacenCatarsis.tieneConsentimientoAutorizado(TELEFONO, TELEFONO)),
+    ).toBe(true);
   });
 });

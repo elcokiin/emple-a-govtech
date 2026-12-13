@@ -4,6 +4,7 @@ import { AnalisisSentimientoCatarsis, MINIMO_PARA_SENTIMIENTOS } from "@govtech/
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
+import * as SqlClient from "effect/sql/SqlClient";
 import { CatarsisServicio } from "./catarsis.ts";
 import { sembrarCatarsisDemo } from "./catarsis-demo.ts";
 import { LiderServicio } from "./lider.ts";
@@ -248,5 +249,111 @@ describe("catarsis por WhatsApp y sentimientos agregados", () => {
     expect(resumenConDemo.sentimientos).not.toBeNull();
     expect(resumenConDemo.satisfaccionPromedio).not.toBeNull();
     expect(resumenConDemo.porEntidad[0]?.visible).toBe(true);
+  });
+
+  test("recuerda consentimiento por identidad o teléfono y persiste interacciones de audio y texto vinculadas", async () => {
+    const resultado = await ejecutar(
+      Effect.gen(function* () {
+        const catarsis = yield* CatarsisServicio;
+        const lider = yield* LiderServicio;
+        const sql = yield* SqlClient.SqlClient;
+
+        yield* lider.asignar(SERVIDOR_1, "SG");
+
+        const antes = yield* catarsis.tieneConsentimientoAutorizado(
+          "CO.1743254147594953",
+          "+573001112233",
+        );
+
+        // Persiste una consulta por audio antes de vincular teléfono
+        const primeraInteraccion = yield* catarsis.registrarInteraccionWhatsapp({
+          mensajeWhatsappId: "wamid.consulta.audio.1",
+          identidadWhatsapp: "CO.1743254147594953",
+          telefono: "+573001112233",
+          canal: "audio",
+          tipoInteraccion: "consulta",
+          mensajeSeguro: "Si la persona no tiene cédula física ni la recuerda, ¿cómo hago?",
+          respuestaAsistente: "Puedes orientarla con los datos disponibles.",
+          datosOcultos: 0,
+          rutaJev: "catalogo",
+          fuentesJev: ["catalogo"],
+          confianzaClasificacion: 0.91,
+          origenClasificacion: "jev",
+          modeloClasificacion: "jev-latest",
+        });
+
+        // Reintento del mismo mensaje es idempotente
+        const duplicadaInteraccion = yield* catarsis.registrarInteraccionWhatsapp({
+          mensajeWhatsappId: "wamid.consulta.audio.1",
+          identidadWhatsapp: "CO.1743254147594953",
+          telefono: "+573001112233",
+          canal: "audio",
+          tipoInteraccion: "consulta",
+          mensajeSeguro: "Si la persona no tiene cédula física ni la recuerda, ¿cómo hago?",
+          respuestaAsistente: "Puedes orientarla con los datos disponibles.",
+          datosOcultos: 0,
+        });
+
+        // Al autorizar una catarsis, queda recordado el consentimiento
+        const { registro } = yield* catarsis.guardarPendiente({
+          mensajeWhatsappId: "wamid.catarsis.mem.1",
+          identidadWhatsapp: "CO.1743254147594953",
+          telefono: "+573001112233",
+          transcripcion: "Hoy me sentí cargado en la ventanilla.",
+          datosOcultos: 0,
+        });
+        yield* catarsis.autorizar(
+          registro.id,
+          new AnalisisSentimientoCatarsis({
+            sentimiento: "negativo",
+            sensacion: "cargado",
+            satisfaccion: "baja",
+            puntajeSatisfaccion: 35,
+            confianza: 0.85,
+            requiereApoyo: false,
+            origen: "jev",
+          }),
+        );
+
+        const despuesPorBsuid =
+          yield* catarsis.tieneConsentimientoAutorizado("CO.1743254147594953");
+        const despuesPorTelefono = yield* catarsis.tieneConsentimientoAutorizado(
+          "OTRO.BSUID",
+          "+573001112233",
+        );
+
+        // Al vincular teléfono, retro-asocia también catalogo.interaccion_whatsapp
+        yield* catarsis.vincularTelefono(SERVIDOR_1, "+573001112233");
+        const filas = yield* sql<{
+          readonly cuidadorId: string | null;
+          readonly entidadCodigo: string | null;
+          readonly canal: string;
+          readonly tipoInteraccion: string;
+        }>`
+          SELECT cuidador_id, entidad_codigo, canal, tipo_interaccion
+          FROM catalogo.interaccion_whatsapp
+          WHERE mensaje_whatsapp_id = 'wamid.consulta.audio.1'`;
+
+        return {
+          antes,
+          primeraInteraccion,
+          duplicadaInteraccion,
+          despuesPorBsuid,
+          despuesPorTelefono,
+          fila: filas[0],
+        };
+      }),
+    );
+
+    expect(resultado.antes).toBe(false);
+    expect(resultado.primeraInteraccion.creado).toBe(true);
+    expect(resultado.duplicadaInteraccion.creado).toBe(false);
+    expect(resultado.duplicadaInteraccion.id).toBe(resultado.primeraInteraccion.id);
+    expect(resultado.despuesPorBsuid).toBe(true);
+    expect(resultado.despuesPorTelefono).toBe(true);
+    expect(resultado.fila?.cuidadorId).toBe(SERVIDOR_1);
+    expect(resultado.fila?.entidadCodigo).toBe("SG");
+    expect(resultado.fila?.canal).toBe("audio");
+    expect(resultado.fila?.tipoInteraccion).toBe("consulta");
   });
 });

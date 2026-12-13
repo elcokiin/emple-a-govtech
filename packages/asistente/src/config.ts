@@ -39,6 +39,14 @@ export interface ConfiguracionTypeSafe {
   readonly timeoutMs: number;
 }
 
+/** Anthropic Messages API configuration (used as primary LLM when configured, with Azure fallback). */
+export interface ConfiguracionAnthropic {
+  readonly apiKey: string;
+  readonly apiUrl: string;
+  readonly modelo: string;
+  readonly timeoutMs: number;
+}
+
 const ListaMcpServidores = Schema.fromJsonString(Schema.Array(McpServidorConfig));
 
 /**
@@ -50,6 +58,7 @@ export interface ConfiguracionAsistente {
   readonly endpoint: string;
   readonly apiKey: string | undefined;
   readonly deployment: string;
+  readonly anthropic?: ConfiguracionAnthropic | undefined;
   readonly croma: ConfiguracionCroma | undefined;
   readonly typesafe: ConfiguracionTypeSafe | undefined;
   readonly appWebUrl: string | undefined;
@@ -62,6 +71,9 @@ export class AsistenteConfig extends Context.Service<AsistenteConfig, Configurac
 
 const ENDPOINT_POR_DEFECTO = "https://govtech-ai-foundry.services.ai.azure.com/openai/v1";
 const DEPLOYMENT_POR_DEFECTO = "asistente";
+export const ANTHROPIC_API_URL_DEFECTO = "https://api.anthropic.com/v1/messages";
+export const ANTHROPIC_MODELO_ASISTENTE_DEFECTO = "claude-haiku-5-5";
+const ANTHROPIC_TIMEOUT_DEFECTO_MS = 20_000;
 export const CROMA_MCP_URL_DEFECTO = "https://api.croma.run/mcp";
 const CROMA_TIMEOUT_DEFECTO_MS = 20_000;
 export const TYPESAFE_MODELO_DEFECTO = "jev-latest";
@@ -177,9 +189,25 @@ function leerServidoresMcp(
   return yaConfigurado ? configurados : [servidorCatalogo, ...configurados];
 }
 
+function leerConfiguracionAnthropic(
+  env: Record<string, string | undefined>,
+): ConfiguracionAnthropic | undefined {
+  const apiKey = texto(env.ANTHROPIC_API_KEY);
+  if (apiKey === undefined) {
+    return undefined;
+  }
+
+  return {
+    apiKey,
+    apiUrl: sinBarraFinal(texto(env.ANTHROPIC_API_URL) ?? ANTHROPIC_API_URL_DEFECTO),
+    modelo: texto(env.ANTHROPIC_MODELO_ASISTENTE) ?? ANTHROPIC_MODELO_ASISTENTE_DEFECTO,
+    timeoutMs: numeroPositivo(env.ANTHROPIC_TIMEOUT_MS, ANTHROPIC_TIMEOUT_DEFECTO_MS),
+  };
+}
+
 /**
- * Reads the Azure Foundry, TypeSafe Jev router, Croma Code Mode, and extra MCP server
- * configuration from any env map.
+ * Reads the Anthropic (primary when configured), Azure Foundry (fallback), TypeSafe Jev router,
+ * Croma Code Mode, and extra MCP server configuration from any env map.
  */
 export function leerConfiguracionAsistente(
   env: Record<string, string | undefined>,
@@ -189,6 +217,7 @@ export function leerConfiguracionAsistente(
     endpoint: sinBarraFinal(texto(env.AZURE_FOUNDRY_ENDPOINT) ?? ENDPOINT_POR_DEFECTO),
     apiKey: texto(env.AZURE_FOUNDRY_API_KEY),
     deployment: texto(env.AZURE_FOUNDRY_DEPLOYMENT) ?? DEPLOYMENT_POR_DEFECTO,
+    anthropic: leerConfiguracionAnthropic(env),
     croma: leerConfiguracionCroma(env),
     typesafe: leerConfiguracionTypeSafe(env),
     appWebUrl: webUrlCruda === undefined ? undefined : sinBarraFinal(webUrlCruda),

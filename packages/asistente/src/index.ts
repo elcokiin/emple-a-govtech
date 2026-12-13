@@ -4,10 +4,13 @@ export {
   AsistenteLive,
   INSTRUCCIONES_ASISTENTE,
   INSTRUCCIONES_SIN_HERRAMIENTAS,
+  construirContextoPlataforma,
   type ConversacionConModelo,
   type ResultadoTurnoAsistente,
 } from "./asistente.ts";
 export {
+  ANTHROPIC_API_URL_DEFECTO,
+  ANTHROPIC_MODELO_ASISTENTE_DEFECTO,
   AsistenteConfig,
   AsistenteConfigLive,
   CROMA_MCP_URL_DEFECTO,
@@ -17,6 +20,7 @@ export {
   TYPESAFE_MODELO_DEFECTO,
   crearServidorCatalogoMcp,
   leerConfiguracionAsistente,
+  type ConfiguracionAnthropic,
   type ConfiguracionAsistente,
   type ConfiguracionCroma,
   type ConfiguracionTypeSafe,
@@ -77,7 +81,12 @@ export {
   crearCapaHerramientas,
   type ProveedorHerramientas,
 } from "./mcp.ts";
-export { crearCapaModeloAzure } from "./modelo.ts";
+export {
+  crearCapaModeloAnthropic,
+  crearCapaModeloAzure,
+  resolverCapasModelo,
+  type ProveedorModeloResuelto,
+} from "./modelo.ts";
 export {
   RegistroConsultasMcp,
   RegistroConsultasMcpMemoriaLive,
@@ -94,8 +103,11 @@ export {
   EntradaSentimiento,
   SentimientoCatarsisPrompt,
   TARJETA_AYUDA_URGENTE_WHATSAPP,
+  TipoAudioPrompt,
   analizarSentimientoConDecisionModel,
   analizarSentimientoRespaldo,
+  clasificarTipoAudioConDecisionModel,
+  clasificarTipoAudioRespaldo,
   construirRespuestaPersonalizadaCatarsis,
   detectarSenalUrgente,
   type ServicioAnalizadorSentimiento,
