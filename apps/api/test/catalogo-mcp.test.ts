@@ -446,8 +446,8 @@ describe("Streamable HTTP /mcp & assistant integration", () => {
     );
 
     try {
-      const peticion = () =>
-        new Request("http://localhost/mcp", {
+      const peticion = (ruta = "/mcp") =>
+        new Request(`http://localhost${ruta}`, {
           method: "POST",
           headers: {
             "content-type": "application/json",
@@ -469,12 +469,19 @@ describe("Streamable HTTP /mcp & assistant integration", () => {
           }),
         });
 
-      const respBun = await handler(peticion(), Context.empty());
+      const respBun = await handler(peticion("/mcp"), Context.empty());
       expect(respBun.status).toBe(200);
       const textoBun = await respBun.text();
       expect(textoBun).toContain("buscar_catalogo");
       expect(textoBun).toContain("consultar_manual_v3");
       expect(textoBun).toContain("listar_microcursos");
+
+      const respApiMcp = await handler(peticion("/api/mcp"), Context.empty());
+      expect(respApiMcp.status).toBe(200);
+      const textoApiMcp = await respApiMcp.text();
+      expect(textoApiMcp).toContain("buscar_catalogo");
+      expect(textoApiMcp).toContain("consultar_manual_v3");
+      expect(textoApiMcp).toContain("listar_microcursos");
 
       const respWorker = await workerHandler.handler(peticion(), Context.empty());
       expect(respWorker.status).toBe(200);

@@ -118,6 +118,10 @@ az staticwebapp secrets list -g rg-cuidadores-dev -n swa-cuidador-dev --query pr
   Container App can reach `database.rw.bb2e8deadf35.eastus.horizondb.azure.com:5432`.
 - **Kapso webhook:** point the webhook URL to `https://<webUrl>/api/avisos/webhook` (same origin via
   SWA Linked Backend, or directly to `https://<apiUrl>/api/avisos/webhook`).
+- **External MCP clients:** the Cuidadores Catalog & Manual V3 MCP server is exposed at
+  `https://<webUrl>/api/mcp` (Streamable HTTP, protocols `2026-07-28` and `2025-11-25`) in addition
+  to the internal `/mcp` route. To require Bearer authentication from external clients, store
+  `catalogo-mcp-token` in Key Vault (`kv-cuid-dev-*`) and re-run the deploy workflow.
 
 ### Cleanup
 
