@@ -35,7 +35,8 @@ const ANTHROPIC_VERSION = "2023-06-01";
 export const MAX_TURNOS_CIUDADANO = 12;
 
 const MODELO_CIUDADANO = "claude-haiku-4-5";
-const MODELO_EVALUADOR = "claude-sonnet-4-5";
+/** claude-sonnet-4-5 was retired on 2026-11-30 (Anthropic answers 404), which made every finish fail. */
+const MODELO_EVALUADOR = "claude-sonnet-5-5";
 
 const CITIZEN_START = "(El servidor está listo para atenderte. Empiezas tú.)";
 
@@ -91,12 +92,19 @@ const pedirClaude = (
           body: JSON.stringify(peticion),
         });
         if (!respuesta.ok) {
-          throw new Error(`Anthropic respondió ${respuesta.status}`);
+          throw new Error(
+            `Anthropic respondió ${respuesta.status}: ${(await respuesta.text()).slice(0, 300)}`,
+          );
         }
         return await respuesta.text();
       },
-      catch: () => errorClaude(),
-    });
+      catch: (causa) => causa,
+    }).pipe(
+      Effect.tapError((causa) =>
+        Effect.logWarning(`Claude no respondió (modelo ${peticion.model}): ${String(causa)}`),
+      ),
+      Effect.mapError(() => errorClaude()),
+    );
     const respuesta = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(RespuestaMensajes))(
       texto,
     ).pipe(Effect.mapError(() => errorClaude()));
