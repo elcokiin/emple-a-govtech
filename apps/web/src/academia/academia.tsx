@@ -1,6 +1,8 @@
 import type { RolUsuario } from "@govtech/domain/auth";
+import { useAtomValue } from "@effect/atom-react";
 import { Badge, cn } from "@govtech/ui";
 import {
+  ArrowLeft,
   ArrowRight,
   Building2,
   GraduationCap,
@@ -10,6 +12,7 @@ import {
 } from "lucide-react";
 import { Titulo } from "../catalogo/comunes.tsx";
 import { useEnlace } from "../catalogo/navegacion.tsx";
+import { GUIA, indiceGuia, pasoGuiaAtom } from "./guia.ts";
 import { type EtapaRecorrido, RECORRIDO, etapaDe, puedeAbrir } from "./recorrido.ts";
 
 const ICONOS: Record<EtapaRecorrido["id"], LucideIcon> = {
@@ -92,13 +95,126 @@ function Etapa({ etapa, numero, rol }: { etapa: EtapaRecorrido; numero: number; 
   );
 }
 
+/** Guided tour: a real screen with the component to look at spotlighted, and a recorded voice. */
+function Guia({ rol }: { rol: RolUsuario }) {
+  const enlace = useEnlace();
+  const indice = indiceGuia(useAtomValue(pasoGuiaAtom));
+  const paso = GUIA[indice] ?? GUIA[0];
+  if (paso === undefined) return null;
+  const ir = (n: number) => enlace({ vista: "academia", paso: String(n + 1) });
+  const boton =
+    "inline-flex min-h-12 items-center gap-2 rounded-full border-2 px-5 text-sm font-extrabold focus-ring";
+  return (
+    <section
+      aria-labelledby="guia-titulo"
+      className="grid gap-6 rounded-2xl border-2 border-primary bg-card p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center"
+    >
+      <div className="grid place-items-center">
+        <figure
+          className={cn(
+            "relative overflow-hidden bg-background",
+            paso.movil
+              ? "w-full max-w-[300px] rounded-[2rem] border-[10px] border-foreground"
+              : "w-full rounded-xl border-4 border-foreground",
+          )}
+        >
+          <img
+            src={`/academia/${paso.id}.webp`}
+            alt={`Pantalla: ${paso.titulo}`}
+            className="block w-full"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute rounded-xl border-4 border-primary transition-all duration-500"
+            style={{
+              left: `${paso.foco.x}%`,
+              top: `${paso.foco.y}%`,
+              width: `${paso.foco.w}%`,
+              height: `${paso.foco.h}%`,
+              boxShadow: "0 0 0 9999px rgb(0 0 0 / 0.45)",
+            }}
+          />
+        </figure>
+      </div>
+      <div className="grid content-center gap-4">
+        <span className="text-xs font-extrabold tracking-wide text-muted-foreground uppercase">
+          Recorrido guiado · Paso {indice + 1} de {GUIA.length} · {paso.quien}
+        </span>
+        <h2 id="guia-titulo" className="text-3xl font-extrabold">
+          {paso.titulo}
+        </h2>
+        <p className="text-lg">{paso.texto}</p>
+        <audio
+          key={paso.id}
+          src={`/academia/voz/${paso.id}.mp3`}
+          controls
+          autoPlay
+          preload="auto"
+          className="w-full"
+          aria-label={`Escuchar: ${paso.titulo}`}
+        />
+        <ol aria-label="Pasos del recorrido" className="flex flex-wrap gap-2">
+          {GUIA.map((item, n) => (
+            <li key={item.id}>
+              <a
+                href={ir(n)}
+                aria-label={`Paso ${n + 1}: ${item.titulo}`}
+                aria-current={n === indice ? "step" : undefined}
+                className={cn(
+                  "grid size-10 place-items-center rounded-full border-2 text-sm font-extrabold focus-ring",
+                  n === indice
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : n < indice
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-control",
+                )}
+              >
+                {n + 1}
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div className="flex flex-wrap gap-2">
+          {indice > 0 ? (
+            <a href={ir(indice - 1)} className={cn(boton, "border-control")}>
+              <ArrowLeft aria-hidden="true" className="size-4" /> Anterior
+            </a>
+          ) : null}
+          {indice < GUIA.length - 1 ? (
+            <a
+              href={ir(indice + 1)}
+              className={cn(boton, "border-primary bg-primary text-primary-foreground")}
+            >
+              Siguiente <ArrowRight aria-hidden="true" className="size-4" />
+            </a>
+          ) : (
+            <a href={ir(0)} className={cn(boton, "border-primary")}>
+              Volver a empezar
+            </a>
+          )}
+          {paso.rol === rol ? (
+            <a
+              href={paso.vista === "" ? enlace() : enlace({ vista: paso.vista })}
+              className={cn(boton, "border-control")}
+            >
+              Probarlo ahora
+            </a>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Academia: the whole product walked end to end, with the reader's own part highlighted. */
 export function Academia({ rol }: { rol: RolUsuario }) {
   return (
     <div className="grid gap-6">
-      <Titulo descripcion="El recorrido completo de Emplea-a, de punta a punta. Tu parte está marcada; abre cualquier paso para verlo.">
+      <Titulo descripcion="Escucha el recorrido guiado: cada paso resalta el componente que importa. Abajo está el mapa completo por rol.">
         Academia
       </Titulo>
+      <Guia rol={rol} />
+      <h2 className="text-2xl font-extrabold">Todas las pantallas por rol</h2>
       <nav aria-label="Etapas del recorrido" className="flex flex-wrap gap-2">
         {RECORRIDO.map((etapa, indice) => (
           <a
