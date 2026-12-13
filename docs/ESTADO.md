@@ -10,7 +10,7 @@
 | Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial   |
 | Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo |
 | Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio  |
-| Publicación en Cloudflare                | Sin probar                       |
+| Publicación en Cloudflare                | Hecho: demo en `workers.dev`     |
 
 ## Qué sigue
 
@@ -28,6 +28,8 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                | PR  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-12 | Se descarta ClickHouse/Postgres: la demo queda con los manuales y la configuración del despliegue en Workers                                                              | #13 |
+| 2026-12-12 | Demo desplegada en Cloudflare (`*.workers.dev`) con store de estado propio `govtech-state`                                                                                | #13 |
 | 2026-12-12 | Sistema de diseño: colores de Bogotá, Figtree, los 4 componentes con estilo propio, 19 nuevos y una página de muestra                                                     | —   |
 | 2026-12-12 | Resumen del Manual de Servicio a la Ciudadanía V3 como referencia de investigación                                                                                        | #11 |
 | 2026-12-12 | Transcripción en la práctica, encuestas de satisfacción para medir la atención real, HU-08 descartada y avisos por WhatsApp (HU-04, HU-18, HU-20), con contrato y pruebas | —   |
