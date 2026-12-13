@@ -2,10 +2,7 @@ import { esDescanso } from "@govtech/domain/catalogo";
 import * as Effect from "effect/Effect";
 import * as SqlClient from "effect/sql/SqlClient";
 
-/** The console's test caregiver (same id as the API's test user). */
-const CUIDADOR_PRUEBA = "c0de0000-0000-4000-8000-00000000c001";
-
-/** Finished by the test caregiver: cycle 1 of protocols and of SER complete, communication started. */
+/** Finished by the demo caregiver: cycle 1 of protocols and of SER complete, communication started. */
 const COMPLETADOS = ["C-3", "T-0009", "T-0010", "T-0019", "T-0020", "T-0013"];
 
 /** Other made-up caregivers, so the team sees totals of feelings (they need 5 answers). */
@@ -54,37 +51,38 @@ const diasDeRacha = (cantidad: number) => {
 
 /**
  * Demo data for the learning route, local development only ("datos de demostración"): progress and
- * streak days for the test caregiver, and anonymous Cuéntame entries from made-up caregivers.
+ * streak days for `cuidadorId`, and anonymous Cuéntame entries from made-up caregivers.
  */
-export const sembrarRutaDemo = Effect.gen(function* () {
-  const sql = yield* SqlClient.SqlClient;
-  const contenidos = yield* sql<{ readonly id: string; readonly codigo: string }>`
+export const sembrarRutaDemo = (cuidadorId: string) =>
+  Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    const contenidos = yield* sql<{ readonly id: string; readonly codigo: string }>`
     SELECT id, codigo FROM catalogo.contenido WHERE estado = 'publicado'`;
-  const idDe = (codigo: string) => contenidos.find((fila) => fila.codigo === codigo)?.id;
-  const dias = diasDeRacha(7);
+    const idDe = (codigo: string) => contenidos.find((fila) => fila.codigo === codigo)?.id;
+    const dias = diasDeRacha(7);
 
-  for (const [indice, fecha] of dias.entries()) {
-    const codigo = COMPLETADOS[indice];
-    const contenidoId = idDe(codigo ?? "T-0014");
-    if (contenidoId === undefined) {
-      continue;
-    }
-    const instante = `${fecha}T20:00:00.000Z`;
-    yield* sql`
-      INSERT INTO catalogo.avance_recibido (client_id, cuidador_id, contenido_id, recibido_en)
-      VALUES (${crypto.randomUUID()}, ${CUIDADOR_PRUEBA}, ${contenidoId}, ${instante})`;
-    if (codigo !== undefined) {
+    for (const [indice, fecha] of dias.entries()) {
+      const codigo = COMPLETADOS[indice];
+      const contenidoId = idDe(codigo ?? "T-0014");
+      if (contenidoId === undefined) {
+        continue;
+      }
+      const instante = `${fecha}T20:00:00.000Z`;
       yield* sql`
+      INSERT INTO catalogo.avance_recibido (client_id, cuidador_id, contenido_id, recibido_en)
+      VALUES (${crypto.randomUUID()}, ${cuidadorId}, ${contenidoId}, ${instante})`;
+      if (codigo !== undefined) {
+        yield* sql`
         INSERT INTO catalogo.progreso_contenido
           (cuidador_id, contenido_id, porcentaje, estado, completado_en, actualizado_en)
-        VALUES (${CUIDADOR_PRUEBA}, ${contenidoId}, 100, 'completado', ${instante}, ${instante})
+        VALUES (${cuidadorId}, ${contenidoId}, 100, 'completado', ${instante}, ${instante})
         ON CONFLICT DO NOTHING`;
+      }
     }
-  }
 
-  const otro = () => crypto.randomUUID();
-  for (const sensacion of SENSACIONES) {
-    yield* sql`
+    const otro = () => crypto.randomUUID();
+    for (const sensacion of SENSACIONES) {
+      yield* sql`
       INSERT INTO catalogo.cuentame (id, cuidador_id, tipo, entrada)
       VALUES (${crypto.randomUUID()}, ${otro()}, 'sensacion', ${JSON.stringify({
         tipo: "sensacion",
@@ -92,22 +90,22 @@ export const sembrarRutaDemo = Effect.gen(function* () {
         sobre: "practica",
         comentario: "",
       })}::jsonb)`;
-  }
-  for (const comentario of MEJORAS) {
-    yield* sql`
+    }
+    for (const comentario of MEJORAS) {
+      yield* sql`
       INSERT INTO catalogo.cuentame (id, cuidador_id, tipo, entrada)
       VALUES (${crypto.randomUUID()}, ${otro()}, 'mejora', ${JSON.stringify({
         tipo: "mejora",
         contenidoId: null,
         comentario,
       })}::jsonb)`;
-  }
-  for (const situacion of SITUACIONES) {
-    yield* sql`
+    }
+    for (const situacion of SITUACIONES) {
+      yield* sql`
       INSERT INTO catalogo.cuentame (id, cuidador_id, tipo, entrada)
       VALUES (${crypto.randomUUID()}, ${otro()}, 'situacion', ${JSON.stringify({
         tipo: "situacion",
         ...situacion,
       })}::jsonb)`;
-  }
-});
+    }
+  });

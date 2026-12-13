@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./api": "./src/api.ts",
+    "./auth": "./src/auth.ts",
     "./hello": "./src/hello.ts",
     "./routes": "./src/routes.ts",
     "./avisos": "./src/avisos.ts",
@@ -13,7 +14,9 @@
     "./encuesta": "./src/encuesta.ts",
     "./asistente": "./src/asistente.ts",
     "./catalogo": "./src/catalogo/index.ts",
-    "./catalogo/api": "./src/catalogo/api.ts"
+    "./catalogo/api": "./src/catalogo/api.ts",
+    "./simulador": "./src/simulador/index.ts",
+    "./simulador/api": "./src/simulador/api.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

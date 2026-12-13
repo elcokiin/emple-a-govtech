@@ -19,6 +19,7 @@ import {
   SesionesServicioLive,
   importarSemilla,
 } from "@govtech/catalogo";
+import { aRolesCatalogo } from "@govtech/domain/auth";
 import {
   RolNoAutorizado,
   UsuarioCatalogo,
@@ -29,9 +30,12 @@ import { CatalogoApi, type UsuarioPrueba } from "@govtech/domain/catalogo/api";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as SqlClient from "effect/sql/SqlClient";
+import { AuthServicio, type ServicioAuth } from "./auth.ts";
 
 /**
  * Database and decoding failures are not part of the contract: they become a 500 and are logged.
@@ -42,8 +46,9 @@ const sinFallasDeInfraestructura = <A, E extends { readonly _tag: string }, R>(
 ) => efecto.pipe(Effect.catchTags({ SqlError: Effect.die, SchemaError: Effect.die }));
 
 /**
- * Test users of the console until the login of E01 exists. Fixed ids, no names. The reviewer is
- * also an author, so the rule "nobody approves what they created" can be exercised.
+ * Test users of the console when `CATALOGO_USUARIOS_PRUEBA=true` and no Better Auth session is
+ * present. Fixed ids, no names. The reviewer is also an author, so the rule "nobody approves what
+ * they created" can be exercised.
  */
 const USUARIOS_PRUEBA = {
   autor: new UsuarioCatalogo({ id: "c0de0000-0000-4000-8000-00000000a001", roles: ["autor"] }),
@@ -73,12 +78,24 @@ export const ConfigConsolaLive = Layer.effect(
   ),
 );
 
-/** Who is acting, from the test-user header. Refused unless test users are turned on. */
+/**
+ * Identifies the acting user: Better Auth session cookie first, then the test-user header when
+ * `CATALOGO_USUARIOS_PRUEBA=true`.
+ */
 const identificar = (
+  auth: ServicioAuth,
   activos: boolean,
   headers: { readonly "x-usuario-prueba"?: typeof UsuarioPrueba.Type },
 ) =>
   Effect.gen(function* () {
+    const request = yield* HttpServerRequest.HttpServerRequest;
+    const sesion = yield* auth.sesion(request.headers);
+    if (Option.isSome(sesion)) {
+      return new UsuarioCatalogo({
+        id: sesion.value.id,
+        roles: aRolesCatalogo(sesion.value.role),
+      });
+    }
     if (!activos) {
       return yield* new UsuarioNoIdentificado({
         motivo: "La consola necesita inicio de sesión; los usuarios de prueba están apagados",
@@ -86,7 +103,7 @@ const identificar = (
     }
     const codigo = headers["x-usuario-prueba"];
     if (codigo === undefined) {
-      return yield* new UsuarioNoIdentificado({ motivo: "Falta el encabezado x-usuario-prueba" });
+      return yield* new UsuarioNoIdentificado({ motivo: "Inicia sesión para continuar" });
     }
     return USUARIOS_PRUEBA[codigo];
   });
@@ -127,9 +144,10 @@ const CatalogoRegistroLive = HttpApiBuilder.group(CatalogoApi, "CatalogoRegistro
     const permisos = yield* PermisosServicio;
     const archivosRegistro = yield* ArchivosServicio;
     const sql = yield* SqlClient.SqlClient;
+    const auth = yield* AuthServicio;
     const { usuariosPrueba } = yield* ConfigConsola;
     const quien = (headers: { readonly "x-usuario-prueba"?: typeof UsuarioPrueba.Type }) =>
-      identificar(usuariosPrueba, headers);
+      identificar(auth, usuariosPrueba, headers);
 
     const revisarVencimientos = (usuario: UsuarioCatalogo) =>
       Effect.gen(function* () {
@@ -273,10 +291,11 @@ const CatalogoRegistroLive = HttpApiBuilder.group(CatalogoApi, "CatalogoRegistro
 const CatalogoCuidadorLive = HttpApiBuilder.group(CatalogoApi, "CatalogoCuidador", (handlers) =>
   Effect.gen(function* () {
     const progreso = yield* ProgresoServicio;
+    const auth = yield* AuthServicio;
     const { usuariosPrueba } = yield* ConfigConsola;
     const comoCuidador = (headers: { readonly "x-usuario-prueba"?: typeof UsuarioPrueba.Type }) =>
       Effect.gen(function* () {
-        const usuario = yield* identificar(usuariosPrueba, headers);
+        const usuario = yield* identificar(auth, usuariosPrueba, headers);
         if (!usuario.roles.includes("cuidador")) {
           return yield* new RolNoAutorizado({ rolRequerido: "cuidador" });
         }
@@ -305,8 +324,9 @@ type Encabezados = { readonly "x-usuario-prueba"?: typeof UsuarioPrueba.Type };
 const SesionesConsolaLive = HttpApiBuilder.group(CatalogoApi, "SesionesConsola", (handlers) =>
   Effect.gen(function* () {
     const sesiones = yield* SesionesServicio;
+    const auth = yield* AuthServicio;
     const { usuariosPrueba } = yield* ConfigConsola;
-    const quien = (headers: Encabezados) => identificar(usuariosPrueba, headers);
+    const quien = (headers: Encabezados) => identificar(auth, usuariosPrueba, headers);
     return handlers
       .handle("listar", ({ headers }) =>
         sinFallasDeInfraestructura(Effect.flatMap(quien(headers), sesiones.listar)),
@@ -346,10 +366,11 @@ const SesionesConsolaLive = HttpApiBuilder.group(CatalogoApi, "SesionesConsola",
 const SesionesCuidadorLive = HttpApiBuilder.group(CatalogoApi, "SesionesCuidador", (handlers) =>
   Effect.gen(function* () {
     const sesiones = yield* SesionesServicio;
+    const auth = yield* AuthServicio;
     const { usuariosPrueba } = yield* ConfigConsola;
     const comoCuidador = (headers: Encabezados) =>
       Effect.gen(function* () {
-        const usuario = yield* identificar(usuariosPrueba, headers);
+        const usuario = yield* identificar(auth, usuariosPrueba, headers);
         if (!usuario.roles.includes("cuidador")) {
           return yield* new RolNoAutorizado({ rolRequerido: "cuidador" });
         }
@@ -388,10 +409,11 @@ const SesionesCuidadorLive = HttpApiBuilder.group(CatalogoApi, "SesionesCuidador
 const MiRutaLive = HttpApiBuilder.group(CatalogoApi, "MiRuta", (handlers) =>
   Effect.gen(function* () {
     const rutas = yield* RutaServicio;
+    const auth = yield* AuthServicio;
     const { usuariosPrueba } = yield* ConfigConsola;
     const comoCuidador = (headers: Encabezados) =>
       Effect.gen(function* () {
-        const usuario = yield* identificar(usuariosPrueba, headers);
+        const usuario = yield* identificar(auth, usuariosPrueba, headers);
         if (!usuario.roles.includes("cuidador")) {
           return yield* new RolNoAutorizado({ rolRequerido: "cuidador" });
         }
@@ -426,10 +448,11 @@ const MiRutaLive = HttpApiBuilder.group(CatalogoApi, "MiRuta", (handlers) =>
 const CuentameConsolaLive = HttpApiBuilder.group(CatalogoApi, "CuentameConsola", (handlers) =>
   Effect.gen(function* () {
     const rutas = yield* RutaServicio;
+    const auth = yield* AuthServicio;
     const { usuariosPrueba } = yield* ConfigConsola;
     return handlers.handle("resumen", ({ headers }) =>
       sinFallasDeInfraestructura(
-        Effect.flatMap(identificar(usuariosPrueba, headers), rutas.resumen),
+        Effect.flatMap(identificar(auth, usuariosPrueba, headers), rutas.resumen),
       ),
     );
   }),

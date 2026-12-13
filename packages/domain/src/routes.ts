@@ -1,4 +1,5 @@
 const API_PREFIX = "/api";
+const AUTH_PREFIX = "/api/auth";
 const HELLO_PATH = "/hello";
 const HEALTH_PATH = "/health";
 const AVISOS_PATH = "/avisos";
@@ -7,6 +8,7 @@ const AVISOS_ESTADO_PATH = "/avisos/:telefono";
 const KAPSO_WEBHOOK_PATH = "/webhooks/kapso";
 const ASISTENTE_PATH = "/asistente";
 const CATALOGO_PREFIX = "/api/catalogo";
+const SIMULADOR_PREFIX = "/api/simulador";
 
 /** Paths callers can use without re-typing route strings. */
 export const apiRoutes = {
@@ -17,6 +19,15 @@ export const apiRoutes = {
   avisosEstado: (telefono: string) => `${API_PREFIX}${AVISOS_PATH}/${encodeURIComponent(telefono)}`,
   kapsoWebhook: `${API_PREFIX}${KAPSO_WEBHOOK_PATH}`,
   asistente: `${API_PREFIX}${ASISTENTE_PATH}`,
+} as const;
+
+/** Better Auth base path mounted on the API server. */
+export const authRoutes = {
+  base: AUTH_PREFIX,
+  getSession: `${AUTH_PREFIX}/get-session`,
+  signInEmail: `${AUTH_PREFIX}/sign-in/email`,
+  signUpEmail: `${AUTH_PREFIX}/sign-up/email`,
+  signOut: `${AUTH_PREFIX}/sign-out`,
 } as const;
 
 /** Catalog paths (scope §5.1). Detail paths take the id or code at the end. */
@@ -43,12 +54,21 @@ export const catalogoRoutes = {
   consolaCuentame: `${CATALOGO_PREFIX}/consola/cuentame`,
 } as const;
 
+/** Simulator paths: cases, practice attempts and voice. Detail paths take the id at the end. */
+export const simuladorRoutes = {
+  casos: `${SIMULADOR_PREFIX}/casos`,
+  practicas: `${SIMULADOR_PREFIX}/practicas`,
+  iniciar: `${SIMULADOR_PREFIX}/practicas/iniciar`,
+  vozSesion: `${SIMULADOR_PREFIX}/voz/sesion`,
+  vozTranscribir: `${SIMULADOR_PREFIX}/voz/transcribir`,
+  vozAudio: `${SIMULADOR_PREFIX}/voz/audio`,
+} as const;
+
+export { API_PREFIX, AUTH_PREFIX, CATALOGO_PREFIX, HEALTH_PATH, HELLO_PATH, SIMULADOR_PREFIX };
 export {
-  API_PREFIX,
-  CATALOGO_PREFIX,
-  HEALTH_PATH,
-  HELLO_PATH,
-  AVISOS_PATH,
   AVISOS_PREFERENCIA_PATH,
+  AVISOS_PATH,
+  ASISTENTE_PATH,
+  AVISOS_ESTADO_PATH,
+  KAPSO_WEBHOOK_PATH,
 };
-export { ASISTENTE_PATH, AVISOS_ESTADO_PATH, KAPSO_WEBHOOK_PATH };

@@ -11,13 +11,18 @@ import {
 import { Notice, cn } from "@govtech/ui";
 import { Check, Flame, Lock, ShieldCheck, Trophy } from "lucide-react";
 import { ejesAtom } from "../catalogo/atoms.ts";
-import { Resultado } from "../catalogo/comunes.tsx";
+import { Resultado, Titulo } from "../catalogo/comunes.tsx";
+import { useEnlace } from "../catalogo/navegacion.tsx";
 import { rutaAtom } from "./atoms.ts";
+import { PestanasRuta } from "./pestanas.tsx";
 
 const nombreTema = (ejes: ReadonlyArray<EjeConTemas>, codigo: string) =>
   ejes.flatMap((eje) => eje.temas).find((tema) => tema.codigo === codigo)?.nombre ?? codigo;
 
-const enlaceParada = (parada: Parada) => `?vista=parada&tema=${parada.tema}&ciclo=${parada.ciclo}`;
+type Enlace = ReturnType<typeof useEnlace>;
+
+const enlaceParada = (enlace: Enlace, parada: Parada) =>
+  enlace({ vista: "ruta-parada", tema: parada.tema, ciclo: String(parada.ciclo) });
 
 const ESTADO_PARADA = {
   completada: "completada",
@@ -106,6 +111,7 @@ function SiguientePaso({
   ejes: ReadonlyArray<EjeConTemas>;
 }) {
   const siguiente = ruta.siguiente;
+  const enlace = useEnlace();
   if (siguiente === null) {
     return (
       <Notice variant="good" title="Completaste toda la ruta disponible">
@@ -115,7 +121,7 @@ function SiguientePaso({
   }
   return (
     <a
-      href={enlaceParada(siguiente)}
+      href={enlaceParada(enlace, siguiente)}
       className="grid gap-1 rounded-2xl border-2 border-primary bg-card p-4 text-card-foreground focus-ring"
     >
       <span className="text-sm font-bold text-muted-foreground">Tu siguiente paso</span>
@@ -137,9 +143,10 @@ const ALTO_FILA = 112;
 
 function Nodo({ parada, nombre }: { parada: Parada; nombre: string }) {
   const completada = parada.estado === "completada";
+  const enlace = useEnlace();
   return (
     <a
-      href={enlaceParada(parada)}
+      href={enlaceParada(enlace, parada)}
       aria-label={`${nombre}, ${NOMBRE_NIVEL[parada.ciclo]}: ${ESTADO_PARADA[parada.estado]}, ${parada.actividades} de ${parada.meta}${parada.sugerida ? ". Es tu siguiente paso" : ""}`}
       className="group grid justify-items-center gap-1 focus-ring rounded-2xl"
     >
@@ -183,9 +190,10 @@ function Nodo({ parada, nombre }: { parada: Parada; nombre: string }) {
 
 function Hito({ nivel, insignia }: { nivel: NivelRuta; insignia: Insignia | undefined }) {
   const lograda = insignia?.obtenidaEn !== null && insignia !== undefined;
+  const enlace = useEnlace();
   return (
     <a
-      href="?vista=insignias"
+      href={enlace({ vista: "insignias" })}
       aria-label={`Hito: ciclo ${nivel.ciclo} completo. ${lograda ? "Insignia obtenida" : `${nivel.completadas} de ${nivel.disponibles} paradas`}`}
       className="grid justify-items-center gap-1 rounded-2xl focus-ring"
     >
@@ -287,6 +295,7 @@ function MapaDelNivel({
 
 function Celebracion({ insignias }: { insignias: ReadonlyArray<Insignia> }) {
   const nuevas = insignias.filter((insignia) => insignia.nueva);
+  const enlace = useEnlace();
   if (nuevas.length === 0) {
     return null;
   }
@@ -298,7 +307,7 @@ function Celebracion({ insignias }: { insignias: ReadonlyArray<Insignia> }) {
       }
     >
       {nuevas.map((insignia) => insignia.nombre).join(", ")}.{" "}
-      <a className="font-bold underline underline-offset-4" href="?vista=insignias">
+      <a className="font-bold underline underline-offset-4" href={enlace({ vista: "insignias" })}>
         Ver mis insignias
       </a>
     </Notice>
@@ -310,30 +319,38 @@ export function Mapa() {
   const ruta = useAtomValue(rutaAtom);
   const ejes = useAtomValue(ejesAtom);
   return (
-    <Resultado resultado={ruta}>
-      {(valor) => (
-        <Resultado resultado={ejes}>
-          {(listaEjes) => (
-            <div className="grid gap-6">
-              <Celebracion insignias={valor.insignias} />
-              <TarjetaRacha racha={valor.racha} />
-              <SiguientePaso ruta={valor} ejes={listaEjes} />
-              {valor.niveles.map((nivel) => (
-                <MapaDelNivel
-                  key={nivel.ciclo}
-                  nivel={nivel}
-                  ejes={listaEjes}
-                  insignia={valor.insignias.find((item) => item.codigo === `ciclo-${nivel.ciclo}`)}
-                />
-              ))}
-              <p className="text-sm text-muted-foreground">
-                La ruta se arma con la Matriz de eje temático 2026 y lo que has hecho. Es voluntaria
-                y no cuenta para tu evaluación. Solo tú ves tu avance.
-              </p>
-            </div>
-          )}
-        </Resultado>
-      )}
-    </Resultado>
+    <div className="mx-auto grid w-full max-w-md gap-6">
+      <Titulo raiz="Inicio" migas={[{ texto: "Mi ruta" }]}>
+        Mi ruta de aprendizaje
+      </Titulo>
+      <PestanasRuta actual="ruta" />
+      <Resultado resultado={ruta}>
+        {(valor) => (
+          <Resultado resultado={ejes}>
+            {(listaEjes) => (
+              <div className="grid gap-6">
+                <Celebracion insignias={valor.insignias} />
+                <TarjetaRacha racha={valor.racha} />
+                <SiguientePaso ruta={valor} ejes={listaEjes} />
+                {valor.niveles.map((nivel) => (
+                  <MapaDelNivel
+                    key={nivel.ciclo}
+                    nivel={nivel}
+                    ejes={listaEjes}
+                    insignia={valor.insignias.find(
+                      (item) => item.codigo === `ciclo-${nivel.ciclo}`,
+                    )}
+                  />
+                ))}
+                <p className="text-sm text-muted-foreground">
+                  La ruta se arma con la Matriz de eje temático 2026 y lo que has hecho. Es
+                  voluntaria y no cuenta para tu evaluación. Solo tú ves tu avance.
+                </p>
+              </div>
+            )}
+          </Resultado>
+        )}
+      </Resultado>
+    </div>
   );
 }

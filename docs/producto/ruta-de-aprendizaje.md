@@ -5,9 +5,9 @@ Cada servidor ve su ruta sugerida como un **mapa**: avanza por paradas, alcanza 
 de los cursos y una situación retadora que vivió. Es la base de Mi Ruta (E03) en el
 [alcance del catálogo](Alcance_Catalogo_MiRuta_RetoDiario.md).
 
-**Dónde:** `/ruta.html` (celular, cuidador de prueba). El equipo EHS lee Cuéntame en la consola
-(`catalogo.html?vista=cuentame`). **Estado:** construido con datos de demostración; falta el inicio
-de sesión (E01) y las rutas diseñadas por el equipo.
+**Dónde:** en el menú de quien entra como **servidor** (`?vista=ruta`, `insignias`, `cuentame`). El
+entrenador y el administrador leen Cuéntame en `?vista=cuentame-equipo`. **Estado:** construido con
+las cuentas de prueba del inicio de sesión; faltan las rutas diseñadas por el equipo.
 
 ## El mapa
 
@@ -71,8 +71,9 @@ Doce insignias: Primer paso, Explorador (3 temas), Habilidad técnica, socioemoc
 | Pantallas del cuidador                           | [`apps/web/src/ruta/`](../../apps/web/src/ruta/)                                         |
 | Cuéntame en la consola                           | [`cuentame-consola.tsx`](../../apps/web/src/catalogo/cuentame-consola.tsx)               |
 
-En `bun run dev` el cuidador de prueba trae 7 días de racha (con un comodín), dos paradas del ciclo 1
-completas y 5 insignias, y Cuéntame trae entradas de demostración de otras personas.
+En `bun run dev` la cuenta `servidor@bogota.gov.co` trae 7 días de racha (con un comodín), dos
+paradas del ciclo 1 completas y sus insignias, y Cuéntame trae entradas de demostración de otras
+personas.
 
 ## Pendiente
 

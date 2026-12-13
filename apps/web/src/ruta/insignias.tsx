@@ -2,8 +2,10 @@ import { useAtomValue } from "@effect/atom-react";
 import type { Insignia } from "@govtech/domain/catalogo";
 import { cn } from "@govtech/ui";
 import { Flame, Footprints, Lock, type LucideIcon, Sparkles, Trophy } from "lucide-react";
-import { Resultado } from "../catalogo/comunes.tsx";
+import { Resultado, Titulo } from "../catalogo/comunes.tsx";
 import { rutaAtom } from "./atoms.ts";
+import { PestanasRuta } from "./pestanas.tsx";
+import { useEnlace } from "../catalogo/navegacion.tsx";
 
 const ICONO = {
   inicio: Footprints,
@@ -70,21 +72,26 @@ function Medalla({ insignia }: { insignia: Insignia }) {
 /** Badges: the ones earned first, then the locked ones with how far the caregiver is. */
 export function Insignias() {
   const ruta = useAtomValue(rutaAtom);
+  const enlace = useEnlace();
   return (
     <Resultado resultado={ruta}>
       {(valor) => {
         const logradas = valor.insignias.filter((insignia) => insignia.obtenidaEn !== null);
         const pendientes = valor.insignias.filter((insignia) => insignia.obtenidaEn === null);
         return (
-          <div className="grid gap-6">
-            <header className="grid gap-1">
-              <h1 className="text-3xl font-extrabold tracking-tight">Mis insignias</h1>
-              <p className="text-muted-foreground">
-                {logradas.length} de {valor.insignias.length} insignias. Se ganan al alcanzar hitos
-                de tu ruta y no se pierden.
-              </p>
-            </header>
-            <ul className="grid grid-cols-2 gap-3">
+          <div className="mx-auto grid w-full max-w-2xl gap-6">
+            <Titulo
+              raiz="Inicio"
+              migas={[
+                { texto: "Mi ruta", href: enlace({ vista: "ruta" }) },
+                { texto: "Insignias" },
+              ]}
+              descripcion={`${logradas.length} de ${valor.insignias.length} insignias. Se ganan al alcanzar hitos de tu ruta y no se pierden.`}
+            >
+              Mis insignias
+            </Titulo>
+            <PestanasRuta actual="insignias" />
+            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {[...logradas, ...pendientes].map((insignia) => (
                 <Medalla key={insignia.codigo} insignia={insignia} />
               ))}

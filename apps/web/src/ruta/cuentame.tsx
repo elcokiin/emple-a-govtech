@@ -7,19 +7,24 @@ import {
   Field,
   FieldNote,
   Label,
-  NativeSelect,
-  NativeSelectOption,
-  Notice,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Textarea,
 } from "@govtech/ui";
+import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Schema from "effect/Schema";
 import { HeartHandshake } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { ejesAtom } from "../catalogo/atoms.ts";
-import { Resultado, mensajeDe } from "../catalogo/comunes.tsx";
-import { contarAtom, loQueConteAtom } from "./atoms.ts";
+import { avisarExit } from "../avisos.ts";
+import { Resultado, Titulo } from "../catalogo/comunes.tsx";
+import { useEnlace } from "../catalogo/navegacion.tsx";
+import { type EntradaFormulario, contarAtom, loQueConteAtom, pidioApoyoAtom } from "./atoms.ts";
+import { PestanasRuta } from "./pestanas.tsx";
 
 const leerTexto = Schema.decodeUnknownOption(Schema.String);
 const texto = (datos: FormData, nombre: string) =>
@@ -33,11 +38,11 @@ const SENSACIONES = [
 ] as const;
 
 const SOBRE = [
-  { valor: "practica", texto: "Una práctica en la app" },
-  { valor: "sesion", texto: "Una sesión" },
-  { valor: "curso", texto: "Un curso o material" },
-  { valor: "atencion_real", texto: "Mi trabajo con la ciudadanía" },
-] as const;
+  { value: "practica", label: "Una práctica en la app" },
+  { value: "sesion", label: "Una sesión" },
+  { value: "curso", label: "Un curso o material" },
+  { value: "atencion_real", label: "Mi trabajo con la ciudadanía" },
+];
 
 /** Fixed, approved text (rule 6): it must show even if anything else fails. */
 function TarjetaDeApoyo() {
@@ -59,26 +64,29 @@ function TarjetaDeApoyo() {
   );
 }
 
-function UltimoEnvio() {
-  const resultado = useAtomValue(contarAtom);
-  return AsyncResult.match(resultado, {
-    onInitial: () => null,
-    onFailure: ({ cause }) => (
-      <Notice variant="danger" title="No se pudo enviar">
-        {mensajeDe(cause)}
-      </Notice>
-    ),
-    onSuccess: ({ value }) => (
-      <div className="grid gap-3">
-        <Notice variant="good" title="Gracias por contarnos">
-          {value.datosOcultos === 0
-            ? "Lo recibimos sin tu nombre."
-            : `Lo recibimos sin tu nombre. Ocultamos ${value.datosOcultos} dato(s) personal(es) que escribiste.`}
-        </Notice>
-        {value.apoyo ? <TarjetaDeApoyo /> : null}
-      </div>
-    ),
-  });
+/** The fixed support card stays on screen after someone asks to talk. */
+function Apoyo() {
+  return useAtomValue(pidioApoyoAtom) ? <TarjetaDeApoyo /> : null;
+}
+
+/** Sends an entry, clears the form only if it was saved, and says what happened. */
+function useEnviar() {
+  const contar = useAtomSet(contarAtom, { mode: "promiseExit" });
+  return (datos: EntradaFormulario, formulario: HTMLFormElement) => {
+    void contar(datos).then((exit) => {
+      if (Exit.isSuccess(exit)) {
+        formulario.reset();
+      }
+      avisarExit(exit, {
+        exito: "Gracias por contarnos",
+        descripcionExito:
+          Exit.isSuccess(exit) && exit.value.datosOcultos > 0
+            ? `Lo recibimos sin tu nombre y ocultamos ${exit.value.datosOcultos} dato(s) personal(es).`
+            : "Lo recibimos sin tu nombre.",
+        error: "No se pudo enviar",
+      });
+    });
+  };
 }
 
 function Bloque({
@@ -107,17 +115,19 @@ function Bloque({
 }
 
 function ComoMeSiento() {
-  const contar = useAtomSet(contarAtom);
+  const contar = useEnviar();
   const enviar = (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
     const datos = new FormData(evento.currentTarget);
-    contar({
-      tipo: "sensacion",
-      sensacion: texto(datos, "sensacion"),
-      sobre: texto(datos, "sobre"),
-      comentario: texto(datos, "comentario"),
-    });
-    evento.currentTarget.reset();
+    contar(
+      {
+        tipo: "sensacion",
+        sensacion: texto(datos, "sensacion"),
+        sobre: texto(datos, "sobre"),
+        comentario: texto(datos, "comentario"),
+      },
+      evento.currentTarget,
+    );
   };
   return (
     <Bloque
@@ -135,13 +145,18 @@ function ComoMeSiento() {
         </ChoiceGroup>
         <Field>
           <Label htmlFor="sobre">¿Sobre qué?</Label>
-          <NativeSelect id="sobre" name="sobre" defaultValue="practica">
-            {SOBRE.map((opcion) => (
-              <NativeSelectOption key={opcion.valor} value={opcion.valor}>
-                {opcion.texto}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <Select name="sobre" defaultValue="practica" items={SOBRE}>
+            <SelectTrigger id="sobre">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SOBRE.map((opcion) => (
+                <SelectItem key={opcion.value} value={opcion.value}>
+                  {opcion.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </Field>
         <Field>
           <Label htmlFor="comentario-sentir">¿Quieres contar algo más? (opcional)</Label>
@@ -160,12 +175,14 @@ function ComoMeSiento() {
 }
 
 function QueMejoraria() {
-  const contar = useAtomSet(contarAtom);
+  const contar = useEnviar();
   const enviar = (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
     const datos = new FormData(evento.currentTarget);
-    contar({ tipo: "mejora", contenidoId: null, comentario: texto(datos, "comentario") });
-    evento.currentTarget.reset();
+    contar(
+      { tipo: "mejora", contenidoId: null, comentario: texto(datos, "comentario") },
+      evento.currentTarget,
+    );
   };
   return (
     <Bloque
@@ -192,19 +209,25 @@ function QueMejoraria() {
 }
 
 function SituacionRetadora({ ejes }: { ejes: ReadonlyArray<EjeConTemas> }) {
-  const contar = useAtomSet(contarAtom);
+  const contar = useEnviar();
+  const temas = [
+    { value: "", label: "No sé o ninguno" },
+    ...ejes.flatMap((eje) => eje.temas).map((tema) => ({ value: tema.codigo, label: tema.nombre })),
+  ];
   const enviar = (evento: FormEvent<HTMLFormElement>) => {
     evento.preventDefault();
     const datos = new FormData(evento.currentTarget);
     const tema = texto(datos, "tema");
-    contar({
-      tipo: "situacion",
-      quePaso: texto(datos, "quePaso"),
-      comoLaGestione: texto(datos, "comoLaGestione"),
-      tema: tema === "" ? null : tema,
-      autorizaCompartir: datos.get("autorizaCompartir") === "si",
-    });
-    evento.currentTarget.reset();
+    contar(
+      {
+        tipo: "situacion",
+        quePaso: texto(datos, "quePaso"),
+        comoLaGestione: texto(datos, "comoLaGestione"),
+        tema: tema === "" ? null : tema,
+        autorizaCompartir: datos.get("autorizaCompartir") === "si",
+      },
+      evento.currentTarget,
+    );
   };
   return (
     <Bloque
@@ -237,16 +260,18 @@ function SituacionRetadora({ ejes }: { ejes: ReadonlyArray<EjeConTemas> }) {
         </Field>
         <Field>
           <Label htmlFor="tema-situacion">Tema (opcional)</Label>
-          <NativeSelect id="tema-situacion" name="tema" defaultValue="">
-            <NativeSelectOption value="">No sé o ninguno</NativeSelectOption>
-            {ejes.flatMap((eje) =>
-              eje.temas.map((tema) => (
-                <NativeSelectOption key={tema.codigo} value={tema.codigo}>
-                  {tema.nombre}
-                </NativeSelectOption>
-              )),
-            )}
-          </NativeSelect>
+          <Select name="tema" defaultValue="" items={temas}>
+            <SelectTrigger id="tema-situacion">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {temas.map((opcion) => (
+                <SelectItem key={opcion.value} value={opcion.value}>
+                  {opcion.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </Field>
         <ChoiceGroup
           legend="¿Podemos usarla, sin tu nombre, para crear casos de práctica?"
@@ -315,16 +340,18 @@ function LoQueConte() {
 /** "Cuéntame": how the caregiver feels, what to improve and a challenging situation. */
 export function Cuentame() {
   const ejes = useAtomValue(ejesAtom);
+  const enlace = useEnlace();
   return (
-    <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-3xl font-extrabold tracking-tight">Cuéntame</h1>
-        <p className="text-muted-foreground">
-          Tu voz mejora la ruta. El equipo EHS lee lo que escribes sin saber quién eres, y nada de
-          esto cuenta para tu evaluación.
-        </p>
-      </header>
-      <UltimoEnvio />
+    <div className="mx-auto grid w-full max-w-2xl gap-6">
+      <Titulo
+        raiz="Inicio"
+        migas={[{ texto: "Mi ruta", href: enlace({ vista: "ruta" }) }, { texto: "Cuéntame" }]}
+        descripcion="Tu voz mejora la ruta. El equipo lee lo que escribes sin saber quién eres, y nada de esto cuenta para tu evaluación."
+      >
+        Cuéntame
+      </Titulo>
+      <PestanasRuta actual="cuentame" />
+      <Apoyo />
       <ComoMeSiento />
       <QueMejoraria />
       <Resultado resultado={ejes}>{(lista) => <SituacionRetadora ejes={lista} />}</Resultado>

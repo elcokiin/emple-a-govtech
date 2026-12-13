@@ -74,6 +74,7 @@ export function CuentameConsola({ usuario }: { usuario: UsuarioPrueba }) {
   return (
     <div className="grid gap-8">
       <Titulo
+        raiz="Inicio"
         migas={[{ texto: "Cuéntame" }]}
         descripcion="Lo que cuentan los Cuidadores desde su ruta de aprendizaje. Sin nombres ni identificadores."
       >

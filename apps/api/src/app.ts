@@ -182,7 +182,7 @@ export const PlataformaHttpLive = Layer.mergeAll(
 
 export const cors = HttpMiddleware.cors({
   allowedMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["content-type", "authorization", "x-avisos-token"],
+  allowedHeaders: ["content-type", "authorization", "x-usuario-prueba", "x-avisos-token"],
 });
 
 /** Builds a standard `Request`/`Response` handler for local development and tests. */

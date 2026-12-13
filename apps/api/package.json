@@ -16,9 +16,12 @@
     "@govtech/asistente": "workspace:*",
     "@govtech/catalogo": "workspace:*",
     "@govtech/domain": "workspace:*",
+    "@govtech/simulador": "workspace:*",
     "@govtech/utils": "workspace:*",
     "@govtech/whatsapp": "workspace:*",
-    "effect": "4.2.1"
+    "better-auth": "1.7.30",
+    "effect": "4.2.1",
+    "kysely": "0.29.9"
   },
   "devDependencies": {
     "@types/bun": "1.4.5",

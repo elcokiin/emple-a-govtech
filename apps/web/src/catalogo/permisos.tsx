@@ -1,20 +1,10 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import type { Contenido, EstadoPermiso } from "@govtech/domain/catalogo";
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Input,
-  Label,
-  Notice,
-} from "@govtech/ui";
+import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Label } from "@govtech/ui";
 import * as Option from "effect/Option";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Schema from "effect/Schema";
 import type { FormEvent } from "react";
+import { avisarExit } from "../avisos.ts";
 import type { UsuarioPrueba } from "./api.ts";
 import { materialesAtom, permisosAtom, revocarAtom, vencimientosAtom } from "./atoms.ts";
 import { NOMBRE_TIPO, Resultado } from "./comunes.tsx";
@@ -41,7 +31,7 @@ function PermisosDelMaterial({
   usuario: UsuarioPrueba;
 }) {
   const permisos = useAtomValue(permisosAtom(`${usuario}|${contenido.id}`));
-  const revocar = useAtomSet(revocarAtom);
+  const revocar = useAtomSet(revocarAtom, { mode: "promiseExit" });
   return (
     <Card>
       <CardHeader className="grid gap-2">
@@ -67,12 +57,18 @@ function PermisosDelMaterial({
                       evento.preventDefault();
                       const motivo = leerMotivo(new FormData(evento.currentTarget).get("motivo"));
                       if (Option.isSome(motivo)) {
-                        revocar({
+                        void revocar({
                           permisoId: permiso.id,
                           contenidoId: contenido.id,
                           motivo: motivo.value,
                           usuario,
-                        });
+                        }).then((exit) =>
+                          avisarExit(exit, {
+                            exito: "Permiso revocado",
+                            error: "No se pudo revocar el permiso",
+                            descripcionError: "Revisa el motivo e inténtalo otra vez.",
+                          }),
+                        );
                       }
                     };
                     return (
@@ -124,8 +120,7 @@ function PermisosDelMaterial({
 /** The permits tray of the console (scope §3.8): status of every material's permit. */
 export function BandejaPermisos({ usuario }: { usuario: UsuarioPrueba }) {
   const materiales = useAtomValue(materialesAtom(usuario));
-  const revisar = useAtomSet(vencimientosAtom);
-  const resumen = useAtomValue(vencimientosAtom);
+  const revisar = useAtomSet(vencimientosAtom, { mode: "promiseExit" });
   return (
     <section className="grid gap-4" aria-labelledby="permisos">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -133,25 +128,24 @@ export function BandejaPermisos({ usuario }: { usuario: UsuarioPrueba }) {
           Permisos de uso del material
         </h2>
         {usuario === "revisor" ? (
-          <Button variant="outline" onClick={() => revisar(usuario)}>
+          <Button
+            variant="outline"
+            onClick={() => {
+              void revisar(usuario).then((exit) =>
+                avisarExit(exit, {
+                  exito: "Vencimientos revisados",
+                  descripcionExito:
+                    "Dejamos avisos de los permisos por vencer y retiramos el material vencido.",
+                  error: "No se pudo revisar",
+                  descripcionError: "Inténtalo otra vez.",
+                }),
+              );
+            }}
+          >
             Revisar vencimientos
           </Button>
         ) : null}
       </div>
-      {AsyncResult.match(resumen, {
-        onInitial: () => null,
-        onFailure: () => (
-          <Notice variant="danger" title="No se pudo revisar">
-            Inténtalo otra vez.
-          </Notice>
-        ),
-        onSuccess: ({ value }) => (
-          <Notice variant="good" title="Vencimientos revisados">
-            {value.avisados.length} avisos de permisos por vencer · {value.retirados.length}{" "}
-            materiales retirados.
-          </Notice>
-        ),
-      })}
       <Resultado resultado={materiales}>
         {(lista) =>
           lista.length === 0 ? (

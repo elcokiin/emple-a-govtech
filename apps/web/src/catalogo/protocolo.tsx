@@ -1,13 +1,25 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { Contenido, ProtocoloConCasos } from "@govtech/domain/catalogo";
-import { Badge, Card, CardContent, CardHeader, CardTitle, SourceNote } from "@govtech/ui";
-import { Check, X } from "lucide-react";
+import {
+  Badge,
+  buttonVariants,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+  SourceNote,
+} from "@govtech/ui";
+import { Check, ChevronDown, X } from "lucide-react";
 import { protocoloAtom } from "./atoms.ts";
 import { EtiquetasContenido, NOMBRE_COMPETENCIA, Resultado, Titulo } from "./comunes.tsx";
 import { NombreTema, useEnlace } from "./navegacion.tsx";
 
 function CasoPractico({ caso }: { caso: Contenido }) {
   const cuerpo = caso.cuerpo;
+  const enlace = useEnlace();
   if (cuerpo.tipo !== "caso") {
     return null;
   }
@@ -20,18 +32,37 @@ function CasoPractico({ caso }: { caso: Contenido }) {
         <p>
           <strong>Situación:</strong> {cuerpo.situacion}
         </p>
-        <details className="rounded-xl bg-sunken p-3">
-          <summary className="cursor-pointer font-bold">¿Qué se espera?</summary>
-          <p className="mt-2">{cuerpo.accionEsperada}</p>
-          {cuerpo.erroresComunes.length === 0 ? null : (
-            <ul className="mt-2 grid gap-1 text-sm">
-              {cuerpo.erroresComunes.map((error) => (
-                <li key={error}>✗ {error}</li>
-              ))}
-            </ul>
-          )}
-        </details>
+        <Collapsible>
+          <CollapsibleTrigger>
+            <span>¿Qué se espera?</span>
+            <ChevronDown aria-hidden="true" />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="grid gap-2">
+            <p>{cuerpo.accionEsperada}</p>
+            {cuerpo.erroresComunes.length === 0 ? null : (
+              <ul className="grid gap-1">
+                {cuerpo.erroresComunes.map((error) => (
+                  <li key={error}>✗ {error}</li>
+                ))}
+              </ul>
+            )}
+          </CollapsibleContent>
+        </Collapsible>
         <SourceNote>{caso.fuenteRef}</SourceNote>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={enlace({ vista: "sesion", caso: caso.id, modo: "chat" })}
+            className={buttonVariants({ variant: "default", size: "sm" })}
+          >
+            Practicar este caso
+          </a>
+          <a
+            href={enlace({ vista: "sesion", caso: caso.id, modo: "voz" })}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
+            Practicar por voz
+          </a>
+        </div>
       </CardContent>
     </Card>
   );
