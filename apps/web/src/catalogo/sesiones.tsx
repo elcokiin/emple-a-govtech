@@ -1,5 +1,6 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import {
+  type AdaptacionSesion,
   type AgendaSesion,
   type Inscripcion,
   type Modalidad,
@@ -8,6 +9,7 @@ import {
   motivoSinAsistencia,
   motivoSinInscripcion,
 } from "@govtech/domain/catalogo";
+import { catalogoRoutes } from "@govtech/domain/routes";
 import {
   Badge,
   Button,
@@ -17,18 +19,30 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
   Input,
   Label,
   Notice,
+  SourceNote,
   buttonVariants,
   cn,
 } from "@govtech/ui";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { CalendarClock, CalendarPlus, MapPin, Video } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarPlus,
+  ChevronDown,
+  Download,
+  FileText,
+  MapPin,
+  Video,
+} from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { avisarExit } from "../avisos.ts";
-import type { UsuarioPrueba } from "./api.ts";
+import { type UsuarioPrueba, urlCatalogo } from "./api.ts";
 import {
   ahoraAtom,
   type Gestion,
@@ -599,6 +613,123 @@ function CancelarSesion({
   );
 }
 
+function TarjetaAdaptacion({ adaptacion }: { readonly adaptacion: AdaptacionSesion }) {
+  const urlArchivo = urlCatalogo(
+    `${catalogoRoutes.adaptaciones}/${encodeURIComponent(adaptacion.id)}/archivo`,
+  );
+  const formato = adaptacion.formatoExportacion.toUpperCase();
+  const unidadPaginas = adaptacion.formatoExportacion === "pptx" ? "diapositivas" : "páginas";
+  return (
+    <div className="grid gap-3 rounded-xl border-2 border-primary/30 bg-background p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant="info">
+          <FileText aria-hidden="true" className="mr-1 size-3.5" />
+          Adaptado para {adaptacion.entidad} ({formato})
+        </Badge>
+        <Badge variant={adaptacion.origen === "ia" ? "good" : "secondary"}>
+          {adaptacion.origen === "ia" ? "Asistido por IA" : "Adaptado por reglas"}
+        </Badge>
+        {adaptacion.paginas === null ? null : (
+          <span className="text-xs text-muted-foreground">
+            {adaptacion.paginas} {unidadPaginas}
+          </span>
+        )}
+      </div>
+      <strong className="text-base">{adaptacion.tituloAdaptado}</strong>
+      <p className="text-sm text-muted-foreground">{adaptacion.resumenContextual}</p>
+      <div className="flex flex-wrap gap-2">
+        <a
+          href={urlArchivo}
+          target="_blank"
+          rel="noreferrer"
+          className={buttonVariants({ size: "sm" })}
+        >
+          <Download aria-hidden="true" className="size-4" />
+          {adaptacion.formatoExportacion === "pdf"
+            ? "Abrir o descargar PDF adaptado"
+            : "Descargar presentación PPTX adaptada"}
+        </a>
+      </div>
+      {adaptacion.formatoExportacion === "pdf" ? (
+        <Collapsible>
+          <CollapsibleTrigger>
+            <span>Ver PDF adaptado aquí</span>
+            <ChevronDown aria-hidden="true" />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="pt-2">
+            <iframe
+              src={urlArchivo}
+              title={adaptacion.tituloAdaptado}
+              className="h-[65svh] w-full rounded-xl border border-border"
+            />
+          </CollapsibleContent>
+        </Collapsible>
+      ) : null}
+      <Collapsible>
+        <CollapsibleTrigger>
+          <span>
+            Ver ejemplos de la entidad ({adaptacion.ejemplosEntidad.length}) y guía estructurada
+          </span>
+          <ChevronDown aria-hidden="true" />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="grid gap-4 pt-3 text-sm">
+          {adaptacion.ejemplosEntidad.length > 0 ? (
+            <div className="grid gap-2">
+              <strong>Ejemplos en tu entidad</strong>
+              {adaptacion.ejemplosEntidad.map((ejemplo, indice) => (
+                <div
+                  key={indice}
+                  className="grid gap-1 rounded-lg border border-border bg-card p-3"
+                >
+                  <p>
+                    <strong>Situación:</strong> {ejemplo.situacion}
+                  </p>
+                  <p className="text-muted-foreground">
+                    <strong>Aplicación:</strong> {ejemplo.aplicacion}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          {adaptacion.diapositivas.length > 0 ? (
+            <div className="grid gap-2">
+              <strong>Guion / secciones</strong>
+              <ol className="grid gap-2">
+                {adaptacion.diapositivas.map((diapositiva, indice) => (
+                  <li key={indice} className="rounded-lg border border-border bg-card p-3">
+                    <strong>
+                      {indice + 1}. {diapositiva.titulo}
+                    </strong>
+                    <ul className="mt-1 list-disc pl-5 text-muted-foreground">
+                      {diapositiva.puntos.map((punto, j) => (
+                        <li key={j}>{punto}</li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
+          {adaptacion.notasPracticas.length > 0 ? (
+            <div className="grid gap-1">
+              <strong>Pautas prácticas</strong>
+              <ul className="list-disc pl-5 text-muted-foreground">
+                {adaptacion.notasPracticas.map((nota, indice) => (
+                  <li key={indice}>{nota}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </CollapsibleContent>
+      </Collapsible>
+      <SourceNote>
+        Fuente oficial sin modificaciones: {adaptacion.fuenteOficial}. El material original del
+        catálogo sigue disponible en el enlace superior.
+      </SourceNote>
+    </div>
+  );
+}
+
 function ContenidosDeLaSesion({
   detalle,
   cuidador,
@@ -625,17 +756,19 @@ function ContenidosDeLaSesion({
                 : contenido.tipo === "caso" || contenido.tipo === "tarjeta"
                   ? enlace({ vista: "tema", tema: contenido.clasificacion.tema })
                   : enlace({ vista: "material", id: contenido.id });
+          const adaptacion = detalle.adaptaciones.find((item) => item.contenidoId === contenido.id);
           return (
             <li
               key={contenido.id}
               className="flex gap-3 rounded-xl border border-border bg-card p-3"
             >
               <span className="font-extrabold text-muted-foreground">{indice + 1}.</span>
-              <span className="grid gap-2">
+              <span className="grid flex-1 gap-2">
                 <a className="font-bold underline-offset-4 hover:underline focus-ring" href={href}>
                   {contenido.titulo}
                 </a>
                 <EtiquetasContenido contenido={contenido} />
+                {adaptacion === undefined ? null : <TarjetaAdaptacion adaptacion={adaptacion} />}
                 {cuidador && contenido.tipo === "caso" ? (
                   <a
                     href={enlace({ vista: "sesion", caso: contenido.id, modo: "chat" })}

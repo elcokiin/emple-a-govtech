@@ -1,4 +1,6 @@
 import {
+  AlmacenArchivos,
+  AlmacenLive,
   ContenidoRepoLive,
   LiderServicioLive,
   SesionesServicioLive,
@@ -74,7 +76,9 @@ export const DatosDemoLive = Layer.effectDiscard(
   }).pipe(Effect.orDie),
 ).pipe(
   Layer.provide(
-    Layer.mergeAll(SesionesServicioLive, LiderServicioLive).pipe(Layer.provide(ContenidoRepoLive)),
+    Layer.mergeAll(SesionesServicioLive, LiderServicioLive).pipe(
+      Layer.provideMerge(ContenidoRepoLive),
+    ),
   ),
 );
 
@@ -88,7 +92,11 @@ export const crearServidor = <E>(
   configConsola: Layer.Layer<ConfigConsola> = ConfigConsolaLive,
   capaSimulador: Layer.Layer<SimuladorServicio, never, ContenidoRepo> = SimuladorLive,
   capaAuth: Layer.Layer<AuthServicio, never, SqlClient.SqlClient> = AuthSqlLive(),
-  capaDemo: Layer.Layer<never, never, AuthServicio | SqlClient.SqlClient> = Layer.empty,
+  capaDemo: Layer.Layer<
+    never,
+    never,
+    AuthServicio | SqlClient.SqlClient | AlmacenArchivos
+  > = Layer.empty,
 ) =>
   HttpRouter.toWebHandler(
     Layer.mergeAll(
@@ -97,6 +105,11 @@ export const crearServidor = <E>(
       CatalogoApiLive.pipe(Layer.provide(PlataformaHttpLive)),
       crearSimuladorApiLive(capaSimulador).pipe(Layer.provide(PlataformaHttpLive)),
       capaDemo,
-    ).pipe(Layer.provide(capaAuth), Layer.provide(baseDatos), Layer.provide(configConsola)),
+    ).pipe(
+      Layer.provide(capaAuth),
+      Layer.provide(baseDatos),
+      Layer.provide(AlmacenLive),
+      Layer.provide(configConsola),
+    ),
     { middleware: corsServidor },
   );

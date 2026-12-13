@@ -42,17 +42,45 @@ contenidos, que puede ajustar antes de programar.
   con el objetivo; si no hay relación, el tema menos practicado con al menos dos contenidos. La
   pantalla dice si la propuesta viene de la IA o de las reglas.
 
+## Personalización de materiales (PDF, PPTX y DOCX) para la entidad
+
+Cuando el líder marca materiales de tipo **documento** o **presentación** en el paso de contenido al
+crear una sesión o curso, puede generar una versión contextualizada para su entidad antes de
+programarla:
+
+- Usa automáticamente el **perfil de la entidad** (nombre, trámites frecuentes, canales principales,
+  población frecuente e identidad visual), los temas por reforzar y el propósito de la sesión, más
+  el extracto del archivo original si está cargado.
+- Permite elegir entre **Claude** (`ANTHROPIC_API_KEY`, modelo opcional
+  `ANTHROPIC_MODELO_PERSONALIZADOR`) o **Azure AI Foundry** (`AZURE_FOUNDRY_API_KEY`,
+  `AZURE_FOUNDRY_ENDPOINT`, `AZURE_FOUNDRY_DEPLOYMENT`), tanto por variable de entorno en `.env`
+  (`PERSONALIZADOR_PROVEEDOR=auto|claude|foundry`) como desde el selector **Motor de IA** al
+  personalizar. Sin llave o si el modelo falla, se arma por reglas determinísticas. En todos los
+  casos, **el procedimiento y la fuente oficial no cambian** (regla 3) y el archivo original del
+  catálogo permanece intacto.
+- El líder revisa y edita título, resumen contextual, ejemplos y pautas prácticas, y elige exportar a
+  **PDF** (con anexado automático de las páginas del PDF oficial original) o **PPTX** (presentación
+  con la identidad y ejemplos de la entidad).
+- Al programar la sesión o curso, las adaptaciones quedan guardadas y disponibles para descarga y
+  consulta únicamente para el equipo EHS y los miembros de esa entidad.
+
 ## Dónde está en el código
 
-| Parte                                        | Archivo                                                                                |
-| -------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Rol `lider`                                  | [`packages/domain/src/auth.ts`](../../packages/domain/src/auth.ts)                     |
-| Contrato del líder                           | [`packages/domain/src/catalogo/lider.ts`](../../packages/domain/src/catalogo/lider.ts) |
-| Entidades, contenido habilitado y aprobación | [`0007_lideres.ts`](../../packages/catalogo/src/migraciones/0007_lideres.ts)           |
-| Servicio (totales, reglas de recomendación)  | [`packages/catalogo/src/lider.ts`](../../packages/catalogo/src/lider.ts)               |
-| Recomendación con IA                         | [`apps/api/src/recomendador.ts`](../../apps/api/src/recomendador.ts)                   |
-| Panel del líder                              | [`apps/web/src/lider/panel-lider.tsx`](../../apps/web/src/lider/panel-lider.tsx)       |
-| Contenido para líderes (equipo EHS)          | [`contenido-lideres.tsx`](../../apps/web/src/catalogo/contenido-lideres.tsx)           |
+| Parte                                        | Archivo                                                                                                      |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Rol `lider`                                  | [`packages/domain/src/auth.ts`](../../packages/domain/src/auth.ts)                                           |
+| Contrato del líder                           | [`packages/domain/src/catalogo/lider.ts`](../../packages/domain/src/catalogo/lider.ts)                       |
+| Contrato de personalización                  | [`packages/domain/src/catalogo/adaptacion.ts`](../../packages/domain/src/catalogo/adaptacion.ts)             |
+| Entidades, contenido habilitado y aprobación | [`0007_lideres.ts`](../../packages/catalogo/src/migraciones/0007_lideres.ts)                                 |
+| Perfil de entidad y adaptaciones de sesión   | [`0008_personalizacion_entidad.ts`](../../packages/catalogo/src/migraciones/0008_personalizacion_entidad.ts) |
+| Servicio (totales, reglas de recomendación)  | [`packages/catalogo/src/lider.ts`](../../packages/catalogo/src/lider.ts)                                     |
+| Generador PDF/PPTX y extracción de texto     | [`packages/catalogo/src/documentos.ts`](../../packages/catalogo/src/documentos.ts)                           |
+| Servicio de adaptaciones y descarga          | [`packages/catalogo/src/adaptaciones.ts`](../../packages/catalogo/src/adaptaciones.ts)                       |
+| Recomendación con IA                         | [`apps/api/src/recomendador.ts`](../../apps/api/src/recomendador.ts)                                         |
+| Personalización con IA                       | [`apps/api/src/personalizador.ts`](../../apps/api/src/personalizador.ts)                                     |
+| Panel del líder                              | [`apps/web/src/lider/panel-lider.tsx`](../../apps/web/src/lider/panel-lider.tsx)                             |
+| Asistente con personalización de materiales  | [`nueva-sesion.tsx`](../../apps/web/src/catalogo/nueva-sesion.tsx)                                           |
+| Contenido para líderes (equipo EHS)          | [`contenido-lideres.tsx`](../../apps/web/src/catalogo/contenido-lideres.tsx)                                 |
 
 ## Pendiente
 

@@ -10,7 +10,16 @@ export {
   RolArchivo,
   SolicitudCarga,
 } from "./archivo.ts";
-export { Cita, Fecha, Id, Instante, UrlHttps, diasEntre } from "./comunes.ts";
+export {
+  Cita,
+  CodigoEntidad,
+  ColorHex,
+  Fecha,
+  Id,
+  Instante,
+  UrlHttps,
+  diasEntre,
+} from "./comunes.ts";
 export { CodigoCompetencia, Competencia, CompetenciaPeso } from "./competencia.ts";
 export {
   Clasificacion,
@@ -204,8 +213,27 @@ export {
   ocultarDatosPersonales,
 } from "./cuentame.ts";
 export {
+  AdaptacionNoEncontrada,
+  AdaptacionSesion,
+  BorradorAdaptacion,
+  DatosAdaptacion,
+  DiapositivaAdaptada,
+  EjemploEntidad,
+  FormatoExportacion,
+  MAX_DIAPOSITIVAS_ADAPTACION,
+  MAX_EJEMPLOS_ADAPTACION,
+  MAX_NOTAS_ADAPTACION,
+  MaterialNoPersonalizable,
+  OrigenAdaptacion,
+  PedidoPersonalizacion,
+  ProveedorIa,
+  ProveedorPersonalizacion,
+  esMaterialPersonalizable,
+  formatoSugeridoPara,
+  mimeDeExportacion,
+} from "./adaptacion.ts";
+export {
   AsignacionEntidad,
-  CodigoEntidad,
   Entidad,
   EstadoParticipacion,
   HabilitacionLider,

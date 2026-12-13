@@ -1,7 +1,10 @@
 import {
+  AdaptacionSesion,
+  BorradorAdaptacion,
   CargaAutorizada,
   Contenido,
   CursoConAvance,
+  DatosAdaptacion,
   EjeConTemas,
   MaterialParaVer,
   PermisoConEstado,
@@ -20,6 +23,7 @@ import {
   HabilitacionLider,
   MiembroEntidad,
   Participante,
+  type PedidoPersonalizacion,
   PedidoRecomendacion,
   PropuestaSesion,
   ResumenEntidad,
@@ -439,6 +443,8 @@ const primerProblema = (error: Schema.SchemaError) =>
 export interface NuevaSesion {
   /** What the form collected, before validation. */
   readonly datos: unknown;
+  /** Optional entity-personalized adaptations to generate and attach right after creation. */
+  readonly adaptaciones?: ReadonlyArray<unknown> | undefined;
   readonly usuario: UsuarioPrueba;
   readonly gestion: Gestion;
 }
@@ -449,11 +455,27 @@ export const programarSesionAtom = Atom.fn<NuevaSesion>()((entrada, get) =>
     const datos = yield* Schema.decodeUnknownEffect(DatosSesion)(entrada.datos).pipe(
       Effect.mapError(primerProblema),
     );
+    const adaptaciones = yield* Effect.forEach(entrada.adaptaciones ?? [], (item) =>
+      Schema.decodeUnknownEffect(DatosAdaptacion)(item).pipe(Effect.mapError(primerProblema)),
+    );
     const sesion = yield* pedir(baseDeGestion(entrada.gestion), Sesion, {
       metodo: "POST",
       usuario: entrada.usuario,
       cuerpo: JSON.stringify(Schema.encodeSync(DatosSesion)(datos)),
     });
+    if (entrada.gestion === "lider" && adaptaciones.length > 0) {
+      yield* Effect.forEach(adaptaciones, (adaptacion) =>
+        pedir(
+          `${catalogoRoutes.lider}/sesiones/${encodeURIComponent(sesion.id)}/adaptaciones`,
+          AdaptacionSesion,
+          {
+            metodo: "POST",
+            usuario: entrada.usuario,
+            cuerpo: JSON.stringify(Schema.encodeSync(DatosAdaptacion)(adaptacion)),
+          },
+        ),
+      );
+    }
     get.refresh(sesionesConsolaAtom(entrada.usuario));
     get.refresh(resumenLiderAtom);
     get.refresh(sesionesCuidadorAtom);
@@ -562,6 +584,41 @@ export const recomendarAtom = Atom.fn<typeof PedidoRecomendacion.Encoded>()((ped
     }),
     (propuesta) => ({ propuesta, modalidad: pedido.modalidad }),
   ),
+);
+
+/** Requests a structured entity-personalized draft for a PDF, PPTX or DOCX catalog material. */
+export const personalizarMaterialAtom = Atom.fn<typeof PedidoPersonalizacion.Encoded>()((pedido) =>
+  pedir(`${catalogoRoutes.lider}/personalizar`, BorradorAdaptacion, {
+    metodo: "POST",
+    cuerpo: JSON.stringify(pedido),
+  }),
+);
+
+export interface GuardadoAdaptacion {
+  readonly sesionId: string;
+  readonly datos: unknown;
+  readonly usuario: UsuarioPrueba;
+}
+
+/** Generates and saves the real PDF or PPTX adaptation for a material in a leader's session. */
+export const guardarAdaptacionAtom = Atom.fn<GuardadoAdaptacion>()((entrada, get) =>
+  Effect.gen(function* () {
+    const datos = yield* Schema.decodeUnknownEffect(DatosAdaptacion)(entrada.datos).pipe(
+      Effect.mapError(primerProblema),
+    );
+    const guardada = yield* pedir(
+      `${catalogoRoutes.lider}/sesiones/${encodeURIComponent(entrada.sesionId)}/adaptaciones`,
+      AdaptacionSesion,
+      {
+        metodo: "POST",
+        usuario: entrada.usuario,
+        cuerpo: JSON.stringify(Schema.encodeSync(DatosAdaptacion)(datos)),
+      },
+    );
+    get.refresh(sesionAtom(`${entrada.usuario}|${entrada.sesionId}`));
+    get.refresh(sesionAtom(`cuidador|${entrada.sesionId}`));
+    return guardada;
+  }),
 );
 
 export interface DecisionAprobacion {
