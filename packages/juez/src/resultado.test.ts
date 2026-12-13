@@ -69,7 +69,7 @@ describe("armarResultado", () => {
 
   it("trato goes first and pushes others out", () => {
     const r = armarResultado(
-      juicio({ irrespeto: "si", reconoce: "no", responde: "no" }),
+      juicio({ irrespeto: "si", reconoce: "no", responde: "no", siguientePaso: 0 }),
       CONTEXTO,
       SIN_PROTOCOLO,
       [],
@@ -143,7 +143,7 @@ describe("armarResultado", () => {
 
   it("a tense moment without reaction counts as one doubtful answer", () => {
     const tenso = new Contexto({ huboNegativa: true, huboTenso: true });
-    const tres = { reconoce: DUDOSO, responde: DUDOSO, compruebaDudas: DUDOSO } as const;
+    const tres = { reconoce: DUDOSO, responde: DUDOSO, compruebaDudas: DUDOSO };
     expect(armarResultado(juicio(tres), CONTEXTO, SIN_PROTOCOLO, []).modo).toBe("normal");
     expect(armarResultado(juicio(tres), tenso, SIN_PROTOCOLO, []).modo).toBe("revisionDudosa");
   });
@@ -214,5 +214,57 @@ describe("armarResultado", () => {
     const texto = JSON.stringify(r);
     expect(texto).not.toMatch(/Q\d\d/);
     expect(texto).not.toMatch(/[a-z]_[a-z]/);
+  });
+
+  it("without a refusal, explicaNo is never an improvement or strength", () => {
+    const sinNegativa = new Contexto({ huboNegativa: false, huboTenso: false });
+    const r = armarResultado(
+      juicio({ explicaMotivo: "no", daOpcion: "no" }),
+      sinNegativa,
+      SIN_PROTOCOLO,
+      [],
+    );
+    expect(r.mejoras.map((p) => p.clave)).not.toContain("explicaNo");
+    expect(r.fortaleza).not.toBe("explicaNo");
+  });
+
+  it("the cut at two drops errorDelProtocolo after trato and datoSinRespaldo", () => {
+    const r = armarResultado(
+      juicio({ irrespeto: "si", datoSinRespaldo: "si", cometioError: "si" }),
+      CONTEXTO,
+      protocoloPorId("C03"),
+      [],
+    );
+    expect(r.mejoras.map((p) => p.clave)).toStrictEqual(["trato", "datoSinRespaldo"]);
+  });
+
+  it("doubtful cometioError and cumplioProtocolo add nothing with a protocol", () => {
+    const r = armarResultado(
+      juicio({ cometioError: DUDOSO, cumplioProtocolo: DUDOSO }),
+      CONTEXTO,
+      protocoloPorId("C03"),
+      [],
+    );
+    expect(r.mejoras).toHaveLength(0);
+  });
+
+  it("textoFijo wins over juezNoDisponible", () => {
+    const r = armarResultado(juicio(), CONTEXTO, protocoloPorId("C16"), ["juezNoDisponible"]);
+    expect(r.modo).toBe("textoFijo");
+  });
+
+  it("juezNoDisponible and practicaCorta win over revisionDudosa", () => {
+    const dudoso = juicio({
+      reconoce: DUDOSO,
+      responde: DUDOSO,
+      compruebaDudas: DUDOSO,
+      cumplioProtocolo: DUDOSO,
+    });
+    expect(armarResultado(dudoso, CONTEXTO, SIN_PROTOCOLO, ["juezNoDisponible"]).modo).toBe(
+      "juezNoDisponible",
+    );
+    expect(armarResultado(dudoso, CONTEXTO, SIN_PROTOCOLO, ["practicaCorta"]).modo).toBe(
+      "practicaCorta",
+    );
   });
 });
