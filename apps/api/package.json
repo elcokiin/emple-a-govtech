@@ -7,13 +7,14 @@
     ".": "./src/app.ts"
   },
   "scripts": {
-    "dev": "bun run --watch src/dev.ts",
-    "start": "bun run src/dev.ts",
+    "dev": "bun --env-file=../../.env --watch src/dev.ts",
+    "start": "bun --env-file=../../.env src/dev.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "@govtech/domain": "workspace:*",
+    "@govtech/utils": "workspace:*",
     "effect": "4.2.1"
   },
   "devDependencies": {

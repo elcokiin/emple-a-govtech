@@ -21,7 +21,8 @@
     "check": "bun run lint && bun run typecheck && bun run test && bun run build",
     "infra:plan": "bun run --filter @govtech/infra plan",
     "infra:deploy": "bun run --filter @govtech/infra deploy",
-    "infra:destroy": "bun run --filter @govtech/infra destroy"
+    "infra:destroy": "bun run --filter @govtech/infra destroy",
+    "aviso": "bun run tools/enviar-aviso.ts"
   },
   "devDependencies": {
     "@oxlint/plugins": "1.97.0",

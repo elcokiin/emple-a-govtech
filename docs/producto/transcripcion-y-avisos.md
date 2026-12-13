@@ -70,6 +70,9 @@ WhatsApp avisa y la web entrena, como ya se decidió en [Azure y costos](azure-y
 
 **Proveedor:** para la demo, el sandbox de Kapso (sus guías ya están en el repo, PR #3). Para la Alcaldía, Azure Communication Services. Queda como [decisión abierta](../gobernanza.md#decisiones-abiertas).
 
+La integración construida (rutas, webhook firmado, plantilla y demo local) está en
+[avisos por WhatsApp con Kapso](avisos-whatsapp.md).
+
 ## Qué trae este PR
 
 - Este documento, HU-08 descartada, HU-20 nueva y ajustes en la propuesta, las reglas, los indicadores, la épica y la [gobernanza](../gobernanza.md).

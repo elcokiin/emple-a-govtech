@@ -25,6 +25,13 @@ export function formatTimestamp(isoTimestamp: string, locale = "en-US"): string 
   }).format(date);
 }
 
-export { esPedidoDeBaja, textoDeAviso } from "./avisos.ts";
+export {
+  esPedidoDeBaja,
+  esTelefonoValido,
+  normalizarTelefono,
+  telefonoParaMeta,
+  textoDeAviso,
+  textoDeBaja,
+} from "./avisos.ts";
 export { ocultarDatosPersonales } from "./ocultar-datos.ts";
 export { fusionarSegmento } from "./segmentos.ts";

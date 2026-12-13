@@ -1,15 +1,76 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
-import { ApiFetch } from "@govtech/api";
+import type { KVNamespace } from "@cloudflare/workers-types";
+import { AvisoConfigLive, AvisosStore, WhatsAppLive, createApiFetch } from "@govtech/api";
+import { PreferenciaAvisos } from "@govtech/domain/avisos";
+import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
+
+/** Declared once; yielding `ReadWriteNamespace` provisions it and binds it to this Worker. */
+const AvisosKv = Cloudflare.KV.Namespace("AvisosKv");
+
+function almacenAvisos(namespace: KVNamespace): Layer.Layer<AvisosStore> {
+  return Layer.succeed(AvisosStore, {
+    obtener: (telefono) =>
+      Effect.tryPromise({
+        try: () => namespace.get(`avisos:${telefono}`, "json"),
+        catch: () => new Error("KV no disponible."),
+      }).pipe(
+        Effect.orElseSucceed(() => null),
+        Effect.flatMap((guardado) =>
+          guardado === null
+            ? Effect.succeed(Option.none<PreferenciaAvisos>())
+            : Schema.decodeUnknownEffect(PreferenciaAvisos)(guardado).pipe(Effect.option),
+        ),
+      ),
+    guardar: (telefono, preferencia) =>
+      Effect.tryPromise({
+        try: () => namespace.put(`avisos:${telefono}`, JSON.stringify(preferencia)),
+        catch: () => new Error("KV no disponible."),
+      }).pipe(Effect.orDie),
+  });
+}
 
 /**
  * Cloudflare Worker entry for the same Effect HTTP application that Bun serves
- * locally. Alchemy bundles this module; `fetch` is an Effect HTTP handler.
+ * locally. Opt-ins live in KV so every isolate sees the same preference.
+ * Secrets are resolved from the deploy environment and bound as `secret_text`.
  */
 export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
   "Api",
-  { main: import.meta.url },
-  Effect.succeed({
-    fetch: ApiFetch,
-  }),
+  {
+    main: import.meta.url,
+    env: {
+      KAPSO_API_BASE_URL: Config.String("KAPSO_API_BASE_URL").pipe(
+        Config.withDefault("https://api.kapso.ai"),
+      ),
+      KAPSO_API_KEY: Config.Redacted("KAPSO_API_KEY"),
+      KAPSO_PHONE_NUMBER_ID: Config.String("KAPSO_PHONE_NUMBER_ID"),
+      KAPSO_WEBHOOK_SECRET: Config.Redacted("KAPSO_WEBHOOK_SECRET"),
+      KAPSO_TEMPLATE_RECORDATORIO: Config.String("KAPSO_TEMPLATE_RECORDATORIO").pipe(
+        Config.withDefault(""),
+      ),
+      AVISOS_TOKEN: Config.Redacted("AVISOS_TOKEN"),
+    },
+  },
+  Effect.gen(function* () {
+    yield* Cloudflare.KV.ReadWriteNamespace(AvisosKv);
+
+    return {
+      fetch: Effect.flatMap(
+        Effect.gen(function* () {
+          const entorno = yield* Cloudflare.WorkerEnvironment;
+          const namespace: KVNamespace = entorno.AvisosKv;
+
+          return Layer.mergeAll(
+            almacenAvisos(namespace),
+            WhatsAppLive.pipe(Layer.provideMerge(AvisoConfigLive)),
+          );
+        }),
+        (deps) => createApiFetch(deps),
+      ),
+    };
+  }).pipe(Effect.provide(Cloudflare.KV.ReadWriteNamespaceBinding)),
 ) {}

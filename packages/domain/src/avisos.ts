@@ -1,5 +1,11 @@
 import * as Schema from "effect/Schema";
 
+/**
+ * A phone number in E.164 form: `+`, country code and national number.
+ * WhatsApp identifies a person by this number, so the contract fixes one shape.
+ */
+export const Telefono = Schema.String.pipe(Schema.check(Schema.isPattern(/^\+[1-9]\d{7,14}$/u)));
+
 /** Whether a public servant accepted practice reminders by WhatsApp, and since when. */
 export class PreferenciaAvisos extends Schema.Class<PreferenciaAvisos>("PreferenciaAvisos")({
   acepta: Schema.Boolean,
@@ -14,3 +20,94 @@ export class AvisoPractica extends Schema.Class<AvisoPractica>("AvisoPractica")(
   tipo: Schema.Literal("recordatorio_practica"),
   enlace: Schema.NonEmptyString,
 }) {}
+
+/** The public servant turns reminders on or off, with the number that receives them. */
+export class CambioPreferencia extends Schema.Class<CambioPreferencia>("CambioPreferencia")({
+  telefono: Telefono,
+  acepta: Schema.Boolean,
+}) {}
+
+/** The stored state of one number, so the app can show it instead of guessing. */
+export class EstadoAviso extends Schema.Class<EstadoAviso>("EstadoAviso")({
+  telefono: Telefono,
+  acepta: Schema.Boolean,
+  actualizado: Schema.String,
+}) {}
+
+/** Asks the server to send the practice link to one number. */
+export class SolicitudAviso extends Schema.Class<SolicitudAviso>("SolicitudAviso")({
+  telefono: Telefono,
+  enlace: Schema.NonEmptyString,
+}) {}
+
+/** The receipt of the reminder WhatsApp accepted. */
+export class AvisoEnviado extends Schema.Class<AvisoEnviado>("AvisoEnviado")({
+  id: Schema.String,
+  telefono: Telefono,
+}) {}
+
+/**
+ * The inbound message Kapso delivers for a WhatsApp number (`payload_version` v2).
+ * The schema keeps only the fields the opt-out path needs; everything else is dropped.
+ */
+export class EventoMensajeRecibido extends Schema.Class<EventoMensajeRecibido>(
+  "EventoMensajeRecibido",
+)({
+  message: Schema.Struct({
+    id: Schema.String,
+    type: Schema.String,
+    text: Schema.optional(Schema.Struct({ body: Schema.String })),
+  }),
+  conversation: Schema.Struct({
+    phone_number: Schema.String,
+    phone_number_id: Schema.String,
+  }),
+}) {}
+
+export class TelefonoInvalido extends Schema.TaggedError<TelefonoInvalido>()(
+  "TelefonoInvalido",
+  { telefono: Schema.String },
+  { httpApiStatus: 400 },
+) {}
+
+/** The number has no stored preference yet, so there is no state to show. */
+export class PreferenciaNoEncontrada extends Schema.TaggedError<PreferenciaNoEncontrada>()(
+  "PreferenciaNoEncontrada",
+  { telefono: Telefono },
+  { httpApiStatus: 404 },
+) {}
+
+/** Only the server may send reminders; the shared token did not match. */
+export class AccesoDenegado extends Schema.TaggedError<AccesoDenegado>()(
+  "AccesoDenegado",
+  { motivo: Schema.String },
+  { httpApiStatus: 401 },
+) {}
+
+/** Reminders need an explicit yes first: "permiso primero". */
+export class AvisoSinPermiso extends Schema.TaggedError<AvisoSinPermiso>()(
+  "AvisoSinPermiso",
+  { telefono: Telefono },
+  { httpApiStatus: 409 },
+) {}
+
+/** The Kapso credentials or the reminder transport are not configured in this environment. */
+export class AvisoNoConfigurado extends Schema.TaggedError<AvisoNoConfigurado>()(
+  "AvisoNoConfigurado",
+  { motivo: Schema.String },
+  { httpApiStatus: 503 },
+) {}
+
+/** Kapso or Meta rejected the message; the original status travels for diagnosis. */
+export class AvisoNoEnviado extends Schema.TaggedError<AvisoNoEnviado>()(
+  "AvisoNoEnviado",
+  { motivo: Schema.String },
+  { httpApiStatus: 502 },
+) {}
+
+/** The webhook body did not come from Kapso, so it is dropped before parsing. */
+export class FirmaInvalida extends Schema.TaggedError<FirmaInvalida>()(
+  "FirmaInvalida",
+  { motivo: Schema.String },
+  { httpApiStatus: 401 },
+) {}

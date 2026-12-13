@@ -4,23 +4,26 @@
 
 ## Dónde vamos
 
-| Parte                                    | Estado                           |
-| ---------------------------------------- | -------------------------------- |
-| Propuesta, historias, casos y gobernanza | Hecho                            |
-| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial   |
-| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo |
-| Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio  |
-| Publicación en Cloudflare                | Sin probar                       |
+| Parte                                    | Estado                                       |
+| ---------------------------------------- | -------------------------------------------- |
+| Propuesta, historias, casos y gobernanza | Hecho                                        |
+| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial               |
+| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo             |
+| Producto (`HU-01` a `HU-19`)             | HU-18 desplegada; el resto sin empezar       |
+| Publicación en Cloudflare                | Hecho: API y web publicadas en `live_cokiin` |
 
 ## Qué sigue
 
 1. Cerrar las [decisiones abiertas](gobernanza.md#decisiones-abiertas), incluidas las nuevas: encuestas de satisfacción y proveedor de WhatsApp.
-2. Construir [HU-02](backlog/historias.md), doña Gloria por texto.
+2. Terminar HU-18: esperar la aprobación de la plantilla `recordatorio_practica` y probar el aviso
+   real con un servidor. El webhook ya está registrado contra la URL publicada.
+3. Construir [HU-02](backlog/historias.md), doña Gloria por texto.
 
 ## Bloqueos
 
 - Falta acordar quién pone la llave de Claude.
 - Falta acordar quién responde por los datos de la demo.
+- HU-18: la plantilla de Meta sigue en revisión (`PENDING`) y falta enviar el aviso real de prueba.
 
 ## Novedades
 
@@ -28,6 +31,8 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                | PR  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-12 | HU-18 publicada en Cloudflare: API y web en Workers, opt-in durable en KV y webhook de Kapso firmado y entregando `200`                                                   | —   |
+| 2026-12-12 | HU-18: avisos por WhatsApp con Kapso (contrato, API, webhook firmado, plantilla y pruebas) según [`docs/producto/avisos-whatsapp.md`](producto/avisos-whatsapp.md)        | —   |
 | 2026-12-12 | Sistema de diseño: colores de Bogotá, Figtree, los 4 componentes con estilo propio, 19 nuevos y una página de muestra                                                     | —   |
 | 2026-12-12 | Resumen del Manual de Servicio a la Ciudadanía V3 como referencia de investigación                                                                                        | #11 |
 | 2026-12-12 | Transcripción en la práctica, encuestas de satisfacción para medir la atención real, HU-08 descartada y avisos por WhatsApp (HU-04, HU-18, HU-20), con contrato y pruebas | —   |

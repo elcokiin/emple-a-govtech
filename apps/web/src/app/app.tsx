@@ -25,6 +25,7 @@ import {
   Workflow,
 } from "lucide-react";
 import { counterMachine } from "./counter-machine.ts";
+import { AvisosPanel } from "./avisos-panel.tsx";
 import { helloAtom } from "./hello-atom.ts";
 
 const stack = [
@@ -116,6 +117,10 @@ export function App() {
         </header>
 
         <section className="grid gap-4 md:grid-cols-2">
+          <div className="md:col-span-2">
+            <AvisosPanel />
+          </div>
+
           <Card>
             <CardHeader>
               <CardTitle>Hello from the backend</CardTitle>
