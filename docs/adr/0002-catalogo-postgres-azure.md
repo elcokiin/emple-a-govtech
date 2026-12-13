@@ -16,15 +16,15 @@ with free credits.
 
 ## Decision
 
-| Concern          | Choice                                                                              |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| Database         | Azure Database for PostgreSQL Flexible Server (Burstable B1ms), region East US      |
-| Files            | Azure Blob Storage, private containers for material and for permit evidence         |
-| Data access      | `@effect/sql-pg` in Azure; `@effect/sql-pglite` locally and in tests (same SQL)     |
-| Local files      | Azurite                                                                             |
-| Events           | Transactional `outbox` table; Azure Service Bus in the cloud                        |
-| API runtime      | The existing `ApiLive` layer, served by the Bun adapter in Azure Container Apps     |
-| Infrastructure   | Bicep under `packages/infra/azure`, applied after a reviewed `what-if`              |
+| Concern        | Choice                                                                          |
+| -------------- | ------------------------------------------------------------------------------- |
+| Database       | Azure Database for PostgreSQL Flexible Server (Burstable B1ms), region East US  |
+| Files          | Azure Blob Storage, private containers for material and for permit evidence     |
+| Data access    | `@effect/sql-pg` in Azure; `@effect/sql-pglite` locally and in tests (same SQL) |
+| Local files    | Azurite                                                                         |
+| Events         | Transactional `outbox` table; Azure Service Bus in the cloud                    |
+| API runtime    | The existing `ApiLive` layer, served by the Bun adapter in Azure Container Apps |
+| Infrastructure | Bicep under `packages/infra/azure`, applied after a reviewed `what-if`          |
 
 Catalog persistence lives in a new `packages/catalogo` that exposes Effect layers; `apps/api` stays
 runtime-agnostic. Invariants that can be database constraints are constraints (author differs from
