@@ -46,12 +46,12 @@ const juicio = {
 };
 const contexto = { huboNegativa: true, huboTenso: false };
 
-const pedir = (cuerpo: object) =>
+const pedir = (cuerpo: string) =>
   app.handler(
     new Request(`http://localhost${apiRoutes.resultado}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(cuerpo),
+      body: cuerpo,
     }),
     Context.empty(),
   );
@@ -61,7 +61,7 @@ const resultadoDe = async (response: Response) =>
 
 describe("POST /api/resultado", () => {
   it("returns the normal result: one strength and one improvement", async () => {
-    const response = await pedir({ juicio, contexto, alertas: [] });
+    const response = await pedir(JSON.stringify({ juicio, contexto, alertas: [] }));
 
     expect(response.status).toBe(200);
     const resultado = await resultadoDe(response);
@@ -71,7 +71,9 @@ describe("POST /api/resultado", () => {
   });
 
   it("never exposes notes, question codes or probabilities", async () => {
-    const response = await pedir({ juicio, contexto, protocoloId: "C14", alertas: [] });
+    const response = await pedir(
+      JSON.stringify({ juicio, contexto, protocoloId: "C14", alertas: [] }),
+    );
     const texto = await response.text();
 
     expect(response.status).toBe(200);
@@ -80,29 +82,35 @@ describe("POST /api/resultado", () => {
   });
 
   it("rejects an invalid judgment", async () => {
-    const response = await pedir({
-      juicio: { ...juicio, reconoce: "tal vez" },
-      contexto,
-      alertas: [],
-    });
+    const response = await pedir(
+      JSON.stringify({
+        juicio: { ...juicio, reconoce: "tal vez" },
+        contexto,
+        alertas: [],
+      }),
+    );
 
     expect(response.status).toBe(400);
   });
 
   it("rejects an unknown alert", async () => {
-    const response = await pedir({ juicio, contexto, alertas: ["inventada"] });
+    const response = await pedir(JSON.stringify({ juicio, contexto, alertas: ["inventada"] }));
 
     expect(response.status).toBe(400);
   });
 
   it("returns 422 for a protocol that does not exist", async () => {
-    const response = await pedir({ juicio, contexto, protocoloId: "C99", alertas: [] });
+    const response = await pedir(
+      JSON.stringify({ juicio, contexto, protocoloId: "C99", alertas: [] }),
+    );
 
     expect(response.status).toBe(422);
   });
 
   it("fixed-text protocols skip the judge", async () => {
-    const response = await pedir({ juicio, contexto, protocoloId: "C16", alertas: [] });
+    const response = await pedir(
+      JSON.stringify({ juicio, contexto, protocoloId: "C16", alertas: [] }),
+    );
 
     expect(response.status).toBe(200);
     const resultado = await resultadoDe(response);
@@ -112,13 +120,15 @@ describe("POST /api/resultado", () => {
   });
 
   it("returns the judge-unavailable mode", async () => {
-    const response = await pedir({ juicio, contexto, alertas: ["juezNoDisponible"] });
+    const response = await pedir(
+      JSON.stringify({ juicio, contexto, alertas: ["juezNoDisponible"] }),
+    );
 
     expect((await resultadoDe(response)).modo).toBe("juezNoDisponible");
   });
 
   it("returns the short-practice mode", async () => {
-    const response = await pedir({ juicio, contexto, alertas: ["practicaCorta"] });
+    const response = await pedir(JSON.stringify({ juicio, contexto, alertas: ["practicaCorta"] }));
 
     expect((await resultadoDe(response)).modo).toBe("practicaCorta");
   });
@@ -131,7 +141,7 @@ describe("POST /api/resultado", () => {
       compruebaDudas: "dudoso",
       terminoSinExplicar: "dudoso",
     };
-    const response = await pedir({ juicio: dudoso, contexto, alertas: [] });
+    const response = await pedir(JSON.stringify({ juicio: dudoso, contexto, alertas: [] }));
 
     const resultado = await resultadoDe(response);
     expect(resultado.modo).toBe("revisionDudosa");
@@ -139,7 +149,7 @@ describe("POST /api/resultado", () => {
   });
 
   it("keeps notices for manipulation attempts", async () => {
-    const response = await pedir({ juicio, contexto, alertas: ["manipulacion"] });
+    const response = await pedir(JSON.stringify({ juicio, contexto, alertas: ["manipulacion"] }));
 
     expect((await resultadoDe(response)).avisos).toStrictEqual(["manipulacion"]);
   });
