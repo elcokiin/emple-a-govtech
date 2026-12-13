@@ -310,14 +310,68 @@ const EjecutarCromaCodigoTool = Tool.make("croma_ejecutar", {
   success: Schema.String,
 });
 
+/**
+ * The model occasionally renames the fields (`tool`, `name`, `args`). Accept the common aliases
+ * and normalise them before invoking Croma, so a naming mismatch does not end the turn with a 502.
+ */
 const LlamadaCromaEstructurada = Schema.Struct({
-  herramienta: Schema.NonEmptyString,
-  argumentos: Schema.optional(ArgumentosCroma),
+  herramienta: Schema.optional(Schema.Json),
+  tool: Schema.optional(Schema.Json),
+  nombre: Schema.optional(Schema.Json),
+  name: Schema.optional(Schema.Json),
+  argumentos: Schema.optional(Schema.Json),
+  args: Schema.optional(Schema.Json),
+  arguments: Schema.optional(Schema.Json),
+  params: Schema.optional(Schema.Json),
 });
 
+type LlamadaCromaEstructurada = typeof LlamadaCromaEstructurada.Type;
+
+const NombreEnObjeto = Schema.Struct({
+  name: Schema.optional(Schema.String),
+  nombre: Schema.optional(Schema.String),
+  herramienta: Schema.optional(Schema.String),
+  tool: Schema.optional(Schema.String),
+});
+
+function textoNoVacio(valor: string | undefined): string | undefined {
+  const limpio = valor?.trim();
+  return limpio === undefined || limpio === "" ? undefined : limpio;
+}
+
+function leerNombreHerramienta(valor: Schema.Json | undefined): string | undefined {
+  const comoTexto = Schema.decodeUnknownOption(Schema.String)(valor);
+  if (Option.isSome(comoTexto)) {
+    return textoNoVacio(comoTexto.value);
+  }
+  const comoObjeto = Schema.decodeUnknownOption(NombreEnObjeto)(valor);
+  if (Option.isSome(comoObjeto)) {
+    const objeto = comoObjeto.value;
+    return textoNoVacio(objeto.name ?? objeto.nombre ?? objeto.herramienta ?? objeto.tool);
+  }
+  return undefined;
+}
+
+function normalizarLlamada(
+  llamada: LlamadaCromaEstructurada,
+): { readonly nombre: string; readonly argumentos: Schema.Json | undefined } | undefined {
+  const nombre = leerNombreHerramienta(
+    llamada.herramienta ?? llamada.tool ?? llamada.nombre ?? llamada.name,
+  );
+  if (nombre === undefined) {
+    return undefined;
+  }
+  return {
+    nombre,
+    argumentos: llamada.argumentos ?? llamada.args ?? llamada.arguments ?? llamada.params,
+  };
+}
+
+const EjemploLlamadas =
+  '{"llamadas":[{"herramienta":"suit_procedures_search","argumentos":{"query":"impuesto predial"}}]}';
+
 const EjecutarCromaLlamadasTool = Tool.make("croma_ejecutar", {
-  description:
-    "Ejecuta una o varias herramientas oficiales de Croma descubiertas con `croma_buscar` en una sola llamada por lotes (máximo 8 consultas).",
+  description: `Ejecuta una o varias herramientas oficiales de Croma descubiertas con \`croma_buscar\` en una sola llamada por lotes (máximo 8 consultas). Formato exacto: ${EjemploLlamadas}.`,
   parameters: Schema.Struct({
     llamadas: Schema.Array(LlamadaCromaEstructurada),
   }),
@@ -515,29 +569,43 @@ export function crearToolkitCromaCodeMode(
           });
         }
 
+        const normalizadas: Array<{
+          readonly nombre: string;
+          readonly argumentos: Schema.Json | undefined;
+        }> = [];
+        for (const llamada of llamadas) {
+          const normalizada = normalizarLlamada(llamada);
+          if (normalizada === undefined) {
+            return JSON.stringify({
+              error: `Cada llamada necesita el nombre de la herramienta. Formato exacto: ${EjemploLlamadas}`,
+            });
+          }
+          normalizadas.push(normalizada);
+        }
+
         const todas = yield* cliente.listarHerramientas();
         const porNombre = new Map(todas.map((item) => [item.name, item]));
         const fuentesTocadas = new Set<string>();
 
         const resultados = yield* cliente.conSesion((sesion) =>
           Effect.forEach(
-            llamadas,
+            normalizadas,
             (llamada) =>
               invocarUnaHerramienta(
                 sesion,
                 porNombre,
-                llamada.herramienta,
+                llamada.nombre,
                 llamada.argumentos,
                 fuentesTocadas,
               ).pipe(
                 Effect.match({
                   onSuccess: (datos) => ({
-                    herramienta: llamada.herramienta,
+                    herramienta: llamada.nombre,
                     ok: true,
                     datos,
                   }),
                   onFailure: (error) => ({
-                    herramienta: llamada.herramienta,
+                    herramienta: llamada.nombre,
                     ok: false,
                     error: error.message,
                   }),

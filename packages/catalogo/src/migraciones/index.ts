@@ -8,7 +8,8 @@ import { progresoPinOutbox } from "./0004_progreso_pin_outbox.ts";
 import { sesiones } from "./0005_sesiones.ts";
 import { rutaCuentame } from "./0006_ruta_cuentame.ts";
 import { lideres } from "./0007_lideres.ts";
-import { personalizacionEntidad } from "./0008_personalizacion_entidad.ts";
+import { catarsis } from "./0008_catarsis.ts";
+import { personalizacionEntidad } from "./0009_personalizacion_entidad.ts";
 
 /** Runs the statements of one migration in order. Postgres prepares one statement per call. */
 const ejecutar = (sentencias: ReadonlyArray<string>) =>
@@ -31,7 +32,8 @@ const cargador = Migrator.fromRecord({
   "5_sesiones": ejecutar(sesiones),
   "6_ruta_cuentame": ejecutar(rutaCuentame),
   "7_lideres": ejecutar(lideres),
-  "8_personalizacion_entidad": ejecutar(personalizacionEntidad),
+  "8_catarsis": ejecutar(catarsis),
+  "9_personalizacion_entidad": ejecutar(personalizacionEntidad),
 });
 
 /** Applies the pending catalog migrations. Returns the ones it ran. */

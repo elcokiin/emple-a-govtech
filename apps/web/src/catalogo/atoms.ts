@@ -28,6 +28,11 @@ import {
   PropuestaSesion,
   ResumenEntidad,
 } from "@govtech/domain/catalogo";
+import {
+  AsignacionTelefono,
+  ResumenSentimientosCatarsis,
+  VinculoTelefonoUsuario,
+} from "@govtech/domain/catarsis";
 import { catalogoRoutes } from "@govtech/domain/routes";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -689,6 +694,36 @@ export const asignarEntidadAtom = Atom.fn<Asignacion>()((entrada, get) =>
       { metodo: "PUT", cuerpo: JSON.stringify({ entidad: entrada.entidad }) },
     );
     get.refresh(miembrosEntidadAtom);
+    return resultado;
+  }),
+);
+
+/** Aggregated voice-catharsis sentiment & satisfaction summary (Jev) for trainers and admins. */
+export const sentimientosConsolaAtom = Atom.family((usuario: UsuarioPrueba) =>
+  Atom.make(
+    pedir(catalogoRoutes.consolaSentimientos, ResumenSentimientosCatarsis, { usuario }),
+  ).pipe(Atom.withLabel(`consola/sentimientos/${usuario}`)),
+);
+
+/** Phone-to-user links for WhatsApp voice catharses; only an administrator can read/edit them. */
+export const telefonosAdminAtom = Atom.make(
+  pedir(catalogoRoutes.consolaTelefonos, Schema.Array(VinculoTelefonoUsuario)),
+).pipe(Atom.withLabel("consola/telefonos"));
+
+export interface AsignacionTelefonoUsuario {
+  readonly usuarioId: string;
+  readonly telefono: string | null;
+}
+
+export const asignarTelefonoAtom = Atom.fn<AsignacionTelefonoUsuario>()((entrada, get) =>
+  Effect.gen(function* () {
+    const resultado = yield* pedir(
+      `${catalogoRoutes.consolaTelefonos}/${encodeURIComponent(entrada.usuarioId)}`,
+      AsignacionTelefono,
+      { metodo: "PUT", cuerpo: JSON.stringify({ telefono: entrada.telefono }) },
+    );
+    get.refresh(telefonosAdminAtom);
+    get.refresh(sentimientosConsolaAtom("revisor"));
     return resultado;
   }),
 );

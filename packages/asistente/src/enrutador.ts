@@ -447,7 +447,10 @@ export function construirMensajeSeguimiento(
  * Produces concise routing guidance appended to the generative model's system prompt so it
  * aligns its answer with the Jev classification and product rules.
  */
-export function construirGuiaEnrutamiento(decision: DecisionEnrutamiento): string {
+export function construirGuiaEnrutamiento(
+  decision: DecisionEnrutamiento,
+  fuentesConectadas = true,
+): string {
   const notas: Array<string> = [];
 
   if (decision.ruta === "practicar") {
@@ -467,6 +470,10 @@ export function construirGuiaEnrutamiento(decision: DecisionEnrutamiento): strin
   if (decision.fuentesRequeridas.length === 0) {
     notas.push(
       "No necesitas consultar bases de datos externas para este turno; responde directamente con claridad y dentro del marco de Cuidadores de Bogotá.",
+    );
+  } else if (!fuentesConectadas) {
+    notas.push(
+      "Este turno no tiene herramientas conectadas para consultar fuentes; si la respuesta depende del Manual V3 o de un dato oficial, dilo y sugiere escalar en vez de inventar.",
     );
   } else {
     const descripciones: Array<string> = [];

@@ -10,6 +10,7 @@ import { CifradoPrueba } from "./cifrado.ts";
 import { FlujoContenido, FlujoContenidoLive } from "./flujo.ts";
 import { PermisosServicio, PermisosServicioLive } from "./permisos.ts";
 import { ProgresoServicio, ProgresoServicioLive } from "./progreso.ts";
+import { CatarsisServicio, CatarsisServicioLive } from "./catarsis.ts";
 import { LiderServicio, LiderServicioLive } from "./lider.ts";
 import { RutaServicio, RutaServicioLive } from "./ruta.ts";
 import { SesionesServicio, SesionesServicioLive } from "./sesiones.ts";
@@ -27,11 +28,12 @@ type Servicios =
   | SesionesServicio
   | RutaServicio
   | LiderServicio
+  | CatarsisServicio
   | AlmacenArchivos
   | SqlClient.SqlClient;
 
 /** A fresh in-memory database per call, migrated and seeded, with the repositories wired. */
-const baseNueva = Layer.mergeAll(RutaServicioLive, LiderServicioLive).pipe(
+const baseNueva = Layer.mergeAll(RutaServicioLive, LiderServicioLive, CatarsisServicioLive).pipe(
   Layer.provideMerge(
     Layer.mergeAll(
       PermisosServicioLive,

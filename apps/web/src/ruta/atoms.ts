@@ -5,6 +5,7 @@ import {
   ParadaDetalle,
   RutaAprendizaje,
 } from "@govtech/domain/catalogo";
+import { AsignacionTelefono, CatarsisBorrada, CatarsisMia } from "@govtech/domain/catarsis";
 import { catalogoRoutes } from "@govtech/domain/routes";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -35,6 +36,43 @@ export const paradaAtom = Atom.family((clave: string) => {
 export const loQueConteAtom = Atom.make(
   pedir(catalogoRoutes.cuentame, Schema.Array(CuentameMio), { usuario: "cuidador" }),
 ).pipe(Atom.withLabel("mi-ruta/cuentame"));
+
+/** Private WhatsApp voice catharsis transcripts belonging exclusively to the signed-in server. */
+export const misCatarsisAtom = Atom.make(
+  pedir(catalogoRoutes.miRutaCatarsis, Schema.Array(CatarsisMia), { usuario: "cuidador" }),
+).pipe(Atom.withLabel("mi-ruta/catarsis"));
+
+/** Deletes one of the signed-in server's own voice catharsis records. */
+export const borrarCatarsisAtom = Atom.fn<string>()((id, get) =>
+  Effect.gen(function* () {
+    const resultado = yield* pedir(
+      `${catalogoRoutes.miRutaCatarsis}/${encodeURIComponent(id)}`,
+      CatarsisBorrada,
+      { metodo: "DELETE", usuario: "cuidador" },
+    );
+    get.refresh(misCatarsisAtom);
+    return resultado;
+  }),
+);
+
+/** WhatsApp number currently linked to the signed-in server's account. */
+export const miTelefonoAtom = Atom.make(
+  pedir(catalogoRoutes.miRutaTelefono, AsignacionTelefono, { usuario: "cuidador" }),
+).pipe(Atom.withLabel("mi-ruta/telefono"));
+
+/** Links or unlinks the signed-in server's WhatsApp phone number and backfills prior catharses. */
+export const vincularMiTelefonoAtom = Atom.fn<string | null>()((telefono, get) =>
+  Effect.gen(function* () {
+    const resultado = yield* pedir(catalogoRoutes.miRutaTelefono, AsignacionTelefono, {
+      metodo: "PUT",
+      usuario: "cuidador",
+      cuerpo: JSON.stringify({ telefono }),
+    });
+    get.refresh(miTelefonoAtom);
+    get.refresh(misCatarsisAtom);
+    return resultado;
+  }),
+);
 
 /** Set once someone asks to talk; the support card stays even if they send something else. */
 export const pidioApoyoAtom = Atom.make(false);
