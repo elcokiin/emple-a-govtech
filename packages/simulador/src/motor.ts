@@ -34,10 +34,14 @@ import type {
   SolicitudTurnoPractica,
   VozNoDisponible,
 } from "@govtech/domain/simulador";
+import { Juicio, armarResultado } from "@govtech/juez";
+import type { Resultado } from "@govtech/juez";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import { construirCasoSimulador } from "./catalogo-adaptador.ts";
+import { JuezDePractica, contextoDe } from "./juez.ts";
 import {
   CacheAudio,
   EvaluadorPractica,
@@ -54,6 +58,24 @@ import type { IntentoGuardado } from "./servicios.ts";
  * belongs to one person: every read goes through the owner, and someone else's id is simply
  * «not found».
  */
+
+/**
+ * Judgment placeholder for «judge not available»: in that mode `armarResultado` ignores every
+ * answer, so these values are never read.
+ */
+const sinJuicio = new Juicio({
+  reconoce: "dudoso",
+  responde: "dudoso",
+  explicaMotivo: "dudoso",
+  daOpcion: "dudoso",
+  siguientePaso: 0,
+  terminoSinExplicar: "dudoso",
+  compruebaDudas: "dudoso",
+  irrespeto: "dudoso",
+  datoSinRespaldo: "dudoso",
+  cumplioProtocolo: "dudoso",
+  cometioError: "dudoso",
+});
 
 /** Catalog failures are infrastructure, not part of the contract: they become a 500 upstream. */
 const sinInfraestructura = <A, E extends { readonly _tag: string }>(efecto: Effect.Effect<A, E>) =>
@@ -152,6 +174,7 @@ export const SimuladorServicioLive = Layer.effect(
     const contenidos = yield* ContenidoRepo;
     const ciudadano = yield* SimuladorCiudadano;
     const evaluador = yield* EvaluadorPractica;
+    const juez = yield* JuezDePractica;
     const voz = yield* ProveedorVoz;
     const transcriptor = yield* TranscriptorVoz;
     const audios = yield* CacheAudio;
@@ -217,6 +240,8 @@ export const SimuladorServicioLive = Layer.effect(
           actualizadoEn: creadoEn,
           mensajes: [primerMensaje],
           evaluacion: null,
+          emocionMaxima: apertura.emocion,
+          resultadoServidor: null,
         };
         yield* intentos.crear(usuarioId, intento);
         return {
@@ -232,6 +257,7 @@ export const SimuladorServicioLive = Layer.effect(
         caso: intento.caso,
         mensajes: intento.mensajes,
         evaluacion: intento.evaluacion,
+        resultadoServidor: intento.resultadoServidor,
       }));
 
     const turno = (usuarioId: string, intentoId: string, solicitud: SolicitudTurnoPractica) =>
@@ -252,13 +278,50 @@ export const SimuladorServicioLive = Layer.effect(
         const audioUrl =
           intento.modo === "voz" ? yield* generarAudio(usuarioId, respuesta.texto) : null;
         const delCiudadano = mensaje("ciudadano", respuesta.texto, creadoEn, marcaTiempo, audioUrl);
-        yield* intentos.agregarMensajes(usuarioId, intentoId, [delServidor, delCiudadano]);
+        yield* intentos.agregarMensajes(
+          usuarioId,
+          intentoId,
+          [delServidor, delCiudadano],
+          respuesta.emocion,
+        );
         return {
           mensajes: [delServidor, delCiudadano],
           emocion: respuesta.emocion,
           listo: respuesta.listo,
         };
       });
+
+    /**
+     * What the servant sees: the judge's answers turned into the result screen. The numeric
+     * evaluation is not shown to the servant; it only goes to the judge as one more input. If the
+     * judge fails, the result still exists, in «judge not available» mode.
+     * TODO(protocolos): the case's protocol is not passed yet (`Option.none()`) and the alerts are
+     * empty; manipulation and personal data alerts arrive with the protocol flow.
+     */
+    const resultadoParaElServidor = (
+      intento: IntentoGuardado,
+      evaluacion: EvaluacionIa | null,
+    ): Effect.Effect<Resultado> =>
+      juez
+        .juzgar({
+          caso: intento.caso,
+          transcripcion: intento.mensajes,
+          evaluacion,
+          emocionMaxima: intento.emocionMaxima,
+        })
+        .pipe(
+          Effect.map(({ juicio, contexto }) => armarResultado(juicio, contexto, Option.none(), [])),
+          Effect.catchTag("JuezNoDisponible", () =>
+            Effect.succeed(
+              armarResultado(
+                sinJuicio,
+                contextoDe(intento.caso, intento.emocionMaxima),
+                Option.none(),
+                ["juezNoDisponible"],
+              ),
+            ),
+          ),
+        );
 
     const terminar = (usuarioId: string, intentoId: string) =>
       Effect.gen(function* () {
@@ -281,11 +344,18 @@ export const SimuladorServicioLive = Layer.effect(
         } else {
           banderas = unicos<BanderaIa>(["evaluacion_invalida", ...resultado.banderas]);
         }
-        const cerrado = yield* intentos.guardarEvaluacion(usuarioId, intentoId, evaluacion);
+        const resultadoServidor = yield* resultadoParaElServidor(intento, evaluacion);
+        const cerrado = yield* intentos.guardarEvaluacion(
+          usuarioId,
+          intentoId,
+          evaluacion,
+          resultadoServidor,
+        );
         return {
           intento: aIntentoPractica(cerrado),
           evaluacion,
           banderas,
+          resultadoServidor,
         };
       });
 

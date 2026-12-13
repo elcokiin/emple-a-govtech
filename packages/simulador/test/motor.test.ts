@@ -7,8 +7,9 @@ import {
 } from "@govtech/domain/simulador";
 import * as Effect from "effect/Effect";
 import { afterAll, describe, expect, it } from "vitest";
+import type { Resultado } from "@govtech/juez";
 import { SimuladorServicio } from "../src/index.ts";
-import { ejecutar, liberar } from "./simulador-prueba.ts";
+import { ejecutar, ejecutarSinJuez, liberar } from "./simulador-prueba.ts";
 
 afterAll(liberar);
 
@@ -335,5 +336,123 @@ describe("SimuladorServicio", () => {
       }),
     );
     expect(error).toBeInstanceOf(IntentoCerrado);
+  });
+  describe("resultado del servidor (juez)", () => {
+    const conversar = async (
+      correr: typeof ejecutar,
+      usuario: string,
+      casoId: string,
+      textos: ReadonlyArray<string>,
+    ) => {
+      const inicio = await correr(
+        Effect.gen(function* () {
+          const simulador = yield* SimuladorServicio;
+          return yield* simulador.iniciar(usuario, { casoId });
+        }),
+      );
+      for (const texto of textos) {
+        await correr(
+          Effect.gen(function* () {
+            const simulador = yield* SimuladorServicio;
+            return yield* simulador.turno(usuario, inicio.intento.id, { texto });
+          }),
+        );
+      }
+      const fin = await correr(
+        Effect.gen(function* () {
+          const simulador = yield* SimuladorServicio;
+          return yield* simulador.terminar(usuario, inicio.intento.id);
+        }),
+      );
+      return { inicio, fin };
+    };
+
+    const sinNumeros = (resultado: Resultado) => {
+      const texto = JSON.stringify(resultado);
+      expect(texto).not.toMatch(/puntaje|total|\bQ\d+/u);
+    };
+
+    it("returns a normal result with the demonstration judge and keeps the numeric grade", async () => {
+      const { inicio, fin } = await conversar(
+        ejecutar,
+        "usuario-juez",
+        "CASO-1.3",
+        buenServidor,
+      );
+
+      expect(fin.evaluacion).not.toBeNull();
+      expect(fin.resultadoServidor).not.toBeNull();
+      expect(fin.resultadoServidor?.modo).toBe("normal");
+      expect(fin.resultadoServidor?.mejoras.length).toBeLessThanOrEqual(2);
+      if (fin.resultadoServidor !== null) sinNumeros(fin.resultadoServidor);
+
+      const detalle = await ejecutar(
+        Effect.gen(function* () {
+          const simulador = yield* SimuladorServicio;
+          return yield* simulador.obtenerIntento("usuario-juez", inicio.intento.id);
+        }),
+      );
+      expect(detalle.resultadoServidor).toEqual(fin.resultadoServidor);
+      expect(detalle.evaluacion?.total).toBe(fin.evaluacion?.total);
+    });
+
+    it("falls to the dudosa mode when the demonstration judge has too little evidence", async () => {
+      const { fin } = await conversar(ejecutar, "usuario-juez-corto", "CASO-1.3", [
+        buenServidor[0] ?? "Entiendo.",
+      ]);
+      expect(fin.resultadoServidor?.modo).toBe("revisionDudosa");
+      expect(fin.resultadoServidor?.mejoras).toEqual([]);
+    });
+
+    it("goes out in juezNoDisponible mode when there is no judge", async () => {
+      const { inicio, fin } = await conversar(
+        ejecutarSinJuez,
+        "usuario-sin-juez",
+        "CASO-1.3",
+        buenServidor,
+      );
+
+      expect(fin.resultadoServidor?.modo).toBe("juezNoDisponible");
+      expect(fin.resultadoServidor?.fortaleza).toBeUndefined();
+      expect(fin.resultadoServidor?.mejoras).toEqual([]);
+      expect(fin.evaluacion).not.toBeNull();
+
+      const detalle = await ejecutarSinJuez(
+        Effect.gen(function* () {
+          const simulador = yield* SimuladorServicio;
+          return yield* simulador.obtenerIntento("usuario-sin-juez", inicio.intento.id);
+        }),
+      );
+      expect(detalle.resultadoServidor?.modo).toBe("juezNoDisponible");
+    });
+
+    it("has no result while the attempt is open", async () => {
+      const inicio = await ejecutar(
+        Effect.gen(function* () {
+          const simulador = yield* SimuladorServicio;
+          return yield* simulador.iniciar("usuario-juez-abierto", { casoId: "CASO-1.3" });
+        }),
+      );
+      const detalle = await ejecutar(
+        Effect.gen(function* () {
+          const simulador = yield* SimuladorServicio;
+          return yield* simulador.obtenerIntento("usuario-juez-abierto", inicio.intento.id);
+        }),
+      );
+      expect(detalle.resultadoServidor).toBeNull();
+    });
+
+    it("never shows the result of an attempt under another person", async () => {
+      const { inicio } = await conversar(ejecutar, "usuario-juez-dueno", "CASO-1.3", buenServidor);
+      const error = await ejecutar(
+        Effect.gen(function* () {
+          const simulador = yield* SimuladorServicio;
+          return yield* simulador
+            .obtenerIntento("usuario-juez-ajeno", inicio.intento.id)
+            .pipe(Effect.flip);
+        }),
+      );
+      expect(error).toBeInstanceOf(IntentoNoEncontrado);
+    });
   });
 });

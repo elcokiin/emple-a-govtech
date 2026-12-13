@@ -2,6 +2,7 @@ import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { crearClaudeCiudadanoLive, crearClaudeEvaluadorLive } from "./claude.ts";
+import { JuezDemoLive, JuezNoDisponibleLive } from "./juez.ts";
 import { RepositorioIntentosMemoriaLive } from "./intentos-memoria.ts";
 import { MockCiudadanoLive } from "./mock-ciudadano.ts";
 import { MockEvaluadorLive } from "./mock-evaluador.ts";
@@ -47,6 +48,18 @@ const servicioEvaluador = Layer.unwrap(
   }),
 );
 
+/*
+ * There is no real judge yet: sending transcripts to an external service needs the team's approval.
+ * By default the result goes out as «review not available». `JUEZ_DEMO=1` turns on the
+ * demonstration judge for a local demo; its results are marked as demonstration data.
+ */
+const servicioJuez = Layer.unwrap(
+  Effect.gen(function* () {
+    const demo = yield* variableDeEntorno("JUEZ_DEMO");
+    return demo === "1" ? JuezDemoLive : JuezNoDisponibleLive;
+  }),
+);
+
 const servicioVoz = Layer.unwrap(
   Effect.gen(function* () {
     const apiKey = yield* variableDeEntorno("ELEVENLABS_API_KEY");
@@ -66,6 +79,7 @@ const dependenciasDeProduccion = Layer.mergeAll(
   infraestructuraCompartida,
   servicioCiudadano,
   servicioEvaluador,
+  servicioJuez,
   servicioVoz,
 );
 
@@ -79,5 +93,12 @@ const dependenciasDePrueba = Layer.mergeAll(
 /** Full simulator: real providers when their key exists, deterministic ones otherwise. */
 export const SimuladorLive = SimuladorServicioLive.pipe(Layer.provide(dependenciasDeProduccion));
 
-/** Deterministic simulator for tests: no network, no credentials. */
-export const SimuladorMockLive = SimuladorServicioLive.pipe(Layer.provide(dependenciasDePrueba));
+/** Deterministic simulator for tests: no network, no credentials, demonstration judge. */
+export const SimuladorMockLive = SimuladorServicioLive.pipe(
+  Layer.provide(Layer.merge(dependenciasDePrueba, JuezDemoLive)),
+);
+
+/** Same as `SimuladorMockLive` but with no judge, like production without a provider. */
+export const SimuladorMockSinJuezLive = SimuladorServicioLive.pipe(
+  Layer.provide(Layer.merge(dependenciasDePrueba, JuezNoDisponibleLive)),
+);
