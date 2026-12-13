@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Capas del bot de WhatsApp · Cuidadores de la Confianza</title>
+    <style>
+      :root {
+        --bg: oklch(0.9942 0.0069 88.64);
+        --fg: oklch(0.2075 0.028 88.28);
+        --card: oklch(0.9705 0.018 89.36);
+        --muted: oklch(0.9297 0.0242 85.79);
+        --muted-fg: oklch(0.4377 0.0346 87.5);
+        --border: oklch(0.868 0.0366 89.46);
+        --red: oklch(0.5803 0.2335 23.4);
+        --yellow: oklch(0.8192 0.1588 79.24);
+        --blue: oklch(0.5411 0.1321 256.25);
+        --green: oklch(0.4435 0.0989 154.71);
+        --warm: oklch(0.6158 0.0354 87.3);
+        --amber: oklch(0.62 0.12 68);
+        --radius: 16px;
+        --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        background: var(--bg);
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: "Figtree Variable", Figtree, ui-sans-serif, system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      .page {
+        max-width: 1060px;
+        margin: 0 auto;
+        padding: 52px 28px 64px;
+      }
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted-fg);
+        margin-bottom: 14px;
+      }
+      .kicker:before {
+        content: "";
+        width: 22px;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--yellow);
+      }
+      h1 {
+        font-size: clamp(30px, 4.4vw, 46px);
+        line-height: 1.06;
+        letter-spacing: -0.025em;
+        margin: 0 0 14px;
+        font-weight: 800;
+        max-width: 760px;
+      }
+      .lead {
+        font-size: 17px;
+        line-height: 1.55;
+        color: var(--muted-fg);
+        max-width: 680px;
+        margin: 0;
+      }
+      .lead b {
+        color: var(--fg);
+        font-weight: 650;
+      }
+
+      section {
+        margin-top: 54px;
+      }
+      .sec-head {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .sec-head h2 {
+        font-size: 20px;
+        letter-spacing: -0.015em;
+        margin: 0;
+        font-weight: 750;
+      }
+      .sec-head span {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted-fg);
+        font-weight: 650;
+      }
+
+      .flow {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+        align-items: stretch;
+      }
+      .step {
+        position: relative;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 16px 15px 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-height: 158px;
+      }
+      .step .n {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 800;
+        background: var(--fg);
+        color: var(--bg);
+      }
+      .step h3 {
+        font-size: 14px;
+        margin: 0;
+        font-weight: 750;
+        letter-spacing: -0.01em;
+      }
+      .step p {
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--muted-fg);
+        margin: 0;
+      }
+      .step:not(:last-child):after {
+        content: "";
+        position: absolute;
+        right: -10px;
+        top: 50%;
+        width: 10px;
+        height: 1px;
+        background: var(--border);
+        z-index: 0;
+      }
+      .step:nth-child(3) {
+        border-color: color-mix(in oklab, var(--yellow) 65%, var(--border));
+        background: color-mix(in oklab, var(--yellow) 12%, var(--card));
+      }
+      .step:nth-child(3) .n {
+        background: var(--yellow);
+        color: var(--fg);
+      }
+
+      .decide {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .panel {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 18px 16px;
+      }
+      .panel h3 {
+        font-size: 13px;
+        margin: 0 0 10px;
+        font-weight: 750;
+        color: var(--muted-fg);
+        letter-spacing: 0.01em;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .tag {
+        font-size: 11.5px;
+        padding: 3px 9px;
+        border-radius: 7px;
+        background: var(--muted);
+        color: var(--fg);
+        white-space: nowrap;
+      }
+      .tag.on {
+        background: var(--fg);
+        color: var(--bg);
+        font-weight: 650;
+      }
+      .tag code,
+      code {
+        font-family: var(--mono);
+        font-size: 10.5px;
+      }
+      .fine {
+        font-size: 11.5px;
+        color: var(--muted-fg);
+        margin: 10px 0 0;
+        line-height: 1.5;
+      }
+
+      .scale {
+        margin: 14px 0 4px;
+      }
+      .track {
+        position: relative;
+        display: flex;
+        height: 10px;
+        border-radius: 99px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+      }
+      .half {
+        flex: 1;
+      }
+      .off {
+        background: color-mix(in oklab, var(--fg) 8%, var(--card));
+      }
+      .on {
+        background: color-mix(in oklab, var(--green) 26%, var(--card));
+      }
+      .track i {
+        position: absolute;
+        left: 50%;
+        top: -2px;
+        bottom: -2px;
+        width: 2px;
+        background: var(--fg);
+        opacity: 0.7;
+        transform: translateX(-1px);
+      }
+      .ticks {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        color: var(--muted-fg);
+        margin-top: 4px;
+      }
+
+      .stack {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .layer {
+        position: relative;
+        display: grid;
+        grid-template-columns: 56px 1fr;
+        gap: 16px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        border-left: 4px solid var(--tone, var(--border));
+      }
+      .layer .badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--tone, var(--fg));
+        background: color-mix(in oklab, var(--tone, var(--fg)) 16%, transparent);
+      }
+      .layer .head {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .layer h3 {
+        font-size: 15.5px;
+        margin: 0;
+        font-weight: 750;
+        letter-spacing: -0.01em;
+      }
+      .layer p {
+        font-size: 12.5px;
+        color: var(--muted-fg);
+        margin: 5px 0 0;
+        line-height: 1.5;
+      }
+      .layer p code {
+        color: var(--fg);
+      }
+      .status {
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        padding: 2px 8px;
+        border-radius: 99px;
+        border: 1px solid color-mix(in oklab, var(--st) 40%, transparent);
+        background: color-mix(in oklab, var(--st) 16%, transparent);
+        color: var(--fg);
+      }
+      .status.ok {
+        --st: var(--green);
+      }
+      .status.gap {
+        --st: var(--amber);
+      }
+      .status.no {
+        --st: var(--red);
+      }
+      .layer .tags {
+        margin-top: 10px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 14px;
+        font-size: 11px;
+        color: var(--muted-fg);
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .croma {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .cat {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-top: 4px solid var(--tone, var(--border));
+        border-radius: 14px;
+        padding: 15px 16px;
+      }
+      .cat h3 {
+        font-size: 13.5px;
+        margin: 0 0 8px;
+        font-weight: 750;
+      }
+      .cat ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .cat li {
+        font-size: 11.5px;
+        color: var(--muted-fg);
+        line-height: 1.45;
+        padding-left: 11px;
+        position: relative;
+      }
+      .cat li:before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 6.5px;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--tone, var(--muted-fg));
+      }
+      .cat code {
+        font-size: 10px;
+        color: var(--fg);
+        opacity: 0.75;
+      }
+      .web {
+        margin-top: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: var(--muted);
+        border-radius: 12px;
+        padding: 11px 14px;
+        font-size: 12px;
+      }
+      .web b {
+        font-weight: 700;
+      }
+      .web .tag {
+        background: var(--bg);
+      }
+
+      .gapbox {
+        border: 1px solid color-mix(in oklab, var(--amber) 45%, var(--border));
+        background: color-mix(in oklab, var(--yellow) 10%, var(--card));
+        border-radius: var(--radius);
+        padding: 20px 22px;
+      }
+      .gapbox h3 {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 750;
+      }
+      .gapbox .sub {
+        font-size: 12.5px;
+        color: var(--muted-fg);
+        margin: 0 0 14px;
+      }
+      .gapgrid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 14px;
+      }
+      .gapgrid b {
+        display: block;
+        font-size: 12px;
+        font-weight: 750;
+        margin-bottom: 3px;
+      }
+      .gapgrid p {
+        font-size: 11.5px;
+        color: var(--muted-fg);
+        margin: 0;
+        line-height: 1.45;
+      }
+
+      .limits {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 8px;
+      }
+      .num {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        padding: 11px 12px;
+      }
+      .num b {
+        display: block;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.05;
+      }
+      .num span {
+        display: block;
+        font-size: 9.5px;
+        color: var(--muted-fg);
+        margin-top: 4px;
+        line-height: 1.3;
+      }
+
+      .foot {
+        margin-top: 44px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        font-size: 11px;
+        color: var(--muted-fg);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      @media (max-width: 900px) {
+        .flow {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .step {
+          min-height: 0;
+        }
+        .step:not(:last-child):after {
+          display: none;
+        }
+        .decide {
+          grid-template-columns: 1fr;
+        }
+        .croma {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .limits {
+          grid-template-columns: repeat(4, 1fr);
+        }
+        .gapgrid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 620px) {
+        .page {
+          padding: 34px 18px 48px;
+        }
+        .flow,
+        .croma {
+          grid-template-columns: 1fr;
+        }
+        .layer {
+          grid-template-columns: 40px 1fr;
+          gap: 12px;
+          padding: 16px;
+        }
+        .layer .badge {
+          width: 36px;
+          height: 36px;
+        }
+        .limits {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .gapgrid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="kicker">Cuidadores de la Confianza · Asistente de WhatsApp</div>
+      <h1>Cómo decide y de dónde responde</h1>
+      <p class="lead">
+        Cada mensaje pasa por cinco paradas. Antes de escribir, el bot elige <b>una pantalla</b>,
+        hasta <b>tres fuentes</b> y si manda un segundo mensaje. Solo abre las fuentes que ese turno
+        necesita.
+      </p>
+
+      <section>
+        <div class="sec-head">
+          <span>01</span>
+          <h2>El recorrido de un mensaje</h2>
+        </div>
+        <div class="flow">
+          <div class="step">
+            <div class="n">1</div>
+            <h3>WhatsApp</h3>
+            <p>Kapso entrega el texto. Webhook firmado; solo el número configurado.</p>
+          </div>
+          <div class="step">
+            <div class="n">2</div>
+            <h3>Privacidad</h3>
+            <p>
+              Cédulas, teléfonos y correos se tapan antes de salir del servidor. El mensaje original
+              no se guarda.
+            </p>
+          </div>
+          <div class="step">
+            <div class="n">3</div>
+            <h3>Jev enruta</h3>
+            <p>
+              Una sola llamada clasifica pantalla, fuentes y segundo mensaje. Si no responde en 8 s,
+              cae a reglas locales.
+            </p>
+          </div>
+          <div class="step">
+            <div class="n">4</div>
+            <h3>Herramientas</h3>
+            <p>Abre catálogo o Croma solo si el turno lo pide. Si no, responde sin conexiones.</p>
+          </div>
+          <div class="step">
+            <div class="n">5</div>
+            <h3>Modelo</h3>
+            <p>Azure AI Foundry redacta en máximo cuatro oraciones, con fuente y fecha.</p>
+          </div>
+        </div>
+
+        <div class="decide">
+          <div class="panel">
+            <h3>Lo que decide Jev · la ruta</h3>
+            <div class="tags">
+              <span class="tag">practicar</span><span class="tag">cuéntame</span
+              ><span class="tag">temas</span> <span class="tag">ruta</span
+              ><span class="tag">sesiones</span><span class="tag">insignias</span>
+              <span class="tag">historial</span><span class="tag">avisos</span
+              ><span class="tag on">ninguna</span>
+            </div>
+            <p class="fine">
+              <b>ninguna</b> es consulta directa, sin enlace. Cuando la ruta es accionable —siempre
+              <b>practicar</b> o <b>cuéntame</b>— el bot manda un segundo mensaje con
+              <code>?vista=</code>.
+            </p>
+          </div>
+          <div class="panel">
+            <h3>Lo que decide Jev · las fuentes</h3>
+            <div class="tags">
+              <span class="tag">catálogo</span><span class="tag">datos oficiales</span
+              ><span class="tag">web</span>
+            </div>
+            <div class="scale">
+              <div class="track">
+                <span class="half off"></span><span class="half on"></span><i></i>
+              </div>
+              <div class="ticks"><span>0</span><span>0,50</span><span>1</span></div>
+            </div>
+            <p class="fine">
+              Cada probabilidad se mide sola: si cruza 0,50, esa fuente se abre. Si las tres quedan
+              a la izquierda, el turno corre sin conexiones MCP.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-head">
+          <span>02</span>
+          <h2>Las capas de datos</h2>
+        </div>
+        <div class="stack">
+          <div class="layer" style="--tone: var(--green)">
+            <div class="badge">L1</div>
+            <div>
+              <div class="head">
+                <h3>Conocimiento Cuidadores</h3>
+                <span class="status ok">Conectada</span>
+              </div>
+              <p>
+                Manual V3, protocolos, principios del servicio, competencias, tarjetas, casos,
+                microcursos y matriz formativa 2026. Pone la voz de Cuidadores con cita de sección y
+                fecha.
+              </p>
+              <div class="tags">
+                <span class="tag"><code>cuidadores__buscar_catalogo</code></span
+                ><span class="tag"><code>cuidadores__obtener_protocolo</code></span
+                ><span class="tag"><code>cuidadores__consultar_manual_v3</code></span
+                ><span class="tag"><code>cuidadores__listar_tarjetas</code></span
+                ><span class="tag"><code>cuidadores__listar_microcursos</code></span
+                ><span class="tag"><code>cuidadores__listar_casos</code></span
+                ><span class="tag"><code>cuidadores__consultar_matriz_formativa</code></span>
+              </div>
+              <p>
+                Expuesta como servidor MCP Streamable HTTP en <code>/mcp</code> (conectado al
+                Postgres del catálogo en <code>apps/api</code> y <code>bun run mcp:catalogo</code>,
+                y como <code>CatalogoMcpWorker</code> con semilla publicada en Cloudflare). El bot
+                la consume vía <code>CATALOGO_MCP_URL</code> (o <code>MCP_SERVERS</code>) y nunca
+                expone borradores.
+              </p>
+            </div>
+          </div>
+
+          <div class="layer" style="--tone: var(--red)">
+            <div class="badge">L2</div>
+            <div>
+              <div class="head">
+                <h3>Datos privados del servidor</h3>
+                <span class="status no">No expuesta</span>
+              </div>
+              <p>
+                Ruta, racha, sesiones, insignias, historial y retroalimentación de prácticas. Son
+                privados (regla 1) y el bot no los consulta.
+              </p>
+              <p>
+                Solo manda un enlace a la pantalla: <code>?vista=ruta</code>, <code>sesiones</code>,
+                <code>insignias</code>, <code>historial</code>.
+              </p>
+            </div>
+          </div>
+
+          <div class="layer" style="--tone: var(--blue)">
+            <div class="badge">L3</div>
+            <div>
+              <div class="head">
+                <h3>Croma · datos oficiales</h3>
+                <span class="status ok">Conectada</span>
+              </div>
+              <p>
+                Más de 500 endpoints de entidades colombianas, incluida Bogotá. Se activa con
+                <code>CROMA_API_KEY</code> y el modelo la ve como dos herramientas, no como 500
+                esquemas.
+              </p>
+              <div class="tags">
+                <span class="tag">SUIT</span><span class="tag">Gestor Normativo</span
+                ><span class="tag">DANE</span><span class="tag">SECOP</span
+                ><span class="tag">RUNT</span><span class="tag">IGAC</span
+                ><span class="tag">Datos Abiertos Bogotá</span><span class="tag">TransMilenio</span
+                ><span class="tag">DASCD</span><span class="tag">SIGEP</span>
+              </div>
+              <p>
+                <code>croma_buscar</code> devuelve nombre, base oficial y firma TypeScript.
+                <code>croma_ejecutar</code> consulta hasta 8 herramientas y devuelve solo lo útil.
+              </p>
+            </div>
+          </div>
+
+          <div class="layer" style="--tone: var(--green)">
+            <div class="badge">L4</div>
+            <div>
+              <div class="head">
+                <h3>Croma · web viva</h3>
+                <span class="status ok">Conectada</span>
+              </div>
+              <p>
+                Búsqueda y extracción en páginas públicas, para lo que cambia cada día: horarios,
+                noticias, avisos o la página de una entidad.
+              </p>
+              <div class="tags">
+                <span class="tag"><code>web_search</code></span
+                ><span class="tag"><code>extract_markdown</code></span
+                ><span class="tag"><code>extract_json</code></span
+                ><span class="tag"><code>research</code></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="layer" style="--tone: var(--warm)">
+            <div class="badge">L5</div>
+            <div>
+              <div class="head">
+                <h3>Modelo y registro</h3>
+                <span class="status ok">Conectada</span>
+              </div>
+              <p>
+                Azure AI Foundry (deployment <code>asistente</code>) redacta; no es fuente. Cada
+                consulta deja un evento anónimo en <code>RegistroConsultasMcp</code>: fuente,
+                herramienta, resultado, milisegundos y fecha.
+              </p>
+              <p>
+                Sin teléfono, sin cédula y sin argumentos.
+                <code>GET /api/asistente/fuentes</code> agrega los totales para el panel.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i style="background: var(--green)"></i>conectada</span>
+          <span><i style="background: var(--amber)"></i>hueco por construir</span>
+          <span><i style="background: var(--red)"></i>fuera de alcance</span>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-head">
+          <span>03</span>
+          <h2>Dentro de Croma: qué puede buscar un servidor</h2>
+        </div>
+        <div class="croma">
+          <div class="cat" style="--tone: var(--blue)">
+            <h3>Trámites y requisitos</h3>
+            <ul>
+              <li>
+                "¿Qué pide este trámite, cuánto cuesta, dónde se hace?"
+                <code>suit_procedures_search</code>
+              </li>
+              <li>
+                Requisitos, tarifas y canales en la página de la entidad
+                <code>gov_pages_search</code>
+              </li>
+              <li>Cómo se paga y qué se radica <code>gov_pages_page</code></li>
+            </ul>
+          </div>
+          <div class="cat" style="--tone: var(--red)">
+            <h3>Normas y jurisprudencia</h3>
+            <ul>
+              <li>
+                "¿Qué dice el decreto que reglamenta esto?"
+                <code>funcion_publica_norms_search</code>
+              </li>
+              <li>Texto consolidado y fechas de vigencia <code>funcion_publica_norm</code></li>
+              <li>Corte Constitucional, Consejo de Estado y Rama Judicial</li>
+            </ul>
+          </div>
+          <div class="cat" style="--tone: var(--yellow)">
+            <h3>Bogotá y transporte</h3>
+            <ul>
+              <li>
+                Estrato de un predio por CHIP o manzana <code>bogota_datos_strata_search</code>
+              </li>
+              <li>Parada de TransMilenio y accesibilidad <code>transmilenio_stop</code></li>
+              <li>Estación y avance de obra del metro <code>metro_bogota_station</code></li>
+              <li>Agenda cultural de la ciudad <code>bogota_agenda_events_search</code></li>
+            </ul>
+          </div>
+          <div class="cat" style="--tone: var(--blue)">
+            <h3>Población y territorio</h3>
+            <ul>
+              <li>
+                Pobreza y desempleo <code>dane_poverty</code> · <code>dane_labour_market</code>
+              </li>
+              <li>Comparar municipios por indicador <code>terridata_ranking</code></li>
+              <li>Predio y catastro <code>igac_property</code></li>
+              <li>Sisbén y cifras del DNP</li>
+            </ul>
+          </div>
+          <div class="cat" style="--tone: var(--red)">
+            <h3>Empresas y contratación</h3>
+            <ul>
+              <li>
+                Proceso y contrato en SECOP <code>secop_process</code> · <code>secop_contract</code>
+              </li>
+              <li>Historia de una empresa por NIT <code>supersociedades_company</code></li>
+              <li>RUES, Cámara de Comercio y SIC</li>
+            </ul>
+          </div>
+          <div class="cat" style="--tone: var(--green)">
+            <h3>Empleo público y control</h3>
+            <ul>
+              <li>Hoja de vida y entidad en SIGEP <code>sigep_servants_search</code></li>
+              <li>
+                Candidatos a cargos de libre nombramiento <code>dascd_candidates_search</code>
+              </li>
+              <li>Procuraduría, Contraloría, Fiscalía y procesos judiciales</li>
+            </ul>
+          </div>
+        </div>
+        <div class="web">
+          <b>Web viva</b>
+          <span class="tag">horarios que cambian</span>
+          <span class="tag">noticias</span>
+          <span class="tag">la página de la entidad</span>
+          <span class="tag">un PDF público</span>
+        </div>
+        <p class="fine">
+          El buscador suma un punto extra a las fuentes colombianas, así que ante una duda gana lo
+          local. El catálogo conectado también trae Perú, Chile y Estados Unidos: existen, pero no
+          son la prioridad.
+        </p>
+      </section>
+
+      <section>
+        <div class="sec-head">
+          <span>04</span>
+          <h2>Qué quedó cubierto y qué sigue fuera</h2>
+        </div>
+        <div class="gapbox">
+          <h3>Criterio propio ya conectado · límites de privacidad intactos</h3>
+          <p class="sub">
+            Manual V3, protocolos, principios, tarjetas, casos, microcursos y la matriz 2026 ya se
+            consultan vía MCP con cita de sección y fecha. Siguen fuera por diseño los datos
+            privados.
+          </p>
+          <div class="gapgrid">
+            <div>
+              <b>Manual V3 y protocolos · conectado</b>
+              <p>
+                Expuestos vía MCP en
+                <code>/mcp</code> (<code>cuidadores__consultar_manual_v3</code>,
+                <code>cuidadores__obtener_protocolo</code>,
+                <code>cuidadores__buscar_catalogo</code>) con cita de capítulo, sección y fecha.
+              </p>
+            </div>
+            <div>
+              <b>Tarjetas y microcursos · conectado</b>
+              <p>
+                Leídos en vivo desde el Postgres del catálogo (o semilla publicada en Workers) con
+                <code>cuidadores__listar_tarjetas</code>,
+                <code>cuidadores__listar_microcursos</code> y <code>cuidadores__listar_casos</code>;
+                los borradores nunca se exponen.
+              </p>
+            </div>
+            <div>
+              <b>Ruta e historial · fuera por diseño</b>
+              <p>Son privados y viven aparte. El bot solo manda el enlace a la pantalla.</p>
+            </div>
+            <div>
+              <b>Datos de ciudadanos · prohibido</b>
+              <p>
+                Aunque Croma tenga endpoints por cédula, la regla los prohíbe. Si llega una, se tapa
+                antes del modelo.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <div class="sec-head">
+          <span>05</span>
+          <h2>Límites puestos hoy</h2>
+        </div>
+        <div class="limits">
+          <div class="num"><b>2</b><span>herramientas de Croma en contexto</span></div>
+          <div class="num"><b>8</b><span>consultas por ejecución</span></div>
+          <div class="num"><b>24k</b><span>caracteres de salida</span></div>
+          <div class="num"><b>25 s</b><span>por ejecución de código</span></div>
+          <div class="num"><b>15 min</b><span>caché del catálogo</span></div>
+          <div class="num"><b>5</b><span>pasos de herramientas</span></div>
+          <div class="num"><b>60 s</b><span>por turno completo</span></div>
+          <div class="num"><b>4</b><span>oraciones por respuesta</span></div>
+        </div>
+      </section>
+
+      <div class="foot">
+        <span
+          >Fuentes del diagrama: <code>packages/asistente/src/enrutador.ts</code> ·
+          <code>croma-fuentes.ts</code> · <code>croma-codemode.ts</code> · <code>mcp.ts</code></span
+        >
+        <span>Estado: 13 dic 2026</span>
+      </div>
+    </div>
+  </body>
+</html>

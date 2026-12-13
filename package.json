@@ -22,6 +22,7 @@
     "catalogo:verificar-lenguaje": "bun run --filter @govtech/catalogo verificar-lenguaje",
     "catalogo:vencimientos": "bun --env-file=.env run --filter @govtech/catalogo vencimientos",
     "catalogo:cargar": "bun --env-file=.env run --filter @govtech/catalogo cargar",
+    "mcp:catalogo": "bun run --filter @govtech/api mcp",
     "infra:azure:plan": "az deployment sub what-if --location eastus --template-file packages/infra/azure/main.bicep --name catalogo-dev",
     "infra:azure:deploy": "az deployment sub create --location eastus --template-file packages/infra/azure/main.bicep --name catalogo-dev",
     "infra:plan": "bun run --filter @govtech/infra plan",

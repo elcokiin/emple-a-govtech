@@ -4,11 +4,13 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/app.ts"
+    ".": "./src/app.ts",
+    "./mcp": "./src/catalogo-mcp.ts"
   },
   "scripts": {
     "dev": "CATALOGO_USUARIOS_PRUEBA=true bun --env-file=../../.env run --watch src/dev.ts",
     "start": "bun --env-file=../../.env run src/dev.ts",
+    "mcp": "bun --env-file=../../.env run src/mcp-server.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
