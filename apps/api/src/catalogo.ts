@@ -13,6 +13,8 @@ import {
   PermisosServicioLive,
   ProgresoServicio,
   ProgresoServicioLive,
+  RutaServicio,
+  RutaServicioLive,
   SesionesServicio,
   SesionesServicioLive,
   importarSemilla,
@@ -383,6 +385,56 @@ const SesionesCuidadorLive = HttpApiBuilder.group(CatalogoApi, "SesionesCuidador
   }),
 );
 
+const MiRutaLive = HttpApiBuilder.group(CatalogoApi, "MiRuta", (handlers) =>
+  Effect.gen(function* () {
+    const rutas = yield* RutaServicio;
+    const { usuariosPrueba } = yield* ConfigConsola;
+    const comoCuidador = (headers: Encabezados) =>
+      Effect.gen(function* () {
+        const usuario = yield* identificar(usuariosPrueba, headers);
+        if (!usuario.roles.includes("cuidador")) {
+          return yield* new RolNoAutorizado({ rolRequerido: "cuidador" });
+        }
+        return usuario;
+      });
+    return handlers
+      .handle("ruta", ({ headers }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) => rutas.ruta(usuario.id)),
+        ),
+      )
+      .handle("parada", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) =>
+            rutas.parada(params.tema, params.ciclo, usuario.id),
+          ),
+        ),
+      )
+      .handle("contar", ({ headers, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) => rutas.contar(usuario.id, payload)),
+        ),
+      )
+      .handle("loQueConte", ({ headers }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) => rutas.loQueConte(usuario.id)),
+        ),
+      );
+  }),
+);
+
+const CuentameConsolaLive = HttpApiBuilder.group(CatalogoApi, "CuentameConsola", (handlers) =>
+  Effect.gen(function* () {
+    const rutas = yield* RutaServicio;
+    const { usuariosPrueba } = yield* ConfigConsola;
+    return handlers.handle("resumen", ({ headers }) =>
+      sinFallasDeInfraestructura(
+        Effect.flatMap(identificar(usuariosPrueba, headers), rutas.resumen),
+      ),
+    );
+  }),
+);
+
 /**
  * The catalog HTTP API. It needs a `SqlClient`: the caller decides which database (PGlite locally
  * and in tests, HorizonDB in Azure).
@@ -395,8 +447,11 @@ export const CatalogoApiLive = HttpApiBuilder.layer(CatalogoApi).pipe(
       CatalogoCuidadorLive,
       SesionesConsolaLive,
       SesionesCuidadorLive,
+      MiRutaLive,
+      CuentameConsolaLive,
     ),
   ),
+  Layer.provide(RutaServicioLive),
   Layer.provide(
     Layer.mergeAll(
       PermisosServicioLive,

@@ -2,6 +2,7 @@ import {
   ContenidoRepoLive,
   SesionesServicioLive,
   prepararCatalogo,
+  sembrarRutaDemo,
   sembrarSesionesDemo,
 } from "@govtech/catalogo";
 import * as Effect from "effect/Effect";
@@ -29,13 +30,14 @@ export const conSemilla = <E>(baseDatos: Layer.Layer<SqlClient.SqlClient, E>) =>
   ).pipe(Layer.provideMerge(baseDatos));
 
 /**
- * Adds the demo sessions (one per modality and one that already started) on top of a seeded
- * database. Local development only: tests and HorizonDB never get them.
+ * Adds the demo data on top of a seeded database: sessions (one per modality and one that already
+ * started), and the test caregiver's progress and streak with anonymous Cuéntame entries. Local
+ * development only: tests and HorizonDB never get them.
  */
-export const conSesionesDemo = <E>(baseDatos: Layer.Layer<SqlClient.SqlClient, E>) =>
+export const conDatosDemo = <E>(baseDatos: Layer.Layer<SqlClient.SqlClient, E>) =>
   Layer.effectDiscard(
-    sembrarSesionesDemo.pipe(
-      Effect.tap(() => Effect.logInfo("Sesiones de demostración listas")),
+    Effect.andThen(sembrarSesionesDemo, sembrarRutaDemo).pipe(
+      Effect.tap(() => Effect.logInfo("Sesiones y ruta de demostración listas")),
       Effect.provide(SesionesServicioLive.pipe(Layer.provide(ContenidoRepoLive))),
     ),
   ).pipe(Layer.provideMerge(baseDatos));

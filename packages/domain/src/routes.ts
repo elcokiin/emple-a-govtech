@@ -37,6 +37,10 @@ export const catalogoRoutes = {
   consolaImportar: `${CATALOGO_PREFIX}/consola/importar`,
   sesiones: `${CATALOGO_PREFIX}/sesiones`,
   consolaSesiones: `${CATALOGO_PREFIX}/consola/sesiones`,
+  miRuta: `${CATALOGO_PREFIX}/mi-ruta`,
+  miRutaParadas: `${CATALOGO_PREFIX}/mi-ruta/paradas`,
+  cuentame: `${CATALOGO_PREFIX}/mi-ruta/cuentame`,
+  consolaCuentame: `${CATALOGO_PREFIX}/consola/cuentame`,
 } as const;
 
 export {

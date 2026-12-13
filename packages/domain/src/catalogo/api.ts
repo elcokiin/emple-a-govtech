@@ -48,6 +48,9 @@ import {
   UsuarioNoIdentificado,
 } from "./registro.ts";
 import { RevisionContenido } from "./revision.ts";
+import { CuentameGuardado, CuentameMio, NuevoCuentame, ResumenCuentame } from "./cuentame.ts";
+import { Ciclo, CodigoTema } from "./matriz.ts";
+import { ParadaDetalle, RutaAprendizaje } from "./ruta.ts";
 import {
   DatosSesion,
   Inscripcion,
@@ -425,6 +428,57 @@ export class SesionesCuidadorGroup extends HttpApiGroup.make("SesionesCuidador")
   )
   .prefix(CATALOGO_PREFIX) {}
 
+const erroresDeRuta = [UsuarioNoIdentificado, RolNoAutorizado] as const;
+
+/**
+ * The caregiver's learning route (Mi Ruta, E03): the map of the matrix with their progress, the
+ * streak and badges, what to do at each stop, and "Cuéntame" to tell how they feel, what they would
+ * improve and a challenging situation.
+ */
+export class MiRutaGroup extends HttpApiGroup.make("MiRuta")
+  .add(
+    HttpApiEndpoint.get("ruta", "/mi-ruta", {
+      headers: identidad,
+      success: RutaAprendizaje,
+      error: erroresDeRuta,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("parada", "/mi-ruta/paradas/:tema/:ciclo", {
+      headers: identidad,
+      params: { tema: CodigoTema, ciclo: Ciclo },
+      success: ParadaDetalle,
+      error: erroresDeRuta,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("contar", "/mi-ruta/cuentame", {
+      headers: identidad,
+      payload: NuevoCuentame,
+      success: CuentameGuardado,
+      error: erroresDeRuta,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("loQueConte", "/mi-ruta/cuentame", {
+      headers: identidad,
+      success: Schema.Array(CuentameMio),
+      error: erroresDeRuta,
+    }),
+  )
+  .prefix(CATALOGO_PREFIX) {}
+
+/** What the EHS team reads from "Cuéntame": totals of feelings and anonymous texts. */
+export class CuentameConsolaGroup extends HttpApiGroup.make("CuentameConsola")
+  .add(
+    HttpApiEndpoint.get("resumen", "/cuentame", {
+      headers: identidad,
+      success: ResumenCuentame,
+      error: erroresDeRuta,
+    }),
+  )
+  .prefix(`${CATALOGO_PREFIX}/consola`) {}
+
 /**
  * The catalog API. It is separate from `GovtechApi` because it needs the catalog database: it is
  * served where that database is reachable (Bun locally, Azure Container Apps), not by the
@@ -435,4 +489,6 @@ export class CatalogoApi extends HttpApi.make("CatalogoApi")
   .add(CatalogoRegistroGroup)
   .add(CatalogoCuidadorGroup)
   .add(SesionesConsolaGroup)
-  .add(SesionesCuidadorGroup) {}
+  .add(SesionesCuidadorGroup)
+  .add(MiRutaGroup)
+  .add(CuentameConsolaGroup) {}

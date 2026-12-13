@@ -13,6 +13,7 @@ import {
 } from "./atoms.ts";
 import { ArmarCurso } from "./armar-curso.tsx";
 import { Consola } from "./consola.tsx";
+import { CuentameConsola } from "./cuentame-consola.tsx";
 import { Curso } from "./curso.tsx";
 import { Explorar } from "./explorar.tsx";
 import { Material } from "./material.tsx";
@@ -93,6 +94,9 @@ function Vista() {
   if (vista === "nueva-sesion") {
     return <NuevaSesion usuario={usuario} modalidad={modalidad} />;
   }
+  if (vista === "cuentame") {
+    return <CuentameConsola usuario={usuario} />;
+  }
   if (vista === "revision") {
     return <Revision usuario={usuario} />;
   }
@@ -101,14 +105,16 @@ function Vista() {
 
 const ES_SESIONES = new Set(["sesiones", "sesion", "nueva-sesion"]);
 
-/** Modules of the console, as in the prototype: the catalog and its sessions. */
+/** Modules of the console: the catalog, its sessions and what caregivers tell in Cuéntame. */
 function Modulos() {
   const vista = useAtomValue(vistaAtom);
   const enlace = useEnlace();
   const enSesiones = ES_SESIONES.has(vista);
+  const enCuentame = vista === "cuentame";
   const modulos = [
-    { texto: "Catálogo", href: enlace(), activo: !enSesiones },
+    { texto: "Catálogo", href: enlace(), activo: !enSesiones && !enCuentame },
     { texto: "Sesiones", href: enlace({ vista: "sesiones" }), activo: enSesiones },
+    { texto: "Cuéntame", href: enlace({ vista: "cuentame" }), activo: enCuentame },
   ];
   return (
     <nav aria-label="Módulos" className="flex flex-wrap gap-1 sm:ml-auto">

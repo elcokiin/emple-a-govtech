@@ -162,12 +162,13 @@ function CuandoYDonde({ modalidad }: { modalidad: Modalidad }) {
       </div>
       <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
         {modalidad === "presencial" ? (
-          <Campo
-            id="lugar"
-            etiqueta="Lugar"
-            nota="Sede y sala, por ejemplo: SuperCADE Américas, sala 2"
-          >
-            <Input id="lugar" name="lugar" required />
+          <Campo id="lugar" etiqueta="Lugar" nota="Sede y sala">
+            <Input
+              id="lugar"
+              name="lugar"
+              required
+              placeholder="SuperCADE Américas, sala de capacitación 2"
+            />
           </Campo>
         ) : (
           <Campo id="enlace" etiqueta="Enlace de la sesión" nota="Empieza por https://">
@@ -175,7 +176,7 @@ function CuandoYDonde({ modalidad }: { modalidad: Modalidad }) {
           </Campo>
         )}
         <Campo id="cupo" etiqueta="Cupos" nota="Al llenarse, hay lista de espera">
-          <Input id="cupo" name="cupo" type="number" min={1} required />
+          <Input id="cupo" name="cupo" type="number" min={1} required placeholder="20" />
         </Campo>
       </div>
     </>
@@ -271,14 +272,24 @@ function Formulario({ modalidad, usuario }: { modalidad: Modalidad; usuario: Usu
           {(contenidos) => (
             <form className="grid max-w-3xl gap-6" onSubmit={enviar}>
               <Campo id="titulo" etiqueta="Título">
-                <Input id="titulo" name="titulo" required />
+                <Input
+                  id="titulo"
+                  name="titulo"
+                  required
+                  placeholder="Taller: atender a una persona alterada"
+                />
               </Campo>
               <Campo
                 id="descripcion"
                 etiqueta="Qué se va a trabajar"
                 nota="Opcional. En lenguaje claro."
               >
-                <Textarea id="descripcion" name="descripcion" rows={3} />
+                <Textarea
+                  id="descripcion"
+                  name="descripcion"
+                  rows={3}
+                  placeholder="Práctica en parejas con el protocolo P-2.7 y un caso real"
+                />
               </Campo>
               <Campo id="tema" etiqueta="Tema de la matriz 2026">
                 <NativeSelect id="tema" name="tema" required defaultValue="">

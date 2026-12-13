@@ -1,0 +1,334 @@
+import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import type { CuentameMio, EjeConTemas } from "@govtech/domain/catalogo";
+import {
+  Button,
+  Choice,
+  ChoiceGroup,
+  Field,
+  FieldNote,
+  Label,
+  NativeSelect,
+  NativeSelectOption,
+  Notice,
+  Textarea,
+} from "@govtech/ui";
+import * as Option from "effect/Option";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Schema from "effect/Schema";
+import { HeartHandshake } from "lucide-react";
+import type { FormEvent, ReactNode } from "react";
+import { ejesAtom } from "../catalogo/atoms.ts";
+import { Resultado, mensajeDe } from "../catalogo/comunes.tsx";
+import { contarAtom, loQueConteAtom } from "./atoms.ts";
+
+const leerTexto = Schema.decodeUnknownOption(Schema.String);
+const texto = (datos: FormData, nombre: string) =>
+  Option.getOrElse(leerTexto(datos.get(nombre)), () => "").trim();
+
+const SENSACIONES = [
+  { valor: "bien", texto: "Bien" },
+  { valor: "regular", texto: "Regular" },
+  { valor: "cargado", texto: "Cargado" },
+  { valor: "necesito_hablar", texto: "Necesito hablar con alguien" },
+] as const;
+
+const SOBRE = [
+  { valor: "practica", texto: "Una práctica en la app" },
+  { valor: "sesion", texto: "Una sesión" },
+  { valor: "curso", texto: "Un curso o material" },
+  { valor: "atencion_real", texto: "Mi trabajo con la ciudadanía" },
+] as const;
+
+/** Fixed, approved text (rule 6): it must show even if anything else fails. */
+function TarjetaDeApoyo() {
+  return (
+    <section
+      aria-labelledby="apoyo"
+      className="grid gap-2 rounded-2xl border-2 border-foreground bg-card p-4 text-card-foreground"
+    >
+      <h2 id="apoyo" className="flex items-center gap-2 text-lg font-extrabold">
+        <HeartHandshake aria-hidden className="size-6" /> No estás solo
+      </h2>
+      <ol className="grid list-decimal gap-1 pl-5">
+        <li>Si hay peligro: aléjate, avisa a seguridad del punto y llama al 123.</li>
+        <li>Respira: inhala 4 segundos, sostén 4, exhala 6. Repite tres veces.</li>
+        <li>Pide un relevo corto a un compañero o a tu coordinador.</li>
+        <li>Habla con bienestar de tu entidad o con tu ARL.</li>
+      </ol>
+    </section>
+  );
+}
+
+function UltimoEnvio() {
+  const resultado = useAtomValue(contarAtom);
+  return AsyncResult.match(resultado, {
+    onInitial: () => null,
+    onFailure: ({ cause }) => (
+      <Notice variant="danger" title="No se pudo enviar">
+        {mensajeDe(cause)}
+      </Notice>
+    ),
+    onSuccess: ({ value }) => (
+      <div className="grid gap-3">
+        <Notice variant="good" title="Gracias por contarnos">
+          {value.datosOcultos === 0
+            ? "Lo recibimos sin tu nombre."
+            : `Lo recibimos sin tu nombre. Ocultamos ${value.datosOcultos} dato(s) personal(es) que escribiste.`}
+        </Notice>
+        {value.apoyo ? <TarjetaDeApoyo /> : null}
+      </div>
+    ),
+  });
+}
+
+function Bloque({
+  id,
+  titulo,
+  nota,
+  children,
+}: {
+  id: string;
+  titulo: string;
+  nota: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="grid gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground"
+    >
+      <h2 id={id} className="text-xl font-extrabold">
+        {titulo}
+      </h2>
+      <p className="text-sm text-muted-foreground">{nota}</p>
+      {children}
+    </section>
+  );
+}
+
+function ComoMeSiento() {
+  const contar = useAtomSet(contarAtom);
+  const enviar = (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+    const datos = new FormData(evento.currentTarget);
+    contar({
+      tipo: "sensacion",
+      sensacion: texto(datos, "sensacion"),
+      sobre: texto(datos, "sobre"),
+      comentario: texto(datos, "comentario"),
+    });
+    evento.currentTarget.reset();
+  };
+  return (
+    <Bloque
+      id="sentir"
+      titulo="¿Cómo te has sentido?"
+      nota="El equipo solo ve totales, nunca tu comentario."
+    >
+      <form className="grid gap-4" onSubmit={enviar}>
+        <ChoiceGroup legend="Me he sentido…" className="grid gap-2">
+          {SENSACIONES.map((opcion) => (
+            <Choice key={opcion.valor} name="sensacion" value={opcion.valor} required>
+              {opcion.texto}
+            </Choice>
+          ))}
+        </ChoiceGroup>
+        <Field>
+          <Label htmlFor="sobre">¿Sobre qué?</Label>
+          <NativeSelect id="sobre" name="sobre" defaultValue="practica">
+            {SOBRE.map((opcion) => (
+              <NativeSelectOption key={opcion.valor} value={opcion.valor}>
+                {opcion.texto}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </Field>
+        <Field>
+          <Label htmlFor="comentario-sentir">¿Quieres contar algo más? (opcional)</Label>
+          <Textarea
+            id="comentario-sentir"
+            name="comentario"
+            rows={2}
+            maxLength={1000}
+            placeholder="Por ejemplo: la práctica me ayudó a sentirme más tranquila con personas alteradas"
+          />
+        </Field>
+        <Button type="submit">Enviar</Button>
+      </form>
+    </Bloque>
+  );
+}
+
+function QueMejoraria() {
+  const contar = useAtomSet(contarAtom);
+  const enviar = (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+    const datos = new FormData(evento.currentTarget);
+    contar({ tipo: "mejora", contenidoId: null, comentario: texto(datos, "comentario") });
+    evento.currentTarget.reset();
+  };
+  return (
+    <Bloque
+      id="mejorar"
+      titulo="¿Qué mejorarías de los cursos?"
+      nota="El equipo EHS lo lee sin saber quién lo escribió y lo usa para mejorar el contenido."
+    >
+      <form className="grid gap-4" onSubmit={enviar}>
+        <Field>
+          <Label htmlFor="comentario-mejora">Tu idea</Label>
+          <Textarea
+            id="comentario-mejora"
+            name="comentario"
+            rows={3}
+            maxLength={1000}
+            required
+            placeholder="Por ejemplo: más casos de atención telefónica o videos más cortos"
+          />
+        </Field>
+        <Button type="submit">Enviar</Button>
+      </form>
+    </Bloque>
+  );
+}
+
+function SituacionRetadora({ ejes }: { ejes: ReadonlyArray<EjeConTemas> }) {
+  const contar = useAtomSet(contarAtom);
+  const enviar = (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+    const datos = new FormData(evento.currentTarget);
+    const tema = texto(datos, "tema");
+    contar({
+      tipo: "situacion",
+      quePaso: texto(datos, "quePaso"),
+      comoLaGestione: texto(datos, "comoLaGestione"),
+      tema: tema === "" ? null : tema,
+      autorizaCompartir: datos.get("autorizaCompartir") === "si",
+    });
+    evento.currentTarget.reset();
+  };
+  return (
+    <Bloque
+      id="situacion"
+      titulo="Una situación retadora"
+      nota="Cuéntala sin nombres ni datos del ciudadano. Ocultamos correos, números y direcciones."
+    >
+      <form className="grid gap-4" onSubmit={enviar}>
+        <Field>
+          <Label htmlFor="quePaso">¿Qué pasó?</Label>
+          <Textarea
+            id="quePaso"
+            name="quePaso"
+            rows={3}
+            maxLength={2000}
+            required
+            placeholder="Por ejemplo: una persona llegó molesta porque llevaba tres visitas sin respuesta"
+          />
+        </Field>
+        <Field>
+          <Label htmlFor="comoLaGestione">¿Cómo la gestionaste?</Label>
+          <Textarea
+            id="comoLaGestione"
+            name="comoLaGestione"
+            rows={3}
+            maxLength={2000}
+            required
+            placeholder="Por ejemplo: la escuché sin interrumpir, revisé su caso y le di un plazo claro"
+          />
+        </Field>
+        <Field>
+          <Label htmlFor="tema-situacion">Tema (opcional)</Label>
+          <NativeSelect id="tema-situacion" name="tema" defaultValue="">
+            <NativeSelectOption value="">No sé o ninguno</NativeSelectOption>
+            {ejes.flatMap((eje) =>
+              eje.temas.map((tema) => (
+                <NativeSelectOption key={tema.codigo} value={tema.codigo}>
+                  {tema.nombre}
+                </NativeSelectOption>
+              )),
+            )}
+          </NativeSelect>
+        </Field>
+        <ChoiceGroup
+          legend="¿Podemos usarla, sin tu nombre, para crear casos de práctica?"
+          className="grid gap-2"
+        >
+          <Choice name="autorizaCompartir" value="si" required>
+            Sí, autorizo
+          </Choice>
+          <Choice name="autorizaCompartir" value="no" required>
+            No, solo para el equipo
+          </Choice>
+        </ChoiceGroup>
+        <FieldNote>
+          Si es una emergencia, usa el protocolo de seguridad del punto y la línea 123.
+        </FieldNote>
+        <Button type="submit">Enviar</Button>
+      </form>
+    </Bloque>
+  );
+}
+
+const FECHA = new Intl.DateTimeFormat("es-CO", {
+  day: "numeric",
+  month: "short",
+  timeZone: "America/Bogota",
+});
+
+const resumenDe = ({ entrada }: CuentameMio) => {
+  switch (entrada.tipo) {
+    case "sensacion":
+      return `Me sentí: ${SENSACIONES.find((opcion) => opcion.valor === entrada.sensacion)?.texto ?? ""}`;
+    case "mejora":
+      return `Idea: ${entrada.comentario}`;
+    case "situacion":
+      return `Situación: ${entrada.quePaso}`;
+  }
+};
+
+function LoQueConte() {
+  const lista = useAtomValue(loQueConteAtom);
+  return (
+    <section aria-labelledby="lo-que-conte" className="grid gap-2">
+      <h2 id="lo-que-conte" className="text-xl font-extrabold">
+        Lo que me has contado
+      </h2>
+      <Resultado resultado={lista}>
+        {(items) =>
+          items.length === 0 ? (
+            <p className="text-muted-foreground">Todavía no has contado nada.</p>
+          ) : (
+            <ul className="grid gap-2">
+              {items.map((item) => (
+                <li key={item.id} className="rounded-xl border border-border bg-card p-3 text-sm">
+                  <span className="font-bold">{FECHA.format(new Date(item.recibidoEn))}</span> ·{" "}
+                  {resumenDe(item)}
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </Resultado>
+    </section>
+  );
+}
+
+/** "Cuéntame": how the caregiver feels, what to improve and a challenging situation. */
+export function Cuentame() {
+  const ejes = useAtomValue(ejesAtom);
+  return (
+    <div className="grid gap-6">
+      <header className="grid gap-1">
+        <h1 className="text-3xl font-extrabold tracking-tight">Cuéntame</h1>
+        <p className="text-muted-foreground">
+          Tu voz mejora la ruta. El equipo EHS lee lo que escribes sin saber quién eres, y nada de
+          esto cuenta para tu evaluación.
+        </p>
+      </header>
+      <UltimoEnvio />
+      <ComoMeSiento />
+      <QueMejoraria />
+      <Resultado resultado={ejes}>{(lista) => <SituacionRetadora ejes={lista} />}</Resultado>
+      <LoQueConte />
+    </div>
+  );
+}

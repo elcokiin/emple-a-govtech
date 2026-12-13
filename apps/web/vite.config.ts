@@ -16,6 +16,7 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, "index.html"),
         catalogo: resolve(import.meta.dirname, "catalogo.html"),
+        ruta: resolve(import.meta.dirname, "ruta.html"),
       },
     },
   },

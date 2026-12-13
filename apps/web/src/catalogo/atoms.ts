@@ -14,6 +14,7 @@ import {
   Sesion,
   SesionConCupo,
   SesionDetalle,
+  ResumenCuentame,
 } from "@govtech/domain/catalogo";
 import { catalogoRoutes } from "@govtech/domain/routes";
 import * as Effect from "effect/Effect";
@@ -505,3 +506,10 @@ export const cancelarSesionAtom = Atom.fn<CancelacionSesion>()((entrada, get) =>
 
 /** The time the page opened, read once so screens render the same on every pass. */
 export const ahoraAtom = Atom.make(() => Date.now()).pipe(Atom.keepAlive);
+
+/** What caregivers told in Cuéntame, without identity, for the EHS team. */
+export const cuentameConsolaAtom = Atom.family((usuario: UsuarioPrueba) =>
+  Atom.make(pedir(catalogoRoutes.consolaCuentame, ResumenCuentame, { usuario })).pipe(
+    Atom.withLabel(`consola/cuentame/${usuario}`),
+  ),
+);
