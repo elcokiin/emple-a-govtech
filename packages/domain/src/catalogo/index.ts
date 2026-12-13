@@ -58,6 +58,7 @@ export {
 } from "./errores.ts";
 export {
   ArchivoProcesado,
+  AsistenciaRegistrada,
   ContenidoCompletado,
   ContenidoPublicado,
   ContenidoRetirado,
@@ -140,3 +141,27 @@ export {
   sinErroresDeLenguaje,
   verificarLenguajeClaro,
 } from "./lenguaje-claro.ts";
+export {
+  AgendaAsincronica,
+  AgendaPresencial,
+  AgendaSesion,
+  AgendaSincronica,
+  DatosSesion,
+  EstadoInscripcion,
+  EstadoSesion,
+  Inscripcion,
+  InscripcionNoPermitida,
+  MAX_CONTENIDOS_SESION,
+  MarcaAsistencia,
+  MotivoCancelacion,
+  Sesion,
+  SesionConCupo,
+  SesionDetalle,
+  SesionInvalida,
+  SesionNoEncontrada,
+  cupoDe,
+  estadoAlInscribirse,
+  fechaDeLaSesion,
+  motivoSinAsistencia,
+  motivoSinInscripcion,
+} from "./sesion.ts";

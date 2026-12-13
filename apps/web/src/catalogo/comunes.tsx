@@ -46,7 +46,8 @@ function Cargando() {
   );
 }
 
-const mensajeDe = (causa: Cause.Cause<unknown>): string => {
+/** The readable message of a failed catalog call. */
+export const mensajeDe = (causa: Cause.Cause<unknown>): string => {
   const error = Cause.squash(causa);
   return error instanceof ErrorCatalogo ? error.mensaje : "No pudimos cargar el catálogo.";
 };

@@ -1,5 +1,6 @@
 import { joinUrl } from "@govtech/utils";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 const apiBaseUrl = import.meta.env.VITE_API_URL ?? "";
@@ -9,6 +10,8 @@ export class ErrorCatalogo extends Schema.TaggedError<ErrorCatalogo>()("ErrorCat
   estado: Schema.Number,
   mensaje: Schema.String,
 }) {}
+
+const ConMotivo = Schema.Struct({ motivo: Schema.NonEmptyString });
 
 export type UsuarioPrueba = "autor" | "revisor" | "cuidador";
 
@@ -55,9 +58,14 @@ export const pedir = <A, I>(ruta: string, esquema: Schema.Codec<A, I>, pedido: P
         new ErrorCatalogo({ estado: 0, mensaje: "No pudimos conectar con el catálogo." }),
     });
     if (!respuesta.ok) {
+      // Domain errors that explain themselves (e.g. "La sesión ya empezó") carry a `motivo`.
+      const cuerpo = yield* Effect.promise((): Promise<unknown> =>
+        respuesta.json().catch(() => undefined),
+      );
+      const motivo = Schema.decodeUnknownOption(ConMotivo)(cuerpo);
       return yield* new ErrorCatalogo({
         estado: respuesta.status,
-        mensaje: mensajeDe(respuesta.status),
+        mensaje: Option.isSome(motivo) ? motivo.value.motivo : mensajeDe(respuesta.status),
       });
     }
     const datos = yield* Effect.tryPromise({

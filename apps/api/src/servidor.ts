@@ -1,4 +1,9 @@
-import { ContenidoRepoLive, prepararCatalogo } from "@govtech/catalogo";
+import {
+  ContenidoRepoLive,
+  SesionesServicioLive,
+  prepararCatalogo,
+  sembrarSesionesDemo,
+} from "@govtech/catalogo";
 import * as Effect from "effect/Effect";
 import * as HttpRouter from "effect/http/HttpRouter";
 import * as Layer from "effect/Layer";
@@ -20,6 +25,18 @@ export const conSemilla = <E>(baseDatos: Layer.Layer<SqlClient.SqlClient, E>) =>
         ),
       ),
       Effect.provide(ContenidoRepoLive),
+    ),
+  ).pipe(Layer.provideMerge(baseDatos));
+
+/**
+ * Adds the demo sessions (one per modality and one that already started) on top of a seeded
+ * database. Local development only: tests and HorizonDB never get them.
+ */
+export const conSesionesDemo = <E>(baseDatos: Layer.Layer<SqlClient.SqlClient, E>) =>
+  Layer.effectDiscard(
+    sembrarSesionesDemo.pipe(
+      Effect.tap(() => Effect.logInfo("Sesiones de demostración listas")),
+      Effect.provide(SesionesServicioLive.pipe(Layer.provide(ContenidoRepoLive))),
     ),
   ).pipe(Layer.provideMerge(baseDatos));
 

@@ -1,29 +1,34 @@
 # Estado y novedades
 
-**Actualizado:** 2026-12-12, noche (rama de WhatsApp con `main` al día) · **Entrega:** 13 de diciembre, 1:00 PM (Bogotá)
+**Actualizado:** 2026-12-13, madrugada (sesiones en `feat/sesiones`) · **Entrega:** 13 de diciembre, 1:00 PM (Bogotá)
 
 ## Dónde vamos
 
-| Parte                                    | Estado                                                                                                                                                         |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Propuesta, historias, casos y gobernanza | Hecho                                                                                                                                                          |
-| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial                                                                                                                                 |
-| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                                                                                               |
-| Catálogo de contenidos                   | C1 a C10 hechos: contrato, base, semilla, API, consola, permisos, archivos en Azure, microcursos y pantallas en `catalogo.html`; falta C11 (contenido de demo) |
-| Producto (`HU-01` a `HU-21`)             | HU-18 y base de HU-21 en paquetes propios (`@govtech/whatsapp`, `@govtech/asistente`) con Azure Foundry y soporte MCP; falta conectar MCP de corpus            |
-| Publicación en Cloudflare                | Hecho: API y web publicadas en `live_cokiin`                                                                                                                   |
+| Parte                                    | Estado                                                                                                                                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Propuesta, historias, casos y gobernanza | Hecho                                                                                                                                                                                       |
+| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial                                                                                                                                                              |
+| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                                                                                                                            |
+| Catálogo de contenidos                   | C1 a C10 hechos: contrato, base, semilla, API, consola, permisos, archivos en Azure, microcursos y pantallas en `catalogo.html`; falta C11 (contenido de demo)                              |
+| Sesiones (programación e inscripción)    | Hecho en `feat/sesiones`: 3 modalidades, contenido del catálogo, cupo con lista de espera y asistencia que emite `AsistenciaRegistrada`; ver [`producto/sesiones.md`](producto/sesiones.md) |
+| Producto (`HU-01` a `HU-21`)             | HU-18 y base de HU-21 en paquetes propios (`@govtech/whatsapp`, `@govtech/asistente`) con Azure Foundry y soporte MCP; falta conectar MCP de corpus                                         |
+| Publicación en Cloudflare                | Hecho: API y web publicadas en `live_cokiin`                                                                                                                                                |
 
 ## Qué sigue
 
-1. Cerrar las [decisiones abiertas](gobernanza.md#decisiones-abiertas), incluidas las nuevas:
+1. Revisar y fusionar `feat/sesiones`. Deseables si hay tiempo: editar una sesión programada y
+   arreglar los campos de fecha y hora del formulario (ver
+   [`producto/sesiones.md`](producto/sesiones.md#deseables-si-nos-da-el-tiempo)). Después: avisos
+   de inscripción y lista de espera, y que Mi Ruta consuma `AsistenciaRegistrada` para el PIN.
+2. Cerrar las [decisiones abiertas](gobernanza.md#decisiones-abiertas), incluidas las nuevas:
    alcance de WhatsApp, consumo de la base documental, historial y proveedor.
-2. Terminar HU-18: esperar la aprobación de la plantilla `recordatorio_practica` y probar el aviso
+3. Terminar HU-18: esperar la aprobación de la plantilla `recordatorio_practica` y probar el aviso
    real con un servidor. El webhook ya está registrado contra la URL publicada.
-3. Definir cómo se ingiere y se consulta el corpus de Cuidadores de la Confianza (`../govtech-docs`)
+4. Definir cómo se ingiere y se consulta el corpus de Cuidadores de la Confianza (`../govtech-docs`)
    para que [HU-21](backlog/historias.md) pueda responder con fuente. El alcance está en
    [`producto/whatsapp.md`](producto/whatsapp.md).
-4. Construir [HU-02](backlog/historias.md), doña Gloria por texto.
-5. Conectar el asistente a la base documental: hoy responde sin fuente y puede inventar plazos.
+5. Construir [HU-02](backlog/historias.md), doña Gloria por texto.
+6. Conectar el asistente a la base documental: hoy responde sin fuente y puede inventar plazos.
    Ver [`producto/azure-y-costos.md`](producto/azure-y-costos.md#verificado-con-la-cli-2026-12-12).
 
 ## Bloqueos
@@ -47,6 +52,7 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                                                        | PR  |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-13 | Sesiones: el equipo EHS programa sesiones presenciales, virtuales en vivo y de autoestudio con contenido del catálogo; el cuidador se inscribe, hay lista de espera y la asistencia cuenta para el PIN            | —   |
 | 2026-12-12 | WhatsApp y asistente en paquetes propios (`@govtech/whatsapp`, `@govtech/asistente`): el asistente usa Azure Foundry y servidores MCP (`MCP_SERVERS`); los avisos se desactivan desde la web                      | —   |
 | 2026-12-12 | La rama de WhatsApp se pone al día con `main`: un solo servidor sirve la API del sistema y la del catálogo, y `bun run dev` levanta ambas                                                                         | —   |
 | 2026-12-12 | Asistente con modelo desplegado en Foundry: `POST /api/asistente` con la llave solo en el servidor; hoy usa `gpt-oss-120b` porque DeepSeek tiene cuota 0                                                          | —   |
