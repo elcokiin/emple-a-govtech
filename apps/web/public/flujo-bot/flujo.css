@@ -288,6 +288,20 @@ body {
   height: 20px;
 }
 
+.icon-box .logo-mark {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+}
+
+.hub-emblem .logo-mark-emblem {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  display: block;
+}
+
 .node:hover .icon-box,
 .node.is-active .icon-box,
 .node.is-selected .icon-box {
