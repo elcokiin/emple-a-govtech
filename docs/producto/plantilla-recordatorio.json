@@ -1,0 +1,20 @@
+{
+  "name": "recordatorio_practica",
+  "language": "es",
+  "category": "UTILITY",
+  "parameter_format": "NAMED",
+  "components": [
+    {
+      "type": "BODY",
+      "text": "Hola. Tienes una práctica de 2 minutos lista para hoy.\nEntra aquí: {{enlace}}",
+      "example": {
+        "body_text_named_params": [
+          {
+            "param_name": "enlace",
+            "example": "https://entrenador.example/practica"
+          }
+        ]
+      }
+    }
+  ]
+}
