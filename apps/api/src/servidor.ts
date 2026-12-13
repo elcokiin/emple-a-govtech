@@ -161,6 +161,7 @@ export const crearServidor = <E>(
       CatalogoApiLive.pipe(Layer.provide(PlataformaHttpLive)),
       crearSimuladorApiLive(capaSimulador).pipe(Layer.provide(PlataformaHttpLive)),
       capaCatalogoMcp().pipe(Layer.provide(FuenteCatalogoPostgresLive)),
+      capaCatalogoMcp({ path: "/api/mcp" }).pipe(Layer.provide(FuenteCatalogoPostgresLive)),
       capaDemo,
     ).pipe(
       Layer.provide(capaAuth),
