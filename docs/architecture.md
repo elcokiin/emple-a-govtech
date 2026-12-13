@@ -14,10 +14,24 @@ apps/web
   └─ packages/utils     (pure helpers)
 
 apps/api
-  └─ packages/domain    (schemas + HTTP API description)
+  ├─ packages/asistente (Azure Foundry model + MCP client via effect/ai)
+  ├─ packages/whatsapp  (Kapso transport + signed webhook + opt-in store)
+  ├─ packages/domain    (schemas + HTTP API description)
+  └─ packages/utils     (pure helpers)
+
+packages/whatsapp
+  ├─ packages/asistente (channel-agnostic AI assistant)
+  ├─ packages/domain
+  └─ packages/utils
+
+packages/asistente
+  ├─ packages/domain
+  └─ packages/utils
 
 packages/infra
   ├─ apps/api           (Worker fetch handler)
+  ├─ packages/asistente (Azure Foundry + MCP layers)
+  ├─ packages/whatsapp  (KV opt-in store + Kapso layers)
   └─ apps/web           (Vite build)
 ```
 
@@ -67,10 +81,11 @@ machine is a plain object. Both can be exercised without mounting a component.
 
 ## Runtime adapters
 
-`apps/api/src/app.ts` exports `ApiLive`, a fully provided Effect layer. Two adapters consume it:
+`apps/api/src/app.ts` exports `createApiLive(deps)`, which returns the router layer with its
+dependencies, and two adapters:
 
-- `apps/api/src/dev.ts` → `HttpRouter.toWebHandler` → `Bun.serve`.
-- `packages/infra/src/api-worker.ts` → `HttpRouter.toHttpEffect` → Cloudflare Worker.
+- `createWebHandler` → `HttpRouter.toWebHandler` → Bun and the handler tests.
+- `createApiFetch` → `HttpRouter.toHttpEffect` → Cloudflare Worker.
 
 The handlers, schemas, validation, CORS and logging are identical in both environments. The only
 difference is how bytes reach the host.
