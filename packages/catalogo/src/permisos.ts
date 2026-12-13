@@ -159,7 +159,7 @@ export const crearPermisos = Effect.gen(function* () {
       }
       const id = crypto.randomUUID();
       const ruta = rutaEvidencia(contenidoId, id, nueva.nombre);
-      yield* almacen.guardar(ruta, bytes);
+      yield* almacen.guardar(ruta, bytes, nueva.mime);
       yield* sql`
         INSERT INTO catalogo.archivo (id, contenido_id, rol, blob_path, mime, tamano_bytes, sha256, estado)
         VALUES (${id}, ${contenidoId}, 'evidencia', ${ruta}, ${nueva.mime}, ${bytes.length},

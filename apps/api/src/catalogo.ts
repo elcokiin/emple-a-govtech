@@ -5,7 +5,9 @@ import {
   FlujoContenidoLive,
   MatrizRepo,
   MatrizRepoLive,
-  AlmacenMemoria,
+  AlmacenLive,
+  ArchivosServicio,
+  ArchivosServicioLive,
   CifradoLive,
   PermisosServicio,
   PermisosServicioLive,
@@ -83,6 +85,7 @@ const CatalogoLecturaLive = HttpApiBuilder.group(CatalogoApi, "CatalogoLectura",
   Effect.gen(function* () {
     const matriz = yield* MatrizRepo;
     const contenidos = yield* ContenidoRepo;
+    const archivos = yield* ArchivosServicio;
     return handlers
       .handle("ejes", () => sinFallasDeInfraestructura(matriz.listarArbol))
       .handle("competencias", () => sinFallasDeInfraestructura(matriz.listarCompetencias))
@@ -96,6 +99,9 @@ const CatalogoLecturaLive = HttpApiBuilder.group(CatalogoApi, "CatalogoLectura",
         sinFallasDeInfraestructura(contenidos.obtenerProtocolo(params.codigo)),
       )
       .handle("casos", ({ query }) => sinFallasDeInfraestructura(contenidos.listarCasos(query)))
+      .handle("verMaterial", ({ params }) =>
+        sinFallasDeInfraestructura(archivos.paraVer(params.id)),
+      )
       .handle("verificarLenguaje", ({ payload }) =>
         Effect.succeed(verificarLenguajeClaro(payload)),
       );
@@ -107,6 +113,7 @@ const CatalogoRegistroLive = HttpApiBuilder.group(CatalogoApi, "CatalogoRegistro
     const contenidos = yield* ContenidoRepo;
     const flujo = yield* FlujoContenido;
     const permisos = yield* PermisosServicio;
+    const archivosRegistro = yield* ArchivosServicio;
     const sql = yield* SqlClient.SqlClient;
     const { usuariosPrueba } = yield* ConfigConsola;
     const quien = (headers: { readonly "x-usuario-prueba"?: typeof UsuarioPrueba.Type }) =>
@@ -186,6 +193,25 @@ const CatalogoRegistroLive = HttpApiBuilder.group(CatalogoApi, "CatalogoRegistro
           Effect.flatMap(quien(headers), () => flujo.historial(params.id)),
         ),
       )
+      .handle("solicitarCarga", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) =>
+            archivosRegistro.solicitarCarga(params.id, payload, usuario),
+          ),
+        ),
+      )
+      .handle("confirmarCarga", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) =>
+            archivosRegistro.confirmar(params.id, usuario),
+          ),
+        ),
+      )
+      .handle("listarArchivos", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), () => archivosRegistro.listar(params.id)),
+        ),
+      )
       .handle("subirEvidencia", ({ headers, params, payload }) =>
         sinFallasDeInfraestructura(
           Effect.flatMap(quien(headers), (usuario) =>
@@ -239,8 +265,8 @@ const CatalogoRegistroLive = HttpApiBuilder.group(CatalogoApi, "CatalogoRegistro
 export const CatalogoApiLive = HttpApiBuilder.layer(CatalogoApi).pipe(
   Layer.provide(Layer.mergeAll(CatalogoLecturaLive, CatalogoRegistroLive)),
   Layer.provide(
-    PermisosServicioLive.pipe(
-      Layer.provideMerge(Layer.mergeAll(AlmacenMemoria, CifradoLive)),
+    Layer.mergeAll(PermisosServicioLive, ArchivosServicioLive).pipe(
+      Layer.provideMerge(Layer.mergeAll(AlmacenLive, CifradoLive)),
       Layer.provideMerge(FlujoContenidoLive),
       Layer.provideMerge(Layer.mergeAll(ContenidoRepoLive, MatrizRepoLive)),
     ),

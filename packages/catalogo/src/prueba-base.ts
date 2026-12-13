@@ -4,7 +4,8 @@ import * as Layer from "effect/Layer";
 import type * as SqlClient from "effect/sql/SqlClient";
 import { BaseDatosLocal } from "./base-datos.ts";
 import { ContenidoRepo, ContenidoRepoLive } from "./contenido-repo.ts";
-import { AlmacenMemoria } from "./almacen.ts";
+import { AlmacenArchivos, AlmacenMemoria } from "./almacen.ts";
+import { ArchivosServicio, ArchivosServicioLive } from "./archivos.ts";
 import { CifradoPrueba } from "./cifrado.ts";
 import { FlujoContenido, FlujoContenidoLive } from "./flujo.ts";
 import { PermisosServicio, PermisosServicioLive } from "./permisos.ts";
@@ -17,10 +18,12 @@ type Servicios =
   | MatrizRepo
   | FlujoContenido
   | PermisosServicio
+  | ArchivosServicio
+  | AlmacenArchivos
   | SqlClient.SqlClient;
 
 /** A fresh in-memory database per call, migrated and seeded, with the repositories wired. */
-const baseNueva = PermisosServicioLive.pipe(
+const baseNueva = Layer.mergeAll(PermisosServicioLive, ArchivosServicioLive).pipe(
   Layer.provideMerge(Layer.mergeAll(AlmacenMemoria, CifradoPrueba)),
   Layer.provideMerge(FlujoContenidoLive),
   Layer.provideMerge(Layer.mergeAll(ContenidoRepoLive, MatrizRepoLive)),

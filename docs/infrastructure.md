@@ -112,3 +112,20 @@ bun run infra:destroy -- --stage pr-42
 
 `bun run infra:destroy` without a stage targets the default stage. Read the plan before confirming a
 destroy.
+
+## Azure resources of the catalog
+
+The content catalog uses Azure (ADR 0002). `packages/infra/azure/main.bicep` creates the resource
+group `rg-cuidadores-dev` in East US and a private Storage Account with two containers, `material`
+and `evidencias`. Nothing is public: the API hands out signed URLs that expire in 15 minutes. CORS
+allows browser uploads from `localhost:3000`; add the web domain to `origenesPermitidos` before
+publishing it.
+
+```bash
+bun run infra:azure:plan     # what-if: shows the changes, creates nothing
+bun run infra:azure:deploy   # applies them
+```
+
+Put the connection string in the root `.env` as `CATALOGO_STORAGE_CONNECTION_STRING` (see
+`.env.example`). `bun run dev` loads that file. The database is the existing HorizonDB cluster and is
+not part of this template. Delete everything with `az group delete -n rg-cuidadores-dev`.

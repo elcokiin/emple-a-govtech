@@ -1,4 +1,15 @@
-export { Archivo, EstadoArchivo, LIMITE_BYTES, RolArchivo } from "./archivo.ts";
+export {
+  Archivo,
+  CargaAutorizada,
+  EstadoArchivo,
+  type FormatoConArchivo,
+  LIMITE_BYTES,
+  MIME_POR_FORMATO,
+  MaterialParaVer,
+  MimeMaterial,
+  RolArchivo,
+  SolicitudCarga,
+} from "./archivo.ts";
 export { Cita, Fecha, Id, Instante, UrlHttps, diasEntre } from "./comunes.ts";
 export { CodigoCompetencia, Competencia, CompetenciaPeso } from "./competencia.ts";
 export {

@@ -64,6 +64,7 @@ describe("verificarListaDeChequeo", () => {
       "Fuente o autor, y permiso de uso registrado y vigente",
       "Accesibilidad: transcripción en video y audio, texto alternativo en imágenes",
       "Autorización de imagen registrada si aparecen personas identificables",
+      "Archivo del material subido y procesado",
     ]);
   });
 
@@ -80,7 +81,13 @@ describe("verificarListaDeChequeo", () => {
       permiso("autorizacion_imagen", "66666666-6666-4666-8666-666666666666"),
     ];
 
-    expect(verificarListaDeChequeo(completa, permisos, "2026-12-12").faltantes).toEqual([]);
+    const listo = [{ rol: "original", estado: "listo" }] as const;
+    const pendiente = [...listo, { rol: "pdf", estado: "subido" }] as const;
+
+    expect(verificarListaDeChequeo(completa, permisos, "2026-12-12", listo).faltantes).toEqual([]);
+    expect(verificarListaDeChequeo(completa, permisos, "2026-12-12", pendiente).faltantes).toEqual([
+      "Archivo del material subido y procesado",
+    ]);
   });
 
   it("does not ask Manual content for a permit, only for its source", () => {

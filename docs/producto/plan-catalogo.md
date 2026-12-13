@@ -94,6 +94,22 @@ se intercalan.
   de la API.
 - La cita "Ley 1755 de 2025" del P-2.7 no se cargó: el alcance pide confirmarla con la DDCS.
 
+### Avance de C8
+
+- Azure: `packages/infra/azure/main.bicep` creó `rg-cuidadores-dev` y la cuenta de almacenamiento
+  `stcuidadorhsz3smpnz2aso` (East US, Standard LRS) con los contenedores privados `material` y
+  `evidencias`.
+- Hecho: `AlmacenArchivos` con Azure Blob Storage (`@azure/storage-blob`) o en memoria, y
+  `ArchivosServicio`: pedir la carga (tipo admitido por el material y tamaño máximo), subida directa
+  desde el navegador con un enlace firmado de 15 minutos, confirmar y procesar (tipo real por sus
+  primeros bytes, tamaño, SHA-256 y páginas de PDF; si falla, se rechaza con motivo y se borra) y
+  `GET /api/catalogo/contenidos/:id/ver` con un enlace de lectura firmado. La lista de chequeo exige
+  los archivos listos. Probado con Azurite y con la cuenta real.
+- Diferencias con el alcance: el procesamiento corre dentro de la petición (no en un worker con
+  Service Bus); el antivirus (Defender for Storage) no está activado para no gastar créditos; PPT y
+  DOCX conservan el archivo original porque falta el convertidor con LibreOffice (recorte 1 del
+  alcance); no hay miniaturas ni video subido (D2: videos por YouTube).
+
 ### Avance de C7
 
 - Hecho: `PermisosServicio` y sus endpoints en `/api/catalogo/consola`: subir evidencia (PDF, PNG o

@@ -14,12 +14,14 @@
     "vencimientos": "bun run scripts/vencimientos.ts"
   },
   "dependencies": {
+    "@azure/storage-blob": "12.34.0",
     "@effect/sql-pg": "4.2.1",
     "@effect/sql-pglite": "4.2.1",
     "@govtech/domain": "workspace:*",
     "effect": "4.2.1"
   },
   "devDependencies": {
+    "azurite": "3.38.0",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   }

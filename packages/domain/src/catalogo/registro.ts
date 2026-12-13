@@ -1,4 +1,5 @@
 import * as Schema from "effect/Schema";
+import type { Archivo } from "./archivo.ts";
 import { Cita, Fecha, Id } from "./comunes.ts";
 import { sinErroresDeLenguaje } from "./lenguaje-claro.ts";
 import { Clasificacion, CodigoContenido, type Contenido, CuerpoContenido } from "./contenido.ts";
@@ -94,6 +95,7 @@ export const verificarListaDeChequeo = (
   >,
   permisos: ReadonlyArray<PermisoUso>,
   hoy: string,
+  archivos: ReadonlyArray<Pick<Archivo, "rol" | "estado">> = [],
 ): ResultadoChequeo => {
   const cuerpo = contenido.cuerpo;
   const esMaterial =
@@ -163,6 +165,17 @@ export const verificarListaDeChequeo = (
         !("personasIdentificables" in cuerpo) ||
         !cuerpo.personasIdentificables ||
         autorizacionImagen,
+    }),
+    new ItemChequeo({
+      id: "archivos",
+      descripcion: "Archivo del material subido y procesado",
+      obligatorio: true,
+      cumple:
+        !esMaterial ||
+        !("formato" in cuerpo) ||
+        cuerpo.formato === "url" ||
+        (archivos.some((archivo) => archivo.rol === "original" && archivo.estado === "listo") &&
+          archivos.every((archivo) => archivo.rol === "evidencia" || archivo.estado === "listo")),
     }),
     new ItemChequeo({
       id: "duracion",

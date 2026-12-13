@@ -5,6 +5,8 @@ import {
   ContenidoPublicado,
   ContenidoRetirado,
   DatosContenido,
+  EstadoArchivo,
+  RolArchivo,
   type EstadoContenido,
   ItemChequeo,
   ListaDeChequeoIncompleta,
@@ -97,9 +99,15 @@ export const crearFlujo = Effect.gen(function* () {
     });
 
   const chequear = (contenido: Contenido) =>
-    Effect.map(conSql(listarPermisos(contenido.id)), (permisos) =>
-      verificarListaDeChequeo(contenido, permisos, hoy()),
-    );
+    Effect.gen(function* () {
+      const permisos = yield* conSql(listarPermisos(contenido.id));
+      const archivos = yield* sql<{ readonly rol: string; readonly estado: string }>`
+        SELECT rol, estado FROM catalogo.archivo WHERE contenido_id = ${contenido.id}`;
+      const decodificados = yield* Schema.decodeUnknownEffect(
+        Schema.Array(Schema.Struct({ rol: RolArchivo, estado: EstadoArchivo })),
+      )(archivos);
+      return verificarListaDeChequeo(contenido, permisos, hoy(), decodificados);
+    });
 
   const exigirChequeo = (contenido: Contenido) =>
     Effect.gen(function* () {

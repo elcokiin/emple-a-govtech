@@ -6,7 +6,7 @@ import { CATALOGO_PREFIX } from "../routes.ts";
 import { Id } from "./comunes.ts";
 import { Competencia } from "./competencia.ts";
 import { CodigoContenido, Contenido, EstadoContenido, ProtocoloConCasos } from "./contenido.ts";
-import { Archivo } from "./archivo.ts";
+import { Archivo, CargaAutorizada, MaterialParaVer, SolicitudCarga } from "./archivo.ts";
 import {
   BorradorExistente,
   ContenidoNoEncontrado,
@@ -73,6 +73,13 @@ export class CatalogoLecturaGroup extends HttpApiGroup.make("CatalogoLectura")
     HttpApiEndpoint.get("casos", "/casos", {
       query: FiltroCasos.fields,
       success: Schema.Array(Contenido),
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("verMaterial", "/contenidos/:id/ver", {
+      params: { id: Id },
+      success: MaterialParaVer,
+      error: ContenidoNoEncontrado,
     }),
   )
   .add(
@@ -185,6 +192,31 @@ export class CatalogoRegistroGroup extends HttpApiGroup.make("CatalogoRegistro")
       headers: identidad,
       params: { id: Id },
       success: Schema.Array(RevisionContenido),
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("solicitarCarga", "/contenidos/:id/archivos", {
+      headers: identidad,
+      params: { id: Id },
+      payload: SolicitudCarga,
+      success: CargaAutorizada,
+      error: [...erroresDeAcceso, EvidenciaInvalida, NoEsElAutor, TransicionNoPermitida],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("confirmarCarga", "/archivos/:id/confirmar", {
+      headers: identidad,
+      params: { id: Id },
+      success: Archivo,
+      error: [...erroresDeAcceso, NoEsElAutor, TransicionNoPermitida],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("listarArchivos", "/contenidos/:id/archivos", {
+      headers: identidad,
+      params: { id: Id },
+      success: Schema.Array(Archivo),
       error: erroresDeAcceso,
     }),
   )
