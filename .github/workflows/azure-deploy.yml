@@ -111,6 +111,14 @@ jobs:
           echo "activos=$SECRETOS" >> "$GITHUB_OUTPUT"
 
       - name: Actualizar Container App con imagen Bun y secretos Key Vault
+        env:
+          UBICACION: ${{ steps.recursos.outputs.ubicacion }}
+          IDENTIDAD_ID: ${{ steps.recursos.outputs.identidad_id }}
+          ACR_SERVER: ${{ steps.recursos.outputs.acr_server }}
+          KV_URI: ${{ steps.recursos.outputs.kv_uri }}
+          WEB_URL: ${{ steps.recursos.outputs.web_url }}
+          IMAGEN_API: ${{ steps.recursos.outputs.acr_server }}/govtech-api:${{ github.sha }}
+          SECRETOS_ACTIVOS: ${{ steps.secretos.outputs.activos }}
         run: |
           if [ "$ENTORNO" = "prod" ]; then
             ORIGENES_EXTRA='[]'
@@ -122,22 +130,41 @@ jobs:
             HABILITAR_JOB=false
           fi
 
+          jq -n \
+            --arg ubicacion "$UBICACION" \
+            --arg entorno "$ENTORNO" \
+            --arg identidadId "$IDENTIDAD_ID" \
+            --arg registroLoginServer "$ACR_SERVER" \
+            --arg bovedaUri "$KV_URI" \
+            --arg urlSitioWeb "$WEB_URL" \
+            --arg imagenApi "$IMAGEN_API" \
+            --argjson origenesConfiablesExtra "$ORIGENES_EXTRA" \
+            --argjson secretosActivos "$SECRETOS_ACTIVOS" \
+            --argjson habilitarJobVencimientos "$HABILITAR_JOB" \
+            --argjson sembrarCuentasDemo "$SEMBRAR_DEMO" \
+            '{
+              "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+              "contentVersion": "1.0.0.0",
+              "parameters": {
+                "ubicacion": { "value": $ubicacion },
+                "entorno": { "value": $entorno },
+                "identidadId": { "value": $identidadId },
+                "registroLoginServer": { "value": $registroLoginServer },
+                "bovedaUri": { "value": $bovedaUri },
+                "urlSitioWeb": { "value": $urlSitioWeb },
+                "origenesConfiablesExtra": { "value": $origenesConfiablesExtra },
+                "imagenApi": { "value": $imagenApi },
+                "secretosActivos": { "value": $secretosActivos },
+                "habilitarJobVencimientos": { "value": $habilitarJobVencimientos },
+                "sembrarCuentasDemo": { "value": $sembrarCuentasDemo }
+              }
+            }' > /tmp/api-params.json
+
           az deployment group create \
             --resource-group "${{ steps.recursos.outputs.rg }}" \
             --template-file packages/infra/azure/api.bicep \
             --name "api-${ENTORNO}-${GITHUB_RUN_NUMBER}" \
-            --parameters \
-              ubicacion="${{ steps.recursos.outputs.ubicacion }}" \
-              entorno="${ENTORNO}" \
-              identidadId="${{ steps.recursos.outputs.identidad_id }}" \
-              registroLoginServer="${{ steps.recursos.outputs.acr_server }}" \
-              bovedaUri="${{ steps.recursos.outputs.kv_uri }}" \
-              urlSitioWeb="${{ steps.recursos.outputs.web_url }}" \
-              origenesConfiablesExtra="$ORIGENES_EXTRA" \
-              imagenApi="${{ steps.recursos.outputs.acr_server }}/govtech-api:${{ github.sha }}" \
-              secretosActivos="${{ steps.secretos.outputs.activos }}" \
-              habilitarJobVencimientos="$HABILITAR_JOB" \
-              sembrarCuentasDemo="$SEMBRAR_DEMO" \
+            --parameters @/tmp/api-params.json \
             --output none
 
       - name: Publicar frontend en Azure Static Web Apps
