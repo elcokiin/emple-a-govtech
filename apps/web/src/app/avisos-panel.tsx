@@ -1,6 +1,7 @@
 import { esTelefonoValido, normalizarTelefono } from "@govtech/utils";
 import {
   Button,
+  buttonVariants,
   Card,
   CardContent,
   CardDescription,
@@ -91,7 +92,21 @@ export function AvisosPanel() {
             <RefreshCw data-icon="inline-start" />
             Consultar estado
           </Button>
+          <a
+            className={buttonVariants({ variant: "outline" })}
+            href="https://wa.me/12023011157?text=Hola"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <MessageCircle data-icon="inline-start" />
+            Abrir WhatsApp
+          </a>
         </div>
+
+        <FieldNote>
+          El bot responde solo: escribe “Hola” en WhatsApp y te manda el enlace de la práctica.
+          Después puedes pedir la baja con “SALIR”.
+        </FieldNote>
 
         <FieldNote>
           Datos de demostración: el enlace de práctica es un ejemplo y el número sale de la cuenta
