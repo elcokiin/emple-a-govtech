@@ -13,8 +13,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@govtech/asistente": "workspace:*",
     "@govtech/domain": "workspace:*",
     "@govtech/utils": "workspace:*",
+    "@govtech/whatsapp": "workspace:*",
     "effect": "4.2.1"
   },
   "devDependencies": {

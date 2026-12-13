@@ -1,10 +1,12 @@
-import { AvisoConfig, leerConfiguracion } from "../src/avisos/config.ts";
-import { AvisosStoreLive } from "../src/avisos/store.ts";
-import { WhatsApp } from "../src/avisos/whatsapp.ts";
-import { Asistente } from "../src/asistente/cliente.ts";
-import { AsistenteConfig, leerConfiguracionAsistente } from "../src/asistente/config.ts";
+import { Asistente, AsistenteConfig, leerConfiguracionAsistente } from "@govtech/asistente";
 import { apiRoutes } from "@govtech/domain/routes";
-import { textoDeAviso, textoDeBaja } from "@govtech/utils";
+import { textoDeAviso } from "@govtech/utils";
+import {
+  AvisosStoreLive,
+  WhatsApp,
+  WhatsAppConfig,
+  leerConfiguracionWhatsApp,
+} from "@govtech/whatsapp";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -15,13 +17,13 @@ import { createWebHandler } from "../src/app.ts";
 const TELEFONO = "+573001234567";
 const SECRETO = "secreto-de-prueba";
 const TOKEN = "token-de-prueba";
-const PRACTICA = "https://entrenador.example/practica";
 
 const llamadas: Array<{
   readonly tipo: string;
   readonly destinatario: string;
   readonly texto: string;
 }> = [];
+const preguntas: Array<string> = [];
 
 const WhatsAppTest = Layer.succeed(WhatsApp, {
   enviarRecordatorio: (destinatario, enlace) =>
@@ -42,33 +44,27 @@ const WhatsAppTest = Layer.succeed(WhatsApp, {
       });
       return "wamid.texto";
     }),
-  enviarConfirmacionDeBaja: (destinatario) =>
-    Effect.sync(() => {
-      llamadas.push({
-        tipo: "baja",
-        destinatario: destinatario.bsuid ?? destinatario.telefono ?? "",
-        texto: textoDeBaja(),
-      });
-      return "wamid.baja";
-    }),
 });
 
 const deps = Layer.mergeAll(
   Layer.succeed(
-    AvisoConfig,
-    leerConfiguracion({
+    WhatsAppConfig,
+    leerConfiguracionWhatsApp({
       KAPSO_API_KEY: "llave-de-prueba",
       KAPSO_PHONE_NUMBER_ID: "1447526541786355",
       KAPSO_WEBHOOK_SECRET: SECRETO,
       AVISOS_TOKEN: TOKEN,
-      PRACTICA_URL: PRACTICA,
     }),
   ),
   AvisosStoreLive,
   WhatsAppTest,
   Layer.succeed(AsistenteConfig, leerConfiguracionAsistente({})),
   Layer.succeed(Asistente, {
-    responder: () => Effect.succeed("respuesta de prueba"),
+    responder: (mensaje) =>
+      Effect.sync(() => {
+        preguntas.push(mensaje);
+        return `Respuesta del modelo: ${mensaje}`;
+      }),
   }),
 );
 
@@ -108,6 +104,7 @@ const aceptar = () =>
 
 beforeEach(() => {
   llamadas.length = 0;
+  preguntas.length = 0;
   app = createWebHandler(deps);
 });
 
@@ -115,7 +112,7 @@ afterEach(async () => {
   await app.dispose();
 });
 
-describe("avisos por WhatsApp", () => {
+describe("avisos y asistente por WhatsApp", () => {
   it("stores the opt-in and returns the stored state", async () => {
     const preferencia = await aceptar();
     expect(preferencia.status).toBe(200);
@@ -184,77 +181,27 @@ describe("avisos por WhatsApp", () => {
   });
 
   it("rejects a webhook with a wrong signature before parsing", async () => {
-    const respuesta = await webhook(eventoDeTexto("SALIR"), "0".repeat(64));
+    const respuesta = await webhook(eventoDeTexto("Hola"), "0".repeat(64));
 
     expect(respuesta.status).toBe(401);
   });
 
-  it("turns SALIR into a stored opt-out and confirms it", async () => {
-    await aceptar();
-    const respuesta = await webhook(eventoDeTexto("SALIR"));
+  it("answers inbound WhatsApp messages with the assistant", async () => {
+    const respuesta = await webhook(eventoDeTexto("¿Qué hago si alguien llega sin cita?"));
 
     expect(respuesta.status).toBe(200);
-    const estado = await send(apiRoutes.avisosEstado(TELEFONO));
-    expect(await estado.json()).toMatchObject({ acepta: false });
-    expect(llamadas).toContainEqual({
-      tipo: "baja",
-      destinatario: TELEFONO,
-      texto: textoDeBaja(),
-    });
-  });
-
-  it("normalizes a sender without the plus sign before storing the opt-out", async () => {
-    await aceptar();
-    const cuerpo = JSON.stringify({
-      message: { id: "wamid.sin-mas", type: "text", text: { body: "SALIR" } },
-      conversation: { phone_number: "573001234567", phone_number_id: "1447526541786355" },
-    });
-
-    await webhook(cuerpo);
-
-    const estado = await send(apiRoutes.avisosEstado(TELEFONO));
-    expect(await estado.json()).toMatchObject({ acepta: false });
-  });
-
-  it("answers a normal reply with the practice link", async () => {
-    await aceptar();
-
-    await webhook(eventoDeTexto("Gracias, ya practico"));
-
+    expect(preguntas).toStrictEqual(["¿Qué hago si alguien llega sin cita?"]);
     expect(llamadas).toContainEqual({
       tipo: "texto",
       destinatario: TELEFONO,
-      texto: textoDeAviso(PRACTICA),
+      texto: "Respuesta del modelo: ¿Qué hago si alguien llega sin cita?",
     });
   });
 
-  it("ignores other events", async () => {
-    await aceptar();
-
-    await webhook(eventoDeTexto("SALIR"), firmar(eventoDeTexto("SALIR")), "whatsapp.message.sent");
-
-    const estado = await send(apiRoutes.avisosEstado(TELEFONO));
-    expect(await estado.json()).toMatchObject({ acepta: true });
-    expect(llamadas).toHaveLength(0);
-  });
-
-  it("ignores a message from a different phone number", async () => {
-    await aceptar();
-    const cuerpo = JSON.stringify({
-      message: { id: "wamid.otro", type: "text", text: { body: "SALIR" } },
-      conversation: { phone_number: TELEFONO, phone_number_id: "000000000000000" },
-    });
-
-    await webhook(cuerpo);
-
-    const estado = await send(apiRoutes.avisosEstado(TELEFONO));
-    expect(await estado.json()).toMatchObject({ acepta: true });
-  });
-
-  it("handles a BSUID-only sender, stores the opt-out and confirms by BSUID", async () => {
+  it("handles a BSUID-only sender and answers with the assistant", async () => {
     const bsuid = "CO.1743254147594953";
     const cuerpo = JSON.stringify({
-      message: { id: "wamid.bsuid", type: "text", text: { body: "SALIR" } },
+      message: { id: "wamid.bsuid", type: "text", text: { body: "Hola" } },
       conversation: {
         business_scoped_user_id: bsuid,
         phone_number_id: "1447526541786355",
@@ -263,23 +210,27 @@ describe("avisos por WhatsApp", () => {
 
     const respuesta = await webhook(cuerpo);
     expect(respuesta.status).toBe(200);
-
     expect(llamadas).toContainEqual({
-      tipo: "baja",
+      tipo: "texto",
       destinatario: bsuid,
-      texto: textoDeBaja(),
+      texto: "Respuesta del modelo: Hola",
     });
-
-    const envio = await postJson(
-      apiRoutes.avisos,
-      JSON.stringify({ bsuid, enlace: "https://entrenador.example/practica" }),
-      { "x-avisos-token": TOKEN },
-    );
-
-    expect(envio.status).toBe(409);
   });
 
-  it("sends by BSUID when the internal token authorizes it", async () => {
+  it("ignores other events and other phone numbers", async () => {
+    await webhook(eventoDeTexto("Hola"), firmar(eventoDeTexto("Hola")), "whatsapp.message.sent");
+
+    const otro = JSON.stringify({
+      message: { id: "wamid.otro", type: "text", text: { body: "Hola" } },
+      conversation: { phone_number: TELEFONO, phone_number_id: "000000000000000" },
+    });
+    await webhook(otro);
+
+    expect(llamadas).toHaveLength(0);
+    expect(preguntas).toHaveLength(0);
+  });
+
+  it("rejects a BSUID-only reminder because there is no stored consent for it", async () => {
     const bsuid = "CO.1743254147594953";
     const respuesta = await postJson(
       apiRoutes.avisos,
@@ -287,8 +238,25 @@ describe("avisos por WhatsApp", () => {
       { "x-avisos-token": TOKEN },
     );
 
+    expect(respuesta.status).toBe(409);
+    expect(llamadas).toHaveLength(0);
+  });
+
+  it("sends by BSUID when the phone already opted in", async () => {
+    await aceptar();
+    const bsuid = "CO.1743254147594953";
+    const respuesta = await postJson(
+      apiRoutes.avisos,
+      JSON.stringify({
+        telefono: TELEFONO,
+        bsuid,
+        enlace: "https://entrenador.example/practica",
+      }),
+      { "x-avisos-token": TOKEN },
+    );
+
     expect(respuesta.status).toBe(200);
-    expect(await respuesta.json()).toMatchObject({ destinatario: bsuid });
+    expect(await respuesta.json()).toMatchObject({ destinatario: TELEFONO });
     expect(llamadas).toContainEqual({
       tipo: "recordatorio",
       destinatario: bsuid,

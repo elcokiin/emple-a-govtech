@@ -16,7 +16,9 @@
     "@effect/platform-bun": "4.2.1",
     "@effect/platform-node": "4.2.1",
     "@govtech/api": "workspace:*",
+    "@govtech/asistente": "workspace:*",
     "@govtech/domain": "workspace:*",
+    "@govtech/whatsapp": "workspace:*",
     "alchemy": "2.0.0-beta.88",
     "effect": "4.2.1"
   },

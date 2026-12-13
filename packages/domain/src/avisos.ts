@@ -49,7 +49,7 @@ export class AvisoEnviado extends Schema.Class<AvisoEnviado>("AvisoEnviado")({
 
 /**
  * The inbound message Kapso delivers for a WhatsApp number (`payload_version` v2).
- * The schema keeps only the fields the opt-out path needs; everything else is dropped.
+ * The schema keeps only the fields the WhatsApp assistant needs; everything else is dropped.
  * A number that uses the new WhatsApp username model arrives with a BSUID and no phone.
  */
 export class EventoMensajeRecibido extends Schema.Class<EventoMensajeRecibido>(
@@ -58,13 +58,13 @@ export class EventoMensajeRecibido extends Schema.Class<EventoMensajeRecibido>(
   message: Schema.Struct({
     id: Schema.String,
     type: Schema.String,
-    text: Schema.optional(Schema.Struct({ body: Schema.String })),
+    text: Schema.optional(Schema.NullOr(Schema.Struct({ body: Schema.String }))),
   }),
   conversation: Schema.Struct({
-    phone_number: Schema.optional(Schema.String),
+    phone_number: Schema.optional(Schema.NullOr(Schema.String)),
     phone_number_id: Schema.String,
-    business_scoped_user_id: Schema.optional(Schema.String),
-    username: Schema.optional(Schema.String),
+    business_scoped_user_id: Schema.optional(Schema.NullOr(Schema.String)),
+    username: Schema.optional(Schema.NullOr(Schema.String)),
   }),
 }) {}
 

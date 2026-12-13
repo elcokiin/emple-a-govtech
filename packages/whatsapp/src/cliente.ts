@@ -1,17 +1,17 @@
 import { AvisoNoConfigurado, AvisoNoEnviado } from "@govtech/domain/avisos";
-import { telefonoParaMeta, textoDeAviso, textoDeBaja } from "@govtech/utils";
+import { telefonoParaMeta, textoDeAviso } from "@govtech/utils";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
-import { AvisoConfig } from "./config.ts";
+import { WhatsAppConfig } from "./config.ts";
 
 const RespuestaEnvio = Schema.Struct({
   messages: Schema.Array(Schema.Struct({ id: Schema.String })),
 });
 
 /** A person can be addressed by phone number or by business-scoped user ID (BSUID). */
-export interface DestinatarioAviso {
+export interface DestinatarioWhatsApp {
   readonly telefono?: string | undefined;
   readonly bsuid?: string | undefined;
 }
@@ -39,24 +39,25 @@ interface MensajeSaliente {
     | undefined;
 }
 
+/**
+ * Provider-agnostic WhatsApp transport contract. Kapso implements it today; swapping to
+ * Azure Communication Services only replaces this Layer.
+ */
 export interface MensajeriaWhatsApp {
   /** Sends the practice link as a template when Meta requires it, otherwise as text. */
   readonly enviarRecordatorio: (
-    destinatario: DestinatarioAviso,
+    destinatario: DestinatarioWhatsApp,
     enlace: string,
   ) => Effect.Effect<string, AvisoNoConfigurado | AvisoNoEnviado>;
-  /** Always sends free text; used to answer an inbound message inside the 24-hour window. */
+  /** Sends a free-text reply inside the active 24-hour conversation window. */
   readonly enviarTexto: (
-    destinatario: DestinatarioAviso,
+    destinatario: DestinatarioWhatsApp,
     cuerpo: string,
-  ) => Effect.Effect<string, AvisoNoConfigurado | AvisoNoEnviado>;
-  readonly enviarConfirmacionDeBaja: (
-    destinatario: DestinatarioAviso,
   ) => Effect.Effect<string, AvisoNoConfigurado | AvisoNoEnviado>;
 }
 
 export class WhatsApp extends Context.Service<WhatsApp, MensajeriaWhatsApp>()(
-  "@govtech/api/WhatsApp",
+  "@govtech/whatsapp/WhatsApp",
 ) {}
 
 function requerir(
@@ -69,7 +70,7 @@ function requerir(
 }
 
 function direccion(
-  destinatario: DestinatarioAviso,
+  destinatario: DestinatarioWhatsApp,
 ): Pick<MensajeSaliente, "to" | "recipient" | "recipient_type"> {
   if (destinatario.bsuid !== undefined) {
     return { recipient: destinatario.bsuid, recipient_type: "individual" };
@@ -80,7 +81,7 @@ function direccion(
   return {};
 }
 
-function mensajeDeTexto(destinatario: DestinatarioAviso, body: string): MensajeSaliente {
+function mensajeDeTexto(destinatario: DestinatarioWhatsApp, body: string): MensajeSaliente {
   return {
     messaging_product: "whatsapp",
     ...direccion(destinatario),
@@ -90,7 +91,7 @@ function mensajeDeTexto(destinatario: DestinatarioAviso, body: string): MensajeS
 }
 
 function mensajeDePlantilla(
-  destinatario: DestinatarioAviso,
+  destinatario: DestinatarioWhatsApp,
   plantilla: string,
   enlace: string,
 ): MensajeSaliente {
@@ -112,13 +113,13 @@ function mensajeDePlantilla(
 }
 
 /**
- * Sends through the Kapso Meta proxy. The access token never leaves this layer and Meta error
+ * Sends through the Kapso Meta proxy. The API key stays in this layer and Meta error
  * bodies are trimmed before they reach a typed error.
  */
 export const WhatsAppLive = Layer.effect(
   WhatsApp,
   Effect.gen(function* () {
-    const config = yield* AvisoConfig;
+    const config = yield* WhatsAppConfig;
 
     const enviar = (
       payload: MensajeSaliente,
@@ -178,8 +179,6 @@ export const WhatsAppLive = Layer.effect(
             : mensajeDePlantilla(destinatario, config.kapsoTemplate, enlace),
         ),
       enviarTexto: (destinatario, cuerpo) => enviar(mensajeDeTexto(destinatario, cuerpo)),
-      enviarConfirmacionDeBaja: (destinatario) =>
-        enviar(mensajeDeTexto(destinatario, textoDeBaja())),
     };
   }),
 );

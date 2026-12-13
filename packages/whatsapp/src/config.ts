@@ -2,36 +2,35 @@ import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
 
 /**
- * Everything the reminder path needs from the environment. Values stay undefined when the
- * deployment did not configure them; the handlers turn that into `AvisoNoConfigurado`.
+ * Everything the WhatsApp channel needs from the environment. Values stay undefined when the
+ * deployment did not configure them; handlers surface that as `AvisoNoConfigurado`.
  */
-export interface ConfiguracionAvisos {
+export interface ConfiguracionWhatsApp {
   readonly kapsoBaseUrl: string;
   readonly kapsoApiKey: string | undefined;
   readonly kapsoPhoneNumberId: string | undefined;
   readonly kapsoWebhookSecret: string | undefined;
   readonly kapsoTemplate: string | undefined;
   readonly avisosToken: string | undefined;
-  readonly practicaUrl: string | undefined;
 }
 
-export class AvisoConfig extends Context.Service<AvisoConfig, ConfiguracionAvisos>()(
-  "@govtech/api/AvisoConfig",
+export class WhatsAppConfig extends Context.Service<WhatsAppConfig, ConfiguracionWhatsApp>()(
+  "@govtech/whatsapp/WhatsAppConfig",
 ) {}
-
-const SIN_VALOR = "";
 
 function texto(value: string | undefined): string | undefined {
   const limpio = value?.trim();
-  return limpio === undefined || limpio === SIN_VALOR ? undefined : limpio;
+  return limpio === undefined || limpio === "" ? undefined : limpio;
 }
 
 function sinBarraFinal(url: string): string {
   return url.endsWith("/") ? url.slice(0, -1) : url;
 }
 
-/** Reads the reminder configuration from any environment map (Bun, Worker, test). */
-export function leerConfiguracion(env: Record<string, string | undefined>): ConfiguracionAvisos {
+/** Reads the WhatsApp channel configuration from any environment map (Bun, Worker, test). */
+export function leerConfiguracionWhatsApp(
+  env: Record<string, string | undefined>,
+): ConfiguracionWhatsApp {
   return {
     kapsoBaseUrl: sinBarraFinal(texto(env.KAPSO_API_BASE_URL) ?? "https://api.kapso.ai"),
     kapsoApiKey: texto(env.KAPSO_API_KEY),
@@ -39,8 +38,9 @@ export function leerConfiguracion(env: Record<string, string | undefined>): Conf
     kapsoWebhookSecret: texto(env.KAPSO_WEBHOOK_SECRET),
     kapsoTemplate: texto(env.KAPSO_TEMPLATE_RECORDATORIO),
     avisosToken: texto(env.AVISOS_TOKEN),
-    practicaUrl: texto(env.PRACTICA_URL),
   };
 }
 
-export const AvisoConfigLive = Layer.sync(AvisoConfig, () => leerConfiguracion(process.env));
+export const WhatsAppConfigLive = Layer.sync(WhatsAppConfig, () =>
+  leerConfiguracionWhatsApp(process.env),
+);

@@ -66,7 +66,13 @@ const enviarAviso = HttpApiEndpoint.post("enviarAviso", AVISOS_PATH, {
 });
 const kapsoWebhook = HttpApiEndpoint.post("kapsoWebhook", KAPSO_WEBHOOK_PATH, {
   success: Schema.Struct({ ok: Schema.Boolean }),
-  error: [FirmaInvalida, AvisoNoConfigurado, AvisoNoEnviado],
+  error: [
+    FirmaInvalida,
+    AvisoNoConfigurado,
+    AvisoNoEnviado,
+    AsistenteNoConfigurado,
+    AsistenteNoRespondio,
+  ],
 });
 
 /** WhatsApp reminders: opt in, ask for the stored state, send, and receive Kapso events. */

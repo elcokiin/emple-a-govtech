@@ -78,7 +78,7 @@ describe("EventoMensajeRecibido", () => {
         id: "wamid.123",
         timestamp: "1730092800",
         type: "text",
-        text: { body: "SALIR" },
+        text: { body: "¿Qué hago si alguien llega sin cita?" },
         kapso: { direction: "inbound" },
       },
       conversation: {
@@ -90,9 +90,33 @@ describe("EventoMensajeRecibido", () => {
       phone_number_id: "1447526541786355",
     });
 
-    expect(evento.message.text?.body).toBe("SALIR");
+    expect(evento.message.text?.body).toBe("¿Qué hago si alguien llega sin cita?");
     expect(evento.conversation.phone_number).toBe("+573001234567");
     expect(Object.keys(evento).toSorted()).toStrictEqual(["conversation", "message"]);
+  });
+
+  it("decodes a BSUID sender whose phone number arrives as null", () => {
+    const evento = Schema.decodeUnknownSync(EventoMensajeRecibido)({
+      message: {
+        id: "wamid.123",
+        type: "text",
+        text: { body: "Hola" },
+        kapso: { direction: "inbound" },
+      },
+      conversation: {
+        id: "conv_123",
+        phone_number: null,
+        phone_number_id: "1447526541786355",
+        business_scoped_user_id: "CO.1743254147594953",
+        username: "diego_aguirre_tenjo",
+      },
+      is_new_conversation: false,
+      phone_number_id: "1447526541786355",
+    });
+
+    expect(evento.conversation.phone_number).toBeNull();
+    expect(evento.conversation.business_scoped_user_id).toBe("CO.1743254147594953");
+    expect(evento.message.text?.body).toBe("Hola");
   });
 
   it("keeps the raw sender so the handler can normalize it", () => {

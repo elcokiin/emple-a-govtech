@@ -1,23 +1,29 @@
+import {
+  Asistente,
+  AsistenteConfig,
+  AsistenteLive,
+  leerConfiguracionAsistente,
+} from "@govtech/asistente";
 import { AsistenteNoConfigurado, RespuestaAsistente } from "@govtech/domain/asistente";
 import { apiRoutes } from "@govtech/domain/routes";
+import {
+  AvisosStoreLive,
+  WhatsApp,
+  WhatsAppConfig,
+  leerConfiguracionWhatsApp,
+} from "@govtech/whatsapp";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import { afterAll, describe, expect, it } from "vitest";
 import { createWebHandler } from "../src/app.ts";
-import { AvisoConfig, leerConfiguracion } from "../src/avisos/config.ts";
-import { AvisosStoreLive } from "../src/avisos/store.ts";
-import { WhatsApp } from "../src/avisos/whatsapp.ts";
-import { Asistente, AsistenteLive } from "../src/asistente/cliente.ts";
-import { AsistenteConfig, leerConfiguracionAsistente } from "../src/asistente/config.ts";
 
 const preguntas: string[] = [];
 
 const WhatsAppTest = Layer.succeed(WhatsApp, {
   enviarRecordatorio: () => Effect.succeed("wamid.recordatorio"),
   enviarTexto: () => Effect.succeed("wamid.texto"),
-  enviarConfirmacionDeBaja: () => Effect.succeed("wamid.baja"),
 });
 
 const AsistenteTest = Layer.succeed(Asistente, {
@@ -29,7 +35,7 @@ const AsistenteTest = Layer.succeed(Asistente, {
 });
 
 const deps = Layer.mergeAll(
-  Layer.succeed(AvisoConfig, leerConfiguracion({})),
+  Layer.succeed(WhatsAppConfig, leerConfiguracionWhatsApp({})),
   AvisosStoreLive,
   WhatsAppTest,
   Layer.succeed(AsistenteConfig, leerConfiguracionAsistente({})),
@@ -38,7 +44,7 @@ const deps = Layer.mergeAll(
 
 /** Same graph, but the real model client with no key configured. */
 const depsSinLlave = Layer.mergeAll(
-  Layer.succeed(AvisoConfig, leerConfiguracion({})),
+  Layer.succeed(WhatsAppConfig, leerConfiguracionWhatsApp({})),
   AvisosStoreLive,
   WhatsAppTest,
   AsistenteLive.pipe(

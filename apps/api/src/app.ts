@@ -1,3 +1,4 @@
+import { Asistente, AsistenteConfig, AsistenteConfigLive, AsistenteLive } from "@govtech/asistente";
 import { GovtechApi } from "@govtech/domain/api";
 import { RespuestaAsistente } from "@govtech/domain/asistente";
 import {
@@ -7,30 +8,29 @@ import {
   AvisoSinPermiso,
   DestinatarioInvalido,
   EstadoAviso,
-  EventoMensajeRecibido,
-  FirmaInvalida,
   PreferenciaAvisos,
   PreferenciaNoEncontrada,
 } from "@govtech/domain/avisos";
 import { Health, Hello } from "@govtech/domain/hello";
-import { esPedidoDeBaja, esTelefonoValido, normalizarTelefono, textoDeAviso } from "@govtech/utils";
-import * as Option from "effect/Option";
+import {
+  AvisosStore,
+  AvisosStoreLive,
+  WhatsApp,
+  WhatsAppConfig,
+  WhatsAppConfigLive,
+  WhatsAppLive,
+  procesarWebhookKapso,
+} from "@govtech/whatsapp";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
+import * as Path from "effect/Path";
 import * as Etag from "effect/http/Etag";
 import * as HttpMiddleware from "effect/http/HttpMiddleware";
 import * as HttpPlatform from "effect/http/HttpPlatform";
 import * as HttpRouter from "effect/http/HttpRouter";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
-import * as FileSystem from "effect/FileSystem";
-import * as Layer from "effect/Layer";
-import * as Path from "effect/Path";
-import * as Schema from "effect/Schema";
-import { AvisoConfig, AvisoConfigLive } from "./avisos/config.ts";
-import { verificarFirma } from "./avisos/firma.ts";
-import { AvisosStore, AvisosStoreLive } from "./avisos/store.ts";
-import { WhatsApp, WhatsAppLive } from "./avisos/whatsapp.ts";
-import { Asistente, AsistenteLive } from "./asistente/cliente.ts";
-import { AsistenteConfig, AsistenteConfigLive } from "./asistente/config.ts";
 
 const startedAt = Date.now();
 
@@ -85,7 +85,7 @@ const AvisosLive = HttpApiBuilder.group(GovtechApi, "Avisos", (handlers) =>
     )
     .handle("enviarAviso", ({ payload, request }) =>
       Effect.gen(function* () {
-        const config = yield* AvisoConfig;
+        const config = yield* WhatsAppConfig;
         const esperado = config.avisosToken;
 
         if (esperado === undefined) {
@@ -98,7 +98,7 @@ const AvisosLive = HttpApiBuilder.group(GovtechApi, "Avisos", (handlers) =>
         }
 
         const store = yield* AvisosStore;
-        const identidad = payload.bsuid ?? payload.telefono;
+        const identidad = payload.telefono ?? payload.bsuid;
 
         if (identidad === undefined) {
           return yield* Effect.fail(
@@ -108,11 +108,7 @@ const AvisosLive = HttpApiBuilder.group(GovtechApi, "Avisos", (handlers) =>
 
         const preferencia = yield* store.obtener(identidad);
 
-        if (payload.telefono !== undefined) {
-          if (Option.isNone(preferencia) || !preferencia.value.acepta) {
-            return yield* Effect.fail(new AvisoSinPermiso({ destinatario: identidad }));
-          }
-        } else if (Option.isSome(preferencia) && !preferencia.value.acepta) {
+        if (Option.isNone(preferencia) || !preferencia.value.acepta) {
           return yield* Effect.fail(new AvisoSinPermiso({ destinatario: identidad }));
         }
 
@@ -126,94 +122,12 @@ const AvisosLive = HttpApiBuilder.group(GovtechApi, "Avisos", (handlers) =>
     )
     .handleRaw("kapsoWebhook", ({ request }) =>
       Effect.gen(function* () {
-        const config = yield* AvisoConfig;
-        const secreto = config.kapsoWebhookSecret;
-
-        if (secreto === undefined) {
-          return yield* Effect.fail(
-            new AvisoNoConfigurado({ motivo: "Falta configurar KAPSO_WEBHOOK_SECRET." }),
-          );
-        }
-
         const cuerpo = yield* request.text.pipe(Effect.orDie);
-        const firma = request.headers["x-webhook-signature"];
-        const firmaValida =
-          firma === undefined ? false : yield* verificarFirma(secreto, cuerpo, firma);
-
-        if (!firmaValida) {
-          return yield* Effect.fail(new FirmaInvalida({ motivo: "Firma del webhook inválida." }));
-        }
-
-        if (request.headers["x-webhook-event"] !== "whatsapp.message.received") {
-          return { ok: true };
-        }
-
-        const decodificado = yield* Schema.decodeUnknownEffect(
-          Schema.fromJsonString(EventoMensajeRecibido),
-        )(cuerpo).pipe(Effect.option);
-
-        if (Option.isNone(decodificado)) {
-          return { ok: true };
-        }
-
-        const evento = decodificado.value;
-        if (
-          config.kapsoPhoneNumberId !== undefined &&
-          evento.conversation.phone_number_id !== config.kapsoPhoneNumberId
-        ) {
-          return { ok: true };
-        }
-
-        const texto = evento.message.text;
-        if (evento.message.type !== "text" || texto === undefined) {
-          return { ok: true };
-        }
-
-        const bsuid = evento.conversation.business_scoped_user_id;
-        const crudo = evento.conversation.phone_number?.trim();
-        const telefono =
-          crudo === undefined
-            ? undefined
-            : normalizarTelefono(crudo.startsWith("+") ? crudo : `+${crudo}`);
-        const telefonoValido = telefono !== undefined && esTelefonoValido(telefono);
-        const identidad = bsuid ?? (telefonoValido ? telefono : undefined);
-
-        if (identidad === undefined) {
-          return { ok: true };
-        }
-
-        const destinatario = {
-          telefono: telefonoValido ? telefono : undefined,
-          bsuid,
-        };
-
-        if (esPedidoDeBaja(texto.body)) {
-          const store = yield* AvisosStore;
-          const preferencia = new PreferenciaAvisos({
-            acepta: false,
-            actualizado: new Date().toISOString(),
-          });
-          yield* store.guardar(identidad, preferencia);
-
-          if (telefonoValido && bsuid !== undefined) {
-            yield* store.guardar(telefono, preferencia);
-          }
-
-          const whatsapp = yield* WhatsApp;
-          yield* whatsapp.enviarConfirmacionDeBaja(destinatario).pipe(Effect.ignore);
-          return { ok: true };
-        }
-
-        const store = yield* AvisosStore;
-        const preferencia = yield* store.obtener(identidad);
-        const bloqueado = Option.isSome(preferencia) && !preferencia.value.acepta;
-
-        if (!bloqueado && config.practicaUrl !== undefined) {
-          const whatsapp = yield* WhatsApp;
-          yield* whatsapp.enviarTexto(destinatario, textoDeAviso(config.practicaUrl));
-        }
-
-        return { ok: true };
+        return yield* procesarWebhookKapso({
+          cuerpo,
+          firma: request.headers["x-webhook-signature"],
+          evento: request.headers["x-webhook-event"],
+        });
       }),
     ),
 );
@@ -229,12 +143,12 @@ const AsistenteLiveGroup = HttpApiBuilder.group(GovtechApi, "Asistente", (handle
   ),
 );
 
-export type ApiDeps = AvisoConfig | AvisosStore | WhatsApp | AsistenteConfig | Asistente;
+export type ApiDeps = WhatsAppConfig | AvisosStore | WhatsApp | AsistenteConfig | Asistente;
 
-/** Live dependencies: the environment, one in-process store and the Kapso sender. */
+/** Live dependencies: environment configs, in-process store, Kapso transport and Azure AI assistant. */
 const LiveDeps: Layer.Layer<ApiDeps> = Layer.mergeAll(
   AvisosStoreLive,
-  WhatsAppLive.pipe(Layer.provideMerge(AvisoConfigLive)),
+  WhatsAppLive.pipe(Layer.provideMerge(WhatsAppConfigLive)),
   AsistenteLive.pipe(Layer.provideMerge(AsistenteConfigLive)),
 );
 
@@ -273,13 +187,3 @@ export const createApiFetch = (deps: Layer.Layer<ApiDeps> = LiveDeps) =>
 
 /** The HTTP effect consumed by the Cloudflare Worker runtime with the default layers. */
 export const ApiFetch = createApiFetch();
-
-export { AvisoConfig, AvisoConfigLive, leerConfiguracion } from "./avisos/config.ts";
-export { AvisosStore } from "./avisos/store.ts";
-export { WhatsApp, WhatsAppLive } from "./avisos/whatsapp.ts";
-export { Asistente, AsistenteLive } from "./asistente/cliente.ts";
-export {
-  AsistenteConfig,
-  AsistenteConfigLive,
-  leerConfiguracionAsistente,
-} from "./asistente/config.ts";

@@ -1,36 +1,11 @@
-const PALABRAS_DE_BAJA = new Set(["salir", "baja", "stop", "cancelar", "no mas avisos"]);
-
-function normalizarTexto(texto: string): string {
-  return texto
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, " ")
-    .replace(/\s+/gu, " ")
-    .trim();
-}
-
 /**
  * The WhatsApp reminder text. It only takes the link, so it cannot leak a score, feedback or any
  * detail of a practice.
  */
 export function textoDeAviso(enlace: string): string {
-  return [
-    "Hola. Tienes una práctica de 2 minutos lista para hoy.",
-    `Entra aquí: ${enlace}`,
-    "Si no quieres más avisos, responde SALIR.",
-  ].join("\n");
-}
-
-/** The fixed confirmation sent when someone asks to stop the reminders. */
-export function textoDeBaja(): string {
-  return "Listo. No te enviaremos más avisos. Si quieres practicar, entra al entrenador cuando quieras.";
-}
-
-/** True when a reply asks to stop the reminders ("SALIR", "Baja", "no más avisos", ...). */
-export function esPedidoDeBaja(respuesta: string): boolean {
-  const texto = normalizarTexto(respuesta);
-  return PALABRAS_DE_BAJA.has(texto) || texto.includes("no mas avisos");
+  return ["Hola. Tienes una práctica de 2 minutos lista para hoy.", `Entra aquí: ${enlace}`].join(
+    "\n",
+  );
 }
 
 /**

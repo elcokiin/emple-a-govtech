@@ -1,14 +1,9 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import type { KVNamespace } from "@cloudflare/workers-types";
-import {
-  AsistenteConfigLive,
-  AsistenteLive,
-  AvisoConfigLive,
-  AvisosStore,
-  WhatsAppLive,
-  createApiFetch,
-} from "@govtech/api";
+import { createApiFetch } from "@govtech/api";
+import { AsistenteConfigLive, AsistenteLive } from "@govtech/asistente";
 import { PreferenciaAvisos } from "@govtech/domain/avisos";
+import { AvisosStore, WhatsAppConfigLive, WhatsAppLive } from "@govtech/whatsapp";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -60,12 +55,12 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
         Config.withDefault(""),
       ),
       AVISOS_TOKEN: Config.Redacted("AVISOS_TOKEN"),
-      PRACTICA_URL: Config.String("PRACTICA_URL").pipe(Config.withDefault("")),
       AZURE_FOUNDRY_ENDPOINT: Config.String("AZURE_FOUNDRY_ENDPOINT").pipe(Config.withDefault("")),
       AZURE_FOUNDRY_API_KEY: Config.Redacted("AZURE_FOUNDRY_API_KEY"),
       AZURE_FOUNDRY_DEPLOYMENT: Config.String("AZURE_FOUNDRY_DEPLOYMENT").pipe(
         Config.withDefault(""),
       ),
+      MCP_SERVERS: Config.String("MCP_SERVERS").pipe(Config.withDefault("")),
     },
   },
   Effect.gen(function* () {
@@ -79,7 +74,7 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
 
           return Layer.mergeAll(
             almacenAvisos(namespace),
-            WhatsAppLive.pipe(Layer.provideMerge(AvisoConfigLive)),
+            WhatsAppLive.pipe(Layer.provideMerge(WhatsAppConfigLive)),
             AsistenteLive.pipe(Layer.provideMerge(AsistenteConfigLive)),
           );
         }),

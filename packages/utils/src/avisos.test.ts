@@ -1,19 +1,11 @@
 import { describe, expect, it } from "vitest";
-import {
-  esPedidoDeBaja,
-  esTelefonoValido,
-  normalizarTelefono,
-  telefonoParaMeta,
-  textoDeAviso,
-  textoDeBaja,
-} from "./avisos.ts";
+import { esTelefonoValido, normalizarTelefono, telefonoParaMeta, textoDeAviso } from "./avisos.ts";
 
 describe("textoDeAviso", () => {
-  it("includes the link and how to stop the reminders", () => {
+  it("includes the practice link", () => {
     const texto = textoDeAviso("https://entrenador.example/practica");
 
     expect(texto).toContain("https://entrenador.example/practica");
-    expect(texto).toContain("SALIR");
   });
 
   it("carries no score or feedback words", () => {
@@ -21,28 +13,6 @@ describe("textoDeAviso", () => {
       /puntaje|resultado|mejora|fortaleza/iu,
     );
   });
-});
-
-describe("textoDeBaja", () => {
-  it("confirms that reminders stop without asking for anything else", () => {
-    expect(textoDeBaja()).toContain("No te enviaremos más avisos");
-  });
-});
-
-describe("esPedidoDeBaja", () => {
-  it.each(["SALIR", "salir.", "Baja", "STOP", "  cancelar ", "No más avisos, gracias"])(
-    "treats %j as a request to stop",
-    (respuesta) => {
-      expect(esPedidoDeBaja(respuesta)).toBe(true);
-    },
-  );
-
-  it.each(["Listo, ya practico", "¿Cómo salgo de la app?", "Gracias"])(
-    "does not treat %j as a request to stop",
-    (respuesta) => {
-      expect(esPedidoDeBaja(respuesta)).toBe(false);
-    },
-  );
 });
 
 describe("normalizarTelefono", () => {

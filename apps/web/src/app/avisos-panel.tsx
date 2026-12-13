@@ -104,8 +104,8 @@ export function AvisosPanel() {
         </div>
 
         <FieldNote>
-          El bot responde solo: escribe “Hola” en WhatsApp y te manda el enlace de la práctica.
-          Después puedes pedir la baja con “SALIR”.
+          El asistente responde directamente en WhatsApp con el modelo desplegado en Azure.
+          Conversas con una IA: no escribas datos reales de ciudadanos.
         </FieldNote>
 
         <FieldNote>
