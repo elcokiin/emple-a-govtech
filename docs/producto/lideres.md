@@ -72,7 +72,7 @@ programarla:
 | Contrato del líder                           | [`packages/domain/src/catalogo/lider.ts`](../../packages/domain/src/catalogo/lider.ts)                       |
 | Contrato de personalización                  | [`packages/domain/src/catalogo/adaptacion.ts`](../../packages/domain/src/catalogo/adaptacion.ts)             |
 | Entidades, contenido habilitado y aprobación | [`0007_lideres.ts`](../../packages/catalogo/src/migraciones/0007_lideres.ts)                                 |
-| Perfil de entidad y adaptaciones de sesión   | [`0008_personalizacion_entidad.ts`](../../packages/catalogo/src/migraciones/0008_personalizacion_entidad.ts) |
+| Perfil de entidad y adaptaciones de sesión   | [`0009_personalizacion_entidad.ts`](../../packages/catalogo/src/migraciones/0009_personalizacion_entidad.ts) |
 | Servicio (totales, reglas de recomendación)  | [`packages/catalogo/src/lider.ts`](../../packages/catalogo/src/lider.ts)                                     |
 | Generador PDF/PPTX y extracción de texto     | [`packages/catalogo/src/documentos.ts`](../../packages/catalogo/src/documentos.ts)                           |
 | Servicio de adaptaciones y descarga          | [`packages/catalogo/src/adaptaciones.ts`](../../packages/catalogo/src/adaptaciones.ts)                       |

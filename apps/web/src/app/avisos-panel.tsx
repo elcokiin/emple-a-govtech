@@ -104,13 +104,16 @@ export function AvisosPanel() {
         </div>
 
         <FieldNote>
-          El asistente responde directamente en WhatsApp con el modelo desplegado en Azure.
-          Conversas con una IA: no escribas datos reales de ciudadanos.
+          Si envías una nota de voz por WhatsApp, la transcribimos como tu catarsis privada (nunca
+          guardamos el audio) y te preguntamos si autorizas usar esa información para medir tu
+          satisfacción y ayudarte de manera más individualizada. Al guardar tu número con sesión
+          iniciada, queda vinculado a tu perfil en Cuéntame.
         </FieldNote>
 
         <FieldNote>
-          Datos de demostración: el enlace de práctica es un ejemplo y el número sale de la cuenta
-          de Kapso del proyecto.
+          Conversas con una IA: no escribas ni dictes datos reales de ciudadanos. Datos de
+          demostración: el enlace de práctica es un ejemplo y el número sale de la cuenta de Kapso
+          del proyecto.
         </FieldNote>
       </CardContent>
     </Card>

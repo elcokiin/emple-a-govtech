@@ -28,6 +28,7 @@ import {
   TYPESAFE_MODELO_DEFECTO,
   buscarHerramientasCroma,
   clasificarRespaldo,
+  construirGuiaEnrutamiento,
   construirMensajeSeguimiento,
   crearCapaHerramientas,
   crearRegistroConsultasMcpEnMemoria,
@@ -343,6 +344,55 @@ describe("Croma Code Mode", () => {
   });
 });
 
+it("normalises the tool/name/args aliases the model sometimes sends in batch Code Mode", async () => {
+  const llamadas: Array<string> = [];
+
+  const clienteFalso: ServicioClienteCromaMcp = {
+    listarHerramientas: () => Effect.succeed(HERRAMIENTAS_CROMA_PRUEBA),
+    conSesion: (usar) =>
+      usar({
+        llamarHerramienta: (herramienta) =>
+          Effect.sync(() => {
+            llamadas.push(herramienta.name);
+            return resultadoCroma({ ok: true });
+          }),
+      }),
+  };
+
+  const cromaToolkit = await Effect.runPromise(
+    Effect.gen(function* () {
+      const ejecutor = yield* EjecutorCodeMode;
+      return yield* crearToolkitCromaCodeMode(
+        clienteFalso,
+        ejecutor,
+        crearRegistroConsultasMcpEnMemoria(),
+      );
+    }).pipe(Effect.provide(EjecutorCodeModeLlamadasLive)),
+  );
+
+  if (cromaToolkit.modo !== "llamadas") {
+    throw new Error("Se esperaba el ejecutor por lotes.");
+  }
+
+  const flujo = await Effect.runPromise(
+    cromaToolkit.toolkit.handle("croma_ejecutar", {
+      llamadas: [
+        { tool: "transmilenio_alerts" },
+        { name: "suit_procedures_search", args: { query: "predial" } },
+      ],
+    }),
+  );
+  const salidas = await Effect.runPromise(Stream.runCollect(flujo));
+  expect(String(salidas[0]?.encodedResult)).toContain('"ok":true');
+  expect(llamadas).toStrictEqual(["transmilenio_alerts", "suit_procedures_search"]);
+
+  const sinNombre = await Effect.runPromise(
+    cromaToolkit.toolkit.handle("croma_ejecutar", { llamadas: [{ foo: "bar" }] }),
+  );
+  const salidasSinNombre = await Effect.runPromise(Stream.runCollect(sinNombre));
+  expect(String(salidasSinNombre[0]?.encodedResult)).toContain("Formato exacto");
+});
+
 describe("Asistente", () => {
   it("fails with AsistenteNoConfigurado when AZURE_FOUNDRY_API_KEY is missing", async () => {
     const capa = AsistenteLive.pipe(
@@ -398,6 +448,42 @@ describe("Asistente", () => {
     expect(textosRecibidos[0]).not.toContain("ana@ejemplo.co");
     expect(textosRecibidos[0]).toContain("[documento]");
     expect(textosRecibidos[0]).toContain("[correo]");
+  });
+
+  it("does not ask the model to consult sources when the turn has no tools bound", async () => {
+    const promptsEnviados: Array<string> = [];
+
+    const ModeloSinHerramientas = Layer.effect(
+      LanguageModel.LanguageModel,
+      LanguageModel.make({
+        generateText: (options) => {
+          promptsEnviados.push(JSON.stringify(options.prompt));
+          return Effect.succeed([
+            {
+              type: "text",
+              text: "No dispongo del plazo exacto; consulta el Manual o al área responsable.",
+            },
+          ]);
+        },
+        streamText: () => Stream.empty,
+      }),
+    );
+
+    const capa = AsistenteConModeloLive.pipe(
+      Layer.provide(Layer.mergeAll(ModeloSinHerramientas, HerramientasVaciasLive)),
+    );
+
+    await Effect.runPromise(
+      Effect.gen(function* () {
+        const asistente = yield* Asistente;
+        return yield* asistente.responder("¿Cuánto es el plazo para responder una petición?");
+      }).pipe(Effect.provide(capa)),
+    );
+
+    expect(promptsEnviados).toHaveLength(1);
+    expect(promptsEnviados[0]).toContain("no tienes herramientas conectadas");
+    expect(promptsEnviados[0]).not.toContain("consúltalas antes de responder");
+    expect(promptsEnviados[0]).not.toContain("croma_buscar");
   });
 
   it("executes connected toolkit tools in a multi-step loop before returning the final answer", async () => {
@@ -781,6 +867,25 @@ describe("Enrutador Jev (@effect/ai-typesafe)", () => {
     expect(conteosHerramientas[1]).toBe(0);
   });
 
+  it("stops promising sources when the turn has no tools connected", () => {
+    const decision = new DecisionEnrutamiento({
+      ruta: "ninguna",
+      confianzaRuta: 0.9,
+      fuentesRequeridas: ["datos_oficiales"],
+      probabilidadCatalogo: 0.1,
+      probabilidadDatosOficiales: 0.9,
+      probabilidadWeb: 0.1,
+      enviarSeguimiento: false,
+      origen: "jev",
+      modelo: "jev-latest",
+    });
+
+    expect(construirGuiaEnrutamiento(decision, true)).toContain("Consúltalas antes de responder");
+    expect(construirGuiaEnrutamiento(decision, false)).toContain(
+      "no tiene herramientas conectadas",
+    );
+  });
+
   it("builds safe Spanish follow-ups without fabricating URLs when APP_WEB_URL is omitted", () => {
     const decision = clasificarRespaldo("Hoy me siento muy cargado, necesito desahogarme");
     expect(decision.ruta).toBe("cuentame");
@@ -804,5 +909,37 @@ describe("Enrutador Jev (@effect/ai-typesafe)", () => {
       "https://cuidadores.example/",
     );
     expect(conUrl).toContain("https://cuidadores.example/?vista=temas");
+  });
+
+  it("wires CATALOGO_MCP_URL and CATALOGO_MCP_TOKEN into mcpServidores without duplicating MCP_SERVERS", () => {
+    const configBase = leerConfiguracionAsistente({
+      CATALOGO_MCP_URL: "https://govtech-catalogo-mcp.example.workers.dev/",
+      CATALOGO_MCP_TOKEN: "secreto-catalogo",
+    });
+
+    expect(configBase.mcpServidores).toHaveLength(1);
+    const [servidor] = configBase.mcpServidores;
+    expect(servidor?.nombre).toBe("cuidadores");
+    expect(servidor?.url).toBe("https://govtech-catalogo-mcp.example.workers.dev/mcp");
+    expect(servidor?.protocolo).toBe("2026-07-28");
+    expect(servidor?.prefijo).toBe("cuidadores__");
+    expect(servidor?.encabezados?.[0]?.nombre).toBe("Authorization");
+    expect(servidor?.encabezados?.[0]?.valor).toBe("Bearer secreto-catalogo");
+
+    const configConRuta = leerConfiguracionAsistente({
+      CATALOGO_MCP_URL: "http://localhost:3001/mcp",
+    });
+    expect(configConRuta.mcpServidores[0]?.url).toBe("http://localhost:3001/mcp");
+    expect(configConRuta.mcpServidores[0]?.encabezados).toBeUndefined();
+
+    const configSinDuplicar = leerConfiguracionAsistente({
+      CATALOGO_MCP_URL: "http://localhost:3001/mcp",
+      MCP_SERVERS: JSON.stringify([
+        { nombre: "cuidadores", url: "https://custom.example/mcp", protocolo: "2026-07-28" },
+        { nombre: "otro", url: "https://otro.example/mcp", protocolo: "2025-11-25" },
+      ]),
+    });
+    expect(configSinDuplicar.mcpServidores).toHaveLength(2);
+    expect(configSinDuplicar.mcpServidores[0]?.url).toBe("https://custom.example/mcp");
   });
 });

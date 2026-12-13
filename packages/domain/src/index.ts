@@ -18,6 +18,27 @@ export {
   TelefonoInvalido,
 } from "./avisos.ts";
 export { CanalEncuesta, MINIMO_RESPUESTAS, ResultadoEncuesta } from "./encuesta.ts";
+export {
+  AnalisisSentimientoCatarsis,
+  AsignacionTelefono,
+  CatarsisBorrada,
+  CatarsisMia,
+  ConteoSatisfaccion,
+  ConteoSensacion,
+  ConteoSentimiento,
+  EstadoConsentimientoCatarsis,
+  MINIMO_PARA_SENTIMIENTOS,
+  NivelSatisfaccionCatarsis,
+  OrigenAnalisisSentimiento,
+  RegistroCatarsis,
+  ResumenSentimientosCatarsis,
+  ResumenSentimientosEntidad,
+  SentimientoCatarsis,
+  TelefonoYaVinculado,
+  VinculoTelefonoUsuario,
+  construirRegistroCatarsis,
+  type EntradaConstruirRegistroCatarsis,
+} from "./catarsis.ts";
 export { EstadoSegmento, Hablante, SegmentoTranscripcion } from "./transcripcion.ts";
 export {
   AsistenteNoConfigurado,

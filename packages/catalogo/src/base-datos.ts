@@ -15,6 +15,30 @@ export const BaseDatosLocal = (dataDir?: string) =>
   );
 
 /**
+ * True only when `CATALOGO_DATABASE_URL` parses as a PostgreSQL URL. A stray value in `.env` (a
+ * token, a truncated string) counts as unset, so startup falls back to local PGlite instead of
+ * failing with "PgConnection: Invalid connection URL".
+ */
+export const usaHorizonDb = (): boolean => {
+  const crudo = (process.env["CATALOGO_DATABASE_URL"] ?? "").trim();
+  if (crudo === "") {
+    return false;
+  }
+  try {
+    const { protocol } = new URL(crudo);
+    if (protocol === "postgres:" || protocol === "postgresql:") {
+      return true;
+    }
+  } catch {
+    // Falls through to the warning below.
+  }
+  console.warn(
+    "CATALOGO_DATABASE_URL no es una URL de PostgreSQL válida; se usa PGlite local en memoria.",
+  );
+  return false;
+};
+
+/**
  * HorizonDB (PostgreSQL 17) in Azure. The connection URL comes from `CATALOGO_DATABASE_URL`, read
  * from the environment or `.env`, never from the repository. TLS is required.
  */

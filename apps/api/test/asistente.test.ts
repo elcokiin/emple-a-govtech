@@ -1,4 +1,5 @@
 import {
+  AnalizadorSentimientoRespaldoLive,
   Asistente,
   AsistenteConfig,
   AsistenteLive,
@@ -16,6 +17,7 @@ import {
 import { apiRoutes } from "@govtech/domain/routes";
 import {
   AvisosStoreLive,
+  CatarsisStoreMemoriaLive,
   WhatsApp,
   WhatsAppConfig,
   leerConfiguracionWhatsApp,
@@ -69,7 +71,9 @@ const registroPruebas = crearRegistroConsultasMcpEnMemoria();
 const deps = Layer.mergeAll(
   Layer.succeed(WhatsAppConfig, leerConfiguracionWhatsApp({})),
   AvisosStoreLive,
+  CatarsisStoreMemoriaLive,
   WhatsAppTest,
+  AnalizadorSentimientoRespaldoLive,
   Layer.succeed(
     AsistenteConfig,
     leerConfiguracionAsistente({ CROMA_API_KEY: "croma_test_clave_demo" }),
@@ -82,7 +86,9 @@ const deps = Layer.mergeAll(
 const depsSinLlave = Layer.mergeAll(
   Layer.succeed(WhatsAppConfig, leerConfiguracionWhatsApp({})),
   AvisosStoreLive,
+  CatarsisStoreMemoriaLive,
   WhatsAppTest,
+  AnalizadorSentimientoRespaldoLive,
   AsistenteLive.pipe(
     Layer.provideMerge(Layer.succeed(AsistenteConfig, leerConfiguracionAsistente({}))),
     Layer.provideMerge(RegistroConsultasMcpMemoriaLive),

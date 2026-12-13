@@ -1,4 +1,5 @@
 import {
+  AnalizadorSentimientoRespaldoLive,
   Asistente,
   AsistenteConfig,
   RegistroConsultasMcpMemoriaLive,
@@ -9,6 +10,7 @@ import { apiRoutes } from "@govtech/domain/routes";
 import { textoDeAviso } from "@govtech/utils";
 import {
   AvisosStoreLive,
+  CatarsisStoreMemoriaLive,
   WhatsApp,
   WhatsAppConfig,
   leerConfiguracionWhatsApp,
@@ -63,7 +65,9 @@ const deps = Layer.mergeAll(
     }),
   ),
   AvisosStoreLive,
+  CatarsisStoreMemoriaLive,
   WhatsAppTest,
+  AnalizadorSentimientoRespaldoLive,
   Layer.succeed(AsistenteConfig, leerConfiguracionAsistente({})),
   RegistroConsultasMcpMemoriaLive,
   Layer.succeed(Asistente, {

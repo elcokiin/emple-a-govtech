@@ -118,13 +118,63 @@ function leerConfiguracionTypeSafe(
   };
 }
 
-function leerServidoresMcp(crudo: string | undefined): ReadonlyArray<McpServidorConfig> {
-  const limpio = texto(crudo);
-  if (limpio === undefined) {
-    return [];
+const CATALOGO_MCP_TIMEOUT_DEFECTO_MS = 10_000;
+
+function normalizarUrlCatalogoMcp(urlCruda: string): string {
+  const sinBarra = sinBarraFinal(urlCruda);
+  try {
+    const parsed = new URL(sinBarra);
+    if (parsed.pathname === "/" || parsed.pathname === "") {
+      return `${sinBarra}/mcp`;
+    }
+    return sinBarra;
+  } catch {
+    return sinBarra;
+  }
+}
+
+/** Builds the `McpServidorConfig` pointing the assistant at the Cuidadores catalog MCP server. */
+export function crearServidorCatalogoMcp(urlCruda: string, tokenCrudo?: string): McpServidorConfig {
+  const url = normalizarUrlCatalogoMcp(urlCruda);
+  const token = texto(tokenCrudo);
+  if (token === undefined) {
+    return new McpServidorConfig({
+      nombre: "cuidadores",
+      url,
+      protocolo: "2026-07-28",
+      prefijo: "cuidadores__",
+      timeoutMs: CATALOGO_MCP_TIMEOUT_DEFECTO_MS,
+    });
+  }
+  return new McpServidorConfig({
+    nombre: "cuidadores",
+    url,
+    protocolo: "2026-07-28",
+    prefijo: "cuidadores__",
+    encabezados: [new EncabezadoMcp({ nombre: "Authorization", valor: `Bearer ${token}` })],
+    timeoutMs: CATALOGO_MCP_TIMEOUT_DEFECTO_MS,
+  });
+}
+
+function leerServidoresMcp(
+  env: Record<string, string | undefined>,
+): ReadonlyArray<McpServidorConfig> {
+  const limpio = texto(env.MCP_SERVERS);
+  const configurados =
+    limpio === undefined
+      ? []
+      : Option.getOrElse(Schema.decodeUnknownOption(ListaMcpServidores)(limpio), () => []);
+
+  const urlCatalogo = texto(env.CATALOGO_MCP_URL);
+  if (urlCatalogo === undefined) {
+    return configurados;
   }
 
-  return Option.getOrElse(Schema.decodeUnknownOption(ListaMcpServidores)(limpio), () => []);
+  const servidorCatalogo = crearServidorCatalogoMcp(urlCatalogo, env.CATALOGO_MCP_TOKEN);
+  const yaConfigurado = configurados.some(
+    (item) => item.nombre === servidorCatalogo.nombre || item.url === servidorCatalogo.url,
+  );
+  return yaConfigurado ? configurados : [servidorCatalogo, ...configurados];
 }
 
 /**
@@ -142,7 +192,7 @@ export function leerConfiguracionAsistente(
     croma: leerConfiguracionCroma(env),
     typesafe: leerConfiguracionTypeSafe(env),
     appWebUrl: webUrlCruda === undefined ? undefined : sinBarraFinal(webUrlCruda),
-    mcpServidores: leerServidoresMcp(env.MCP_SERVERS),
+    mcpServidores: leerServidoresMcp(env),
   };
 }
 

@@ -15,13 +15,13 @@ import * as Exit from "effect/Exit";
 import * as Layer from "effect/Layer";
 import type * as SqlClient from "effect/sql/SqlClient";
 import type { SqlError } from "effect/sql/SqlError";
-import { BaseDatosAzure, BaseDatosLocal } from "../src/base-datos.ts";
+import { BaseDatosAzure, BaseDatosLocal, usaHorizonDb } from "../src/base-datos.ts";
 import { ContenidoRepoLive } from "../src/contenido-repo.ts";
 import { prepararCatalogo } from "../src/semilla/carpeta.ts";
 
 const raiz = resolve(import.meta.dirname, "../../..");
 const carpeta = resolve(import.meta.dirname, "..", process.argv[2] ?? "semilla");
-const usaAzure = (process.env["CATALOGO_DATABASE_URL"] ?? "") !== "";
+const usaAzure = usaHorizonDb();
 const carpetaLocal = join(raiz, ".datos", "catalogo");
 
 if (!usaAzure) {

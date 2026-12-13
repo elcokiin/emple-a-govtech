@@ -1,4 +1,4 @@
-export { BaseDatosAzure, BaseDatosLocal } from "./base-datos.ts";
+export { BaseDatosAzure, BaseDatosLocal, usaHorizonDb } from "./base-datos.ts";
 export { ContenidoRepo, ContenidoRepoLive } from "./contenido-repo.ts";
 export {
   COMPETENCIAS,
@@ -53,3 +53,5 @@ export {
   generarPptxAdaptado,
   generarPptxDemo,
 } from "./documentos.ts";
+export { CatarsisServicio, CatarsisServicioLive, type EntradaGuardarCatarsis } from "./catarsis.ts";
+export { sembrarCatarsisDemo } from "./catarsis-demo.ts";

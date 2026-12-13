@@ -1,6 +1,8 @@
 import {
   AdaptacionesServicio,
   AdaptacionesServicioLive,
+  CatarsisServicio,
+  CatarsisServicioLive,
   ContenidoRepo,
   ContenidoRepoLive,
   FlujoContenido,
@@ -509,6 +511,7 @@ const SesionesCuidadorLive = HttpApiBuilder.group(CatalogoApi, "SesionesCuidador
 const MiRutaLive = HttpApiBuilder.group(CatalogoApi, "MiRuta", (handlers) =>
   Effect.gen(function* () {
     const rutas = yield* RutaServicio;
+    const catarsis = yield* CatarsisServicio;
     const auth = yield* AuthServicio;
     const { usuariosPrueba } = yield* ConfigConsola;
     const comoCuidador = (headers: Encabezados) =>
@@ -541,6 +544,30 @@ const MiRutaLive = HttpApiBuilder.group(CatalogoApi, "MiRuta", (handlers) =>
         sinFallasDeInfraestructura(
           Effect.flatMap(comoCuidador(headers), (usuario) => rutas.loQueConte(usuario.id)),
         ),
+      )
+      .handle("misCatarsis", ({ headers }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) => catarsis.misCatarsis(usuario.id)),
+        ),
+      )
+      .handle("borrarCatarsis", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) =>
+            catarsis.borrarMia(usuario.id, params.id),
+          ),
+        ),
+      )
+      .handle("miTelefono", ({ headers }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) => catarsis.telefonoDe(usuario.id)),
+        ),
+      )
+      .handle("vincularTelefono", ({ headers, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoCuidador(headers), (usuario) =>
+            catarsis.vincularTelefono(usuario.id, payload.telefono),
+          ),
+        ),
       );
   }),
 );
@@ -548,13 +575,20 @@ const MiRutaLive = HttpApiBuilder.group(CatalogoApi, "MiRuta", (handlers) =>
 const CuentameConsolaLive = HttpApiBuilder.group(CatalogoApi, "CuentameConsola", (handlers) =>
   Effect.gen(function* () {
     const rutas = yield* RutaServicio;
+    const catarsis = yield* CatarsisServicio;
     const auth = yield* AuthServicio;
     const { usuariosPrueba } = yield* ConfigConsola;
-    return handlers.handle("resumen", ({ headers }) =>
-      sinFallasDeInfraestructura(
-        Effect.flatMap(identificar(auth, usuariosPrueba, headers), rutas.resumen),
-      ),
-    );
+    return handlers
+      .handle("resumen", ({ headers }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(identificar(auth, usuariosPrueba, headers), rutas.resumen),
+        ),
+      )
+      .handle("sentimientos", ({ headers }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(identificar(auth, usuariosPrueba, headers), catarsis.resumenSentimientos),
+        ),
+      );
   }),
 );
 
@@ -691,10 +725,11 @@ const LiderLive = HttpApiBuilder.group(CatalogoApi, "Lider", (handlers) =>
 const ConsolaLideresLive = HttpApiBuilder.group(CatalogoApi, "ConsolaLideres", (handlers) =>
   Effect.gen(function* () {
     const lider = yield* LiderServicio;
+    const catarsis = yield* CatarsisServicio;
     const auth = yield* AuthServicio;
     const { usuariosPrueba } = yield* ConfigConsola;
     const quien = (headers: Encabezados) => identificar(auth, usuariosPrueba, headers);
-    /** Entity membership is user management: only an administrator's session may change it. */
+    /** Entity membership and phone assignment are user management: only an administrator may change them. */
     const comoAdmin = Effect.gen(function* () {
       const request = yield* HttpServerRequest.HttpServerRequest;
       const sesion = yield* auth.sesion(request.headers);
@@ -704,6 +739,10 @@ const ConsolaLideresLive = HttpApiBuilder.group(CatalogoApi, "ConsolaLideres", (
       if (sesion.value.role !== "admin") {
         return yield* new RolNoAutorizado({ rolRequerido: "admin" });
       }
+      return new UsuarioCatalogo({
+        id: sesion.value.id,
+        roles: aRolesCatalogo(sesion.value.role),
+      });
     });
     return handlers
       .handle("habilitados", ({ headers }) =>
@@ -732,6 +771,20 @@ const ConsolaLideresLive = HttpApiBuilder.group(CatalogoApi, "ConsolaLideres", (
               lider.asignar(params.usuarioId, payload.entidad),
               (entidad) => new AsignacionEntidad({ entidad }),
             ),
+          ),
+        ),
+      )
+      .handle("telefonos", () =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoAdmin, (admin) => catarsis.listarTelefonos(admin)),
+        ),
+      )
+      .handle("asignarTelefono", ({ params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoAdmin, () =>
+            catarsis
+              .vincularTelefono(params.usuarioId, payload.telefono, { permitirReasignar: true })
+              .pipe(Effect.catchTag("TelefonoYaVinculado", Effect.die)),
           ),
         ),
       );
@@ -821,6 +874,7 @@ export const CatalogoApiLive = Layer.mergeAll(
     Layer.mergeAll(
       RutaServicioLive,
       LiderServicioLive,
+      CatarsisServicioLive,
       RecomendadorLive,
       PersonalizadorLive,
       AdaptacionesServicioLive.pipe(Layer.provide(LiderServicioLive)),
