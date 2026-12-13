@@ -1,0 +1,1510 @@
+[
+  {
+    "codigo": "C-2",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención en el canal presencial",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "62830708-3e8d-4f2f-b282-f7ec3facbe47",
+      "ciclo": 1,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "comunicacion_efectiva",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "canal",
+      "capitulo": "II",
+      "pagina": 4,
+      "definicion": "El canal presencial es el espacio físico en donde la ciudadanía interactúa con las diferentes entidades de la Administración Distrital, y puede acceder a la información pública, realizar trámites y otros procedimientos administrativos ofrecidos por las distintas entidades públicas y empresas privadas, entre otras, que la integran, así como para la presentación de peticiones, quejas, reclamos y denuncias, la rendición de cuentas y la participación ciudadana.",
+      "queHacer": [
+        "Llegue 15 minutos antes al módulo para alistar el servicio y enterarse de las novedades; verifique que los equipos y sistemas funcionen.",
+        "Conozca previamente la información, los formatos y guiones de la entidad y los trámites y servicios que presta.",
+        "Mantenga el puesto ordenado y limpio, use el uniforme si lo tiene y porte el carné institucional siempre visible.",
+        "Al iniciar, mire a los ojos con actitud respetuosa, empática y atenta, sin juicios ni discriminación.",
+        "Salude, dé la bienvenida, preséntese con su nombre y apellido, dé trato de usted y pregunte en qué puede servir.",
+        "Concéntrese en la conversación y no se distraiga: no conteste ni chatee en el celular ni use audífonos.",
+        "Module la voz y vocalice con claridad; tome nota de la solicitud, no saque conclusiones precipitadas y reformule los hechos importantes.",
+        "Nunca use diminutivos ni expresiones que puedan incomodar o malinterpretarse.",
+        "Si debe retirarse del módulo para gestionar la solicitud, informe por qué y el tiempo aproximado de espera.",
+        "Analice si la solicitud compete a la entidad; si no, remítala a la entidad encargada e informe a la persona.",
+        "Oriente con claridad, sin tecnicismos; confirme que la información quedó clara e informe lo que falta para culminar el requerimiento.",
+        "Si la solicitud no se resuelve de inmediato, explique por qué, cuándo será atendida y por qué medio se responderá; si registró una petición, entregue el radicado y explique cómo hacer seguimiento. Despídase cordialmente e invite a la encuesta de satisfacción."
+      ],
+      "frasesSugeridas": [
+        "Buenos días",
+        "Buenas tardes",
+        "Buenas noches",
+        "¿En qué le puedo servir?",
+        "Sí, entiendo su situación",
+        "De acuerdo"
+      ],
+      "frasesEvitar": ["Mamita", "Abuelita", "Hijita", "Papito", "Muñeca", "Princesa", "Mi amor"],
+      "marcoNormativo": [],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. II §2, pp. 4-12",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "C-2.1",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención en SuperCADE Móvil y Ferias a tu Servicio",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "62830708-3e8d-4f2f-b282-f7ec3facbe47",
+      "ciclo": 1,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "comunicacion_efectiva",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["territorial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "canal",
+      "capitulo": "II",
+      "pagina": 12,
+      "definicion": "Las Ferias a tu servicio son la versión de SuperCADE móvil que, de acuerdo con lo establecido en el decreto 293 de 2021, “articula a las diferentes entidades públicas y empresas privadas, entre otras, para el acceso a la información pública, la realización de trámites y otros procedimientos administrativos, la presentación de peticiones, quejas, reclamos y denuncias por posibles actos de corrupción, la rendición de cuentas y la participación ciudadana en las diferentes localidades de Bogotá”.",
+      "queHacer": [
+        "Priorización de la oferta: Efectuar la inscripción formal de la entidad y la oferta de trámites y servicios de acuerdo con la vocación de cada Feria, atendiendo las indicaciones dadas por la Secretaría General.",
+        "Enfoque de servicio: Aplicar el Manual de Servicio a la Ciudadanía del Distrito Capital y los demás lineamientos y guías que sean expedidos por la Secretaría General, para optimizar el relacionamiento de las entidades con la ciudadanía.",
+        "Articulación: se debe garantizar que el equipo que asistirá a la Feria participe en la reunión previa a la feria, coordinar al interior de cada entidad los procesos necesarios para garantizar la adecuada ejecución de los trámites, programas y servicios ofrecidos en la Feria, efectuar las inscripciones antes de la Feria y cumplir con la asistencia, así como atender las indicaciones logísticas y de…",
+        "Convocatoria y difusión: en el marco de la Feria, apoyar con la convocatoria ciudadana y la difusión de los trámites y servicios propios de la entidad y de la feria, así como contar con folletos, cartillas y medios digitales con la información de la oferta institucional dispuesta.",
+        "Cumplir con el horario que permita garantizar el servicio a la ciudadanía.",
+        "Presentarse puntualmente.",
+        "Abstenerse de asistir bajo el influjo de bebidas alcohólicas o sustancias psicoactivas."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. II §2.1, p. 12",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "C-4",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención en el canal virtual",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "62830708-3e8d-4f2f-b282-f7ec3facbe47",
+      "ciclo": 1,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "comunicacion_efectiva",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["virtual"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "canal",
+      "capitulo": "II",
+      "pagina": 19,
+      "definicion": "El canal virtual es un canal de atención a la ciudadanía que se apoya de las Tecnologías de la Información y la Comunicación, TIC, en el que se puede obtener información, realizar trámites, peticiones, quejas, reclamos, denuncias y sugerencias, otros procedimientos administrativos y consultas de información que prestan las entidades públicas y empresas privadas del Distrito Capital y así promover un cambio de cultura hacia lo digital.",
+      "queHacer": [
+        "Revise que el computador, los aplicativos, el teléfono y la diadema, y los documentos que requiere, estén disponibles.",
+        "Atienda de manera amable y respetuosa: la actitud también se percibe por escrito y por la cámara.",
+        "Use los guiones de la entidad en cada momento del chat y de la videollamada.",
+        "Cuide la ortografía y use frases o párrafos cortos que faciliten la comprensión; en el chat, evite las mayúsculas sostenidas.",
+        "Inicie el servicio rápido, responda por orden de entrada y no deje pasar mucho tiempo sin escribirle o hablarle a la persona.",
+        "En videollamada, use un espacio aislado, sin distractores, con fondo blanco o el logo de la entidad.",
+        "Pregunte el nombre de la persona y úselo anteponiendo \"Señor\" o \"Señora\".",
+        "Analice si la solicitud sobrepasa lo que se puede resolver por chat o videollamada; si es así, infórmelo y dé las opciones que procedan.",
+        "Precise la solicitud antes de responder y comunique la respuesta en lenguaje claro; revise puntuación y redacción, y divida en párrafos las respuestas largas.",
+        "Si necesita más tiempo, retome la conversación y justifique la espera; confirme que la información quedó clara.",
+        "Si se corta la comunicación, envíe la respuesta al correo que indicó la persona.",
+        "Al terminar, agradezca el uso del servicio, despídase según el protocolo e invite a la encuesta de satisfacción."
+      ],
+      "frasesSugeridas": ["¿Puede por favor precisarme con más detalle su solicitud?"],
+      "frasesEvitar": [],
+      "marcoNormativo": [],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. II §4, pp. 19-23",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "C-5",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención en redes sociales",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "62830708-3e8d-4f2f-b282-f7ec3facbe47",
+      "ciclo": 1,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "comunicacion_efectiva",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["virtual"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "canal",
+      "capitulo": "II",
+      "pagina": 23,
+      "definicion": "Las redes sociales permiten la gestión de interacciones a través de las cuentas oficiales de la Red CADE, por “mensajes directos” (privados) o “mensajes públicos”; por este canal, se puede acceder a información e interponer peticiones, quejas, reclamos y denuncias por posibles actos de corrupción, en tiempo real.",
+      "queHacer": [
+        "Atienda y gestione las peticiones que llegan por mensajes directos o públicos de las cuentas oficiales según el lineamiento de la Directiva 004 de 2021 de la Secretaría General, que define el ciclo de servicio desde que se identifica la petición hasta su trámite en la entidad competente."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [
+        {
+          "norma": "Directiva 004 de 2021 de la Secretaría General: atención y gestión de peticiones recibidas por redes sociales",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. II §5, p. 23",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.1",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención a personas gestantes, lactantes o con niñas o niños de primera infancia",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 5,
+      "definicion": "Hace referencia a la atención a las personas en estado de gestación, lactantes, posparto, así como a personas con niños de brazos o de primera infancia, es decir, hasta los cinco años cumplidos, quienes son sujetos de atención prioritaria. Es importante reconocer las necesidades particulares de este grupo de valor, y hacer uso de los espacios y facilidades que se tengan en el punto de atención, de tal manera que exista una asistencia más efectiva y un trato respetuoso, empático y libre de discriminación.",
+      "queHacer": [
+        "Priorice su ingreso a la fila preferente y su atención en aras de que su permanencia en las instalaciones no sea por un tiempo tan extenso.",
+        "Asigne un turno prioritario.",
+        "Brinde atención y orientación rápida y oportuna.",
+        "Indique cuál es la zona en donde será atendida ya sea una sala preferente si es el caso o en un espacio cómodo como las salas de lactancia.",
+        "Es importante, si la ocasión lo requiere, informar a la ciudadanía presente en la sala de espera que, por tratarse de una atención preferencial, la persona será atendida de manera prioritaria y que una vez se le preste el servicio requerido continuará con la atención, de acuerdo con el turno asignado u orden de llegada según corresponda."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [
+        {
+          "norma": "Ley 2244 de 2022, por medio de la cual “se reconocen los derechos de la mujer en embarazo, trabajo departo, parto y posparto y se dictan otras disposiciones o \"ley de parto digno, respetado y…",
+          "enlace": null
+        },
+        {
+          "norma": "Resolución 2210 de 2021. Enfoque diferencial y de género en la atención",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.1, p. 5",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.2",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención a niñas, niños y adolescentes",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 6,
+      "definicion": "Hace referencia a niños, niñas y adolescentes.1 Se entiende por niño o niña hasta los 12 años, y por adolescente hasta 18 años. Los niñas, niños y adolescentes pueden presentar solicitudes, quejas o reclamos directamente sobre asuntos de su interés particular, y en este sentido, su atención es prioritaria y debe desarrollarse en un ambiente que genere seguridad y credibilidad. 1 Según lo dispuesto en el artículo 3 de la Ley 1098 de 2006 es ampliado en la Sentencia C-740 de 2008 al establecer las definiciones de niño o niña, como la persona entre cero y los 12 años de edad, y de adolescente.",
+      "queHacer": [
+        "Priorice su atención respecto de los otros usuarios del servicio.",
+        "Escuche atentamente y maneje con reserva la información que manifiesten.",
+        "Ninguno de los sujetos que interactúan pueden mostrar incredulidad sobre lo que el niño o niña diga; conviene preguntar para entender.",
+        "Llámelo por su nombre y evite usar apelativos que discriminen por la edad, tales como “chino (a)”, “chiquillo (a)” o “muchachito (a)” en cualquiera de los escenarios de atención.",
+        "Emplee un trato cordial sin utilizar apelativos cariñosos.",
+        "No emplee tecnicismos del derecho o de la psicología, use un leguaje claro.",
+        "Se les debe dar la palabra, y propiciar su diálogo, independientemente de que estén acompañados por un adulto."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": ["Chino (a)", "Chiquillo (a)", "Muchachito (a)"],
+      "marcoNormativo": [
+        {
+          "norma": "Constitución Política de Colombia, artículo 44, derechos fundamentales de los niños. Código de la Infancia y Adolescencia - Ley 1098 de 2006. Ley 1098 de 2006 - Gestor Normativo - Función Pública",
+          "enlace": null
+        },
+        {
+          "norma": "Convención sobre los Derechos del Niño (adoptada el 20 de noviembre de 1989; entró en vigor el 2 de septiembre de 1990)",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.2, p. 6",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.4",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención a la Fuerza Pública",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 10,
+      "definicion": "De acuerdo con el artículo 13 del Decreto 428 de 2018, “las entidades del Distrito brindarán atención preferencial y prioritaria al personal uniformado de la Fuerza Pública que, portando el uniforme, adelante trámites o presente solicitudes, para tal efecto adoptarán las medidas necesarias para su cumplimiento”. Entiéndase por Fuerza Pública a miembros activos y retirados de las Fuerzas Militares y de la Policía Nacional.",
+      "queHacer": [
+        "Identificación: al acercarse un miembro de la Fuerza Pública, salude cordialmente y pregunte en qué puede servir. Es posible que el miembro de la Fuerza Pública se identifique con su carné institucional, así que tenga en cuenta la necesidad de ofrecer una atención prioritaria si se encuentra en ejercicio de sus funciones, sin menoscabar la atención a otros ciudadanos.",
+        "Escucha activa: preste atención a la solicitud del miembro de la Fuerza Pública para comprender sus necesidades y brinde la información necesaria sobre el trámite o servicio requerido, incluyendo requisitos, costos (si aplica), y pasos a seguir. Responda a sus preguntas de manera clara y precisa brindado una ruta de atención confiable y precisa.",
+        "Cierre de la atención: agradezca su visita, oriente sobre los canales de atención virtual y telefónico, y póngase a disposición para futuras consultas"
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [
+        {
+          "norma": "Decreto 428 de 2018, “Por medio del cual se implementa un programa de apoyo al personal uniformado de la Fuerza Pública adscrita a Bogotá, se crea la orden civil al mérito “Héroes del Distrito” y se…",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.4, p. 10",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.5",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención a veteranos de la Fuerza Pública",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 11,
+      "definicion": "Hace referencia al personal que perteneció a las Fuerzas Militares o a la Policía Nacional que cuenten con asignación de retiro, pensión por invalidez, distinción de reservista de honor, o aquellos que hayan participado en nombre de la República de Colombia en conflictos internacionales, o tengan la calidad de víctimas en los términos del artículo 3° de la Ley 1448 de 2011 por hechos ocurridos en servicio activo y en razón del mismo, ostentan la calidad de veterano de la Fuerza Pública en el marco de lo establecido en el literal a del artículo 2 de la Ley 1979 de 2019.",
+      "queHacer": [
+        "Identificación: verifique que la persona presente el documento oficial que acredite su credencial como Veterano de Guerra, es decir, el certificado de distinción como veterano de la Fuerza Pública, verifique su fecha de vencimiento. (ver imagen del cuadro del caso).",
+        "Ingreso: se genera turno prioritario y se indican las áreas a las que puede acceder y los tiempos aproximados de espera.",
+        "En caso de vencimiento de acreditación se debe informar al personal de la razón de la negativa y se debe seguir con la atención normal o de adulto mayor según sea el caso."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.5, p. 11",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.6",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención a personas con protección personal (escoltas)",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 13,
+      "definicion": "Entiéndase por escolta a quienes se encargan de la seguridad e integridad de personas que requieran especial protección (políticos, empresarios, líderes o lideresas, artistas, entre otras). En este sentido, se prioriza su atención para que las personas protegidas no permanezcan por un tiempo prolongado en las instalaciones, ya que ello puede implicar un riesgo para la persona protegida o los demás visitantes del punto.",
+      "queHacer": [
+        "Verifique los documentos de identificación de los escoltas o ciudadanos de que porten armas, así como el permiso de porte de arma en Colombia. Tenga en cuenta que la expedición de los permisos de porte está a cargo del Departamento Control Comercio de Armas, Municiones y Explosivos (DCCAE), que es una dependencia del Comando General de las Fuerzas Militares.",
+        "Página web del DCCAE: página oficial para los trámites relacionados con armas en Colombia es www.controlarmas.mil.co Allí encontrará información sobre los procesos de adquisición, tenencia y porte de armas, así como la revalidación de permisos.",
+        "Aplicación móvil CriptoVerifierCo: Esta app, disponible en Google Play, permite escanear el código QR que se encuentra en los permisos para validar la información.",
+        "Centro de Información Nacional de Armas (CINAR): Para las autoridades competentes (Fuerza Pública y entes judiciales), el DCCAE cuenta con un canal telefónico 24/7 a través del CINAR. Este centro permite consultar en tiempo real sobre armas y personas registradas en el Sistema de Información de Armas, Explosivos y Municiones (SIAEM). PBX: 601 426 14 16 Ext: 20315 Celular: 317 366 49 53.",
+        "Priorice el servicio en aras de que no permanezcan por un tiempo prolongado en las instalaciones, ya que ello puede implicar un riesgo para los visitantes y las personas que prestan servicio a la ciudadanía en el punto de atención de la entidad."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [
+        {
+          "norma": "Decreto 2535 de 1993 que “tiene como objetivo establecer normas y requisitos para la tenencia y el porte de armas, municiones, explosivos y sus accesorios”.",
+          "enlace": null
+        },
+        {
+          "norma": "Decreto 1563 de 2022 Ministerio de Defensa, “sobre la clasificación y reglamentación del porte de las armas, municiones, elementos y dispositivos menos letales”.",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.6, p. 13",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.7",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención a personas con animales de compañía, de apoyo o asistencia",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 15,
+      "definicion": "Consiste en el ingreso de personas a los puntos de atención con animales de compañía certificados como individuos de asistencia o apoyo emocional. De acuerdo con lo establecido en la Ley 675 de 2001 (Régimen de Propiedad Horizontal), la Ley 1801 de 2016 (Código Nacional de Seguridad y Convivencia Ciudadana), la Ley 2054 de 2020, y las demás disposiciones legales y reglamentarias que regulen el ingreso, circulación y permanencia de animales de compañía en espacios públicos, abiertos al público o en inmuebles de uso público.",
+      "queHacer": [
+        "Animales de especies consideradas de compañía.",
+        "Carné de vacunación vigente, especialmente contra la rabia.",
+        "Constancia de desparasitación (interna y externa).",
+        "Placa de identificación con nombre del animal y datos de contacto del cuidador. En lo posible, microchip de identificación.",
+        "Kit de aseo (limpiador enzimático, toallas humeas o paño absorbente) y bolsas para recoger heces.",
+        "Caninos deben ingresar y permanecer con traílla, en caso de considerarse de razas de manejo especial deben cumplir con lo dispuesto en la Ley 1801 de 2016: traílla, bozal y control por persona mayor de edad.",
+        "Caninos deben contar con su correspondiente arnés, chaleco de identificación según la categoría de trabajo.",
+        "Las demás especies deberán ingresar en un contenedor tipo guacal, seguro y adecuado, que garantice condiciones de comodidad, ventilación e higiene, y que no represente riesgo para la integridad del animal.",
+        "Animal de asistencia: de presentar el certificado de centro de adiestramiento."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [
+        {
+          "norma": "Ley 84 de 1989: Adopta el Estatuto Nacional de Protección de los Animales estableciendo los deberes para con los animales incluyendo los deberes de propietarios, tenedores o poseedores.",
+          "enlace": null
+        },
+        {
+          "norma": "Decreto 1079 de 2015, Artículos 2.2.7.8.1 y 2.2.7.8.2 – Requisitos y condiciones generales para el uso de perros de asistencia.",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 1774 de 2016: Declara a los animales como seres sintientes y establece el delito contra la vida, la integridad física y emocional de los animales.",
+          "enlace": null
+        },
+        {
+          "norma": "Decreto Nacional 780 de 2016: Señala lineamientos de prevención y control de zoonosis en lugares públicos, aplicable a centros comerciales como lugares de afluencia masiva.",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 1801 de 2016 - Código Nacional de Seguridad y Convivencia Ciudadana: Artículo108 regula la tenencia de animales, y permite su permanencia en espacios públicos o abiertos al público bajo…",
+          "enlace": null
+        },
+        {
+          "norma": "Resolución 237 de 2022- Por la cual se adopta el Protocolo para el Ingreso y Permanencia de Animales de Compañía de la Secretaría General de la Alcaldía Mayor de Bogotá D.C.",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 2455 de 2025: Fortalece la lucha contra el maltrato animal y determina los criterios para la prohibición de adquisición y tenencia de animales.",
+          "enlace": null
+        },
+        {
+          "norma": "Sentencia T-119 de 1998: Establece que no es razonable exigir a propietarios que impidan que sus perros ladren, ya que el ladrido es una conducta natural, definiendo que solo puede regularse dentro…",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.7, p. 15",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.8",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención a población migrante, refugiada y retornada",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 19,
+      "definicion": "Hace referencia a la orientación y acompañamiento efectivo a las personas migrantes, ya sean migrantes internos o externos, de tránsito o con vocación de permanencia, teniendo en cuenta que \"todos los migrantes, en virtud de su dignidad humana, están protegidos por el Derecho Internacional de los Derechos Humanos, sin discriminación, en condiciones de igualdad, independientemente de su situación administrativas o de su condición” (Organización de los Estados Americanos - OEA).",
+      "queHacer": [
+        "Facilite la comunicación: reciba a la persona con agrado e invítela a exponer su situación con claridad. No todos los términos son obvios ni comunes: indague amablemente hasta entender sus necesidades.",
+        "Mantenga una actitud empática y profesional: escuche sin interrumpir, no suba el tono ni muestre indiferencia, y no estereotipe ni dé por hecho la nacionalidad, condición o necesidad de información de la persona.",
+        "Busque soluciones posibles y realistas, por ejemplo rutas de servicios o de atención existentes. No prometa lo que no está dentro de sus competencias."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [
+        {
+          "norma": "Ley 2136 de 2021, “por medio de la cual se establecen las definiciones, principios y lineamientos para la reglamentación y orientación de la Política Integral Migratoria del Estado Colombiano - PIM,…",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.8, pp. 19-20",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.10",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención a personas con discapacidad",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 24,
+      "definicion": "La discapacidad es resultado de la interacción entre personas con deficiencias y barreras del entorno que limitan su participación plena (Convención ONU, 2006). En Colombia, según la Encuesta Nacional de Calidad de Vida (ENCV) 2022, el 6,1 % de la población mayor de 10 años, aproximadamente 2,57 millones de personas, enfrenta algún tipo de discapacidad. A corte de marzo de 2025, solo 447.363 personas han sido certificadas a través del Registro para la Localización y Caracterización de Personas con Discapacidad, lo que representa apenas el 17 % del total.",
+      "queHacer": [
+        "Reconozca las diferentes discapacidades y las recomendaciones para su atención",
+        "Siempre se debe usar el término personas con discapacidad y nunca términos como minusválido, inválido, persona en condición de discapacidad, lisiado u otros que atenten contra su imagen y capacidades.",
+        "Conocer los diferentes tipos o categorías de discapacidad para atender de manera particular según las necesidades de cada persona, de acuerdo con lo establecido en la Ley 1618 de 2013, Decreto 1350 de 2018 y Resolución 1197 de 2024 del Ministerio de Salud y Protección Social.",
+        "Preguntarle a la persona si requiere ayuda para desplazarse por el lugar y en caso de que la respuesta sea afirmativa, debe brindar la ayuda necesaria.",
+        "En caso de requerir un trámite adicional en canal virtual y si la persona lo requiere, se debe realizar el acompañamiento necesario.",
+        "Si la persona con discapacidad asiste acompañada de cuidador o cuidadora, familiar o acompañante, brinde también retroalimentación a esta persona, siempre teniendo en cuenta que la o el usuario se sienta incluida en la atención, con un trato digno y respetuoso.",
+        "Evitar el proteccionismo excesivo, las personas con discapacidad no necesitan ser sobre atendidas, excepto para necesidades concretas o que ellas mismas pueden indicar. Tipos de Discapacidad: De acuerdo al artículo 1° de la Convención sobre los Derechos de las Personas con Discapacidad, entre las personas con discapacidad se incluyen “aquellas que tienen deficiencias físicas, mentales,…"
+      ],
+      "frasesSugeridas": [
+        "A su izquierda encuentra…",
+        "A su derecha está…",
+        "Personas con discapacidad"
+      ],
+      "frasesEvitar": [
+        "Allá",
+        "Por aquí",
+        "Minusválido",
+        "Inválido",
+        "Persona en condición de discapacidad",
+        "Lisiado"
+      ],
+      "marcoNormativo": [],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.10, p. 24",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.11",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención a personas de comunidades étnicas",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 32,
+      "definicion": "Autoridad propia: Son las formas de autoridad reconocidas por las comunidades y personas que integran los grupos étnicos y que están legítimamente instituidas para ejercer funciones sobre las personas y territorios respectivos. El artículo 246 de la Constitución Política de Colombia de 1991, dispone que las autoridades de los pueblos indígenas pueden ejercer funciones jurisdiccionales en sus territorios.",
+      "queHacer": [
+        "Atender a las personas sin prejuicios o estigmas por su cultura, origen o raza.",
+        "Implementar rutas de atención eficaces que contribuyan al restablecimiento de los derechos de las ciudadanas y ciudadanos pertenecientes a grupos étnicos.",
+        "No realizar comentarios, ni tocar las prendas de vestir o accesorios que le llamen la atención de las personas que hacen parte de las comunidades negras, afrocolombianas, raizales, palenqueras, de los pueblos indígenas y del pueblo Rrom/Gitano.",
+        "Evitar comentarios o gestos de desagrado, lástima o juicio hacia la apariencia, vestimenta, familia o prácticas culturales de personas pertenecientes a comunidades étnicas",
+        "Al diligenciar formatos durante la atención, verificar que la información sea correcta, especialmente en el caso de personas de comunidades étnicas, cuyos nombres o apellidos pueden no ser comunes o fáciles de escribir o pronunciar.",
+        "Si en la atención se debe diligenciar algún formato que indague por la pertenencia étnica, no omita hacer esta pregunta, ni asuma la pertenecía étnica de las personas en razón a sus rasgos físicos aspecto o vestimenta, recuerde que lo que prima es el auto reconocimiento.",
+        "Según el Decreto 1166 de 2016, si una persona habla una lengua nativa o dialecto oficial, puede presentar peticiones verbales en su idioma. La entidad debe garantizar la atención, traducción y respuesta. Si no hay intérprete, se debe dejar constancia y grabar la solicitud para traducirla y responder posteriormente."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [
+        {
+          "norma": "Decreto 507 de 2017, Plan Integral de Acciones Afirmativas 2017, 09/22/2017",
+          "enlace": null
+        },
+        {
+          "norma": "Decreto 192 de 2010, Plan Integral de Acciones Afirmativas 2010, 05/21/2010",
+          "enlace": null
+        },
+        {
+          "norma": "Decreto 403 de 2008, Coordinación Plan Integral de Acciones Afirmativas, 11/21/2008",
+          "enlace": null
+        },
+        {
+          "norma": "Decreto 151 de 2008, Plan Integral de Acciones Afirmativas, 05/21/200 Comunidad Raizal",
+          "enlace": null
+        },
+        {
+          "norma": "Decreto 506 de 2017, Plan Integral de Acciones Afirmativas, 09/22/2017 Pueblos Indígenas",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 22 de 1981, Por medio de la cual se aprueba \"La Convención Internacional sobre la Eliminación de todas las formas de Discriminación Racial\", adoptado por la Asamblea General de las Naciones Unidas",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 21 de 1991, Convenio sobre pueblos indígenas en tribales en países independientes, 03/04/1991",
+          "enlace": null
+        },
+        {
+          "norma": "Decreto 1232 de 2018, por el cual se adiciona el Capítulo 2, del Título 2, de la Parte 5, del Libro 2 del Decreto 1066 de 2015, Único Reglamentario del Sector Administrativo del Interior, para…",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.11, p. 32",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.12",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención a víctimas del conflicto armado",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 37,
+      "definicion": "Para los efectos de la Ley de víctimas y restitución de tierras, se consideran víctimas a aquellas personas que individual o colectivamente hayan sufrido un daño por hechos ocurridos a partir del 1º de enero de 1985, como consecuencia de infracciones al Derecho Internacional Humanitario o de violaciones graves y manifiestas a las normas internacionales de Derechos Humanos, ocurridas con ocasión del conflicto armado interno.",
+      "queHacer": [
+        "Consultar a la persona si desea ser atendida en el módulo que ha dispuesto la administración distrital para tal fin, el cual cuenta con la infraestructura y condiciones de privacidad y seguridad requeridas 3 Ley 1448 de 2014 4 Alta Consejería de Paz, Víctimas y Reconciliación, Recomendaciones con enfoque psicosocial y de acción sin daño para la atención a personas víctimas del conflicto armado…",
+        "Tener siempre presente que el conflicto armado genera una serie de afectaciones en las personas que han vivido hechos victimizantes, que los pueden llevar a tener reacciones emocionales dirigidas a protegerse o exigir que se respeten y garanticen sus derechos, y a recibir un trato digno.",
+        "Escuchar atentamente, sin mostrar ningún tipo de prevención hacia la persona que solicita el servicio.",
+        "Reconocer a la persona que tiene en frente como sujeto de derechos, a quien le está sirviendo como puente para facilitar el acceso a los mismos.",
+        "Evitar realizar juicios de valor que puedan generar malestar antes, durante o al finalizar la atención. No asumir situaciones por la manera de vestir o hablar de la persona; no existe un estereotipo de la persona que ha sido víctima del conflicto armado.",
+        "Cualquier tipo de atención a la población víctima, debe incluir elementos que eleven su dignidad y permitan mantener en equilibrio su estado emocional. Asumir una postura de humanidad al momento de hablar con la persona.",
+        "Durante el proceso de atención, usar un lenguaje que no genere falsas expectativas; debe ser un lenguaje específico, claro y sencillo, no utilizar tecnicismos.",
+        "Documentarse muy bien antes de emitir un concepto o brindar una orientación inicial.",
+        "No interferir ni generar suposiciones sobre situaciones descritas por la persona víctima, parafrasear y confirmar con la persona lo que ella expresó.",
+        "Escuchar y responder con claridad y honestidad las inquietudes o demandas de las personas.",
+        "Garantizar a la persona víctima la confidencialidad de la información suministrada."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [
+        {
+          "norma": "Ley 2421 de 2024: fortalece la Ley de Víctimas en Colombia para mejorar la reparación integral, atención y asistencia a las víctimas del conflicto armado.",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.12, p. 37",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.13",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención a personas campesinas",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 41,
+      "definicion": "En concordancia con el Corpus Iuris Campesino (Sentencias C-077/2017 y C028/2018), la Sentencia STP2028 de la Corte Suprema de Justicia, y el Artículo 253 del Plan Nacional de Desarrollo 2018-2022, el campesinado constituye un grupo poblacional con una identidad cultural diferenciada y sujeto de derechos integrales y de especial protección constitucional, así como objeto de política pública, requiere ser identificado y caracterizado en su situación social, económica y demográfica.",
+      "queHacer": [
+        "Es posible que la persona campesina o rural salude de mano, por lo que es importante corresponder asertivamente, Evitando expresiones de desagrado, burla o incomodidad por la vestimenta (sombrero, ruana, capas y/o botas de caucho, entre otras) de las personas campesinas, considerando que su vestimenta es funcional según la ubicación geográfica y el clima.",
+        "Si en el marco de la atención identifica términos propios de sus lugares de procedencia cuyo significado no comprende, pregunte a qué se refieren.",
+        "Cuando registre la información, no olvide preguntar el nombre de la vereda, la finca y/o la vía principal más cercana, número del kilómetro y algún lugar relevante para facilitar la ubicación del lugar de residencia, en caso de ser necesario.",
+        "Indague si cuenta con señal de celular o acceso a internet en su lugar de residencia o a través de qué medio es más efectivo establecer comunicación para efectos de seguimiento."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.13, p. 41",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.14",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención a personas de los sectores sociales LGBTI",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 43,
+      "definicion": "A continuación, se relacionan varios conceptos relevantes para la atención, los cuales se encuentran en el Lineamientos para la incorporación de las variables de la política pública LGBTI en instrumentos de planeación, sistemas de información y para la caracterización de situación de derechos de las personas de los sectores LGBTI, de la Secretaría Distrital de Planeación: Enfoque diferencial por orientación sexual e identidad de género El enfoque diferencial en la categoría de análisis por orientación sexual e identidad de género parte de reconocer la discriminación, exclusión, marginación,…",
+      "queHacer": [
+        "Preguntar a la persona como desea ser llamada.",
+        "Se debe resaltar la importancia del personal de atención al ciudadano en respetar la identidad de género de la persona al acceder a los servicios de baños. Por ello, es tan importante que se recalque en la importancia de preguntar por la forma como se identifica cada persona, más allá de su apariencia física o lo que establezca su documento de identidad.",
+        "El lenguaje incluyente implica usar palabras que no desconozcan las diferentes identidades.",
+        "Si la persona solicita un servicio en particular, evite presumir y usar expresiones como “LGBT”, “LGBTI”, “comunidad”, “colectivo”, “gremio”, “ustedes”, salvo que la persona lo solicite así.",
+        "En caso de utilizar el nombre del ciudadano o ciudadana para dar alguna información o llamar su atención, utilice el nombre que la persona haya suministrado, no el nombre que aparece en la cédula de ciudadanía. Esto aplica especialmente para referirse a personas con identidades de género diversas",
+        "Refiérase a las personas transgénero de una manera respetuosa, según el género con el que se haya identificado.",
+        "El aspecto físico de las personas se asocia con ciertos estereotipos y comportamientos positivos o negativos, socialmente aceptados o rechazados. Es importante NO evidenciar con la actitud en la atención, el juicio que se haga sobre el ciudadano o ciudadana.",
+        "Elimine todo comentario, risa, mirada que denote una actitud en la atención, que haga visible representaciones sociales e imaginarios discriminatorios en relación con las personas transgénero.",
+        "No guiarse por el timbre de la voz para establecer la pertenencia a algún género determinado."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": ["LGBT", "LGBTI", "Comunidad", "Colectivo", "Gremio", "Ustedes"],
+      "marcoNormativo": [
+        {
+          "norma": "Acuerdo 371 de 2009 “Por medio del cual se establecen lineamientos de política pública para la garantía plena de los derechos de las personas lesbianas, gay, bisexuales y personas con identidades de…",
+          "enlace": null
+        },
+        {
+          "norma": "Decreto 062 de 2014, “Por el cual se adopta la Política Pública para la garantía plena de los derechos de las personas lesbianas, gay, bisexuales, personas con identidades de género diversas e…",
+          "enlace": null
+        },
+        {
+          "norma": "Directiva 005 de 2021 Lineamientos para la protección de los derechos de las personas transgénero en el ámbito de la gestión del talento humano y la vinculación en el Distrito Capital.",
+          "enlace": null
+        },
+        {
+          "norma": "Acuerdo Distrital 381 2009: promueve el uso del lenguaje incluyente.",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.14, p. 43",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.15",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Atención con enfoque de género",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 47,
+      "definicion": "Permite analizar cómo el sistema sexo-género se ha traducido en impactos diferenciales entre ambos sexos mediante roles y conductas que dan lugar a la asignación desigual de los recursos, las oportunidades y el poder, tanto en el ámbito de lo público como de lo privado” (CONPES D.C. 14, 2020 p.36).",
+      "queHacer": [
+        "Incorpore el lenguaje incluyente en cada una de las formas de comunicación con la ciudadanía. Para esto se recomienda consultar la Guía de lenguaje claro e incluyente del Distrito Capital emitida por la Secretaría General en 2019",
+        "No refuerce imaginarios, prejuicios, estereotipos y prácticas sociales que generen y reproduzcan los diferentes tipos de discriminación contra las mujeres.",
+        "No refuerce comportamientos, prácticas y actitudes machistas, y reconozca a las mujeres desde sus diferencias y diversidades.",
+        "Difundir los derechos de las mujeres.",
+        "Respetar la diversidad de las mujeres.",
+        "Resaltar los aportes que hacen en todos los campos de la sociedad.",
+        "Promover los liderazgos de las mujeres..",
+        "Reconstruir creencias, prejuicios y costumbres que subordinan a las mujeres. Por último, se recomienda en todos los canales de atención a la ciudadanía se divulgue la ruta única de atención a mujeres víctimas de violencias y en riesgo de feminicidio. la cual podrá consultar, en el siguiente enlace: PRÁCTICO"
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [
+        {
+          "norma": "Ley 1257 de 2008. Por la cual se dictan normas de sensibilización, prevención y sanción de formas de violencia y discriminación contra las mujeres, se reforman los Códigos Penal, de Procedimiento…",
+          "enlace": null
+        },
+        {
+          "norma": "Acuerdo Distrital 381 de 2009. Por medio del cual se promueve el uso del lenguaje incluyente.",
+          "enlace": null
+        },
+        {
+          "norma": "Acuerdo Distrital 584 de 2015. Por medio del cual se adoptan los lineamientos de la política pública de mujeres y equidad de género en el Distrito Capital y se dictan otras disposiciones.",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.15, p. 47",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-2.1",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Violencia contra la mujer y niñas, niños, adolescentes y jóvenes",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        },
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "situacional",
+      "capitulo": "III",
+      "pagina": 51,
+      "definicion": "Este protocolo aplica cuando en el proceso de atención ciudadana se identifique, observe o escuche alguna situación que sugiera un posible caso de violencia de género o violencia contra niños, niñas, adolescentes o jóvenes (NNAJ). Esta atención se basa en el principio de debida diligencia reforzada, enfoque de derechos humanos, interés superior de la niñez y perspectiva de género.",
+      "queHacer": [
+        "Escucha activa y respetuosa. No minimice ni dude del relato de la persona.",
+        "Garantice un espacio seguro y privado de atención para permitir la expresión segura.",
+        "Evite la revictimización, no pregunte detalles innecesarios ni emita juicios.",
+        "Línea 155 (orientación nacional gratuita).",
+        "Línea Púrpura Distrital (Secretaría de la Mujer - Bogotá): 01 8000 112 137 o WhatsApp 300 755 1846.",
+        "Escuche con calma, use lenguaje claro sin insistir en detalles.",
+        "Evite interrogar o profundizar en el relato y registre únicamente datos esenciales (nombre, edad, contacto de adulto responsable si es posible).",
+        "ICBF Línea 141 (orientación y activación de ruta de protección)."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [
+        {
+          "norma": "Constitución Política de Colombia, 1991. En sus artículos 1, 5, 11, 13, 44, 45, 93, donde dan el",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 1098 de 2006. Código de Infancia y Adolescencia.",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 1257 de 2008. Medidas de sensibilización, prevención y sanción de formas de violencia contra las mujeres.",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 1719 de 2014. Medidas de acceso a la justicia para víctimas de violencia sexual.",
+          "enlace": null
+        },
+        {
+          "norma": "Decreto 4796 de 2011. Por el cual se establecen lineamientos para la atención integral a mujeres víctimas de violencia. text=Objeto.,el%20derecho%20a%20la%20salud.",
+          "enlace": null
+        },
+        {
+          "norma": "Resolución 779 de 2023. Por la cual se adopta la Ruta de atención integral para mujeres víctimas de violencia en el Distrito Capital.",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.1, p. 51",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-2.2",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Caída de canales tecnológicos",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "efectividad",
+          "peso": 0.5
+        },
+        {
+          "competencia": "comunicacion_efectiva",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "situacional",
+      "capitulo": "III",
+      "pagina": 54,
+      "definicion": "Hace referencia a la falla de sistemas tecnológicos, de la línea telefónica o plataformas virtuales.",
+      "queHacer": [
+        "Informe de inmediato a la ciudadanía que: “En este momento estamos presentando una falla temporal en el sistema. Le pido un momento mientras gestionamos una solución.”",
+        "Consulte si la persona desea: -Esperar hasta el restablecimiento del sistema. -Ofrecerle agendar nueva cita. -Ofrecerle respuesta a su solicitud por los medios oficiales.",
+        "Realizar la atención a la ciudadanía con las herramientas establecidas.",
+        "Notificar al coordinador o líder del punto de atención para que se registre la incidencia o dificultad en la mesa de servicio."
+      ],
+      "frasesSugeridas": [
+        "En este momento estamos presentando una falla temporal en el sistema. Le pido un momento mientras gestionamos una solución."
+      ],
+      "frasesEvitar": [],
+      "marcoNormativo": [],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.2, p. 54",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-2.3",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Emergencias internas: apagón, evacuación o alerta de seguridad",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "efectividad",
+          "peso": 0.5
+        },
+        {
+          "competencia": "comunicacion_efectiva",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "situacional",
+      "capitulo": "III",
+      "pagina": 55,
+      "definicion": "Situaciones internas o de emergencia, por ejemplo, un apagón, evacuación o si hay una alerta de seguridad.",
+      "queHacer": [
+        "Recuerde mantener una postura tranquila.",
+        "Identifique las salidas de emergencia e informe a la ciudadanía con instrucciones claras lo que debe hacer, por ejemplo: “Por seguridad de todas las personas, en este momento debemos evacuar el lugar siguiendo las indicaciones del personal autorizado.”",
+        "Guíe de forma ordenada hacia las salidas de emergencia.",
+        "No deje solos a menores de edad, personas con discapacidad o población vulnerable.",
+        "No emita rumores ni especulaciones."
+      ],
+      "frasesSugeridas": [
+        "Por seguridad de todas las personas, en este momento debemos evacuar el lugar siguiendo las indicaciones del personal autorizado."
+      ],
+      "frasesEvitar": [],
+      "marcoNormativo": [],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.3, p. 55",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-2.4",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Congestión de usuarios",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": ["TEC-OFE", "EST-LID"],
+      "competencias": [
+        {
+          "competencia": "resolucion_conflictos",
+          "peso": 0.5
+        },
+        {
+          "competencia": "colaboracion",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "situacional",
+      "capitulo": "III",
+      "pagina": 55,
+      "definicion": "Hay algunos momentos del día o por jornadas de atención especial, en los que puede haber congestión de personas.",
+      "queHacer": [
+        "Ofrezca alternativas (puntos cercanos, citas posteriores, canales virtuales).",
+        "Procure conservar la calma, y que las personas a su alrededor lo hagan, conteniendo la situación: Mantenga una actitud serena, use un tono de voz claro y pausado, y valide la incomodidad de los usuarios con frases como: “Entendemos su molestia y estamos haciendo lo posible para agilizar la atención”.",
+        "Si identifica señales de descontento o agitación en el público, poner en conocimiento al líder o coordinador del punto para que este solicite el apoyo de seguridad, para garantizar un ambiente seguro."
+      ],
+      "frasesSugeridas": [
+        "Les informamos que por alta demanda el tiempo de espera puede ser mayor al habitual. Agradecemos su comprensión. Si desea, puede consultar otras alternativas de atención.",
+        "Entendemos su molestia y estamos haciendo lo posible para agilizar la atención."
+      ],
+      "frasesEvitar": [],
+      "marcoNormativo": [],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.4, p. 55",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-2.5",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Crisis emocional de la ciudadanía",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.6
+        },
+        {
+          "competencia": "resolucion_conflictos",
+          "peso": 0.4
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "situacional",
+      "capitulo": "III",
+      "pagina": 56,
+      "definicion": "Hace referencia a la respuesta inmediata ante una situación estresante o traumática, caracterizada por una intensa carga emocional, desorientación y confusión. Durante este estado, pueden presentarse síntomas físicos (como temblores, agotamiento o insomnio), emocionales (miedo, tristeza, irritabilidad) y conductuales (aislamiento o llanto), los cuales son reacciones normales y esperables. Por ello, es necesario aplicar los primeros auxilios psicológicos al ciudadano, es decir:",
+      "queHacer": [
+        "Brinde un espacio privado, si es posible, donde pueda realizar un ejercicio de escucha activa.",
+        "Use un tono de voz bajo y pausado y exprésele frases de confianza, por ejemplo: “Está seguro/a aquí. Respiremos juntos lentamente...”",
+        "No toque ni invada el espacio personal.",
+        "Pida apoyo de personal capacitado si la persona no logra calmarse después de realizar los tres pasos anteriores.",
+        "No deje sola a la persona hasta que llegue apoyo especializado (Línea 123, servicios médicos) o alguna persona que haga parte de su red de apoyo (familiar o amigo/a)."
+      ],
+      "frasesSugeridas": ["Está seguro/a aquí. Respiremos juntos lentamente…"],
+      "frasesEvitar": [],
+      "marcoNormativo": [],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.5, p. 56",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-2.8",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Fallecimiento en el punto de atención",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "efectividad",
+          "peso": 0.5
+        },
+        {
+          "competencia": "colaboracion",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "situacional",
+      "capitulo": "III",
+      "pagina": 63,
+      "definicion": "Este protocolo establece las acciones a seguir por parte de los servidores y servidoras públicas en caso de presentarse el fallecimiento de una persona (ciudadano/a, visitante o servidor/a) en las instalaciones de un punto de atención, con el fin de garantizar una respuesta inmediata, digna y respetuosa, en concordancia con la normatividad vigente y los principios de atención humanizada.",
+      "queHacer": [
+        "Preservar la calma y asegurar el área",
+        "Suspender cualquier actividad inmediata en el área donde ocurrió el hecho.",
+        "Garantizar que no se manipule el cuerpo ni los objetos personales de la persona fallecida.",
+        "Solicitar el apoyo inmediato del personal de seguridad del punto.",
+        "Llamar a la línea de emergencias 123, informando: ▪ Dirección exacta del punto de atención. ▪ Que se trata de un fallecimiento. ▪ Si la persona estaba siendo atendida o era visitante.",
+        "Notificar de manera inmediata al coordinador(a), supervisor(a), administrador(a) del punto.",
+        "Si hay familiares o acompañantes presentes, ubicarles en un espacio privado y tranquilo.",
+        "Ofrecer primeros auxilios emocionales, manteniendo un tono respetuoso y empático. (siguiendo las indicaciones presentadas en el protocolo de atención frente a crisis emocional de la ciudadanía)",
+        "Evitar conjeturas o comentarios sobre las posibles causas del fallecimiento.",
+        "No brindar información médica; remitir siempre a la autoridad competente.",
+        "No permitir el ingreso de personas no autorizadas al área del fallecimiento.",
+        "Facilitar la labor de la Policía Nacional, Fiscalía y organismos de salud."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [
+        {
+          "norma": "Constitución Política de Colombia, artículo 2 y 11: protección de la vida y la dignidad humana.",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 9 de 1979 – Código Sanitario Nacional. Artículos 590 a 597: disposiciones sobre manejo y disposición final de cadáveres",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 23 de 1981 – Normas en materia de ética médica (manejo de la información sobre causas de muerte).",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 1801 de 2016 – Código Nacional de Seguridad y Convivencia Ciudadana. Artículos 146 y 147: medidas de preservación de la escena y colaboración con autoridades competentes.",
+          "enlace": null
+        },
+        {
+          "norma": "Código Nacional de Seguridad y Convivencia Ciudadana – Ley 1801 de 2016, artículos 146 y 147: preservación de la escena y colaboración con autoridades.",
+          "enlace": null
+        },
+        {
+          "norma": "Resolución 5194 de 2010 – Ministerio de la Protección Social. Por la cual se establecen disposiciones para el manejo, transporte y disposición final de cadáveres.",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.8, p. 63",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-2.9",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Enfermedades de aparición súbita",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "efectividad",
+          "peso": 0.5
+        },
+        {
+          "competencia": "colaboracion",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "situacional",
+      "capitulo": "III",
+      "pagina": 66,
+      "definicion": "Se entiende por enfermedades de aparición súbita aquellas que se manifiestan de forma repentina e inesperada, con síntomas que pueden ir desde leves hasta potencialmente graves y que requieren atención inmediata. Este protocolo busca garantizar una respuesta rápida, segura y coordinada, protegiendo la vida de la persona afectada y la integridad de las demás personas presentes en el punto de atención.",
+      "queHacer": [
+        "Preservar la calma y evaluar la situación",
+        "Identificar rápidamente si la persona presenta signos de una emergencia médica grave.",
+        "Evitar aglomeraciones alrededor de la persona afectada para garantizar espacio y ventilación.",
+        "El/la servidor(a) que ejerza el rol de brigadista debe aplicar los lineamientos del Plan de Prevención, Preparación y Respuesta ante Emergencias de la entidad.",
+        "Dirección exacta del punto de atención.",
+        "Síntomas observados y estado de la persona.",
+        "Si se cuenta con brigadistas u otro personal capacitado en primeros auxilios en el lugar.",
+        "Solo si se cuenta con capacitación certificada, aplicar maniobras básicas de primeros auxilios mientras llega la asistencia médica (por ejemplo, RCP en paro cardiorrespiratorio, control de sangrado, manejo de posición de seguridad).",
+        "No suministrar medicamentos ni alimentos, salvo que la persona lo requiera por prescripción conocida y lo indique ella misma o un acompañante.",
+        "Hablar con voz calmada, identificarse como servidor(a) del punto y explicar lo que se está haciendo.",
+        "Evitar emitir juicios o comentarios sobre la causa del evento."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [
+        {
+          "norma": "Constitución Política de Colombia. Artículos 2 y 11: protección de la vida e integridad personal como deber esencial del Estado.",
+          "enlace": null
+        },
+        {
+          "norma": "Resolución 0312 de 2019 – Ministerio de Trabajo: Estándares Mínimos del Sistema de Gestión de Seguridad y Salud en el Trabajo (SG-SST).",
+          "enlace": null
+        },
+        {
+          "norma": "Resolución 0312 de 2019 – Ministerio del Trabajo. Por la cual se definen los estándares mínimos del Sistema de Gestión de la Seguridad y Salud en el Trabajo (SG-SST), incluyendo lineamientos para la…",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 1801 de 2016 – Código Nacional de Seguridad y Convivencia Ciudadana. Artículos 146 y 147: disposiciones sobre asistencia inmediata y colaboración en casos de urgencia médica.",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.9, p. 66",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-2.10",
+    "version": 1,
+    "revisado": true,
+    "titulo": "Personas en estado de embriaguez",
+    "descripcion": "Extraído del Manual V3 y revisado por el equipo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "resolucion_conflictos",
+          "peso": 0.5
+        },
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "situacional",
+      "capitulo": "III",
+      "pagina": 68,
+      "definicion": "Este protocolo se basa en los principios de respeto, seguridad y profesionalismo. Su objetivo es manejar situaciones con personas bajo la influencia del alcohol que causan desmanes, conflictos o un acercamiento confianzudo, brindando lineamientos para una atención segura y eficiente, protegiendo tanto al personal de la entidad como a la ciudadanía en general.",
+      "queHacer": [
+        "Identificar la situación: El personal de la entidad debe estar capacitado para reconocer los signos de embriaguez, como dificultad para hablar o caminar, olor a alcohol, comportamiento errático o agresivo. Evaluar el riesgo: Evaluar si la persona representa un riesgo para sí misma, para el personal o para otros clientes.",
+        "Si es nivel bajo de riesgo: La persona está ebria, pero tranquila y no causa problemas. El personal de atención debe mantener una actitud tranquila y profesional en todo momento. Hablar con un tono de voz bajo y un lenguaje directo. Si la persona no es agresiva, se le puede preguntar si necesita ayuda para conseguir un taxi o contactar a alguien.",
+        "Si es Nivel alto de riesgo: La persona es agresiva, disruptiva o parece incapaz de cuidar de sí misma. Se debe activar la ruta de Gestión de riesgo publico) la primera acción es alejarse y protegerse. Nunca se debe intentar retener a la persona por la fuerza."
+      ],
+      "frasesSugeridas": [],
+      "frasesEvitar": [],
+      "marcoNormativo": [
+        {
+          "norma": "Código Nacional de Policía, art. 33 Comportamientos que afectan la tranquilidad y relaciones respetuosas de las personas",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 1801, \"Por la cual se expide el Código Nacional de Seguridad y Convivencia Ciudadana\", comportamientos que afecten la tranquilidad pública. 70",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.10, p. 68",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  }
+]

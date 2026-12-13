@@ -90,17 +90,19 @@ Lo que pide cada norma sale de [fuentes oficiales](producto/fuentes.md#fuentes-o
 
 ## Decisiones abiertas
 
-| Decisión                                | Propuesta                                                                           | Estado                 |
-| --------------------------------------- | ----------------------------------------------------------------------------------- | ---------------------- |
-| Roles de los nuevos integrantes         | Agregarlos a "Quién decide"                                                         | Por acordar            |
-| Dónde se publica la demo                | Cloudflare; Azure como propuesta para la Alcaldía                                   | Por acordar            |
-| Quién pone la llave de Claude           | —                                                                                   | Por acordar            |
-| Dónde se guardan los datos de la demo   | En el navegador de cada persona                                                     | Por acordar            |
-| Permiso para usar datos                 | Agregarlo como historia "Debe", junto a HU-19                                       | Por acordar            |
-| Quién responde por los datos de la demo | Una persona del equipo, con un contacto público                                     | Por acordar            |
-| Alcance de la entrega                   | HU-01, HU-02, HU-03 y HU-19; luego HU-14 y HU-17                                    | Por acordar            |
-| Grabar o transcribir la atención real   | No; se mide con las encuestas de satisfacción de las entidades                      | Decidido el 2026-12-12 |
-| Encuestas de satisfacción               | Usar los resultados agregados de cada entidad; sugerir "¿Te quedó claro qué sigue?" | Por acordar            |
-| Proveedor de WhatsApp                   | Kapso en la demo; Azure Communication Services para la Alcaldía                     | Por acordar            |
+| Decisión                                | Propuesta                                                                                                        | Estado                 |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| Roles de los nuevos integrantes         | Agregarlos a "Quién decide"                                                                                      | Por acordar            |
+| Dónde se publica la demo                | Cloudflare; Azure como propuesta para la Alcaldía                                                                | Por acordar            |
+| Quién pone la llave de Claude           | —                                                                                                                | Por acordar            |
+| Dónde se guardan los datos de la demo   | En el navegador de cada persona                                                                                  | Por acordar            |
+| Permiso para usar datos                 | Agregarlo como historia "Debe", junto a HU-19                                                                    | Por acordar            |
+| Quién responde por los datos de la demo | Una persona del equipo, con un contacto público                                                                  | Por acordar            |
+| Alcance de la entrega                   | HU-01, HU-02, HU-03 y HU-19; luego HU-14 y HU-17                                                                 | Por acordar            |
+| Grabar o transcribir la atención real   | No; se mide con las encuestas de satisfacción de las entidades                                                   | Decidido el 2026-12-12 |
+| Encuestas de satisfacción               | Usar los resultados agregados de cada entidad; sugerir "¿Te quedó claro qué sigue?"                              | Por acordar            |
+| Proveedor de WhatsApp                   | Kapso en la demo; Azure Communication Services para la Alcaldía                                                  | Por acordar            |
+| Base de datos y archivos del catálogo   | Postgres y Blob Storage en Azure, East US ([ADR 0002](adr/0002-catalogo-postgres-azure.md))                      | Por acordar            |
+| Numeración de historias del catálogo    | `CAT-01` a `CAT-10`, para no chocar con `HU-02` ([plan](producto/plan-catalogo.md#4-equivalencias-de-historias)) | Por acordar            |
 
 Al cerrar una, se actualiza esta tabla con fecha. Si es técnica y difícil de revertir, se escribe un ADR.

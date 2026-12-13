@@ -7,12 +7,13 @@
     ".": "./src/app.ts"
   },
   "scripts": {
-    "dev": "bun run --watch src/dev.ts",
+    "dev": "CATALOGO_USUARIOS_PRUEBA=true bun --env-file=../../.env run --watch src/dev.ts",
     "start": "bun run src/dev.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@govtech/catalogo": "workspace:*",
     "@govtech/domain": "workspace:*",
     "effect": "4.2.1"
   },

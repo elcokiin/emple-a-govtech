@@ -1,0 +1,28 @@
+{
+  "name": "@govtech/catalogo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "cargar": "bun run scripts/cargar.ts",
+    "verificar-lenguaje": "bun run scripts/verificar-lenguaje.ts",
+    "vencimientos": "bun run scripts/vencimientos.ts"
+  },
+  "dependencies": {
+    "@azure/storage-blob": "12.34.0",
+    "@effect/sql-pg": "4.2.1",
+    "@effect/sql-pglite": "4.2.1",
+    "@govtech/domain": "workspace:*",
+    "effect": "4.2.1"
+  },
+  "devDependencies": {
+    "azurite": "3.38.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
