@@ -126,6 +126,7 @@ export interface OpcionesCli {
   readonly subcomando: "ejecutar" | "listar" | "subir" | "ayuda";
   readonly vault: string | undefined;
   readonly archivo: string;
+  readonly soloJson: boolean;
   readonly comando: ReadonlyArray<string>;
 }
 
@@ -139,6 +140,7 @@ export function parsearArgumentos(
 
   let vault = entorno["AZURE_KEY_VAULT_NAME"]?.trim() || undefined;
   let archivo = ".env";
+  let soloJson = false;
   const comando: Array<string> = [];
 
   for (let i = 1; i < args.length; i += 1) {
@@ -146,6 +148,10 @@ export function parsearArgumentos(
     if (actual === "--") {
       comando.push(...args.slice(i + 1));
       break;
+    }
+    if (actual === "--json") {
+      soloJson = true;
+      continue;
     }
     if (actual === "--vault" && args[i + 1] !== undefined) {
       vault = args[i + 1];
@@ -158,7 +164,7 @@ export function parsearArgumentos(
     }
   }
 
-  return { subcomando, vault, archivo, comando };
+  return { subcomando, vault, archivo, soloJson, comando };
 }
 
 const imprimirAyuda = (): void => {
@@ -194,14 +200,17 @@ const main = async (): Promise<void> => {
   if (opciones.subcomando === "listar") {
     const presentes = new Set(await listarSecretosHabilitados(vault));
     const configurados = ENTRADAS_SECRETOS.filter(([clave]) => presentes.has(clave));
+    const nombresJson = JSON.stringify(configurados.map(([nombre]) => nombre));
+    if (opciones.soloJson) {
+      console.log(nombresJson);
+      return;
+    }
     console.log(`Key Vault: ${vault}`);
     console.log(`Secretos presentes (${configurados.length}/${ENTRADAS_SECRETOS.length}):`);
     for (const [nombre, variable] of configurados) {
       console.log(`  - ${nombre} -> ${variable}`);
     }
-    console.log(
-      `\nParámetro Bicep secretosActivos:\n  ${JSON.stringify(configurados.map(([nombre]) => nombre))}`,
-    );
+    console.log(`\nParámetro Bicep secretosActivos:\n  ${nombresJson}`);
     return;
   }
 

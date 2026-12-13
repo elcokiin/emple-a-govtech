@@ -29,7 +29,12 @@ describe("secretos-azure", () => {
 
     expect(opciones.subcomando).toBe("ejecutar");
     expect(opciones.vault).toBe("kv-cuid-dev-123");
+    expect(opciones.soloJson).toBe(false);
     expect(opciones.comando).toEqual(["bun", "run", "dev"]);
+
+    const listarJson = parsearArgumentos(["listar", "--vault", "kv-cuid-dev-123", "--json"], {});
+    expect(listarJson.subcomando).toBe("listar");
+    expect(listarJson.soloJson).toBe(true);
   });
 
   it("keeps every Key Vault secret name aligned with packages/infra/azure/api.bicep", () => {

@@ -69,11 +69,18 @@ starts `bun run dev` without touching disk.
 
 ### 3. Build and publish the Bun API container
 
-No local Docker daemon is required; ACR builds the Linux `amd64` image from the root `Dockerfile`:
-
-```bash
-az acr build --registry <registroContenedores> --image govtech-api:latest .
-```
+- **GitHub Actions (recommended — works on all Azure subscriptions, including free/student):**
+  [`.github/workflows/azure-deploy.yml`](../.github/workflows/azure-deploy.yml) builds the root
+  `Dockerfile` with Docker Buildx on `ubuntu-latest`, pushes to ACR (`az acr login` + `docker push`),
+  resolves enabled secrets from Key Vault, updates the Container App via Bicep, deploys
+  `apps/web/dist` to Static Web Apps and probes `/api/health`.
+  It authenticates passwordlessly via **Azure OIDC** (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`,
+  `AZURE_SUBSCRIPTION_ID` stored as GitHub repository secrets; the identity needs `Contributor` on
+  the subscription/RG, `AcrPush` on ACR and `Key Vault Secrets User` on Key Vault).
+- **Local Docker (optional):** `az acr login --name <registroContenedores>` followed by
+  `docker build -t <registroLoginServer>/govtech-api:latest .` and `docker push`.
+  _(Note: `az acr build` / ACR Tasks returns `TasksOperationsNotAllowed` on free/student
+  subscriptions)._
 
 ### 4. Activate the API image and Key Vault bindings in ACA
 

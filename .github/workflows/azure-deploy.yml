@@ -1,0 +1,147 @@
+name: Desplegar en Azure
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      entorno:
+        description: Entorno de destino (dev o prod)
+        required: true
+        default: dev
+        type: choice
+        options:
+          - dev
+          - prod
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: azure-deploy-${{ github.event.inputs.entorno || 'dev' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy (${{ github.event.inputs.entorno || 'dev' }})
+    runs-on: ubuntu-latest
+    env:
+      ENTORNO: ${{ github.event.inputs.entorno || 'dev' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22 (Vite)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Bun 1.3.10
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.10"
+
+      - name: Instalar dependencias
+        run: bun install --frozen-lockfile
+
+      - name: Compilar frontend (apps/web)
+        run: bun run build
+
+      - name: Autenticar en Azure (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Resolver recursos del entorno en Azure
+        id: recursos
+        run: |
+          RG="rg-cuidadores-${ENTORNO}"
+          ACR_NAME=$(az acr list -g "$RG" --query "[0].name" -o tsv)
+          ACR_SERVER=$(az acr list -g "$RG" --query "[0].loginServer" -o tsv)
+          KV_NAME=$(az keyvault list -g "$RG" --query "[0].name" -o tsv)
+          SWA_NAME=$(az staticwebapp list -g "$RG" --query "[0].name" -o tsv)
+
+          if [ -z "$ACR_NAME" ] || [ -z "$KV_NAME" ] || [ -z "$SWA_NAME" ]; then
+            echo "Falta aprovisionar la infraestructura base. Ejecuta primero: bun run infra:azure:deploy" >&2
+            exit 1
+          fi
+
+          echo "rg=$RG" >> "$GITHUB_OUTPUT"
+          echo "acr_name=$ACR_NAME" >> "$GITHUB_OUTPUT"
+          echo "acr_server=$ACR_SERVER" >> "$GITHUB_OUTPUT"
+          echo "kv_name=$KV_NAME" >> "$GITHUB_OUTPUT"
+          echo "swa_name=$SWA_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Iniciar sesión en Azure Container Registry
+        run: az acr login --name "${{ steps.recursos.outputs.acr_name }}"
+
+      - name: Construir y publicar imagen Docker de la API (Bun)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ steps.recursos.outputs.acr_server }}/govtech-api:${{ github.sha }}
+            ${{ steps.recursos.outputs.acr_server }}/govtech-api:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Detectar secretos activos en Azure Key Vault
+        id: secretos
+        run: |
+          SECRETOS=$(bun run packages/infra/src/secretos-azure.ts listar --vault "${{ steps.recursos.outputs.kv_name }}" --json)
+          echo "activos=$SECRETOS" >> "$GITHUB_OUTPUT"
+
+      - name: Desplegar Bicep (activar imagen y secretos en Container Apps)
+        id: bicep
+        run: |
+          OUT=$(az deployment sub create \
+            --location eastus \
+            --template-file packages/infra/azure/main.bicep \
+            --parameters "packages/infra/azure/parametros/${ENTORNO}.bicepparam" \
+            --parameters "imagenApi=${{ steps.recursos.outputs.acr_server }}/govtech-api:${{ github.sha }}" \
+            --parameters "secretosActivos=${{ steps.secretos.outputs.activos }}" \
+            --name "cuidadores-${ENTORNO}" \
+            --query "properties.outputs.{webUrl:webUrl.value, apiUrl:apiUrl.value}" \
+            -o json)
+
+          WEB_URL=$(echo "$OUT" | jq -r '.webUrl')
+          API_URL=$(echo "$OUT" | jq -r '.apiUrl')
+          echo "web_url=$WEB_URL" >> "$GITHUB_OUTPUT"
+          echo "api_url=$API_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Publicar frontend en Azure Static Web Apps
+        env:
+          SWA_CLI_DEPLOYMENT_TOKEN: ""
+        run: |
+          TOKEN=$(az staticwebapp secrets list \
+            -g "${{ steps.recursos.outputs.rg }}" \
+            -n "${{ steps.recursos.outputs.swa_name }}" \
+            --query "properties.apiKey" -o tsv)
+          npx --yes @azure/static-web-apps-cli deploy apps/web/dist \
+            --deployment-token "$TOKEN" \
+            --env production
+
+      - name: Verificar /api/health en vivo
+        run: |
+          URL="${{ steps.bicep.outputs.web_url }}/api/health"
+          echo "Verificando $URL ..."
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "$URL"; then
+              echo ""
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "La API no respondió 200 en $URL" >&2
+          exit 1
