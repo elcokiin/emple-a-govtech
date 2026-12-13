@@ -38,7 +38,7 @@ import { Copiloto } from "../copiloto/copiloto.tsx";
 import { PanelEntrenador } from "../entrenador/panel-entrenador.tsx";
 import { PanelLider } from "../lider/panel-lider.tsx";
 import { cicloAtom } from "../ruta/atoms.ts";
-import { Cuentame } from "../ruta/cuentame.tsx";
+import { Catarsis } from "../ruta/catarsis.tsx";
 import { Insignias } from "../ruta/insignias.tsx";
 import { Mapa } from "../ruta/mapa.tsx";
 import { ParadaVista } from "../ruta/parada.tsx";
@@ -58,9 +58,9 @@ import {
   usuarioPrueba,
   vistaAtom,
 } from "./atoms.ts";
+import { CatarsisConsola } from "./catarsis-consola.tsx";
 import { Consola } from "./consola.tsx";
 import { ContenidoLideres } from "./contenido-lideres.tsx";
-import { CuentameConsola } from "./cuentame-consola.tsx";
 import { Curso } from "./curso.tsx";
 import { Explorar } from "./explorar.tsx";
 import { Marco, type NavItem, type NavSection } from "./marco.tsx";
@@ -194,11 +194,11 @@ function seccionesPorRol(
         active: vista === "insignias",
       },
       {
-        id: "cuentame",
-        label: "Cuéntame",
-        href: enlace({ vista: "cuentame" }),
+        id: "catarsis",
+        label: "Catarsis",
+        href: enlace({ vista: "catarsis" }),
         icon: MessageCircleHeart,
-        active: vista === "cuentame",
+        active: vista === "catarsis",
       },
       {
         id: "avisos",
@@ -265,11 +265,11 @@ function seccionesPorRol(
       active: en("contenido-lideres"),
     },
     {
-      id: "cuentame-equipo",
-      label: "Cuéntame",
-      href: enlace({ vista: "cuentame-equipo" }),
+      id: "catarsis-equipo",
+      label: "Catarsis",
+      href: enlace({ vista: "catarsis-equipo" }),
       icon: MessageCircleHeart,
-      active: en("cuentame-equipo"),
+      active: en("catarsis-equipo"),
     },
   ];
 
@@ -462,12 +462,12 @@ function Vista({ actual }: { actual: UsuarioAutenticado }) {
   if (vista === "insignias") {
     return <Insignias />;
   }
-  if (vista === "cuentame") {
-    return <Cuentame />;
+  if (vista === "catarsis") {
+    return <Catarsis />;
   }
-  if (vista === "cuentame-equipo") {
+  if (vista === "catarsis-equipo") {
     return puedeGestionarCatalogo(actual.role) ? (
-      <CuentameConsola usuario={usuarioConsola} />
+      <CatarsisConsola usuario={usuarioConsola} />
     ) : (
       <SinAcceso rolRequerido="Entrenador o Administrador" />
     );
@@ -540,7 +540,7 @@ export function CatalogoApp() {
     onInitial: () => (
       <LoadingState
         variant="screen"
-        eyebrow="Emplea-a · Bogotá"
+        eyebrow="Emple-a · Bogotá"
         title="Verificando tu sesión…"
         description="Preparando tu espacio de práctica y aprendizaje."
         visual={
