@@ -13,7 +13,7 @@ describe("migrations and master data", () => {
     expect(segunda).toEqual([]);
   });
 
-  it("seeds the 2026 matrix and the 8 competencies, and seeding again duplicates nothing", async () => {
+  it("seeds the 2026 matrix and the 6 competencies, and seeding again duplicates nothing", async () => {
     const { arbol, competencias, subtemas, reglas } = await ejecutar(
       Effect.gen(function* () {
         yield* sembrarMaestros;
@@ -36,7 +36,7 @@ describe("migrations and master data", () => {
     expect(arbol.find((eje) => eje.codigo === "EST")?.temas.map((tema) => tema.codigo)).toEqual([
       "EST-LID",
     ]);
-    expect(competencias.length).toBe(8);
+    expect(competencias.length).toBe(6);
     expect(subtemas).toBe(21);
     expect(reglas).toBe(1);
   });

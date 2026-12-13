@@ -1,0 +1,292 @@
+[
+  {
+    "codigo": "C-3",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Atención en el canal telefónico",
+    "descripcion": "Pautas y ciclo de servicio de una llamada, desde el saludo hasta la encuesta.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "62830708-3e8d-4f2f-b282-f7ec3facbe47",
+      "ciclo": 1,
+      "temasRelacionados": ["TEC-COM"],
+      "competencias": [
+        { "competencia": "comunicacion_efectiva", "peso": 0.6 },
+        { "competencia": "orientacion_ciudadania", "peso": 0.4 }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["telefonico"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "canal",
+      "capitulo": "II",
+      "pagina": 15,
+      "definicion": "El canal telefónico permite la interacción en tiempo real entre la ciudadanía y la persona que presta el servicio, por telefonía fija o móvil, para obtener información, hacer trámites y presentar peticiones. En la Red CADE es la Línea 195, de domingo a domingo.",
+      "queHacer": [
+        "Maneje un tono y volumen adecuados y vocalice con claridad; retire de la boca objetos como esferos o chicles.",
+        "Transmita la información al ritmo de comprensión de la persona y atienda de manera amable y respetuosa.",
+        "Use los guiones de la entidad y tenga disponibles el computador, los aplicativos, la diadema y los documentos.",
+        "Conteste dentro de los tiempos definidos; nunca cuelgue ni deje de contestar una llamada.",
+        "Pregunte el nombre de la persona y úselo anteponiendo \"Señor\" o \"Señora\".",
+        "Preste total atención para no volver a pedir datos que ya le dieron, y verifique que entendió la necesidad.",
+        "Transmita seguridad, sin titubeos ni silencios, y haga preguntas abiertas y cerradas para aclarar la solicitud.",
+        "Si debe poner la llamada en espera, explique el motivo y el tiempo aproximado, retómela con frecuencia y agradezca o discúlpese al volver.",
+        "Si debe transferir, explique la razón; quien recibe usa el guion y pregunta el nombre.",
+        "Responda de forma sencilla, clara y precisa: pasos, documentos y requisitos. Si no es competencia de la entidad, explique por qué e informe a qué entidad comunicarse, su contacto y su horario.",
+        "Verifique con preguntas que la persona comprendió, informe qué dependencia responderá, los términos de ley y el número de radicado, y registre la llamada.",
+        "Despídase con el guion, pregunte si puede ayudar en algo más e invite a responder la encuesta de satisfacción."
+      ],
+      "frasesSugeridas": ["Entiendo que usted requiere…"],
+      "frasesEvitar": [],
+      "marcoNormativo": [],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. II §3, pp. 15-19",
+    "duracionMin": 8,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.3",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Atención a persona habitante de calle",
+    "descripcion": "Orientar sin prejuicios, con lenguaje respetuoso y coordinando con otras entidades.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        { "competencia": "empatia", "peso": 0.6 },
+        { "competencia": "orientacion_ciudadania", "peso": 0.4 }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 8,
+      "definicion": "Según la Ley 1641 de 2013, habitante de calle es toda persona que hace de la calle su lugar de habitación, de forma permanente o transitoria. Su atención debe garantizar el respeto, la dignidad y la protección de sus derechos.",
+      "queHacer": [
+        "Oriente sin prejuicios: no tome de manera personal reacciones o desconfianzas, porque muchas veces se han vulnerado sus derechos. No juzgue por la apariencia.",
+        "Use un lenguaje claro y términos respetuosos: diríjase a la persona por su nombre o como \"señor\" o \"señora\". Hable con tono y ritmo normal, no la imite, y asegúrese de que comprende.",
+        "De ser posible, entregue material escrito en letra grande y legible.",
+        "No critique ni comente su vestuario, su forma de hablar o su higiene, y evite cualquier señal de incomodidad, asco o rechazo.",
+        "No pregunte por su pasado ni por lo que la llevó a la situación actual.",
+        "No niegue el saludo a quien extiende su mano: salude puño contra puño o puño contra la palma.",
+        "Si el trámite no es de su competencia, oriente hacia la entidad correspondiente con un trabajo interadministrativo y colaborativo. Mantenga la calma e informe a seguridad o a la coordinación si hay alguna novedad."
+      ],
+      "frasesSugeridas": ["Señor", "Señora"],
+      "frasesEvitar": ["Indigente", "Desechable", "Gamín"],
+      "marcoNormativo": [
+        {
+          "norma": "Ley 1641 de 2013, lineamientos de la política pública social para habitantes de la calle",
+          "enlace": null
+        },
+        {
+          "norma": "Decreto 197 de 2014, política pública distrital de servicio a la ciudadanía",
+          "enlace": null
+        },
+        {
+          "norma": "Decreto 1285 de 2022, Política Pública Social para Habitantes de la calle 2022-2031",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.3, pp. 8-10",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-1.9",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Atención a personas mayores",
+    "descripcion": "Respetar su dignidad y autonomía, sin paternalismo, infantilismo ni sexismo.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        { "competencia": "empatia", "peso": 0.5 },
+        { "competencia": "comunicacion_efectiva", "peso": 0.5 }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial", "telefonico"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "poblacional",
+      "capitulo": "III",
+      "pagina": 20,
+      "definicion": "La atención a personas mayores de 60 años se basa en el respeto pleno a su dignidad, derechos, capacidades, intereses y preferencias. Las dificultades físicas que puedan tener no deben asociarse con su desarrollo mental y cognitivo.",
+      "queHacer": [
+        "Conozca la Política Pública Social para el Envejecimiento y la Vejez y las rutas de atención, para dar información completa sobre entidades, horarios, contactos y procedimientos.",
+        "Evite el proteccionismo excesivo: no las sobreatienda, salvo para necesidades concretas o que ellas mismas le indiquen.",
+        "Evite el paternalismo, el infantilismo y el sexismo en el lenguaje.",
+        "Mantenga contacto visual con la persona mayor y, si va acompañada, no se dirija a quien la acompaña.",
+        "Use un tono y volumen adecuados, háblele de usted salvo que exprese lo contrario, llámela por su nombre, no la interrumpa y no entre en discusiones.",
+        "Transmita cordialidad, respete su espacio vital y maneje con sensibilidad el contacto físico.",
+        "Cuando lo necesite, entregue la información impresa en letra grande y verifique que la comprendió antes de cerrar."
+      ],
+      "frasesSugeridas": [
+        "Persona mayor",
+        "Población mayor",
+        "Población longeva",
+        "Hombres y mujeres mayores"
+      ],
+      "frasesEvitar": [
+        "Viejo",
+        "Anciano",
+        "Persona de edad",
+        "Adulto mayor",
+        "Tercera edad",
+        "Cucho",
+        "Las personas mayores son como niños"
+      ],
+      "marcoNormativo": [
+        {
+          "norma": "Decreto 345 de 2010, Política Pública Social para el Envejecimiento y la Vejez en el Distrito Capital",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 2055 de 2020, aprueba la Convención Interamericana sobre la Protección de los Derechos Humanos de las Personas Mayores",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 1850 de 2017, medidas de protección al adulto mayor en Colombia",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.9, pp. 20-23",
+    "duracionMin": 6,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-2.6",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Sobrecarga emocional del servidor o servidora",
+    "descripcion": "Primeros auxilios psicológicos para quien atiende cuando se siente desbordado.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        { "competencia": "resolucion_conflictos", "peso": 0.6 },
+        { "competencia": "efectividad", "peso": 0.4 }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial", "telefonico", "virtual"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "situacional",
+      "capitulo": "III",
+      "pagina": 57,
+      "definicion": "Cuando el servidor o la servidora se siente desbordado o alterado, aplica primeros auxilios psicológicos para recuperar la calma y retomar la atención.",
+      "queHacer": [
+        "Deténgase unos segundos y respire profundamente tres veces.",
+        "Reconozca la emoción, por ejemplo: \"me siento tenso/a, pero puedo manejar esta situación\". Recuerde que la incomodidad de la ciudadanía no es personal.",
+        "Si es necesario, pida apoyo o un relevo temporal a un compañero, compañera o al coordinador.",
+        "Retome la atención con actitud neutral y voz calmada.",
+        "Después del evento, informe al líder o pida acompañamiento psicosocial si el impacto emocional persiste.",
+        "Recuerde que usted también merece cuidado y bienestar: cuidarse es también cuidar a los demás."
+      ],
+      "frasesSugeridas": ["Me siento tenso/a, pero puedo manejar esta situación"],
+      "frasesEvitar": [],
+      "marcoNormativo": [{ "norma": "Ley 1616 de 2013, Ley de Salud Mental", "enlace": null }],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.6, pp. 57-59",
+    "duracionMin": 4,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "P-2.7",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Atención a personas alteradas",
+    "descripcion": "Escuchar, contener sin confrontar, buscar soluciones realistas y prevenir riesgos.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        { "competencia": "resolucion_conflictos", "peso": 0.6 },
+        { "competencia": "empatia", "peso": 0.4 }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial", "telefonico", "virtual"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "protocolo",
+      "tipoProtocolo": "situacional",
+      "capitulo": "III",
+      "pagina": 59,
+      "definicion": "Atención de personas que presentan comportamientos que dificultan el servicio: expresiones agresivas, exigencias reiteradas sin apertura al diálogo, desconfianza extrema, angustia, ira o frustración. No es una etiqueta negativa, sino una categoría para atender de forma respetuosa, empática y eficaz.",
+      "queHacer": [
+        "Mantenga una actitud empática y profesional: escuche sin interrumpir, incluso si la persona está alterada, y valide sus emociones.",
+        "No suba el tono de voz ni muestre indiferencia; mantenga una postura abierta y permita que la persona se desahogue, aunque eleve la voz.",
+        "Evite las frases que escalan el conflicto y use expresiones de contención.",
+        "No entre en debates sobre quién tiene la razón, no justifique errores con excusas y no tome los reclamos de manera personal.",
+        "Busque soluciones posibles y realistas: no prometa lo que no está dentro de sus competencias y, si es necesario, lleve el caso al área correspondiente con trazabilidad.",
+        "Prevenga riesgos: pida acompañamiento de un compañero o de seguridad sin alterar más a la persona, mantenga una distancia segura y, si la situación escala, indique que necesita ausentarse un momento y pida apoyo.",
+        "Si persiste la conducta agresiva, informe a la persona líder del punto; si es necesario, seguridad contactará a la Policía (art. 429 del Código Penal).",
+        "Después, registre el incidente (fecha, hora, lugar, hechos y testigos), denuncie si hubo amenaza o agresión y pida atención médica o psicológica si hay afectación.",
+        "Si la persona graba la atención con su celular, no lo impida ni lo cuestione."
+      ],
+      "frasesSugeridas": [
+        "Le estoy escuchando atentamente",
+        "Entiendo su molestia",
+        "Es normal sentirse así en esta situación",
+        "Comprendo lo que está sintiendo",
+        "Estoy aquí para ayudarle",
+        "Gracias por compartirlo, vamos a revisar juntos cómo podemos solucionarlo"
+      ],
+      "frasesEvitar": ["No grite", "Tranquila, tranquilo", "Cálmese"],
+      "marcoNormativo": [
+        {
+          "norma": "Ley 1801 de 2016, Código Nacional de Seguridad y Convivencia Ciudadana, artículo 21",
+          "enlace": null
+        },
+        {
+          "norma": "Ley 599 de 2000, Código Penal, artículo 429: violencia contra servidor público",
+          "enlace": null
+        },
+        {
+          "norma": "Concepto 434291 de 2021 del Departamento Administrativo de la Función Pública: grabaciones a empleados públicos",
+          "enlace": null
+        }
+      ],
+      "vigenciaMeses": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.7, pp. 59-63",
+    "duracionMin": 7,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  }
+]

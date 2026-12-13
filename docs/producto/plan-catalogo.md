@@ -47,7 +47,7 @@ Las tareas `T` son las de la sección 8 del alcance.
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- | ------------- | ------ |
 | **C0**  | Documentación: este plan, el alcance, la ADR 0002, decisiones en la gobernanza y equivalencias de historias (ver §4)                                                                                                                                                                                               | —                               | T1            | S      |
 | **C1**  | **Contrato** en `packages/domain`: matriz (eje, tema, subtema, ciclo), competencia, `Contenido` como unión por `tipo` (protocolo, caso, tarjeta, recurso, curso), archivo, permiso de uso, revisión, progreso, `ReglaPin`, eventos, errores y reglas puras (flujo de aprobación, estado del permiso, eje heredado) | 02.1                            | T1, T2        | M      |
-| **C2**  | `packages/catalogo`: migraciones de las tablas de la sección 4 que son del catálogo, catálogos maestros (matriz 2026, subtemas y 8 competencias), repositorios y pruebas con PGlite                                                                                                                                | 02.1                            | T2            | M      |
+| **C2**  | `packages/catalogo`: migraciones de las tablas de la sección 4 que son del catálogo, catálogos maestros (matriz 2026, subtemas y las 6 competencias del Manual), repositorios y pruebas con PGlite                                                                                                                 | 02.1                            | T2            | M      |
 | **C3**  | Contenido semilla y cargador: extraer los 30 protocolos a JSON, revisar 5 a fondo, unas 24 tarjetas, CLI `bun run catalogo:cargar` y `POST /api/catalogo/importar`. Upsert por `codigo` y `version`; solo se publica lo revisado                                                                                   | 02.2, 02.3                      | T3, T4, T5    | L      |
 | **C4**  | Verificador de lenguaje claro (sección 6.4): función pura en `packages/utils`, endpoint y CLI                                                                                                                                                                                                                      | 02.2                            | T5            | S      |
 | **C5**  | Grupos de `HttpApi` del catálogo y API de lectura: ejes, contenidos con filtros, detalle, protocolos y casos. Solo lo publicado. Evento `ContenidoPublicado`                                                                                                                                                       | 02.1, 02.3                      | T6            | M      |
@@ -81,6 +81,15 @@ se intercalan.
 - **C10.** El repo no tiene router, y para la consola y la app del cuidador hace falta uno. Agregar
   un router es una dependencia nueva: se acuerda antes de C10.
 
+### Avance de C3
+
+- Hecho: cargador (`bun run catalogo:cargar`), validación de todo el lote antes de escribir, upsert por
+  `codigo` y `version`, ids estables (UUID v5) y semilla de la demo en `packages/catalogo/semilla`:
+  5 protocolos, 4 casos y 24 tarjetas, con cita y página del Manual V3.
+- Pendiente: extraer los otros 25 protocolos como borradores "en revisión", y la revisión humana
+  de la semilla. `POST /api/catalogo/importar` pasa a C5, con los grupos de la API.
+- La cita "Ley 1755 de 2025" del P-2.7 no se cargó: el alcance pide confirmarla con la DDCS.
+
 ### Diferencias con el modelo del alcance (C2)
 
 - **Cuerpo en `jsonb`.** El alcance dibuja una tabla por tipo (protocolo, caso, tarjeta, recurso,
@@ -109,14 +118,14 @@ acuerdo.
 
 ## 5. Necesito del equipo
 
-| Qué                                                                | Para       | Si no está                              |
-| ------------------------------------------------------------------ | ---------- | --------------------------------------- |
-| Acuerdo sobre Postgres y Azure (ADR 0002)                          | C0         | Se sigue en local con PGlite            |
-| Lista definitiva de competencias (8 en el alcance, 4 en HU-03)     | C1         | Las 8 del alcance                       |
-| Formato de `SimulacionEvaluada` y quién es dueño de los casos (Q2) | C5         | El catálogo define y guarda los casos   |
-| Un revisor del contenido semilla (Q3)                              | C3         | Todo queda como "datos de demostración" |
-| Router para la web                                                 | C10        | Una vista a la vez con un atom          |
-| Suscripción de Azure y aprobación del costo                        | Despliegue | Solo local                              |
+| Qué                                                                | Para       | Si no está                                                  |
+| ------------------------------------------------------------------ | ---------- | ----------------------------------------------------------- |
+| Acuerdo sobre Postgres y Azure (ADR 0002)                          | C0         | Se sigue en local con PGlite                                |
+| ~~Lista de competencias~~                                          | —          | **Decidido (2026-12-12):** las 6 del Manual V3, Cap. I §1.3 |
+| Formato de `SimulacionEvaluada` y quién es dueño de los casos (Q2) | C5         | El catálogo define y guarda los casos                       |
+| Un revisor del contenido semilla (Q3)                              | C3         | Todo queda como "datos de demostración"                     |
+| Router para la web                                                 | C10        | Una vista a la vez con un atom                              |
+| Suscripción de Azure y aprobación del costo                        | Despliegue | Solo local                                                  |
 
 ## 6. Verificación
 

@@ -1,0 +1,1270 @@
+[
+  {
+    "codigo": "T-0001",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Un ciudadano grita por la demora. ¿Qué le dices?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        {
+          "competencia": "resolucion_conflictos",
+          "peso": 0.6
+        },
+        {
+          "competencia": "empatia",
+          "peso": 0.4
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": "P-2.7",
+      "formato": "frase",
+      "enunciado": "Un ciudadano grita por la demora. ¿Qué le dices?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Cálmese, por favor"
+        },
+        {
+          "id": "b",
+          "texto": "Le estoy escuchando atentamente"
+        },
+        {
+          "id": "c",
+          "texto": "No grite, así no le puedo ayudar"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "Validar lo que siente baja la tensión. Frases como «cálmese» o «no grite» suelen escalar el conflicto.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.7, pp. 59-60",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0002",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Una ciudadana graba la atención con su celular. ¿Qué haces?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        {
+          "competencia": "resolucion_conflictos",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": "P-2.7",
+      "formato": "opcion",
+      "enunciado": "Una ciudadana graba la atención con su celular. ¿Qué haces?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Le pides que deje de grabar"
+        },
+        {
+          "id": "b",
+          "texto": "No lo impides ni lo cuestionas y sigues atendiendo"
+        },
+        {
+          "id": "c",
+          "texto": "Suspendes la atención hasta que guarde el celular"
+        },
+        {
+          "id": "d",
+          "texto": "Llamas a seguridad"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "Toda persona puede registrar las actuaciones institucionales como garantía de transparencia (Ley 1801 de 2016, art. 21). Sigue con actitud profesional y respetuosa.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.7, p. 62",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0003",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Si una persona habitante de calle extiende la mano, se recomienda evitar el c…",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 1
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": "P-1.3",
+      "formato": "vf",
+      "enunciado": "Si una persona habitante de calle extiende la mano, se recomienda evitar el contacto.",
+      "opciones": [
+        {
+          "id": "v",
+          "texto": "Verdadero"
+        },
+        {
+          "id": "f",
+          "texto": "Falso"
+        }
+      ],
+      "correctas": ["f"],
+      "explicacion": "Falso. No niegues el saludo: saluda puño contra puño o puño contra la palma.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.3, p. 9",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0004",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Lo que pide una persona habitante de calle no es competencia de tu entidad. ¿…",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.6
+        },
+        {
+          "competencia": "colaboracion",
+          "peso": 0.4
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": "P-1.3",
+      "formato": "situacion",
+      "enunciado": "Lo que pide una persona habitante de calle no es competencia de tu entidad. ¿Qué haces?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Le dices que aquí no es y atiendes al siguiente"
+        },
+        {
+          "id": "b",
+          "texto": "La orientas a la entidad correspondiente y coordinas con ella"
+        },
+        {
+          "id": "c",
+          "texto": "Le pides que vuelva otro día"
+        },
+        {
+          "id": "d",
+          "texto": "Le das el número de la línea general"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "Orienta hacia la entidad que corresponde con un trabajo interadministrativo y colaborativo, y explícale qué debe hacer.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.3, p. 9",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0005",
+    "version": 1,
+    "revisado": false,
+    "titulo": "¿Cómo es adecuado referirse a una persona de 70 años?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        {
+          "competencia": "comunicacion_efectiva",
+          "peso": 0.6
+        },
+        {
+          "competencia": "empatia",
+          "peso": 0.4
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": "P-1.9",
+      "formato": "opcion",
+      "enunciado": "¿Cómo es adecuado referirse a una persona de 70 años?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Abuelita"
+        },
+        {
+          "id": "b",
+          "texto": "Adulto mayor"
+        },
+        {
+          "id": "c",
+          "texto": "Persona mayor"
+        },
+        {
+          "id": "d",
+          "texto": "Tercera edad"
+        }
+      ],
+      "correctas": ["c"],
+      "explicacion": "El Manual recomienda «persona mayor» y pide evitar «viejo», «anciano», «adulto mayor», «tercera edad» o diminutivos.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.9, p. 21",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0006",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Una persona mayor llega con su hijo. ¿A quién te diriges?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "comunicacion_efectiva",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": "P-1.9",
+      "formato": "situacion",
+      "enunciado": "Una persona mayor llega con su hijo. ¿A quién te diriges?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Al hijo, para ir más rápido"
+        },
+        {
+          "id": "b",
+          "texto": "A la persona mayor, con contacto visual"
+        },
+        {
+          "id": "c",
+          "texto": "A los dos por igual, sin mirar a nadie en particular"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "Mantén contacto visual con la persona mayor y no te dirijas a quien la acompaña. Respeta su autonomía.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.9, p. 22",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0007",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Te sientes desbordado después de varias atenciones tensas. ¿Qué haces primero?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        {
+          "competencia": "resolucion_conflictos",
+          "peso": 0.6
+        },
+        {
+          "competencia": "efectividad",
+          "peso": 0.4
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": "P-2.6",
+      "formato": "opcion",
+      "enunciado": "Te sientes desbordado después de varias atenciones tensas. ¿Qué haces primero?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Sigues atendiendo sin parar"
+        },
+        {
+          "id": "b",
+          "texto": "Te detienes, respiras profundo tres veces y reconoces la emoción"
+        },
+        {
+          "id": "c",
+          "texto": "Le dices al ciudadano que no puedes más"
+        },
+        {
+          "id": "d",
+          "texto": "Te vas sin avisar"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "Primeros auxilios psicológicos: detente, respira tres veces y reconoce la emoción. Si hace falta, pide un relevo temporal.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.6, p. 57",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0008",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Cuando un ciudadano está molesto, casi siempre es algo personal contra quien…",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        {
+          "competencia": "resolucion_conflictos",
+          "peso": 1
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": "P-2.6",
+      "formato": "vf",
+      "enunciado": "Cuando un ciudadano está molesto, casi siempre es algo personal contra quien lo atiende.",
+      "opciones": [
+        {
+          "id": "v",
+          "texto": "Verdadero"
+        },
+        {
+          "id": "f",
+          "texto": "Falso"
+        }
+      ],
+      "correctas": ["f"],
+      "explicacion": "Falso. La incomodidad de la ciudadanía no es personal: suele ser una reacción ante la situación.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.6, p. 57",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0009",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Por teléfono, necesitas poner la llamada en espera. ¿Qué haces?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "62830708-3e8d-4f2f-b282-f7ec3facbe47",
+      "ciclo": 1,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        {
+          "competencia": "comunicacion_efectiva",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["telefonico"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": "C-3",
+      "formato": "situacion",
+      "enunciado": "Por teléfono, necesitas poner la llamada en espera. ¿Qué haces?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "La pones en espera sin decir nada"
+        },
+        {
+          "id": "b",
+          "texto": "Explicas el motivo y el tiempo aproximado, y retomas la llamada con frecuencia"
+        },
+        {
+          "id": "c",
+          "texto": "Le pides que vuelva a llamar"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "Explica por qué y cuánto tiempo; retoma la llamada constantemente y agradece la espera o discúlpate si te demoraste.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. II §3, p. 17",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0010",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Si lo que pide la persona por teléfono no es competencia de la entidad, basta…",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "62830708-3e8d-4f2f-b282-f7ec3facbe47",
+      "ciclo": 1,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 1
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["telefonico"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": "C-3",
+      "formato": "vf",
+      "enunciado": "Si lo que pide la persona por teléfono no es competencia de la entidad, basta con decírselo y terminar la llamada.",
+      "opciones": [
+        {
+          "id": "v",
+          "texto": "Verdadero"
+        },
+        {
+          "id": "f",
+          "texto": "Falso"
+        }
+      ],
+      "correctas": ["f"],
+      "explicacion": "Falso. Explica por qué debe comunicarse con otra entidad e informa los datos de contacto y el horario de atención.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. II §3, p. 18",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0011",
+    "version": 1,
+    "revisado": false,
+    "titulo": "¿Cuál de estos es un principio del servicio a la ciudadanía según el Manual?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "62830708-3e8d-4f2f-b282-f7ec3facbe47",
+      "ciclo": 1,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 1
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": null,
+      "formato": "opcion",
+      "enunciado": "¿Cuál de estos es un principio del servicio a la ciudadanía según el Manual?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Accesibilidad universal"
+        },
+        {
+          "id": "b",
+          "texto": "Rapidez a toda costa"
+        },
+        {
+          "id": "c",
+          "texto": "Discrecionalidad"
+        },
+        {
+          "id": "d",
+          "texto": "Formalidad"
+        }
+      ],
+      "correctas": ["a"],
+      "explicacion": "La accesibilidad universal garantiza que todas las personas accedan en igualdad de condiciones, sin barreras físicas, tecnológicas, comunicacionales ni actitudinales.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. I §1.2, p. 4",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0012",
+    "version": 1,
+    "revisado": false,
+    "titulo": "¿Cuál de estos es un derecho de la ciudadanía según el Manual?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "62830708-3e8d-4f2f-b282-f7ec3facbe47",
+      "ciclo": 1,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 1
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": null,
+      "formato": "opcion",
+      "enunciado": "¿Cuál de estos es un derecho de la ciudadanía según el Manual?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Presentar peticiones solo por escrito"
+        },
+        {
+          "id": "b",
+          "texto": "Presentar peticiones de forma verbal, escrita o virtual sin necesidad de apoderado"
+        },
+        {
+          "id": "c",
+          "texto": "Ser atendida solo con cita previa"
+        },
+        {
+          "id": "d",
+          "texto": "Radicar únicamente con un abogado"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "La ciudadanía puede presentar peticiones de forma verbal, escrita o por medios virtuales, en los horarios publicados, sin persona apoderada.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. I §1.4, p. 7",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0013",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Según el Manual, ¿qué es el lenguaje claro?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-COM",
+      "subtemaId": "acf3b2d7-6754-4b8d-822d-6459fee86d03",
+      "ciclo": 1,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "comunicacion_efectiva",
+          "peso": 1
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": null,
+      "formato": "opcion",
+      "enunciado": "Según el Manual, ¿qué es el lenguaje claro?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Usar términos técnicos para ser preciso"
+        },
+        {
+          "id": "b",
+          "texto": "Una expresión precisa, sencilla, útil y fácil de entender"
+        },
+        {
+          "id": "c",
+          "texto": "Hablar más despacio"
+        },
+        {
+          "id": "d",
+          "texto": "Escribir textos largos y completos"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "Es la forma de expresión precisa, sencilla, útil y fácil de entender, para que la ciudadanía ejerza sus derechos y cumpla sus deberes.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. I §2.2, p. 16",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0014",
+    "version": 1,
+    "revisado": false,
+    "titulo": "El lenguaje incluyente implica usar el nombre identitario y los pronombres se…",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-COM",
+      "subtemaId": "acf3b2d7-6754-4b8d-822d-6459fee86d03",
+      "ciclo": 1,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "comunicacion_efectiva",
+          "peso": 0.5
+        },
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": null,
+      "formato": "vf",
+      "enunciado": "El lenguaje incluyente implica usar el nombre identitario y los pronombres según la identidad de género de la persona.",
+      "opciones": [
+        {
+          "id": "v",
+          "texto": "Verdadero"
+        },
+        {
+          "id": "f",
+          "texto": "Falso"
+        }
+      ],
+      "correctas": ["v"],
+      "explicacion": "Verdadero. El lenguaje incluyente reconoce las identidades de género y está libre de prejuicios y estereotipos.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. I §2.2, p. 16",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0015",
+    "version": 1,
+    "revisado": false,
+    "titulo": "En una línea con menú automático (IVR) conviene ofrecer muchas opciones para…",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-COM",
+      "subtemaId": "59467843-6dd0-43ea-8364-70b01455e725",
+      "ciclo": 2,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "comunicacion_efectiva",
+          "peso": 1
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["telefonico"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": null,
+      "formato": "vf",
+      "enunciado": "En una línea con menú automático (IVR) conviene ofrecer muchas opciones para cubrir todos los casos.",
+      "opciones": [
+        {
+          "id": "v",
+          "texto": "Verdadero"
+        },
+        {
+          "id": "f",
+          "texto": "Falso"
+        }
+      ],
+      "correctas": ["f"],
+      "explicacion": "Falso. Se recomienda un menú de opciones corto, con mensajes en lenguaje claro y grabados a una velocidad que todos entiendan.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. I §2.1.3, p. 16",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0016",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Terminas de explicar un trámite por teléfono. ¿Qué haces antes de cerrar?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-COM",
+      "subtemaId": "59467843-6dd0-43ea-8364-70b01455e725",
+      "ciclo": 2,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "comunicacion_efectiva",
+          "peso": 0.7
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.3
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["telefonico"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": "C-3",
+      "formato": "situacion",
+      "enunciado": "Terminas de explicar un trámite por teléfono. ¿Qué haces antes de cerrar?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Cierras: ya lo explicaste"
+        },
+        {
+          "id": "b",
+          "texto": "Haces preguntas de validación para confirmar que entendió"
+        },
+        {
+          "id": "c",
+          "texto": "Le pides que lo busque en la página web"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "Verifica que la información se comprendió con preguntas de validación. Luego informa qué dependencia responde, los términos y el radicado.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. II §3, p. 18",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0017",
+    "version": 1,
+    "revisado": false,
+    "titulo": "¿Cuál de estas es una competencia de quien presta servicio a la ciudadanía se…",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "SOC-SER",
+      "subtemaId": "94fd01ab-434a-4c0d-adc7-cc2e7c5e4768",
+      "ciclo": 2,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 1
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": null,
+      "formato": "opcion",
+      "enunciado": "¿Cuál de estas es una competencia de quien presta servicio a la ciudadanía según el Manual?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Rapidez"
+        },
+        {
+          "id": "b",
+          "texto": "Empatía"
+        },
+        {
+          "id": "c",
+          "texto": "Obediencia"
+        },
+        {
+          "id": "d",
+          "texto": "Formalidad"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "El Manual define seis competencias: orientación a la ciudadanía, empatía, resolución de conflictos, comunicación efectiva, colaboración y efectividad.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. I §1.3, pp. 5-6",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0018",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Según el Manual, ¿qué es la empatía?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "SOC-SER",
+      "subtemaId": "94fd01ab-434a-4c0d-adc7-cc2e7c5e4768",
+      "ciclo": 2,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 1
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": null,
+      "formato": "opcion",
+      "enunciado": "Según el Manual, ¿qué es la empatía?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Darle la razón a la ciudadanía"
+        },
+        {
+          "id": "b",
+          "texto": "Reconocer, comprender y valorar las emociones, necesidades y perspectivas de la ciudadanía"
+        },
+        {
+          "id": "c",
+          "texto": "Resolver rápido para que no se moleste"
+        },
+        {
+          "id": "d",
+          "texto": "Hablar con un tono alegre"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "La empatía es reconocer, comprender y valorar las emociones, necesidades y perspectivas de la ciudadanía, con una atención cercana, respetuosa y humana.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. I §1.3, p. 6",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0019",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Un ciudadano empieza a llorar y tiene síntomas de ansiedad. ¿Qué haces?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "SOC-SER",
+      "subtemaId": "ffc589ac-ba53-4c31-aae5-09c85fab8a73",
+      "ciclo": 1,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.6
+        },
+        {
+          "competencia": "resolucion_conflictos",
+          "peso": 0.4
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": null,
+      "formato": "situacion",
+      "enunciado": "Un ciudadano empieza a llorar y tiene síntomas de ansiedad. ¿Qué haces?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Le pides que se calme para seguir"
+        },
+        {
+          "id": "b",
+          "texto": "Le ofreces un espacio privado, le hablas con voz baja y pausada y no lo dejas solo"
+        },
+        {
+          "id": "c",
+          "texto": "Lo pasas al siguiente módulo"
+        },
+        {
+          "id": "d",
+          "texto": "Esperas en silencio a que termine"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "Primeros auxilios psicológicos: espacio privado, voz baja y pausada, frases de confianza. Si no se calma, pide apoyo capacitado y no lo dejes solo.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.5, p. 56",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0020",
+    "version": 1,
+    "revisado": false,
+    "titulo": "En una crisis emocional, conviene tocar a la persona para tranquilizarla.",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "SOC-SER",
+      "subtemaId": "ffc589ac-ba53-4c31-aae5-09c85fab8a73",
+      "ciclo": 1,
+      "temasRelacionados": [],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 1
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": null,
+      "formato": "vf",
+      "enunciado": "En una crisis emocional, conviene tocar a la persona para tranquilizarla.",
+      "opciones": [
+        {
+          "id": "v",
+          "texto": "Verdadero"
+        },
+        {
+          "id": "f",
+          "texto": "Falso"
+        }
+      ],
+      "correctas": ["f"],
+      "explicacion": "Falso. No toques ni invadas su espacio personal. Usa un tono bajo y pausado y frases de confianza.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.5, p. 56",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0021",
+    "version": 1,
+    "revisado": false,
+    "titulo": "La ciudadanía tiene derecho a obtener el radicado de su petición para conocer…",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PET",
+      "subtemaId": "eb5d6a09-07eb-4c30-b9af-75949de77ba5",
+      "ciclo": 1,
+      "temasRelacionados": ["TEC-COM"],
+      "competencias": [
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 1
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": null,
+      "formato": "vf",
+      "enunciado": "La ciudadanía tiene derecho a obtener el radicado de su petición para conocer el estado del trámite.",
+      "opciones": [
+        {
+          "id": "v",
+          "texto": "Verdadero"
+        },
+        {
+          "id": "f",
+          "texto": "Falso"
+        }
+      ],
+      "correctas": ["v"],
+      "explicacion": "Verdadero. Es un derecho de la ciudadanía, junto con recibir respuesta de fondo dentro de los plazos de ley.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. I §1.4, p. 7",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0022",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Según el Manual, ¿qué norma regula el derecho fundamental de petición?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-PET",
+      "subtemaId": "eb5d6a09-07eb-4c30-b9af-75949de77ba5",
+      "ciclo": 1,
+      "temasRelacionados": ["TEC-COM"],
+      "competencias": [
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 1
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": null,
+      "formato": "opcion",
+      "enunciado": "Según el Manual, ¿qué norma regula el derecho fundamental de petición?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Ley 1801 de 2016"
+        },
+        {
+          "id": "b",
+          "texto": "Ley 1755 de 2015"
+        },
+        {
+          "id": "c",
+          "texto": "Ley 1641 de 2013"
+        },
+        {
+          "id": "d",
+          "texto": "Ley 1616 de 2013"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "La Ley 1755 de 2015 regula el derecho fundamental de petición y establece sus reglas generales y especiales.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. I §1.5, p. 8",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0023",
+    "version": 1,
+    "revisado": false,
+    "titulo": "¿Qué permite la perspectiva de interseccionalidad?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "TEC-VOC",
+      "subtemaId": "8829893e-2419-48da-9c43-75c5d9decb6a",
+      "ciclo": 1,
+      "temasRelacionados": ["TEC-PRO"],
+      "competencias": [
+        {
+          "competencia": "empatia",
+          "peso": 0.5
+        },
+        {
+          "competencia": "orientacion_ciudadania",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": [],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": null,
+      "formato": "opcion",
+      "enunciado": "¿Qué permite la perspectiva de interseccionalidad?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Atender a todas las personas exactamente igual"
+        },
+        {
+          "id": "b",
+          "texto": "Reconocer cuando dos o más características de una persona se combinan y aumentan la desigualdad"
+        },
+        {
+          "id": "c",
+          "texto": "Clasificar a las personas por grupo para atenderlas más rápido"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "Reconoce la presencia simultánea de características como género, discapacidad, edad o pertenencia étnica, que aumentan la desigualdad. Orienta un trato digno y equitativo.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. I §3.5, p. 19",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "T-0024",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Hay congestión en el punto y notas señales de agitación en la fila. ¿Qué haces?",
+    "descripcion": "",
+    "clasificacion": {
+      "tema": "EST-LID",
+      "subtemaId": "6c1d7e0b-5b8f-4a43-9d0e-1f6a2b3c4d5e",
+      "ciclo": 3,
+      "temasRelacionados": ["TEC-OFE"],
+      "competencias": [
+        {
+          "competencia": "resolucion_conflictos",
+          "peso": 0.5
+        },
+        {
+          "competencia": "colaboracion",
+          "peso": 0.5
+        }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "tarjeta",
+      "protocoloCodigo": null,
+      "formato": "situacion",
+      "enunciado": "Hay congestión en el punto y notas señales de agitación en la fila. ¿Qué haces?",
+      "opciones": [
+        {
+          "id": "a",
+          "texto": "Esperas a que pase"
+        },
+        {
+          "id": "b",
+          "texto": "Informas al líder o coordinador para que pida apoyo de seguridad"
+        },
+        {
+          "id": "c",
+          "texto": "Cierras la atención"
+        },
+        {
+          "id": "d",
+          "texto": "Le pides a la gente que se vaya"
+        }
+      ],
+      "correctas": ["b"],
+      "explicacion": "Informa al líder o coordinador para que solicite apoyo de seguridad. Mientras tanto, anuncia con empatía lo que pasa y ofrece alternativas.",
+      "mediaUrl": null
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.4, p. 56",
+    "duracionMin": 1,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  }
+]

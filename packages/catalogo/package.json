@@ -8,7 +8,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "cargar": "bun run scripts/cargar.ts"
   },
   "dependencies": {
     "@effect/sql-pg": "4.2.1",

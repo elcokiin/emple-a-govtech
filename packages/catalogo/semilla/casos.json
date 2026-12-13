@@ -1,0 +1,161 @@
+[
+  {
+    "codigo": "CASO-1.3",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Rey pide ayuda porque le robaron la cédula",
+    "descripcion": "Caso práctico del protocolo de atención a persona habitante de calle.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        { "competencia": "empatia", "peso": 0.5 },
+        { "competencia": "orientacion_ciudadania", "peso": 0.3 },
+        { "competencia": "colaboracion", "peso": 0.2 }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "caso",
+      "protocoloCodigo": "P-1.3",
+      "situacion": "Rey llega al SuperCADE Calle 13 porque le robaron la cédula y quiere saber si ahí puede hacer algo. También pregunta por un refugio cercano: está perdiendo la memoria y no recuerda a dónde ir.",
+      "accionEsperada": "Acercarse de manera cordial, saludarlo de puño, preguntarle su nombre y orientarlo con claridad. Explicarle con amabilidad que lo que consulta no le compete directamente, indicarle a dónde ir (Registraduría y Secretaría de Integración Social) y qué hacer, coordinando con esas entidades. Asegurarse de que se sienta escuchado, sin juicios ni comentarios sobre su apariencia o situación.",
+      "erroresComunes": [
+        "Negarle el saludo o mostrar incomodidad.",
+        "Llamarlo con un calificativo despectivo en lugar de por su nombre.",
+        "Preguntarle por su pasado o por cómo llegó a la calle.",
+        "Decirle que no es aquí sin explicarle a dónde ir ni qué hacer."
+      ],
+      "personaCiudadano": "Rey, 60 años",
+      "dificultad": "tranquilo",
+      "canal": "presencial"
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.3, p. 9",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "CASO-1.9",
+    "version": 1,
+    "revisado": false,
+    "titulo": "María pide información sobre subsidios distritales",
+    "descripcion": "Caso práctico del protocolo de atención a personas mayores.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "08799b23-01bc-4cf1-b78c-aa4b10ed2bee",
+      "ciclo": 2,
+      "temasRelacionados": ["TEC-VOC"],
+      "competencias": [
+        { "competencia": "empatia", "peso": 0.4 },
+        { "competencia": "comunicacion_efectiva", "peso": 0.6 }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "caso",
+      "protocoloCodigo": "P-1.9",
+      "situacion": "María Rodríguez, de 74 años, se acerca a un punto de atención para pedir información sobre subsidios distritales. Tiene dificultades visuales y auditivas y pide apoyo para comprender la información. Está molesta porque otro visitante de la fila la llamó \"abuelita\".",
+      "accionEsperada": "Priorizar su atención para evitar una espera prolongada. Orientarla con un lenguaje claro, pausado y respetuoso, sin infantilizarla ni tratarla con condescendencia. Entregarle la información impresa en letra grande y verificar que la comprendió antes de cerrar. Pedir al equipo de orientación que refuerce los mensajes sobre trato digno, sin estereotipos.",
+      "erroresComunes": [
+        "Dirigirse a un acompañante en lugar de a ella.",
+        "Usar diminutivos o calificativos como \"abuelita\".",
+        "Cerrar la atención sin verificar que comprendió."
+      ],
+      "personaCiudadano": "María Rodríguez, 74 años",
+      "dificultad": "predispuesto",
+      "canal": "presencial"
+    },
+    "fuenteRef": "Manual V3, Cap. III §1.9, p. 23",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "CASO-2.6",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Margarita se siente desbordada en una jornada de alta demanda",
+    "descripcion": "Caso práctico del protocolo de sobrecarga emocional del servidor o servidora.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        { "competencia": "resolucion_conflictos", "peso": 0.6 },
+        { "competencia": "efectividad", "peso": 0.4 }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "caso",
+      "protocoloCodigo": "P-2.6",
+      "situacion": "Margarita trabaja en el SuperCADE Manitas en una jornada de alta demanda. Varios ciudadanos están molestos por la demora; uno levanta la voz, hace comentarios despectivos sobre su trabajo y exige una solución inmediata. Ella empieza a sentirse tensa, irritada y con dificultad para concentrarse.",
+      "accionEsperada": "Reconocer su estado emocional y pedir relevo por un momento. Retirarse brevemente y respirar tres veces con respiración consciente: inhalar por la nariz 4 segundos, sostener 4 y exhalar por la boca en 6. Recordar que la molestia no es personal. Retomar la atención con actitud neutral y voz calmada. Al final de la jornada, informar al líder y pedir acompañamiento psicosocial.",
+      "erroresComunes": [
+        "Seguir atendiendo desbordada y responder con el mismo tono.",
+        "Tomar los comentarios como algo personal.",
+        "No contar lo ocurrido al líder cuando el impacto persiste."
+      ],
+      "personaCiudadano": "Ciudadano molesto por la demora",
+      "dificultad": "exaltado",
+      "canal": "presencial"
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.6, p. 58",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  },
+  {
+    "codigo": "CASO-2.7",
+    "version": 1,
+    "revisado": false,
+    "titulo": "Esther llora, desconfía y graba la atención",
+    "descripcion": "Caso práctico del protocolo de atención a personas alteradas.",
+    "clasificacion": {
+      "tema": "TEC-PRO",
+      "subtemaId": "9f703a70-63e2-44c3-94b2-155ba1c7ce7e",
+      "ciclo": 3,
+      "temasRelacionados": ["SOC-SER"],
+      "competencias": [
+        { "competencia": "resolucion_conflictos", "peso": 0.5 },
+        { "competencia": "empatia", "peso": 0.3 },
+        { "competencia": "comunicacion_efectiva", "peso": 0.2 }
+      ],
+      "modalidades": ["virtual_asincronica"],
+      "poblacionObjetivo": "Servidores y colaboradores públicos del distrito",
+      "canales": ["presencial"],
+      "roles": []
+    },
+    "cuerpo": {
+      "tipo": "caso",
+      "protocoloCodigo": "P-2.7",
+      "situacion": "Esther acude al Centro de Encuentro para actualizar su Registro Único de Víctimas. Cuando le informan que el trámite puede tardar varias semanas, eleva la voz, llora y expresa desconfianza hacia la institucionalidad. Además, dice que está grabando todo el procedimiento con su celular como respaldo.",
+      "accionEsperada": "Escuchar activamente, validar sus emociones y usar frases de contención como \"entiendo su preocupación\" o \"estoy aquí para ayudarle\". Invitarla a un espacio reservado para que se exprese sin interrupciones. No contradecirla ni discutir; explicar con claridad el proceso y los tiempos, sin excusas, e informarle sobre las ayudas disponibles. No impedir ni cuestionar la grabación (Ley 1801 de 2016, art. 21).",
+      "erroresComunes": [
+        "Pedirle que se calme o que deje de grabar.",
+        "Justificar la demora con excusas.",
+        "Prometer un tiempo que no depende de quien atiende."
+      ],
+      "personaCiudadano": "Esther",
+      "dificultad": "exaltado",
+      "canal": "presencial"
+    },
+    "fuenteRef": "Manual V3, Cap. III §2.7, p. 62",
+    "duracionMin": 5,
+    "horasEquivalentes": null,
+    "revisarAntesDe": null
+  }
+]

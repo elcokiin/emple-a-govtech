@@ -1,5 +1,5 @@
 /**
- * Yearly thematic matrix (scope §3.1) and the 8 competencies. Everything lives in the `catalogo`
+ * Yearly thematic matrix (scope §3.1) and the 6 competencies. Everything lives in the `catalogo`
  * schema so it does not collide with other tables in the shared database.
  */
 export const matriz: ReadonlyArray<string> = [

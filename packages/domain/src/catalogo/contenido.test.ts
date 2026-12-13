@@ -76,8 +76,8 @@ describe("Contenido", () => {
       ...clasificacion,
       competencias: [
         { competencia: "empatia", peso: 0.5 },
-        { competencia: "compromiso", peso: 0.5 },
-        { competencia: "trabajo_equipo", peso: 0.5 },
+        { competencia: "colaboracion", peso: 0.5 },
+        { competencia: "efectividad", peso: 0.5 },
         { competencia: "comunicacion_efectiva", peso: 0.5 },
       ],
     };

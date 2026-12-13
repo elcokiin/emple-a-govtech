@@ -12,7 +12,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 
 /**
  * Master data of the catalog. Source: "MATRIZ PARA EJE TEMÁTICO 2026" and the 2026 training
- * schedule of the DDCS, as transcribed in the scope document (§3.1), and the 8 competencies of the
+ * schedule of the DDCS, as transcribed in the scope document (§3.1), and the 6 competencies of the
  * Manual V3 (Cap. I §1.3). Ids are fixed so seeding is idempotent and content can point to them.
  */
 
@@ -165,10 +165,8 @@ export const COMPETENCIAS: ReadonlyArray<Competencia> = [
   new Competencia({ codigo: "empatia", nombre: "Empatía" }),
   new Competencia({ codigo: "resolucion_conflictos", nombre: "Resolución de conflictos" }),
   new Competencia({ codigo: "comunicacion_efectiva", nombre: "Comunicación efectiva" }),
-  new Competencia({ codigo: "adaptacion_cambio", nombre: "Adaptación al cambio" }),
-  new Competencia({ codigo: "trabajo_equipo", nombre: "Trabajo en equipo" }),
-  new Competencia({ codigo: "compromiso", nombre: "Compromiso" }),
-  new Competencia({ codigo: "aprendizaje_continuo", nombre: "Aprendizaje continuo" }),
+  new Competencia({ codigo: "colaboracion", nombre: "Colaboración" }),
+  new Competencia({ codigo: "efectividad", nombre: "Efectividad" }),
 ];
 
 /** The PIN rule in force from 2026 with the suggested weights (decision D4). */
