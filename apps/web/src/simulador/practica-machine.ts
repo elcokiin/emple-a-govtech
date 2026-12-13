@@ -187,6 +187,7 @@ const rotar = (guion: ReadonlyArray<string>, indice: number): ReadonlyArray<stri
 const vozActor = fromCallback<EventoDeVoz, EntradaVozActor>(({ input, receive, sendBack }) => {
   let vivo = true;
   let sesion: SesionVoz | undefined;
+  let pidiendoSesion = false;
   let control: ControlEscucha | undefined;
   let reproductor: Reproductor | undefined;
   let quiereEscuchar = false;
@@ -205,10 +206,15 @@ const vozActor = fromCallback<EventoDeVoz, EntradaVozActor>(({ input, receive, s
     if (!vivo || sesion === undefined || control !== undefined) {
       return;
     }
+    const sesionActual = sesion;
+    if (!sesionActual.simulada) {
+      // ElevenLabs single-use realtime tokens are consumed on WebSocket open; request a fresh one next turn.
+      sesion = undefined;
+    }
     const guion = rotar(input.guion, indice);
     indice += 1;
     control = crearSesionEscucha({
-      sesion,
+      sesion: sesionActual,
       guionRespaldo: guion,
       onParcial: (texto) => sendBack({ type: "parcialVoz", texto }),
       onNivel: (nivel) => sendBack({ type: "nivelVoz", nivel }),
@@ -223,20 +229,36 @@ const vozActor = fromCallback<EventoDeVoz, EntradaVozActor>(({ input, receive, s
     });
   };
 
-  pedirSesionVozJson(input.refId, input.usuario).then(
-    (credencial) => {
-      sesion = credencial;
-      if (quiereEscuchar) {
-        abrir();
-      }
-    },
-    () => {
-      sesion = SESION_SIMULADA;
-      if (quiereEscuchar) {
-        abrir();
-      }
-    },
-  );
+  const solicitarSesion = () => {
+    if (!vivo || pidiendoSesion) {
+      return;
+    }
+    pidiendoSesion = true;
+    pedirSesionVozJson(input.refId, input.usuario).then(
+      (credencial) => {
+        pidiendoSesion = false;
+        if (!vivo) {
+          return;
+        }
+        sesion = credencial;
+        if (quiereEscuchar) {
+          abrir();
+        }
+      },
+      () => {
+        pidiendoSesion = false;
+        if (!vivo) {
+          return;
+        }
+        sesion = SESION_SIMULADA;
+        if (quiereEscuchar) {
+          abrir();
+        }
+      },
+    );
+  };
+
+  solicitarSesion();
 
   reproductor = crearReproductorAudio({
     onHablando: (hablando) => sendBack({ type: "hablandoIa", hablando }),
@@ -246,7 +268,11 @@ const vozActor = fromCallback<EventoDeVoz, EntradaVozActor>(({ input, receive, s
     switch (evento.type) {
       case "empezar": {
         quiereEscuchar = true;
-        abrir();
+        if (sesion !== undefined) {
+          abrir();
+        } else {
+          solicitarSesion();
+        }
         return;
       }
       case "detener": {
@@ -602,7 +628,7 @@ export const practicaMachine = practicaSetup.createMachine({
         nivelVoz: { actions: assign(({ event }) => ({ nivelMic: event.nivel })) },
         finalVoz: {
           actions: [
-            assign(({ context, event }) => ({ parcial: unir(context.parcial, event.texto) })),
+            assign(({ event }) => ({ parcial: event.texto })),
             raise({ type: "turnoVozConfirmado" }),
           ],
         },

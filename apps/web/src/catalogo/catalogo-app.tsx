@@ -102,7 +102,7 @@ function seccionesPorRol(
   const simulador: ReadonlyArray<NavItem> = [
     {
       id: "practicar",
-      label: "Practicar",
+      label: "Simulador",
       href: enlace({ vista: "practicar" }),
       icon: MessageCircle,
       badge: "IA",
@@ -148,11 +148,14 @@ function seccionesPorRol(
         active: en("temas", "tema", "protocolo", "material", "curso"),
       },
     ];
-    return [{ id: "lider", title: "Mi entidad", items: entidad }];
+    return [
+      { id: "lider", title: "Mi entidad", items: entidad },
+      { id: "simulador", title: "Simulador", items: simulador },
+    ];
   }
 
   if (rol === "servidor") {
-    const rutaServidor: ReadonlyArray<NavItem> = [
+    const practicaPrincipal: ReadonlyArray<NavItem> = [
       {
         id: "inicio",
         label: "Inicio",
@@ -160,6 +163,7 @@ function seccionesPorRol(
         icon: LayoutGrid,
         active: vista === "",
       },
+      ...simulador,
       {
         id: "copiloto",
         label: "Copiloto",
@@ -168,19 +172,21 @@ function seccionesPorRol(
         active: vista === "copiloto",
       },
       {
-        id: "ruta",
-        label: "Mi ruta de aprendizaje",
-        href: enlace({ vista: "ruta" }),
-        icon: MapIcon,
-        active: en("ruta", "ruta-parada"),
-      },
-      {
         id: "reto-diario",
         label: "Reto diario",
         href: enlace({ vista: "reto-diario" }),
         icon: Zap,
         badge: "3 min",
         active: vista === "reto-diario",
+      },
+    ];
+    const rutaServidor: ReadonlyArray<NavItem> = [
+      {
+        id: "ruta",
+        label: "Mi ruta de aprendizaje",
+        href: enlace({ vista: "ruta" }),
+        icon: MapIcon,
+        active: en("ruta", "ruta-parada"),
       },
       {
         id: "temas",
@@ -219,8 +225,8 @@ function seccionesPorRol(
       },
     ];
     return [
+      { id: "practica", title: "Práctica", items: practicaPrincipal },
       { id: "servidor", title: "Mi ruta", items: rutaServidor },
-      { id: "simulador", title: "Simulador", items: simulador },
     ];
   }
 

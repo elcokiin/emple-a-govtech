@@ -34,8 +34,8 @@ const ANTHROPIC_VERSION = "2023-06-01";
 /** The citizen ends the conversation before this many turns; it is a guard, not a target. */
 export const MAX_TURNOS_CIUDADANO = 12;
 
-const MODELO_CIUDADANO = "claude-haiku-4-5";
-const MODELO_EVALUADOR = "claude-sonnet-4-5";
+const MODELO_CIUDADANO = "claude-haiku-5-5";
+const MODELO_EVALUADOR = "claude-sonnet-5-5";
 
 const CITIZEN_START = "(El servidor está listo para atenderte. Empiezas tú.)";
 
@@ -91,12 +91,20 @@ const pedirClaude = (
           body: JSON.stringify(peticion),
         });
         if (!respuesta.ok) {
-          throw new Error(`Anthropic respondió ${respuesta.status}`);
+          throw new Error(`Anthropic respondió ${String(respuesta.status)} (${peticion.model})`);
         }
         return await respuesta.text();
       },
-      catch: () => errorClaude(),
-    });
+      catch: (causa) => causa,
+    }).pipe(
+      Effect.tapError((causa) =>
+        Effect.logWarning("Error llamando a Anthropic en simulador", {
+          modelo: peticion.model,
+          detalle: causa instanceof Error ? causa.message : "fallo de red",
+        }),
+      ),
+      Effect.mapError(() => errorClaude()),
+    );
     const respuesta = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(RespuestaMensajes))(
       texto,
     ).pipe(Effect.mapError(() => errorClaude()));
@@ -237,17 +245,15 @@ const intentarEvaluacion = (
   reintento: string | null,
 ): Effect.Effect<EvaluacionIa, EvaluadorNoDisponible | PropuestaInvalida> =>
   Effect.gen(function* () {
-    const mensajes: Array<MensajeClaude> = [
-      { role: "user", content: promptUsuario(caso, transcripcion) },
-    ];
-    if (reintento !== null) {
-      mensajes.push({ role: "user", content: reintento });
-    }
+    const contenidoUsuario =
+      reintento === null
+        ? promptUsuario(caso, transcripcion)
+        : `${promptUsuario(caso, transcripcion)}\n\n${reintento}`;
     const texto = yield* pedirClaude(config, {
       model: config.modeloEvaluador ?? MODELO_EVALUADOR,
       max_tokens: 2000,
       system: PROMPT_EVALUADOR,
-      messages: mensajes,
+      messages: [{ role: "user", content: contenidoUsuario }],
     });
     const candidato = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(EvaluacionIa))(
       extraerObjetoJson(texto),

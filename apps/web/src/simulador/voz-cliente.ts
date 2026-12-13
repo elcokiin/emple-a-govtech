@@ -41,10 +41,63 @@ export const GUION_DEMO: ReadonlyArray<string> = [
   "Muchas gracias por su paciencia. Le dejo el siguiente paso por escrito.",
 ];
 
+const TASA_DESTINO_HZ = 16000;
+
 const MENSAJE_DE_LA_VOZ = Schema.Union([
-  Schema.Struct({ type: Schema.Literal("partial_transcript"), text: Schema.String }),
-  Schema.Struct({ type: Schema.Literal("committed_transcript"), text: Schema.String }),
+  Schema.Struct({ message_type: Schema.Literal("partial_transcript"), text: Schema.String }),
+  Schema.Struct({ message_type: Schema.Literal("committed_transcript"), text: Schema.String }),
+  Schema.Struct({
+    message_type: Schema.Literal("committed_transcript_with_timestamps"),
+    text: Schema.String,
+  }),
+  Schema.Struct({
+    message_type: Schema.Literals([
+      "auth_error",
+      "error",
+      "input_error",
+      "transcriber_error",
+      "quota_exceeded",
+      "rate_limited",
+      "chunk_size_exceeded",
+      "commit_throttled",
+      "unaccepted_terms",
+    ]),
+  }),
 ]);
+
+export type MensajeVozServidor = typeof MENSAJE_DE_LA_VOZ.Type;
+
+/** Builds an ElevenLabs `scribe_v2_realtime` `input_audio_chunk` payload. */
+export const construirMensajeAudioChunk = (trozoBase64: string, cerrarTurno: boolean) => ({
+  message_type: "input_audio_chunk" as const,
+  audio_base_64: trozoBase64,
+  commit: cerrarTurno,
+  sample_rate: TASA_DESTINO_HZ,
+});
+
+/** Decodes an ElevenLabs realtime Scribe WebSocket JSON message, ignoring control events. */
+export const decodificarMensajeVoz = (crudo: string): Option.Option<MensajeVozServidor> =>
+  Schema.decodeUnknownOption(Schema.fromJsonString(MENSAJE_DE_LA_VOZ))(crudo);
+
+/** Linearly resamples mono float audio to 16 kHz when the browser ignores `{ sampleRate: 16000 }`. */
+export const remuestrearA16k = (muestras: Float32Array, tasaOrigen: number): Float32Array => {
+  if (tasaOrigen <= 0 || Math.round(tasaOrigen) === TASA_DESTINO_HZ || muestras.length === 0) {
+    return muestras;
+  }
+  const proporcion = tasaOrigen / TASA_DESTINO_HZ;
+  const longitudSalida = Math.max(1, Math.round(muestras.length / proporcion));
+  const salida = new Float32Array(longitudSalida);
+  for (let indice = 0; indice < longitudSalida; indice += 1) {
+    const pos = indice * proporcion;
+    const base = Math.floor(pos);
+    const siguiente = Math.min(base + 1, muestras.length - 1);
+    const fraccion = pos - base;
+    const v0 = muestras[base] ?? 0;
+    const v1 = muestras[siguiente] ?? v0;
+    salida[indice] = v0 + (v1 - v0) * fraccion;
+  }
+  return salida;
+};
 
 const TROZO_DE_ESPERA = 260;
 const TROZO_POR_PALABRA = 320;
@@ -157,7 +210,8 @@ const escuchaReal = (entrada: EntradaEscucha): ControlEscucha => {
   }
 
   let vivo = true;
-  let texto = "";
+  let confirmado = "";
+  let parcial = "";
   let pendienteDeCierre = false;
   let relojDeCierre: number | undefined;
   let contexto: AudioContext | undefined;
@@ -165,6 +219,8 @@ const escuchaReal = (entrada: EntradaEscucha): ControlEscucha => {
   let procesador: ScriptProcessorNode | undefined;
   let flujo: MediaStream | undefined;
   let socket: WebSocket | undefined;
+
+  const textoActual = () => unir(confirmado, parcial);
 
   const limpiarAudio = () => {
     if (procesador !== undefined) {
@@ -208,7 +264,7 @@ const escuchaReal = (entrada: EntradaEscucha): ControlEscucha => {
     if (!vivo) {
       return;
     }
-    const dicho = texto.trim();
+    const dicho = textoActual();
     cerrar();
     if (dicho.length === 0) {
       entrada.onFallo("sin_transcripcion");
@@ -221,38 +277,47 @@ const escuchaReal = (entrada: EntradaEscucha): ControlEscucha => {
     if (socket === undefined || socket.readyState !== WebSocket.OPEN) {
       return;
     }
-    socket.send(
-      JSON.stringify({
-        type: "input_audio_chunk",
-        audio_base_64: trozo,
-        commit: cerrarTurno,
-        sample_rate: 16000,
-      }),
-    );
+    socket.send(JSON.stringify(construirMensajeAudioChunk(trozo, cerrarTurno)));
   };
 
   const escucharMensajes = (evento: MessageEvent) => {
-    const crudo: unknown = evento.data;
-    const mensaje = Schema.decodeUnknownOption(Schema.fromJsonString(MENSAJE_DE_LA_VOZ))(crudo);
+    const texto = Schema.decodeUnknownOption(Schema.String)(evento.data);
+    if (Option.isNone(texto)) {
+      return;
+    }
+    const mensaje = decodificarMensajeVoz(texto.value);
     if (Option.isNone(mensaje)) {
       return;
     }
-    switch (mensaje.value.type) {
+    switch (mensaje.value.message_type) {
       case "partial_transcript": {
-        texto = unir(texto, mensaje.value.text);
-        entrada.onParcial(texto);
+        parcial = mensaje.value.text.trim();
+        entrada.onParcial(textoActual());
         return;
       }
-      case "committed_transcript": {
+      case "committed_transcript":
+      case "committed_transcript_with_timestamps": {
         const cerrado = mensaje.value.text.trim();
         if (cerrado.length > 0) {
-          texto = cerrado;
+          confirmado = unir(confirmado, cerrado);
         }
-        entregar();
+        parcial = "";
+        if (pendienteDeCierre) {
+          entregar();
+          return;
+        }
+        entrada.onParcial(confirmado);
         return;
       }
-      default:
+      default: {
+        if (pendienteDeCierre && textoActual().length > 0) {
+          entregar();
+          return;
+        }
+        cerrar();
+        entrada.onFallo("error");
         return;
+      }
     }
   };
 
@@ -269,28 +334,44 @@ const escuchaReal = (entrada: EntradaEscucha): ControlEscucha => {
       cerrar();
       entrada.onFallo("error");
     };
+    nuevo.onclose = () => {
+      if (!vivo) {
+        return;
+      }
+      if (pendienteDeCierre || textoActual().length > 0) {
+        entregar();
+        return;
+      }
+      cerrar();
+      entrada.onFallo("error");
+    };
     nuevo.onopen = () => {
       if (!vivo) {
         return;
       }
-      contexto = new AudioContext({ sampleRate: 16000 });
-      const origen = contexto.createMediaStreamSource(flujo ?? new MediaStream());
+      const ctx = new AudioContext({ sampleRate: TASA_DESTINO_HZ });
+      contexto = ctx;
+      if (ctx.state === "suspended") {
+        void ctx.resume();
+      }
+      const origen = ctx.createMediaStreamSource(flujo ?? new MediaStream());
       fuente = origen;
-      const nodo = contexto.createScriptProcessor(4096, 1, 1);
+      const nodo = ctx.createScriptProcessor(4096, 1, 1);
       procesador = nodo;
       nodo.onaudioprocess = (evento: AudioProcessingEvent) => {
         if (!vivo || pendienteDeCierre) {
           return;
         }
         const canal = evento.inputBuffer.getChannelData(0);
-        const pcm = aInt16(canal);
+        const normalizado = remuestrearA16k(canal, ctx.sampleRate);
+        const pcm = aInt16(normalizado);
         const suma = canal.reduce((total, muestra) => total + muestra * muestra, 0);
         const rms = Math.sqrt(suma / Math.max(1, canal.length));
         entrada.onNivel(Math.min(1, rms * 6));
         enviarTrozo(aBase64(pcm), false);
       };
       origen.connect(nodo);
-      nodo.connect(contexto.destination);
+      nodo.connect(ctx.destination);
     };
   };
 
