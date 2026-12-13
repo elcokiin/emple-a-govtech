@@ -1,13 +1,18 @@
 import * as Cloudflare from "@alchemy.run/cloudflare";
 import type { KVNamespace } from "@cloudflare/workers-types";
 import { createApiFetch } from "@govtech/api";
-import { AsistenteConfigLive, AsistenteLive } from "@govtech/asistente";
+import {
+  AsistenteConfigLive,
+  AsistenteLive,
+  RegistroConsultasMcpMemoriaLive,
+} from "@govtech/asistente";
 import { PreferenciaAvisos } from "@govtech/domain/avisos";
 import { AvisosStore, WhatsAppConfigLive, WhatsAppLive } from "@govtech/whatsapp";
 import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 
 /** Declared once; yielding `ReadWriteNamespace` provisions it and binds it to this Worker. */
@@ -60,6 +65,14 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
       AZURE_FOUNDRY_DEPLOYMENT: Config.String("AZURE_FOUNDRY_DEPLOYMENT").pipe(
         Config.withDefault(""),
       ),
+      CROMA_API_KEY: Config.Redacted("CROMA_API_KEY").pipe(Config.withDefault(Redacted.make(""))),
+      CROMA_MCP_URL: Config.String("CROMA_MCP_URL").pipe(Config.withDefault("")),
+      TYPESAFE_API_KEY: Config.Redacted("TYPESAFE_API_KEY").pipe(
+        Config.withDefault(Redacted.make("")),
+      ),
+      TYPESAFE_MODEL: Config.String("TYPESAFE_MODEL").pipe(Config.withDefault("")),
+      TYPESAFE_API_URL: Config.String("TYPESAFE_API_URL").pipe(Config.withDefault("")),
+      APP_WEB_URL: Config.String("APP_WEB_URL").pipe(Config.withDefault("")),
       MCP_SERVERS: Config.String("MCP_SERVERS").pipe(Config.withDefault("")),
     },
   },
@@ -75,7 +88,10 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
           return Layer.mergeAll(
             almacenAvisos(namespace),
             WhatsAppLive.pipe(Layer.provideMerge(WhatsAppConfigLive)),
-            AsistenteLive.pipe(Layer.provideMerge(AsistenteConfigLive)),
+            AsistenteLive.pipe(
+              Layer.provideMerge(AsistenteConfigLive),
+              Layer.provideMerge(RegistroConsultasMcpMemoriaLive),
+            ),
           );
         }),
         (deps) => createApiFetch(deps),
