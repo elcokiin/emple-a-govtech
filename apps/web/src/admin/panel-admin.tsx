@@ -39,6 +39,8 @@ import {
   filtrarUsuarios,
   validarNuevoUsuario,
 } from "./admin-machine.ts";
+import { avisarExit } from "../avisos.ts";
+import { asignarEntidadAtom, entidadesAtom, miembrosEntidadAtom } from "../catalogo/atoms.ts";
 
 const decodificarRol = Schema.decodeUnknownOption(RolUsuario);
 
@@ -52,6 +54,7 @@ const fechaCorta = (iso: string | undefined): string => {
 
 function ResumenRoles({ usuarios }: { usuarios: ReadonlyArray<UsuarioAutenticado> }) {
   const servidores = usuarios.filter((u) => u.role === "servidor").length;
+  const lideres = usuarios.filter((u) => u.role === "lider").length;
   const entrenadores = usuarios.filter((u) => u.role === "entrenador").length;
   const admins = usuarios.filter((u) => u.role === "admin").length;
   const bloqueados = usuarios.filter((u) => u.banned === true).length;
@@ -59,13 +62,14 @@ function ResumenRoles({ usuarios }: { usuarios: ReadonlyArray<UsuarioAutenticado
   const tarjetas: ReadonlyArray<{ readonly etiqueta: string; readonly valor: number }> = [
     { etiqueta: "Total usuarios", valor: usuarios.length },
     { etiqueta: "Servidores públicos", valor: servidores },
+    { etiqueta: "Líderes de entidad", valor: lideres },
     { etiqueta: "Entrenadores", valor: entrenadores },
     { etiqueta: "Administradores", valor: admins },
     { etiqueta: "Bloqueados", valor: bloqueados },
   ];
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {tarjetas.map((item) => (
         <Card key={item.etiqueta}>
           <CardHeader className="grid gap-1 py-4">
@@ -131,9 +135,61 @@ const OPCIONES_FILTRO: ReadonlyArray<{
 }> = [
   { valor: "todos", etiqueta: "Todos" },
   { valor: "servidor", etiqueta: "Servidores" },
+  { valor: "lider", etiqueta: "Líderes" },
   { valor: "entrenador", etiqueta: "Entrenadores" },
   { valor: "admin", etiqueta: "Administradores" },
 ];
+
+const SIN_ENTIDAD = "ninguna";
+
+/** Which entity a person belongs to; it decides what a leader sees and who joins their sessions. */
+function SelectorEntidad({ usuarioId, nombre }: { usuarioId: string; nombre: string }) {
+  const entidades = useAtomValue(entidadesAtom);
+  const miembros = useAtomValue(miembrosEntidadAtom);
+  const asignar = useAtomSet(asignarEntidadAtom, { mode: "promiseExit" });
+  if (!AsyncResult.isSuccess(entidades) || !AsyncResult.isSuccess(miembros)) {
+    return null;
+  }
+  const actual =
+    miembros.value.find((miembro) => miembro.usuarioId === usuarioId)?.entidad ?? SIN_ENTIDAD;
+  const opciones = [
+    { value: SIN_ENTIDAD, label: "Sin entidad" },
+    ...entidades.value.map((entidad) => ({ value: entidad.codigo, label: entidad.nombre })),
+  ];
+  return (
+    <div className="w-56">
+      <Label htmlFor={`entidad-${usuarioId}`} className="sr-only">
+        Entidad de {nombre}
+      </Label>
+      <Select
+        value={actual}
+        items={opciones}
+        onValueChange={(valor) => {
+          if (valor === null || valor === actual) {
+            return;
+          }
+          void asignar({ usuarioId, entidad: valor === SIN_ENTIDAD ? null : valor }).then((exit) =>
+            avisarExit(exit, {
+              exito: "Entidad actualizada",
+              error: "No se pudo cambiar la entidad",
+            }),
+          );
+        }}
+      >
+        <SelectTrigger id={`entidad-${usuarioId}`} size="sm">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {opciones.map((opcion) => (
+            <SelectItem key={opcion.value} value={opcion.value}>
+              {opcion.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
 
 /**
  * Administrator user management screen backed by Better Auth's admin plugin: create users with
@@ -170,7 +226,7 @@ export function PanelAdmin({ actual }: { actual: UsuarioAutenticado }) {
   return (
     <div className="grid gap-8">
       <Titulo
-        descripcion="Administra las cuentas de la plataforma, asigna roles (servidor, entrenador o administrador) y gestiona el acceso."
+        descripcion="Administra las cuentas de la plataforma, asigna roles (servidor, líder de entidad, entrenador o administrador) y entidades, y gestiona el acceso."
         acciones={
           <Badge variant="secondary">
             <ShieldCheck aria-hidden="true" />
@@ -414,6 +470,8 @@ export function PanelAdmin({ actual }: { actual: UsuarioAutenticado }) {
                                   </SelectContent>
                                 </Select>
                               </div>
+
+                              <SelectorEntidad usuarioId={usuario.id} nombre={usuario.name} />
 
                               <Button
                                 type="button"

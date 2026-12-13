@@ -31,10 +31,13 @@ import { avisarExit } from "../avisos.ts";
 import type { UsuarioPrueba } from "./api.ts";
 import {
   ahoraAtom,
+  type Gestion,
+  aprobacionAtom,
   asistenciaAtom,
   cancelarSesionAtom,
   inscripcionAtom,
-  inscripcionesAtom,
+  participantesAtom,
+  resumenLiderAtom,
   sesionAtom,
   sesionesConsolaAtom,
   sesionesCuidadorAtom,
@@ -130,7 +133,7 @@ function EstadoInscripcion({
   inscripcion,
   modalidad,
 }: {
-  inscripcion: Inscripcion;
+  inscripcion: Pick<Inscripcion, "estado" | "posicionEspera">;
   modalidad: Modalidad;
 }) {
   const estado = ESTADO_INSCRIPCION[inscripcion.estado];
@@ -152,6 +155,9 @@ function EncabezadoSesion({ resumen }: { resumen: SesionConCupo }) {
         <NombreTema codigo={sesion.tema} />
       </Badge>
       {sesion.estado === "cancelada" ? <Badge variant="destructive">Cancelada</Badge> : null}
+      {sesion.estado === "pendiente" ? <Badge variant="improve">Espera aprobación</Badge> : null}
+      {sesion.estado === "rechazada" ? <Badge variant="destructive">No aprobada</Badge> : null}
+      {sesion.entidad === null ? null : <Badge variant="outline">Solo su entidad</Badge>}
     </div>
   );
 }
@@ -217,7 +223,48 @@ function Grupo({
   );
 }
 
-/** The EHS team's list: upcoming sessions first, then past or cancelled ones. */
+/** Approve or turn down a leader's in-person session, with a reason the leader sees. */
+function DecisionAprobacion({ sesionId, usuario }: { sesionId: string; usuario: UsuarioPrueba }) {
+  const decidir = useAtomSet(aprobacionAtom, { mode: "promiseExit" });
+  const enviar = (aprobar: boolean, motivo: string) => {
+    void decidir({ sesionId, aprobar, motivo, usuario }).then((exit) =>
+      avisarExit(exit, {
+        exito: aprobar ? "Sesión aprobada: ya tiene inscripción abierta" : "Sesión no aprobada",
+        error: "No se pudo registrar la decisión",
+      }),
+    );
+  };
+  const rechazar = (evento: FormEvent<HTMLFormElement>) => {
+    evento.preventDefault();
+    const motivo = leerMotivo(new FormData(evento.currentTarget).get("motivo"));
+    if (Option.isSome(motivo)) {
+      enviar(false, motivo.value);
+    }
+  };
+  return (
+    <div className="grid w-full gap-3">
+      <Button type="button" onClick={() => enviar(true, "")}>
+        Aprobar
+      </Button>
+      <form className="flex flex-wrap items-end gap-2" onSubmit={rechazar}>
+        <div className="grid min-w-48 flex-1 gap-1.5">
+          <Label htmlFor={`rechazo-${sesionId}`}>Motivo para no aprobarla</Label>
+          <Input
+            id={`rechazo-${sesionId}`}
+            name="motivo"
+            required
+            placeholder="Por ejemplo: la sala no está disponible"
+          />
+        </div>
+        <Button type="submit" variant="outline">
+          No aprobar
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+/** The EHS team's list: sessions waiting for approval, upcoming ones, then the rest. */
 function SesionesDelEquipo({ usuario }: { usuario: UsuarioPrueba }) {
   const sesiones = useAtomValue(sesionesConsolaAtom(usuario));
   const ahora = useAtomValue(ahoraAtom);
@@ -234,13 +281,28 @@ function SesionesDelEquipo({ usuario }: { usuario: UsuarioPrueba }) {
             href={enlace({ vista: "sesion-detalle", id: resumen.sesion.id })}
           />
         );
+        const pendientes = lista.filter((resumen) => resumen.sesion.estado === "pendiente");
         return (
           <div className="grid gap-10">
+            {pendientes.length === 0 ? null : (
+              <Grupo titulo="Esperan tu aprobación" vacio="No hay sesiones por aprobar.">
+                {pendientes.map((resumen) => (
+                  <TarjetaSesion
+                    key={resumen.sesion.id}
+                    resumen={resumen}
+                    href={enlace({ vista: "sesion-detalle", id: resumen.sesion.id })}
+                    pie={<DecisionAprobacion sesionId={resumen.sesion.id} usuario={usuario} />}
+                  />
+                ))}
+              </Grupo>
+            )}
             <Grupo titulo="Próximas y en curso" vacio="No hay sesiones programadas.">
               {lista.filter(vigente).map(tarjeta)}
             </Grupo>
             <Grupo titulo="Terminadas o canceladas" vacio="Todavía no hay sesiones pasadas.">
-              {lista.filter((resumen) => !vigente(resumen)).map(tarjeta)}
+              {lista
+                .filter((resumen) => !vigente(resumen) && resumen.sesion.estado !== "pendiente")
+                .map(tarjeta)}
             </Grupo>
           </div>
         );
@@ -334,9 +396,36 @@ function AgendaDelCuidador() {
   );
 }
 
-/** Sessions: the team schedules them; for a `servidor` the same page is the registration agenda. */
-export function Sesiones({ usuario, cuidador }: { usuario: UsuarioPrueba; cuidador: boolean }) {
+/** The sessions of the leader's entity, in the order they were scheduled. */
+function SesionesDelLider() {
+  const resumen = useAtomValue(resumenLiderAtom);
   const enlace = useEnlace();
+  return (
+    <Resultado resultado={resumen}>
+      {(valor) => (
+        <Grupo
+          titulo={`Sesiones y cursos de ${valor.entidad.nombre}`}
+          vacio="Todavía no has creado ninguna."
+        >
+          {valor.sesiones.map((item) => (
+            <TarjetaSesion
+              key={item.sesion.id}
+              resumen={item}
+              href={enlace({ vista: "sesion-detalle", id: item.sesion.id })}
+            />
+          ))}
+        </Grupo>
+      )}
+    </Resultado>
+  );
+}
+
+export type Audiencia = "cuidador" | "equipo" | "lider";
+
+/** Sessions: the team and leaders schedule them; for a `servidor` it is the registration agenda. */
+export function Sesiones({ usuario, audiencia }: { usuario: UsuarioPrueba; audiencia: Audiencia }) {
+  const enlace = useEnlace();
+  const cuidador = audiencia === "cuidador";
   return (
     <div className="grid gap-8">
       <Titulo
@@ -345,7 +434,9 @@ export function Sesiones({ usuario, cuidador }: { usuario: UsuarioPrueba; cuidad
         descripcion={
           cuidador
             ? "Inscríbete en sesiones presenciales, en vivo o de autoestudio. Asistir suma a tu PIN."
-            : "Sesiones presenciales, virtuales en vivo y de autoestudio, con contenido del catálogo e inscripción abierta."
+            : audiencia === "lider"
+              ? "Las sesiones y cursos que creaste para tu entidad. Las presenciales esperan la aprobación de un entrenador."
+              : "Sesiones presenciales, virtuales en vivo y de autoestudio, con contenido del catálogo e inscripción abierta."
         }
         acciones={
           cuidador ? undefined : (
@@ -354,38 +445,43 @@ export function Sesiones({ usuario, cuidador }: { usuario: UsuarioPrueba; cuidad
               className={buttonVariants({ variant: "default" })}
             >
               <CalendarPlus aria-hidden="true" className="size-4" />
-              Programar sesión
+              {audiencia === "lider" ? "Crear sesión o curso" : "Programar sesión"}
             </a>
           )
         }
       >
         {cuidador ? "Sesiones para ti" : "Sesiones"}
       </Titulo>
-      {cuidador ? <AgendaDelCuidador /> : <SesionesDelEquipo usuario={usuario} />}
+      {audiencia === "cuidador" ? <AgendaDelCuidador /> : null}
+      {audiencia === "equipo" ? <SesionesDelEquipo usuario={usuario} /> : null}
+      {audiencia === "lider" ? <SesionesDelLider /> : null}
     </div>
   );
 }
 
 const leerMotivo = Schema.decodeUnknownOption(Schema.Trim.pipe(Schema.check(Schema.isNonEmpty())));
 
-const CUIDADOR_PRUEBA = "c0de0000-0000-4000-8000-00000000c001";
-
-/** Only the id is stored; until the profile of E01 exists, show a short label instead of a name. */
-const etiquetaCuidador = (id: string) =>
-  id === CUIDADOR_PRUEBA ? "Cuidador de prueba" : `Cuidador ${id.slice(-4)}`;
-
-function Inscritos({ detalle, usuario }: { detalle: SesionDetalle; usuario: UsuarioPrueba }) {
+function Inscritos({
+  detalle,
+  usuario,
+  gestion,
+}: {
+  detalle: SesionDetalle;
+  usuario: UsuarioPrueba;
+  gestion: Gestion;
+}) {
   const sesion = detalle.resumen.sesion;
-  const inscripciones = useAtomValue(inscripcionesAtom(`${usuario}|${sesion.id}`));
+  const inscripciones = useAtomValue(participantesAtom(`${gestion}|${sesion.id}`));
   const marcarAsistencia = useAtomSet(asistenciaAtom, { mode: "promiseExit" });
   const ahora = useAtomValue(ahoraAtom);
   const sinAsistencia = motivoSinAsistencia(sesion, new Date(ahora));
   const marcar = (cuidadorId: string, asistio: boolean) => {
-    void marcarAsistencia({ sesionId: sesion.id, cuidadorId, asistio, usuario }).then((exit) =>
-      avisarExit(exit, {
-        exito: asistio ? "Marcado: asistió" : "Marcado: no asistió",
-        error: "No se pudo marcar la asistencia",
-      }),
+    void marcarAsistencia({ sesionId: sesion.id, cuidadorId, asistio, usuario, gestion }).then(
+      (exit) =>
+        avisarExit(exit, {
+          exito: asistio ? "Marcado: asistió" : "Marcado: no asistió",
+          error: "No se pudo marcar la asistencia",
+        }),
     );
   };
   return (
@@ -415,9 +511,9 @@ function Inscritos({ detalle, usuario }: { detalle: SesionDetalle; usuario: Usua
                     className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3"
                   >
                     <span className="flex flex-wrap items-center gap-3">
-                      <strong>{etiquetaCuidador(inscripcion.cuidadorId)}</strong>
+                      <strong>{inscripcion.nombre}</strong>
                       <EstadoInscripcion
-                        inscripcion={inscripcion}
+                        inscripcion={{ estado: inscripcion.estado, posicionEspera: null }}
                         modalidad={sesion.agenda.modalidad}
                       />
                     </span>
@@ -445,19 +541,29 @@ function Inscritos({ detalle, usuario }: { detalle: SesionDetalle; usuario: Usua
         }
       </Resultado>
       <p className="text-sm text-muted-foreground">
-        Solo se guarda el identificador de cada persona; el nombre vendrá de su perfil.
+        Aquí solo ves la participación en esta sesión. Los resultados de práctica de cada persona
+        son privados.
       </p>
     </section>
   );
 }
 
-function CancelarSesion({ detalle, usuario }: { detalle: SesionDetalle; usuario: UsuarioPrueba }) {
+function CancelarSesion({
+  detalle,
+  usuario,
+  gestion,
+}: {
+  detalle: SesionDetalle;
+  usuario: UsuarioPrueba;
+  gestion: Gestion;
+}) {
   const sesion = detalle.resumen.sesion;
   const cancelar = useAtomSet(cancelarSesionAtom, { mode: "promiseExit" });
   const ahora = useAtomValue(ahoraAtom);
   if (
     sesion.estado === "cancelada" ||
-    motivoSinInscripcion(sesion, new Date(ahora)) !== undefined
+    sesion.estado === "rechazada" ||
+    (sesion.estado === "programada" && motivoSinInscripcion(sesion, new Date(ahora)) !== undefined)
   ) {
     return null;
   }
@@ -465,7 +571,7 @@ function CancelarSesion({ detalle, usuario }: { detalle: SesionDetalle; usuario:
     evento.preventDefault();
     const motivo = leerMotivo(new FormData(evento.currentTarget).get("motivo"));
     if (Option.isSome(motivo)) {
-      void cancelar({ sesionId: sesion.id, motivo: motivo.value, usuario }).then((exit) =>
+      void cancelar({ sesionId: sesion.id, motivo: motivo.value, usuario, gestion }).then((exit) =>
         avisarExit(exit, { exito: "Sesión cancelada", error: "No se pudo cancelar la sesión" }),
       );
     }
@@ -551,12 +657,14 @@ function ContenidosDeLaSesion({
 export function SesionVista({
   id,
   usuario,
-  cuidador,
+  audiencia,
 }: {
   id: string;
   usuario: UsuarioPrueba;
-  cuidador: boolean;
+  audiencia: Audiencia;
 }) {
+  const cuidador = audiencia === "cuidador";
+  const gestion: Gestion = audiencia === "lider" ? "lider" : "consola";
   const detalle = useAtomValue(sesionAtom(`${cuidador ? "cuidador" : usuario}|${id}`));
   const enlace = useEnlace();
   return (
@@ -599,6 +707,16 @@ export function SesionVista({
                 <Cupos resumen={resumen} />
                 {resumen.asistieron === 0 ? "" : ` · ${resumen.asistieron} asistieron`}
               </p>
+              {sesion.estado === "pendiente" ? (
+                <Notice variant="hint" title="Espera aprobación">
+                  Un entrenador o administrador debe aprobarla antes de abrir la inscripción.
+                </Notice>
+              ) : null}
+              {sesion.motivoRechazo === null ? null : (
+                <Notice variant="danger" title="No fue aprobada">
+                  {sesion.motivoRechazo}
+                </Notice>
+              )}
               {sesion.motivoCancelacion === null ? null : (
                 <Notice variant="danger" title="Sesión cancelada">
                   {sesion.motivoCancelacion}
@@ -618,8 +736,11 @@ export function SesionVista({
             <ContenidosDeLaSesion detalle={valor} cuidador={cuidador} />
             {cuidador ? null : (
               <>
-                <Inscritos detalle={valor} usuario={usuario} />
-                <CancelarSesion detalle={valor} usuario={usuario} />
+                {audiencia === "equipo" && sesion.estado === "pendiente" ? (
+                  <DecisionAprobacion sesionId={sesion.id} usuario={usuario} />
+                ) : null}
+                <Inscritos detalle={valor} usuario={usuario} gestion={gestion} />
+                <CancelarSesion detalle={valor} usuario={usuario} gestion={gestion} />
               </>
             )}
           </article>

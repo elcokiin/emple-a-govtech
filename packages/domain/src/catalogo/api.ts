@@ -52,6 +52,17 @@ import { CuentameGuardado, CuentameMio, NuevoCuentame, ResumenCuentame } from ".
 import { Ciclo, CodigoTema } from "./matriz.ts";
 import { ParadaDetalle, RutaAprendizaje } from "./ruta.ts";
 import {
+  AsignacionEntidad,
+  Entidad,
+  HabilitacionLider,
+  MiembroEntidad,
+  Participante,
+  PedidoRecomendacion,
+  PropuestaSesion,
+  ResumenEntidad,
+  SinEntidad,
+} from "./lider.ts";
+import {
   DatosSesion,
   Inscripcion,
   InscripcionNoPermitida,
@@ -388,6 +399,31 @@ export class SesionesConsolaGroup extends HttpApiGroup.make("SesionesConsola")
       error: [...erroresDeSesion, InscripcionNoPermitida],
     }),
   )
+  .add(
+    HttpApiEndpoint.get("participantes", "/sesiones/:id/participantes", {
+      headers: identidad,
+      params: { id: Id },
+      success: Schema.Array(Participante),
+      error: erroresDeSesion,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("aprobar", "/sesiones/:id/aprobar", {
+      headers: identidad,
+      params: { id: Id },
+      success: Sesion,
+      error: [...erroresDeSesion, InscripcionNoPermitida],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("rechazar", "/sesiones/:id/rechazar", {
+      headers: identidad,
+      params: { id: Id },
+      payload: MotivoCancelacion,
+      success: Sesion,
+      error: [...erroresDeSesion, InscripcionNoPermitida],
+    }),
+  )
   .prefix(`${CATALOGO_PREFIX}/consola`) {}
 
 /**
@@ -479,6 +515,118 @@ export class CuentameConsolaGroup extends HttpApiGroup.make("CuentameConsola")
   )
   .prefix(`${CATALOGO_PREFIX}/consola`) {}
 
+const erroresDeLider = [UsuarioNoIdentificado, RolNoAutorizado, SinEntidad] as const;
+
+/**
+ * The entity leader: totals of their entity (rule 1: only from 5 people), the content the EHS team
+ * enabled for leaders, AI recommendations, and sessions and self-study courses for their entity.
+ * In-person sessions wait for a trainer's or admin's approval.
+ */
+export class LiderGroup extends HttpApiGroup.make("Lider")
+  .add(
+    HttpApiEndpoint.get("resumen", "/lider/resumen", {
+      headers: identidad,
+      success: ResumenEntidad,
+      error: erroresDeLider,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("contenidos", "/lider/contenidos", {
+      headers: identidad,
+      success: Schema.Array(Contenido),
+      error: erroresDeLider,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("recomendar", "/lider/recomendacion", {
+      headers: identidad,
+      payload: PedidoRecomendacion,
+      success: PropuestaSesion,
+      error: erroresDeLider,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("programar", "/lider/sesiones", {
+      headers: identidad,
+      payload: DatosSesion,
+      success: Sesion,
+      error: [...erroresDeLider, SesionInvalida, SesionNoEncontrada],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("participantes", "/lider/sesiones/:id/participantes", {
+      headers: identidad,
+      params: { id: Id },
+      success: Schema.Array(Participante),
+      error: [...erroresDeLider, SesionNoEncontrada],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("marcarAsistencia", "/lider/sesiones/:id/asistencia", {
+      headers: identidad,
+      params: { id: Id },
+      payload: MarcaAsistencia,
+      success: Inscripcion,
+      error: [...erroresDeLider, SesionNoEncontrada, InscripcionNoPermitida],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("cancelar", "/lider/sesiones/:id/cancelar", {
+      headers: identidad,
+      params: { id: Id },
+      payload: MotivoCancelacion,
+      success: Sesion,
+      error: [...erroresDeLider, SesionNoEncontrada, InscripcionNoPermitida],
+    }),
+  )
+  .prefix(CATALOGO_PREFIX) {}
+
+/**
+ * What the EHS team and the admin set up for leaders: which published content leaders may use,
+ * the entities, and which entity each user belongs to (admin only).
+ */
+export class ConsolaLideresGroup extends HttpApiGroup.make("ConsolaLideres")
+  .add(
+    HttpApiEndpoint.get("habilitados", "/contenidos-lideres", {
+      headers: identidad,
+      success: Schema.Array(Id),
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.put("habilitar", "/contenidos-lideres/:id", {
+      headers: identidad,
+      params: { id: Id },
+      payload: HabilitacionLider,
+      success: HabilitacionLider,
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("entidades", "/entidades", {
+      headers: identidad,
+      success: Schema.Array(Entidad),
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("miembros", "/entidades/miembros", {
+      headers: identidad,
+      success: Schema.Array(MiembroEntidad),
+      error: erroresDeAcceso,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.put("asignar", "/entidades/miembros/:usuarioId", {
+      headers: identidad,
+      params: { usuarioId: Schema.NonEmptyString },
+      payload: AsignacionEntidad,
+      success: AsignacionEntidad,
+      error: [...erroresDeAcceso, SinEntidad],
+    }),
+  )
+  .prefix(`${CATALOGO_PREFIX}/consola`) {}
+
 /**
  * The catalog API. It is separate from `GovtechApi` because it needs the catalog database: it is
  * served where that database is reachable (Bun locally, Azure Container Apps), not by the
@@ -491,4 +639,6 @@ export class CatalogoApi extends HttpApi.make("CatalogoApi")
   .add(SesionesConsolaGroup)
   .add(SesionesCuidadorGroup)
   .add(MiRutaGroup)
-  .add(CuentameConsolaGroup) {}
+  .add(CuentameConsolaGroup)
+  .add(LiderGroup)
+  .add(ConsolaLideresGroup) {}

@@ -34,7 +34,7 @@ export type DatosContenido = typeof DatosContenido.Type;
 // People
 // ---------------------------------------------------------------------------------------------
 
-export const RolCatalogo = Schema.Literals(["autor", "revisor", "cuidador"]);
+export const RolCatalogo = Schema.Literals(["autor", "revisor", "cuidador", "lider"]);
 export type RolCatalogo = typeof RolCatalogo.Type;
 
 /** Who is acting in the console. Only the id and roles travel: never a name or an email. */

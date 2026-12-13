@@ -162,6 +162,7 @@ export {
   SesionNoEncontrada,
   cupoDe,
   estadoAlInscribirse,
+  estadoInicialDeLider,
   fechaDeLaSesion,
   motivoSinAsistencia,
   motivoSinInscripcion,
@@ -202,3 +203,18 @@ export {
   SobreQue,
   ocultarDatosPersonales,
 } from "./cuentame.ts";
+export {
+  AsignacionEntidad,
+  CodigoEntidad,
+  Entidad,
+  EstadoParticipacion,
+  HabilitacionLider,
+  MINIMO_PERSONAS_ENTIDAD,
+  MiembroEntidad,
+  Participante,
+  PedidoRecomendacion,
+  PropuestaSesion,
+  ResumenEntidad,
+  SinEntidad,
+  TotalesEntidad,
+} from "./lider.ts";

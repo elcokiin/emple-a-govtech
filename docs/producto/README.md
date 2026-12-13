@@ -27,4 +27,5 @@ Cada servidor practica con ciudadanos simulados por IA, recibe feedback privado 
 | [Alcance_Catalogo_MiRuta_RetoDiario.md](Alcance_Catalogo_MiRuta_RetoDiario.md) | Alcance del catálogo, Mi Ruta y Reto Diario                        |
 | [plan-catalogo.md](plan-catalogo.md)                                           | Plan de implementación del catálogo                                |
 | [sesiones.md](sesiones.md)                                                     | Programar sesiones con contenido, inscripción, espera y asistencia |
+| [lideres.md](lideres.md)                                                       | Líder de entidad: totales, sesiones y cursos con IA, aprobación    |
 | [ruta-de-aprendizaje.md](ruta-de-aprendizaje.md)                               | Mapa, días de racha, insignias y Cuéntame                          |

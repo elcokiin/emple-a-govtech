@@ -15,13 +15,21 @@ import {
   ProgresoServicioLive,
   RutaServicio,
   RutaServicioLive,
+  LiderServicio,
+  LiderServicioLive,
   SesionesServicio,
   SesionesServicioLive,
   importarSemilla,
 } from "@govtech/catalogo";
 import { aRolesCatalogo } from "@govtech/domain/auth";
 import {
+  AsignacionEntidad,
+  HabilitacionLider,
+  type Inscripcion,
+  Participante,
+  ResumenEntidad,
   RolNoAutorizado,
+  SinEntidad,
   UsuarioCatalogo,
   UsuarioNoIdentificado,
   verificarLenguajeClaro,
@@ -34,8 +42,10 @@ import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import { AuthServicio, type ServicioAuth } from "./auth.ts";
+import { Recomendador, RecomendadorLive } from "./recomendador.ts";
 
 /**
  * Database and decoding failures are not part of the contract: they become a 500 and are logged.
@@ -321,13 +331,91 @@ const CatalogoCuidadorLive = HttpApiBuilder.group(CatalogoApi, "CatalogoCuidador
 
 type Encabezados = { readonly "x-usuario-prueba"?: typeof UsuarioPrueba.Type };
 
+const FilaNombre = Schema.Struct({ id: Schema.String, name: Schema.String });
+
+/**
+ * Display names of the given users, from Better Auth's table in the same database. Empty when that
+ * table is not there (the in-memory auth of some tests).
+ */
+const nombresDe = (sql: SqlClient.SqlClient, ids: ReadonlyArray<string>) =>
+  Effect.gen(function* () {
+    if (ids.length === 0) {
+      return new Map<string, string>();
+    }
+    const [tabla] = yield* sql<{ readonly existe: boolean }>`
+      SELECT to_regclass('public."user"') IS NOT NULL AS existe`;
+    if (tabla?.existe !== true) {
+      return new Map<string, string>();
+    }
+    const filas =
+      yield* sql`SELECT id::text AS id, name FROM "user" WHERE id::text IN ${sql.in(ids)}`;
+    const decodificadas = yield* Schema.decodeUnknownEffect(Schema.Array(FilaNombre))(filas);
+    return new Map(decodificadas.map((fila) => [fila.id, fila.name]));
+  });
+
+/** Servers (role `servidor`) of an entity; every member when the auth table is not there. */
+const servidoresDe = (sql: SqlClient.SqlClient, entidad: string) =>
+  Effect.gen(function* () {
+    const [tabla] = yield* sql<{ readonly existe: boolean }>`
+      SELECT to_regclass('public."user"') IS NOT NULL AS existe`;
+    const filas =
+      tabla?.existe === true
+        ? yield* sql<{ readonly usuarioId: string }>`
+            SELECT m.usuario_id FROM catalogo.miembro_entidad m
+            JOIN "user" u ON u.id::text = m.usuario_id
+            WHERE m.entidad_codigo = ${entidad} AND coalesce(u.role, 'servidor') = 'servidor'`
+        : yield* sql<{ readonly usuarioId: string }>`
+            SELECT usuario_id FROM catalogo.miembro_entidad WHERE entidad_codigo = ${entidad}`;
+    return filas.map((fila) => fila.usuarioId);
+  });
+
+/** Registrations with names: only participation, never practice results (rule 1). */
+const conNombres = (sql: SqlClient.SqlClient, inscripciones: ReadonlyArray<Inscripcion>) =>
+  Effect.map(
+    nombresDe(
+      sql,
+      inscripciones.map((inscripcion) => inscripcion.cuidadorId),
+    ),
+    (nombres) =>
+      inscripciones.map(
+        (inscripcion) =>
+          new Participante({
+            cuidadorId: inscripcion.cuidadorId,
+            nombre: nombres.get(inscripcion.cuidadorId) ?? "Persona sin nombre",
+            estado: inscripcion.estado,
+          }),
+      ),
+  );
+
 const SesionesConsolaLive = HttpApiBuilder.group(CatalogoApi, "SesionesConsola", (handlers) =>
   Effect.gen(function* () {
     const sesiones = yield* SesionesServicio;
     const auth = yield* AuthServicio;
+    const sql = yield* SqlClient.SqlClient;
     const { usuariosPrueba } = yield* ConfigConsola;
     const quien = (headers: Encabezados) => identificar(auth, usuariosPrueba, headers);
     return handlers
+      .handle("participantes", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) =>
+            Effect.flatMap(sesiones.inscripciones(params.id, usuario), (lista) =>
+              conNombres(sql, lista),
+            ),
+          ),
+        ),
+      )
+      .handle("aprobar", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) => sesiones.aprobar(params.id, usuario)),
+        ),
+      )
+      .handle("rechazar", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) =>
+            sesiones.rechazar(params.id, payload.motivo, usuario),
+          ),
+        ),
+      )
       .handle("listar", ({ headers }) =>
         sinFallasDeInfraestructura(Effect.flatMap(quien(headers), sesiones.listar)),
       )
@@ -366,33 +454,38 @@ const SesionesConsolaLive = HttpApiBuilder.group(CatalogoApi, "SesionesConsola",
 const SesionesCuidadorLive = HttpApiBuilder.group(CatalogoApi, "SesionesCuidador", (handlers) =>
   Effect.gen(function* () {
     const sesiones = yield* SesionesServicio;
+    const lider = yield* LiderServicio;
     const auth = yield* AuthServicio;
     const { usuariosPrueba } = yield* ConfigConsola;
+    /** The caregiver and their entity, which decides which leader sessions they see. */
     const comoCuidador = (headers: Encabezados) =>
       Effect.gen(function* () {
         const usuario = yield* identificar(auth, usuariosPrueba, headers);
         if (!usuario.roles.includes("cuidador")) {
           return yield* new RolNoAutorizado({ rolRequerido: "cuidador" });
         }
-        return usuario;
+        const entidad = Option.getOrNull(yield* lider.entidadDe(usuario.id));
+        return { id: usuario.id, entidad };
       });
     return handlers
       .handle("disponibles", ({ headers }) =>
         sinFallasDeInfraestructura(
-          Effect.flatMap(comoCuidador(headers), (usuario) => sesiones.disponibles(usuario.id)),
+          Effect.flatMap(comoCuidador(headers), (usuario) =>
+            sesiones.disponibles(usuario.id, usuario.entidad),
+          ),
         ),
       )
       .handle("detalle", ({ headers, params }) =>
         sinFallasDeInfraestructura(
           Effect.flatMap(comoCuidador(headers), (usuario) =>
-            sesiones.detalle(params.id, usuario.id),
+            sesiones.detalle(params.id, usuario.id, usuario.entidad),
           ),
         ),
       )
       .handle("inscribirse", ({ headers, params }) =>
         sinFallasDeInfraestructura(
           Effect.flatMap(comoCuidador(headers), (usuario) =>
-            sesiones.inscribirse(params.id, usuario.id),
+            sesiones.inscribirse(params.id, usuario.id, usuario.entidad),
           ),
         ),
       )
@@ -458,6 +551,155 @@ const CuentameConsolaLive = HttpApiBuilder.group(CatalogoApi, "CuentameConsola",
   }),
 );
 
+const LiderLive = HttpApiBuilder.group(CatalogoApi, "Lider", (handlers) =>
+  Effect.gen(function* () {
+    const sesiones = yield* SesionesServicio;
+    const lider = yield* LiderServicio;
+    const recomendador = yield* Recomendador;
+    const auth = yield* AuthServicio;
+    const sql = yield* SqlClient.SqlClient;
+    const { usuariosPrueba } = yield* ConfigConsola;
+    /** The leader and their entity; a leader without one cannot act yet. */
+    const comoLider = (headers: Encabezados) =>
+      Effect.gen(function* () {
+        const usuario = yield* identificar(auth, usuariosPrueba, headers);
+        if (!usuario.roles.includes("lider")) {
+          return yield* new RolNoAutorizado({ rolRequerido: "lider" });
+        }
+        const entidad = yield* lider.entidadDe(usuario.id);
+        if (Option.isNone(entidad)) {
+          return yield* new SinEntidad({
+            motivo: "Un administrador debe asignarte a tu entidad",
+          });
+        }
+        return { usuario, entidad: entidad.value };
+      });
+    const temasPorReforzar = (entidad: string) =>
+      Effect.gen(function* () {
+        const totales = yield* lider.totales(yield* servidoresDe(sql, entidad));
+        return totales?.temasPorReforzar ?? [];
+      });
+    return handlers
+      .handle("resumen", ({ headers }) =>
+        sinFallasDeInfraestructura(
+          Effect.gen(function* () {
+            const { entidad } = yield* comoLider(headers);
+            const servidores = yield* servidoresDe(sql, entidad);
+            return new ResumenEntidad({
+              entidad: yield* lider.entidad(entidad),
+              personas: servidores.length,
+              totales: yield* lider.totales(servidores),
+              sesiones: yield* sesiones.listarDeEntidad(entidad),
+            });
+          }),
+        ),
+      )
+      .handle("contenidos", ({ headers }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoLider(headers), () => lider.contenidosParaLider),
+        ),
+      )
+      .handle("recomendar", ({ headers, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.gen(function* () {
+            const { entidad } = yield* comoLider(headers);
+            const contenidos = yield* lider.contenidosParaLider;
+            const propuesta = yield* recomendador.recomendar(
+              payload,
+              contenidos,
+              yield* temasPorReforzar(entidad),
+            );
+            return Option.isSome(propuesta)
+              ? propuesta.value
+              : yield* new SinEntidad({
+                  motivo: "Todavía no hay contenido habilitado para líderes",
+                });
+          }),
+        ),
+      )
+      .handle("programar", ({ headers, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoLider(headers), ({ usuario, entidad }) =>
+            sesiones.programar(payload, usuario, entidad),
+          ),
+        ),
+      )
+      .handle("participantes", ({ headers, params }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoLider(headers), ({ usuario, entidad }) =>
+            Effect.flatMap(sesiones.inscripciones(params.id, usuario, entidad), (lista) =>
+              conNombres(sql, lista),
+            ),
+          ),
+        ),
+      )
+      .handle("marcarAsistencia", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoLider(headers), ({ usuario, entidad }) =>
+            sesiones.marcarAsistencia(params.id, payload, usuario, entidad),
+          ),
+        ),
+      )
+      .handle("cancelar", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoLider(headers), ({ usuario, entidad }) =>
+            sesiones.cancelar(params.id, payload.motivo, usuario, entidad),
+          ),
+        ),
+      );
+  }),
+);
+
+const ConsolaLideresLive = HttpApiBuilder.group(CatalogoApi, "ConsolaLideres", (handlers) =>
+  Effect.gen(function* () {
+    const lider = yield* LiderServicio;
+    const auth = yield* AuthServicio;
+    const { usuariosPrueba } = yield* ConfigConsola;
+    const quien = (headers: Encabezados) => identificar(auth, usuariosPrueba, headers);
+    /** Entity membership is user management: only an administrator's session may change it. */
+    const comoAdmin = Effect.gen(function* () {
+      const request = yield* HttpServerRequest.HttpServerRequest;
+      const sesion = yield* auth.sesion(request.headers);
+      if (Option.isNone(sesion)) {
+        return yield* new UsuarioNoIdentificado({ motivo: "Inicia sesión para continuar" });
+      }
+      if (sesion.value.role !== "admin") {
+        return yield* new RolNoAutorizado({ rolRequerido: "admin" });
+      }
+    });
+    return handlers
+      .handle("habilitados", ({ headers }) =>
+        sinFallasDeInfraestructura(Effect.flatMap(quien(headers), () => lider.habilitados)),
+      )
+      .handle("habilitar", ({ headers, params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(quien(headers), (usuario) =>
+            Effect.map(
+              lider.habilitar(params.id, payload.habilitado, usuario),
+              (habilitado) => new HabilitacionLider({ habilitado }),
+            ),
+          ),
+        ),
+      )
+      .handle("entidades", ({ headers }) =>
+        sinFallasDeInfraestructura(Effect.flatMap(quien(headers), () => lider.entidades)),
+      )
+      .handle("miembros", () =>
+        sinFallasDeInfraestructura(Effect.flatMap(comoAdmin, () => lider.miembros)),
+      )
+      .handle("asignar", ({ params, payload }) =>
+        sinFallasDeInfraestructura(
+          Effect.flatMap(comoAdmin, () =>
+            Effect.map(
+              lider.asignar(params.usuarioId, payload.entidad),
+              (entidad) => new AsignacionEntidad({ entidad }),
+            ),
+          ),
+        ),
+      );
+  }),
+);
+
 /**
  * The catalog HTTP API. It needs a `SqlClient`: the caller decides which database (PGlite locally
  * and in tests, HorizonDB in Azure).
@@ -472,9 +714,11 @@ export const CatalogoApiLive = HttpApiBuilder.layer(CatalogoApi).pipe(
       SesionesCuidadorLive,
       MiRutaLive,
       CuentameConsolaLive,
+      LiderLive,
+      ConsolaLideresLive,
     ),
   ),
-  Layer.provide(RutaServicioLive),
+  Layer.provide(Layer.mergeAll(RutaServicioLive, LiderServicioLive, RecomendadorLive)),
   Layer.provide(
     Layer.mergeAll(
       PermisosServicioLive,

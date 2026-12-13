@@ -16,7 +16,7 @@ const ConMotivo = Schema.Struct({ motivo: Schema.NonEmptyString });
 export type UsuarioPrueba = "autor" | "revisor" | "cuidador";
 
 interface Pedido {
-  readonly metodo?: "GET" | "POST" | undefined;
+  readonly metodo?: "GET" | "POST" | "PUT" | undefined;
   readonly usuario?: UsuarioPrueba | undefined;
   readonly cuerpo?: string | undefined;
 }
