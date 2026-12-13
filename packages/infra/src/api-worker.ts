@@ -4,7 +4,8 @@ import { createApiFetch } from "@govtech/api";
 import {
   AsistenteConfigLive,
   AsistenteLive,
-  RegistroConsultasMcpMemoriaLive,
+  RegistroConsultasMcp,
+  crearRegistroConsultasMcpEnMemoria,
 } from "@govtech/asistente";
 import { PreferenciaAvisos } from "@govtech/domain/avisos";
 import { AvisosStore, WhatsAppConfigLive, WhatsAppLive } from "@govtech/whatsapp";
@@ -17,6 +18,13 @@ import * as Schema from "effect/Schema";
 
 /** Declared once; yielding `ReadWriteNamespace` provisions it and binds it to this Worker. */
 const AvisosKv = Cloudflare.KV.Namespace("AvisosKv");
+
+/**
+ * Module scope lives as long as the isolate, so the counters survive between requests. A new
+ * isolate still starts at zero; persisting the history needs KV, D1 or Postgres.
+ */
+const registroFuentes = crearRegistroConsultasMcpEnMemoria();
+const RegistroConsultasFuentesLive = Layer.succeed(RegistroConsultasMcp, registroFuentes);
 
 function almacenAvisos(namespace: KVNamespace): Layer.Layer<AvisosStore> {
   return Layer.succeed(AvisosStore, {
@@ -74,6 +82,10 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
       TYPESAFE_API_URL: Config.String("TYPESAFE_API_URL").pipe(Config.withDefault("")),
       APP_WEB_URL: Config.String("APP_WEB_URL").pipe(Config.withDefault("")),
       MCP_SERVERS: Config.String("MCP_SERVERS").pipe(Config.withDefault("")),
+      CATALOGO_MCP_URL: Config.String("CATALOGO_MCP_URL").pipe(Config.withDefault("")),
+      CATALOGO_MCP_TOKEN: Config.Redacted("CATALOGO_MCP_TOKEN").pipe(
+        Config.withDefault(Redacted.make("")),
+      ),
     },
   },
   Effect.gen(function* () {
@@ -90,7 +102,7 @@ export default class ApiWorker extends Cloudflare.Worker<ApiWorker>()(
             WhatsAppLive.pipe(Layer.provideMerge(WhatsAppConfigLive)),
             AsistenteLive.pipe(
               Layer.provideMerge(AsistenteConfigLive),
-              Layer.provideMerge(RegistroConsultasMcpMemoriaLive),
+              Layer.provideMerge(RegistroConsultasFuentesLive),
             ),
           );
         }),

@@ -344,6 +344,55 @@ describe("Croma Code Mode", () => {
   });
 });
 
+it("normalises the tool/name/args aliases the model sometimes sends in batch Code Mode", async () => {
+  const llamadas: Array<string> = [];
+
+  const clienteFalso: ServicioClienteCromaMcp = {
+    listarHerramientas: () => Effect.succeed(HERRAMIENTAS_CROMA_PRUEBA),
+    conSesion: (usar) =>
+      usar({
+        llamarHerramienta: (herramienta) =>
+          Effect.sync(() => {
+            llamadas.push(herramienta.name);
+            return resultadoCroma({ ok: true });
+          }),
+      }),
+  };
+
+  const cromaToolkit = await Effect.runPromise(
+    Effect.gen(function* () {
+      const ejecutor = yield* EjecutorCodeMode;
+      return yield* crearToolkitCromaCodeMode(
+        clienteFalso,
+        ejecutor,
+        crearRegistroConsultasMcpEnMemoria(),
+      );
+    }).pipe(Effect.provide(EjecutorCodeModeLlamadasLive)),
+  );
+
+  if (cromaToolkit.modo !== "llamadas") {
+    throw new Error("Se esperaba el ejecutor por lotes.");
+  }
+
+  const flujo = await Effect.runPromise(
+    cromaToolkit.toolkit.handle("croma_ejecutar", {
+      llamadas: [
+        { tool: "transmilenio_alerts" },
+        { name: "suit_procedures_search", args: { query: "predial" } },
+      ],
+    }),
+  );
+  const salidas = await Effect.runPromise(Stream.runCollect(flujo));
+  expect(String(salidas[0]?.encodedResult)).toContain('"ok":true');
+  expect(llamadas).toStrictEqual(["transmilenio_alerts", "suit_procedures_search"]);
+
+  const sinNombre = await Effect.runPromise(
+    cromaToolkit.toolkit.handle("croma_ejecutar", { llamadas: [{ foo: "bar" }] }),
+  );
+  const salidasSinNombre = await Effect.runPromise(Stream.runCollect(sinNombre));
+  expect(String(salidasSinNombre[0]?.encodedResult)).toContain("Formato exacto");
+});
+
 describe("Asistente", () => {
   it("fails with AsistenteNoConfigurado when AZURE_FOUNDRY_API_KEY is missing", async () => {
     const capa = AsistenteLive.pipe(
