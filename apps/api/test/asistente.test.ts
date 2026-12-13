@@ -2,9 +2,17 @@ import {
   Asistente,
   AsistenteConfig,
   AsistenteLive,
+  RegistroConsultasMcp,
+  RegistroConsultasMcpMemoriaLive,
+  crearRegistroConsultasMcpEnMemoria,
   leerConfiguracionAsistente,
 } from "@govtech/asistente";
-import { AsistenteNoConfigurado, RespuestaAsistente } from "@govtech/domain/asistente";
+import {
+  AsistenteNoConfigurado,
+  DecisionEnrutamiento,
+  EstadisticasFuentesAsistente,
+  RespuestaAsistente,
+} from "@govtech/domain/asistente";
 import { apiRoutes } from "@govtech/domain/routes";
 import {
   AvisosStoreLive,
@@ -32,13 +40,41 @@ const AsistenteTest = Layer.succeed(Asistente, {
       preguntas.push(mensaje);
       return "Primero escuche, luego explique el paso siguiente.";
     }),
+  responderConRuta: (mensaje) =>
+    Effect.sync(() => {
+      preguntas.push(mensaje);
+      const quierePracticar = mensaje.toLowerCase().includes("practicar");
+      return {
+        respuesta: "Primero escuche, luego explique el paso siguiente.",
+        mensajeSeguimiento: quierePracticar
+          ? "Si quieres practicar en caliente con un ciudadano simulado, puedes hacerlo aquí: https://cuidadores.example/?vista=practicar"
+          : undefined,
+        enrutamiento: new DecisionEnrutamiento({
+          ruta: quierePracticar ? "practicar" : "ninguna",
+          confianzaRuta: 0.91,
+          fuentesRequeridas: quierePracticar ? [] : ["catalogo"],
+          probabilidadCatalogo: quierePracticar ? 0.1 : 0.88,
+          probabilidadDatosOficiales: 0.1,
+          probabilidadWeb: 0.05,
+          enviarSeguimiento: quierePracticar,
+          origen: "jev",
+          modelo: "jev-latest",
+        }),
+      };
+    }),
 });
+
+const registroPruebas = crearRegistroConsultasMcpEnMemoria();
 
 const deps = Layer.mergeAll(
   Layer.succeed(WhatsAppConfig, leerConfiguracionWhatsApp({})),
   AvisosStoreLive,
   WhatsAppTest,
-  Layer.succeed(AsistenteConfig, leerConfiguracionAsistente({})),
+  Layer.succeed(
+    AsistenteConfig,
+    leerConfiguracionAsistente({ CROMA_API_KEY: "croma_test_clave_demo" }),
+  ),
+  Layer.succeed(RegistroConsultasMcp, registroPruebas),
   AsistenteTest,
 );
 
@@ -49,6 +85,7 @@ const depsSinLlave = Layer.mergeAll(
   WhatsAppTest,
   AsistenteLive.pipe(
     Layer.provideMerge(Layer.succeed(AsistenteConfig, leerConfiguracionAsistente({}))),
+    Layer.provideMerge(RegistroConsultasMcpMemoriaLive),
   ),
 );
 
@@ -71,7 +108,7 @@ afterAll(async () => {
 });
 
 describe("Asistente", () => {
-  it("answers with the text the model returned", async () => {
+  it("answers with the text the model returned and includes Jev routing metadata", async () => {
     const response = await enviarPregunta(
       JSON.stringify({ mensaje: "¿Qué le digo a alguien molesto?" }),
     );
@@ -80,7 +117,18 @@ describe("Asistente", () => {
     const contestacion = Schema.decodeUnknownSync(RespuestaAsistente)(await response.json());
     expect(contestacion.respuesta).toBe("Primero escuche, luego explique el paso siguiente.");
     expect(contestacion.modelo).toBe("asistente");
+    expect(contestacion.enrutamiento?.origen).toBe("jev");
+    expect(contestacion.enrutamiento?.fuentesRequeridas).toStrictEqual(["catalogo"]);
+    expect(contestacion.mensajeSeguimiento).toBeUndefined();
     expect(preguntas).toContain("¿Qué le digo a alguien molesto?");
+
+    const practicaResp = await enviarPregunta(
+      JSON.stringify({ mensaje: "Quiero practicar en caliente con un ciudadano molesto" }),
+    );
+    expect(practicaResp.status).toBe(200);
+    const practica = Schema.decodeUnknownSync(RespuestaAsistente)(await practicaResp.json());
+    expect(practica.enrutamiento?.ruta).toBe("practicar");
+    expect(practica.mensajeSeguimiento).toContain("?vista=practicar");
   });
 
   it("rejects an empty question", async () => {
@@ -100,5 +148,31 @@ describe("Asistente", () => {
     const cuerpo: unknown = await response.json();
     const error = Schema.decodeUnknownSync(AsistenteNoConfigurado)(cuerpo);
     expect(error.motivo).toContain("AZURE_FOUNDRY_API_KEY");
+  });
+
+  it("exposes aggregated database usage statistics for admin charts", async () => {
+    await Effect.runPromise(
+      registroPruebas.registrar({
+        servidor: "croma",
+        fuente: "Trámites SUIT",
+        herramienta: "suit_procedures_search",
+        exitosa: true,
+        duracionMs: 120,
+        consultadoEn: "2026-12-13T10:00:00.000Z",
+      }),
+    );
+
+    const response = await send(app, apiRoutes.asistenteFuentes);
+    expect(response.status).toBe(200);
+    const estadisticas = Schema.decodeUnknownSync(EstadisticasFuentesAsistente)(
+      await response.json(),
+    );
+
+    expect(estadisticas.cromaConectado).toBe(true);
+    expect(estadisticas.modoCroma).toBe("code-mode");
+    expect(estadisticas.totalConsultas).toBe(1);
+    expect(estadisticas.totalExitosas).toBe(1);
+    expect(estadisticas.fuentes[0]?.fuente).toBe("Trámites SUIT");
+    expect(estadisticas.fuentes[0]?.herramientas[0]?.herramienta).toBe("suit_procedures_search");
   });
 });

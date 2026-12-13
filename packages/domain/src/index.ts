@@ -22,8 +22,16 @@ export { EstadoSegmento, Hablante, SegmentoTranscripcion } from "./transcripcion
 export {
   AsistenteNoConfigurado,
   AsistenteNoRespondio,
+  DecisionEnrutamiento,
+  EstadisticasFuentesAsistente,
+  FuenteDatosRequerida,
+  ModoCroma,
+  OrigenEnrutador,
   PreguntaAsistente,
   RespuestaAsistente,
+  ResumenFuenteConsultada,
+  ResumenHerramientaConsultada,
+  RutaServidor,
 } from "./asistente.ts";
 export { AvisosGroup, AsistenteGroup, GovtechApi, SystemGroup } from "./api.ts";
 export { apiRoutes } from "./routes.ts";

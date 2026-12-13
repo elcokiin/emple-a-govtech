@@ -1,4 +1,6 @@
 import { Asistente } from "@govtech/asistente";
+import { DecisionEnrutamiento, type RutaServidor } from "@govtech/domain/asistente";
+import { AvisoNoEnviado } from "@govtech/domain/avisos";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import { createHmac } from "node:crypto";
@@ -16,6 +18,7 @@ const PHONE_NUMBER_ID = "1447526541786355";
 
 const envios: Array<{ readonly destinatario: string; readonly texto: string }> = [];
 const preguntas: Array<string> = [];
+let fallarSeguimiento = false;
 
 const firmar = (cuerpo: string) => createHmac("sha256", SECRETO).update(cuerpo).digest("hex");
 
@@ -48,6 +51,19 @@ const eventoTexto = (
   });
 };
 
+const decisionPrueba = (ruta: RutaServidor, enviarSeguimiento: boolean) =>
+  new DecisionEnrutamiento({
+    ruta,
+    confianzaRuta: 0.9,
+    fuentesRequeridas: [],
+    probabilidadCatalogo: 0.1,
+    probabilidadDatosOficiales: 0.1,
+    probabilidadWeb: 0.1,
+    enviarSeguimiento,
+    origen: "jev",
+    modelo: "jev-latest",
+  });
+
 const deps = Layer.mergeAll(
   Layer.succeed(
     WhatsAppConfig,
@@ -59,14 +75,20 @@ const deps = Layer.mergeAll(
   ),
   Layer.succeed(WhatsApp, {
     enviarRecordatorio: () => Effect.succeed("wamid.recordatorio"),
-    enviarTexto: (destinatario, cuerpo) =>
-      Effect.sync(() => {
+    enviarTexto: (destinatario, cuerpo) => {
+      if (fallarSeguimiento && cuerpo.includes("?vista=")) {
+        return Effect.fail(
+          new AvisoNoEnviado({ motivo: "Kapso rechazó el mensaje de seguimiento." }),
+        );
+      }
+      return Effect.sync(() => {
         envios.push({
           destinatario: destinatario.bsuid ?? destinatario.telefono ?? "",
           texto: cuerpo,
         });
         return "wamid.texto";
-      }),
+      });
+    },
   }),
   Layer.succeed(Asistente, {
     responder: (mensaje) =>
@@ -74,12 +96,38 @@ const deps = Layer.mergeAll(
         preguntas.push(mensaje);
         return `Respuesta IA para: ${mensaje}`;
       }),
+    responderConRuta: (mensaje) =>
+      Effect.sync(() => {
+        preguntas.push(mensaje);
+        if (mensaje.toLowerCase().includes("practicar")) {
+          return {
+            respuesta: `Respuesta IA para: ${mensaje}`,
+            mensajeSeguimiento:
+              "Si quieres practicar en caliente con un ciudadano simulado, puedes hacerlo aquí: https://cuidadores.example/?vista=practicar",
+            enrutamiento: decisionPrueba("practicar", true),
+          };
+        }
+        if (mensaje.toLowerCase().includes("escuchado")) {
+          return {
+            respuesta: `Respuesta IA para: ${mensaje}`,
+            mensajeSeguimiento:
+              "Si quieres un espacio seguro para contarnos cómo te has sentido, entra a Cuéntame aquí: https://cuidadores.example/?vista=cuentame",
+            enrutamiento: decisionPrueba("cuentame", true),
+          };
+        }
+        return {
+          respuesta: `Respuesta IA para: ${mensaje}`,
+          mensajeSeguimiento: undefined,
+          enrutamiento: decisionPrueba("ninguna", false),
+        };
+      }),
   }),
 );
 
 beforeEach(() => {
   envios.length = 0;
   preguntas.length = 0;
+  fallarSeguimiento = false;
 });
 
 describe("procesarWebhookKapso", () => {
@@ -117,6 +165,79 @@ describe("procesarWebhookKapso", () => {
       {
         destinatario: TELEFONO,
         texto: "Respuesta IA para: ¿Cómo atiendo a alguien sin cita?",
+      },
+    ]);
+  });
+
+  it("sends a second WhatsApp message when the router detects simulator practice or Cuéntame", async () => {
+    const cuerpoPracticar = eventoTexto("Quiero practicar en caliente con un ciudadano molesto", {
+      phone_number: "573001234567",
+    });
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: cuerpoPracticar,
+        firma: firmar(cuerpoPracticar),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+
+    expect(envios).toStrictEqual([
+      {
+        destinatario: TELEFONO,
+        texto: "Respuesta IA para: Quiero practicar en caliente con un ciudadano molesto",
+      },
+      {
+        destinatario: TELEFONO,
+        texto:
+          "Si quieres practicar en caliente con un ciudadano simulado, puedes hacerlo aquí: https://cuidadores.example/?vista=practicar",
+      },
+    ]);
+
+    envios.length = 0;
+
+    const cuerpoCuentame = eventoTexto("Hoy necesito sentirme escuchado", {
+      phone_number: "573001234567",
+    });
+    await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo: cuerpoCuentame,
+        firma: firmar(cuerpoCuentame),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+
+    expect(envios).toStrictEqual([
+      {
+        destinatario: TELEFONO,
+        texto: "Respuesta IA para: Hoy necesito sentirme escuchado",
+      },
+      {
+        destinatario: TELEFONO,
+        texto:
+          "Si quieres un espacio seguro para contarnos cómo te has sentido, entra a Cuéntame aquí: https://cuidadores.example/?vista=cuentame",
+      },
+    ]);
+  });
+
+  it("keeps the main reply when the follow-up message fails", async () => {
+    fallarSeguimiento = true;
+    const cuerpo = eventoTexto("Quiero practicar en caliente con un ciudadano molesto", {
+      phone_number: "573001234567",
+    });
+
+    const resultado = await Effect.runPromise(
+      procesarWebhookKapso({
+        cuerpo,
+        firma: firmar(cuerpo),
+        evento: "whatsapp.message.received",
+      }).pipe(Effect.provide(deps)),
+    );
+
+    expect(resultado).toStrictEqual({ ok: true });
+    expect(envios).toStrictEqual([
+      {
+        destinatario: TELEFONO,
+        texto: "Respuesta IA para: Quiero practicar en caliente con un ciudadano molesto",
       },
     ]);
   });

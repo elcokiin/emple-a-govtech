@@ -6,10 +6,11 @@ mensajes; el modelo y las herramientas están en `packages/asistente`.
 
 > El alcance funcional del canal está en [WhatsApp: asistente y avisos](whatsapp.md).
 
-**Estado:** el asistente (`packages/asistente`) llama al modelo desplegado en Azure AI Foundry
-(`@effect/ai-openai-compat`) y puede consultar servidores MCP remotos por Streamable HTTP (`McpClient`).
-El canal de WhatsApp (`packages/whatsapp`) recibe, verifica y responde. Falta que Meta apruebe la
-plantilla y conectar el primer servidor MCP del corpus.
+**Estado:** el asistente (`packages/asistente`) enruta con Jev (`@effect/ai-typesafe`), llama al
+modelo desplegado en Azure AI Foundry (`@effect/ai-openai-compat`) y consulta bases oficiales de
+Croma en Code Mode o servidores MCP remotos por Streamable HTTP (`McpClient`). El canal de WhatsApp
+(`packages/whatsapp`) recibe, verifica y responde, con un segundo mensaje cuando el enrutador detecta
+una pantalla. Falta que Meta apruebe la plantilla y conectar el corpus documental.
 
 ## URLs de la demo
 
@@ -23,10 +24,13 @@ plantilla y conectar el primer servidor MCP del corpus.
 
 ```text
 packages/asistente (@govtech/asistente)   ← agnóstico al canal (WhatsApp y web)
-  ├─ config.ts     AZURE_FOUNDRY_* y lista opcional de MCP_SERVERS
-  ├─ modelo.ts     LanguageModel sobre Azure Foundry (@effect/ai-openai-compat)
-  ├─ mcp.ts        McpClient (Streamable HTTP) → Toolkit combinado por turno
-  └─ asistente.ts  oculta PII + loop agéntico (Chat) con herramientas MCP
+  ├─ config.ts      AZURE_FOUNDRY_*, TYPESAFE_*, CROMA_* y lista opcional de MCP_SERVERS
+  ├─ modelo.ts      LanguageModel sobre Azure Foundry (@effect/ai-openai-compat)
+  ├─ enrutador.ts   Jev (@effect/ai-typesafe): ruta del servidor, fuentes y segundo mensaje
+  ├─ mcp.ts         McpClient (Streamable HTTP) → Toolkit combinado por turno
+  ├─ croma-codemode.ts     Croma MCP en Code Mode (croma_buscar + croma_ejecutar)
+  ├─ registro-consultas.ts conteo por base oficial, sin datos personales
+  └─ asistente.ts   oculta PII + loop agéntico (Chat) con herramientas MCP
 
 packages/whatsapp (@govtech/whatsapp)     ← capa del canal WhatsApp
   ├─ config.ts     credenciales de Kapso y token de avisos
@@ -38,6 +42,7 @@ packages/whatsapp (@govtech/whatsapp)     ← capa del canal WhatsApp
 apps/api (@govtech/api)                   ← recibe la petición y delega (Bun / Workers)
   ├─ POST /api/webhooks/kapso      delega a procesarWebhookKapso
   ├─ POST /api/asistente           llama al servicio Asistente
+  ├─ GET /api/asistente/fuentes    totales por base oficial para el panel
   └─ POST/GET /api/avisos*         gestiona opt-in y envío de recordatorios
 ```
 
@@ -48,10 +53,12 @@ servidor (WhatsApp)
   ▼  envía cualquier mensaje de texto
 Kapso webhook ──► POST /api/webhooks/kapso
   │  1. verifica X-Webhook-Signature (HMAC-SHA256 sobre el cuerpo crudo)
-  │  2. descubre herramientas de los servidores en MCP_SERVERS (si existen)
-  │  3. oculta datos personales y consulta el modelo de Azure (hasta 5 pasos con herramientas)
+  │  2. oculta datos personales y enruta con Jev (ruta, fuentes, segundo mensaje)
+  │  3. abre solo las herramientas que el turno necesita (Croma y MCP_SERVERS)
+  │  4. consulta el modelo de Azure (hasta 5 pasos con herramientas)
   ▼
-WhatsApp (Kapso Meta proxy) ──► respuesta del modelo al servidor
+WhatsApp (Kapso Meta proxy) ──► respuesta del modelo
+  └─ si el enrutador detecta una pantalla, un segundo mensaje con el enlace
 ```
 
 Para los avisos proactivos (`HU-18`), el servidor activa o desactiva su preferencia desde la web
@@ -85,6 +92,7 @@ En `packages/utils/src/avisos.ts`: `textoDeAviso`, `normalizarTelefono`, `esTele
 | `POST` | `/api/avisos`             | servidor     | Exige `x-avisos-token` y un sí guardado. El sí se guarda por teléfono; un envío solo con BSUID responde `409`. |
 | `POST` | `/api/webhooks/kapso`     | Kapso        | Verifica firma HMAC y responde con el asistente de Azure Foundry.                                              |
 | `POST` | `/api/asistente`          | web / API    | Consulta al mismo servicio `Asistente` con Azure Foundry y MCPs.                                               |
+| `GET`  | `/api/asistente/fuentes`  | admin        | Totales por base oficial y por herramienta; no guarda datos personales.                                        |
 
 ## Dónde ver qué pasó
 
@@ -125,6 +133,10 @@ AZURE_FOUNDRY_ENDPOINT=https://govtech-ai-foundry.services.ai.azure.com/openai/v
 AZURE_FOUNDRY_API_KEY=...      # llave del recurso en Azure AI Foundry
 AZURE_FOUNDRY_DEPLOYMENT=asistente
 
+TYPESAFE_API_KEY=...           # enrutador Jev (@effect/ai-typesafe)
+CROMA_API_KEY=...              # bases oficiales de Croma en Code Mode
+APP_WEB_URL=...                # enlaces de los mensajes de seguimiento
+
 # Opcional: servidores MCP remotos (Streamable HTTP) expuestos como herramientas al modelo
 MCP_SERVERS=[{"nombre":"cuidadores","url":"https://mcp.example/cuidadores","protocolo":"2025-11-25"}]
 ```
@@ -143,6 +155,10 @@ solo de Node, compatible con Bun y Cloudflare Workers). Cada entrada en `MCP_SER
 
 Las conexiones viven en un `Scope` por turno y se cierran al responder. Si un servidor MCP no
 responde, se registra un aviso y el modelo sigue con las demás herramientas.
+
+Croma no va en `MCP_SERVERS`: se activa con `CROMA_API_KEY` y el modelo la ve como dos herramientas
+(`croma_buscar` + `croma_ejecutar`). El detalle está en
+[WhatsApp: asistente y avisos](whatsapp.md#croma-en-code-mode).
 
 ## Webhook en Kapso
 
@@ -166,11 +182,12 @@ antes de decodificar el JSON. Un webhook con firma inválida responde `401` y no
 - `packages/domain`: esquemas, teléfono E.164 y descarte de campos extra.
 - `packages/utils`: texto del aviso y normalización del número.
 - `packages/asistente`: lectura de `MCP_SERVERS`, error `AsistenteNoConfigurado`, ocultamiento de
-  PII antes de llegar al modelo y ciclo agéntico de herramientas (`Toolkit` / MCP).
+  PII antes de llegar al modelo, ciclo agéntico de herramientas, enrutador Jev, Croma en Code Mode
+  y conteo por base oficial.
 - `packages/whatsapp`: firma inválida (`401`), respuesta con el asistente de IA para teléfono y
-  BSUID, y descarte de otros eventos y números.
-- `apps/api`: opt-in, `404`, envío sin permiso (`409`), token inválido (`401`), `/api/asistente` y
-  `/api/webhooks/kapso` de punta a punta.
+  BSUID, segundo mensaje de seguimiento y descarte de otros eventos y números.
+- `apps/api`: opt-in, `404`, envío sin permiso (`409`), token inválido (`401`), `/api/asistente`,
+  `/api/asistente/fuentes` y `/api/webhooks/kapso` de punta a punta.
 
 ## Límites conocidos
 

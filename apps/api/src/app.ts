@@ -1,4 +1,11 @@
-import { Asistente, AsistenteConfig, AsistenteConfigLive, AsistenteLive } from "@govtech/asistente";
+import {
+  Asistente,
+  AsistenteConfig,
+  AsistenteConfigLive,
+  AsistenteLive,
+  RegistroConsultasMcp,
+  RegistroConsultasMcpMemoriaLive,
+} from "@govtech/asistente";
 import { GovtechApi } from "@govtech/domain/api";
 import { RespuestaAsistente } from "@govtech/domain/asistente";
 import {
@@ -133,23 +140,54 @@ const AvisosLive = HttpApiBuilder.group(GovtechApi, "Avisos", (handlers) =>
 );
 
 const AsistenteLiveGroup = HttpApiBuilder.group(GovtechApi, "Asistente", (handlers) =>
-  handlers.handle("preguntar", ({ payload }) =>
-    Effect.gen(function* () {
-      const asistente = yield* Asistente;
-      const config = yield* AsistenteConfig;
-      const respuesta = yield* asistente.responder(payload.mensaje);
-      return new RespuestaAsistente({ respuesta, modelo: config.deployment });
-    }),
-  ),
+  handlers
+    .handle("preguntar", ({ payload }) =>
+      Effect.gen(function* () {
+        const asistente = yield* Asistente;
+        const config = yield* AsistenteConfig;
+        const resultado = yield* asistente.responderConRuta(payload.mensaje);
+        const base = {
+          respuesta: resultado.respuesta,
+          modelo: config.deployment,
+          enrutamiento: resultado.enrutamiento,
+        };
+        return resultado.mensajeSeguimiento === undefined
+          ? new RespuestaAsistente(base)
+          : new RespuestaAsistente({
+              ...base,
+              mensajeSeguimiento: resultado.mensajeSeguimiento,
+            });
+      }),
+    )
+    .handle("estadisticasFuentes", () =>
+      Effect.gen(function* () {
+        const config = yield* AsistenteConfig;
+        const registro = yield* RegistroConsultasMcp;
+        const cromaConectado = config.croma !== undefined;
+        return yield* registro.resumen({
+          cromaConectado,
+          modoCroma: cromaConectado ? "code-mode" : "desactivado",
+        });
+      }),
+    ),
 );
 
-export type ApiDeps = WhatsAppConfig | AvisosStore | WhatsApp | AsistenteConfig | Asistente;
+export type ApiDeps =
+  | WhatsAppConfig
+  | AvisosStore
+  | WhatsApp
+  | AsistenteConfig
+  | Asistente
+  | RegistroConsultasMcp;
 
 /** Live dependencies: environment configs, in-process store, Kapso transport and Azure AI assistant. */
 const LiveDeps: Layer.Layer<ApiDeps> = Layer.mergeAll(
   AvisosStoreLive,
   WhatsAppLive.pipe(Layer.provideMerge(WhatsAppConfigLive)),
-  AsistenteLive.pipe(Layer.provideMerge(AsistenteConfigLive)),
+  AsistenteLive.pipe(
+    Layer.provideMerge(AsistenteConfigLive),
+    Layer.provideMerge(RegistroConsultasMcpMemoriaLive),
+  ),
 );
 
 /**

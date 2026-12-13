@@ -109,10 +109,21 @@ export function procesarWebhookKapso(
     };
 
     const asistente = yield* Asistente;
-    const respuesta = yield* asistente.responder(texto);
+    const resultado = yield* asistente.responderConRuta(texto);
 
     const whatsapp = yield* WhatsApp;
-    yield* whatsapp.enviarTexto(destinatario, respuesta);
+    yield* whatsapp.enviarTexto(destinatario, resultado.respuesta);
+    if (resultado.mensajeSeguimiento !== undefined) {
+      yield* whatsapp
+        .enviarTexto(destinatario, resultado.mensajeSeguimiento)
+        .pipe(
+          Effect.catch((error) =>
+            Effect.logWarning(
+              `La respuesta principal se envió, pero el mensaje de seguimiento falló: ${String(error)}`,
+            ),
+          ),
+        );
+    }
 
     return { ok: true };
   });
