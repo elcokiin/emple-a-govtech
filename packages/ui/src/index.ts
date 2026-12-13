@@ -49,6 +49,15 @@ export {
 } from "./components/ui/collapsible.tsx";
 export { Bubble, Conversation, MoodMeter, TypingBubble } from "./components/ui/conversation.tsx";
 export { DateInput, DateInputSegment } from "./components/ui/date-input.tsx";
+export {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogTitle,
+  DialogTrigger,
+} from "./components/ui/dialog.tsx";
 export { FactChip } from "./components/ui/fact-chip.tsx";
 export { Field, FieldError, FieldNote } from "./components/ui/field.tsx";
 export {

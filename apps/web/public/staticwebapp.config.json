@@ -5,7 +5,9 @@
       "/api/*",
       "/assets/*",
       "/flujo-bot/*",
+      "/flujo-simulador/*",
       "/capturas/*",
+      "/logos/*",
       "/*.{css,js,svg,png,jpg,jpeg,webp,woff,woff2,ico,json,txt}"
     ]
   },

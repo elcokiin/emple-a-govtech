@@ -26,12 +26,12 @@ function LogoCroma() {
 
 function LogoTypesafe() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none">
-      <path d="M12 2.5L20.5 7.4V16.6L12 21.5L3.5 16.6V7.4L12 2.5Z" fill="#EC4899" />
-      <path d="M12 2.5L20.5 7.4L12 12.2L3.5 7.4L12 2.5Z" fill="#F472B6" />
-      <path d="M12 12.2L20.5 7.4V16.6L12 21.5V12.2Z" fill="#14B8A6" />
-      <path d="M12 12.2L3.5 7.4V16.6L12 21.5V12.2Z" fill="#0F766E" />
-    </svg>
+    <img
+      src="/logos/typesafe-ai.png"
+      alt=""
+      aria-hidden="true"
+      className="h-[22px] w-auto shrink-0 dark:invert"
+    />
   );
 }
 
@@ -87,11 +87,20 @@ function LogoAzure() {
 
 function LogoAiFoundry() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 shrink-0" fill="none">
-      <path d="M4.5 19.5V8.2L10.2 3.5H15.5L9.5 19.5H4.5Z" fill="#0078D4" />
-      <path d="M15.5 3.5L20.5 19.5H15.2L12.1 9.8L15.5 3.5Z" fill="#38BDF8" />
-      <path d="M10.2 14.5H16.4L17.9 19.5H8.6L10.2 14.5Z" fill="#6366F1" />
-    </svg>
+    <>
+      <img
+        src="/logos/azure-ai-foundry-light.png"
+        alt=""
+        aria-hidden="true"
+        className="h-[22px] w-auto shrink-0 dark:hidden"
+      />
+      <img
+        src="/logos/azure-ai-foundry-dark.png"
+        alt=""
+        aria-hidden="true"
+        className="hidden h-[22px] w-auto shrink-0 dark:block"
+      />
+    </>
   );
 }
 
@@ -118,9 +127,19 @@ function LogoDocker() {
 
 const TECNOLOGIAS: ReadonlyArray<TecnologiaItem> = [
   { nombre: "Croma", href: "https://usecroma.com/es", logo: <LogoCroma />, soloMarca: true },
-  { nombre: "AI Foundry", href: "https://ai.azure.com", logo: <LogoAiFoundry /> },
+  {
+    nombre: "Azure AI Foundry",
+    href: "https://ai.azure.com",
+    logo: <LogoAiFoundry />,
+    soloMarca: true,
+  },
   { nombre: "Docker", href: "https://www.docker.com", logo: <LogoDocker /> },
-  { nombre: "Typesafe", href: "https://typesafe.ai", logo: <LogoTypesafe /> },
+  {
+    nombre: "TypeSafe AI",
+    href: "https://typesafe.ai",
+    logo: <LogoTypesafe />,
+    soloMarca: true,
+  },
   { nombre: "Effect-ts", href: "https://effect.website", logo: <LogoEffect /> },
   { nombre: "React", href: "https://react.dev", logo: <LogoReact /> },
   { nombre: "UI-SDK", href: "https://ui-sdk.dev", logo: <LogoUiSdk /> },

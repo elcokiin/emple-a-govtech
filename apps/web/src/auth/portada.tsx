@@ -1,8 +1,11 @@
 import { buttonVariants, cn } from "@govtech/ui";
-import { ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react";
+import { useMachine } from "@xstate/react";
+import { ArrowRight, ArrowUpRight, Check, Copy, MessageCircle } from "lucide-react";
+import type { ReactNode } from "react";
 import { BotonTema } from "../boton-tema.tsx";
-import { ENLACE_WHATSAPP_BOT } from "../enlaces.ts";
+import { ENLACE_MCP_CATALOGO, ENLACE_WHATSAPP_BOT } from "../enlaces.ts";
 import { CarruselTecnologias } from "./carrusel-tecnologias.tsx";
+import { copiarMcpMachine } from "./copiar-mcp-machine.ts";
 
 const INDICE_SECCIONES = [
   { numero: "01", titulo: "Inicio", href: "#inicio" },
@@ -111,6 +114,97 @@ function IconoChatGpt() {
       <path d="M12 3.2a4.3 4.3 0 0 1 4.1 3A4.3 4.3 0 0 1 20 10.4a4.3 4.3 0 0 1-1.3 3.1 4.3 4.3 0 0 1-2.5 6.8 4.3 4.3 0 0 1-4.2-.8 4.3 4.3 0 0 1-7-1.9 4.3 4.3 0 0 1 .9-4.1A4.3 4.3 0 0 1 6.7 6a4.3 4.3 0 0 1 5.3-2.8Z" />
       <path d="M9.5 10.5 12 9l2.5 1.5v3L12 15l-2.5-1.5v-3Z" />
     </svg>
+  );
+}
+
+/**
+ * Insignia interactiva para copiar el endpoint MCP del catálogo sin alterar el ancho del botón.
+ * Al pasar el cursor muestra "Copiar MCP" y al hacer clic transiciona suavemente a "Copiado".
+ */
+function BadgeMcp({ nombre, icono }: { readonly nombre: string; readonly icono: ReactNode }) {
+  const [estado, enviar] = useMachine(copiarMcpMachine, {
+    input: { enlace: ENLACE_MCP_CATALOGO },
+  });
+  const copiado = estado.matches("copiado");
+
+  return (
+    <button
+      type="button"
+      onClick={() => enviar({ type: "copiar" })}
+      aria-label={
+        copiado ? `Enlace MCP copiado para ${nombre}` : `Copiar enlace MCP para ${nombre}`
+      }
+      className={cn(
+        "group/mcp focus-ring relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border bg-brand-foreground/75 px-2.5 py-1 text-[11px] font-bold text-primary-foreground backdrop-blur-sm transition-[border-color,background-color,transform] duration-200 active:scale-[0.97]",
+        copiado
+          ? "border-good-border/75 bg-brand-foreground/90"
+          : "border-primary-foreground/25 hover:border-primary-foreground/55 hover:bg-brand-foreground/90",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 inline-flex -translate-x-1/2 translate-y-1 items-center gap-1 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap opacity-0 shadow-md backdrop-blur-md transition-[opacity,transform,border-color,color] duration-200 ease-out group-hover/mcp:translate-y-0 group-hover/mcp:opacity-100 group-focus-visible/mcp:translate-y-0 group-focus-visible/mcp:opacity-100",
+          copiado
+            ? "border-good-border/60 bg-brand-foreground/95 text-good-border"
+            : "border-primary-foreground/25 bg-brand-foreground/95 text-primary-foreground",
+        )}
+      >
+        {copiado ? (
+          <Check aria-hidden="true" className="size-2.5 shrink-0" />
+        ) : (
+          <Copy aria-hidden="true" className="size-2.5 shrink-0" />
+        )}
+        <span>{copiado ? "Enlace copiado" : "Copiar MCP"}</span>
+      </span>
+
+      <span className="relative grid size-3.5 shrink-0 place-items-center" aria-hidden="true">
+        <span
+          className={cn(
+            "col-start-1 row-start-1 inline-flex items-center justify-center transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-opacity",
+            copiado
+              ? "scale-50 -rotate-45 opacity-0 motion-reduce:scale-100 motion-reduce:rotate-0"
+              : "scale-100 rotate-0 opacity-100",
+          )}
+        >
+          {icono}
+        </span>
+        <span
+          className={cn(
+            "col-start-1 row-start-1 inline-flex items-center justify-center text-good-border transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-opacity",
+            copiado
+              ? "scale-100 rotate-0 opacity-100"
+              : "scale-50 rotate-45 opacity-0 motion-reduce:scale-100 motion-reduce:rotate-0",
+          )}
+        >
+          <Check className="size-3.5 shrink-0" strokeWidth={2.5} />
+        </span>
+      </span>
+
+      <span className="inline-grid overflow-hidden leading-tight">
+        <span
+          className={cn(
+            "col-start-1 row-start-1 text-center transition-[transform,opacity,filter] duration-300 ease-out motion-reduce:transition-opacity",
+            copiado
+              ? "-translate-y-full opacity-0 blur-[2px] motion-reduce:translate-y-0 motion-reduce:blur-none"
+              : "translate-y-0 opacity-100 blur-0",
+          )}
+        >
+          {nombre}
+        </span>
+        <span
+          aria-hidden={!copiado}
+          className={cn(
+            "col-start-1 row-start-1 text-center text-good-border transition-[transform,opacity,filter] duration-300 ease-out motion-reduce:transition-opacity",
+            copiado
+              ? "translate-y-0 opacity-100 blur-0"
+              : "translate-y-full opacity-0 blur-[2px] motion-reduce:translate-y-0 motion-reduce:blur-none",
+          )}
+        >
+          Copiado
+        </span>
+      </span>
+    </button>
   );
 }
 
@@ -249,14 +343,8 @@ export function PortadaPublica() {
                   <div className="flex flex-col justify-between gap-4 border-t border-primary-foreground/15 pt-4 sm:flex-row sm:items-end">
                     <div className="grid max-w-md gap-1.5">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/25 bg-brand-foreground/75 px-2.5 py-1 text-[11px] font-bold text-primary-foreground backdrop-blur-sm">
-                          <IconoClaude />
-                          <span>Claude</span>
-                        </span>
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/25 bg-brand-foreground/75 px-2.5 py-1 text-[11px] font-bold text-primary-foreground backdrop-blur-sm">
-                          <IconoChatGpt />
-                          <span>ChatGPT</span>
-                        </span>
+                        <BadgeMcp nombre="Claude" icono={<IconoClaude />} />
+                        <BadgeMcp nombre="ChatGPT" icono={<IconoChatGpt />} />
                         <span className="font-mono text-[11px] font-semibold text-primary-foreground/75">
                           · Conectable vía MCP
                         </span>
@@ -364,6 +452,46 @@ export function PortadaPublica() {
                 retroalimentación privada al cerrar el ejercicio.
               </figcaption>
             </figure>
+
+            <div className="mt-10">
+              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div className="grid max-w-2xl gap-1.5">
+                  <h3 className="text-base font-extrabold tracking-tight text-foreground sm:text-lg">
+                    Cómo funciona el simulacro, el juez y la retroalimentación.
+                  </h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">
+                    Cada conversación combina al ciudadano simulado con reglas deterministas y un
+                    juez estructurado sobre las 6 conductas del Manual V3: entrega 1 fortaleza y
+                    máximo 2 mejoras privadas, sin mostrar calificaciones numéricas al servidor.
+                  </p>
+                </div>
+
+                <a
+                  href="/flujo-simulador/index.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="focus-ring inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold text-foreground transition-colors duration-150 hover:border-foreground"
+                >
+                  <span>Abrir diagrama aparte</span>
+                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                </a>
+              </div>
+
+              <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-brand-foreground shadow-xs">
+                <iframe
+                  src="/flujo-simulador/index.html"
+                  title="Diagrama interactivo del flujo del simulador, el juez de práctica y la entrega de retroalimentación privada"
+                  loading="lazy"
+                  className="block h-[585px] w-full border-0 sm:h-[545px]"
+                />
+              </div>
+
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+                Toca cualquier recorrido superior o selecciona un nodo del diagrama para ver cómo
+                reacciona el ciudadano por voz o texto, cómo decide el juez ante tensión o negativa
+                y cómo se aísla la nota numérica para la cola de mentora.
+              </p>
+            </div>
           </section>
 
           {/* 03 · Asistente de WhatsApp y capa de filtrado de datos */}
@@ -532,7 +660,15 @@ export function PortadaPublica() {
 
             <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 text-xs text-muted-foreground">
               <span>Emple-a · Cuidadores de la Confianza</span>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-4">
+                <a
+                  href="/flujo-simulador/index.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="focus-ring rounded-sm font-semibold text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  Flujo del simulador
+                </a>
                 <a
                   href="/flujo-bot/index.html"
                   target="_blank"
