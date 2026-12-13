@@ -15,6 +15,7 @@ import {
 import type { ReactNode } from "react";
 import { ejesAtom, publicadosAtom } from "../catalogo/atoms.ts";
 import { Resultado, Titulo } from "../catalogo/comunes.tsx";
+import { EsqueletoLista } from "../catalogo/esqueletos.tsx";
 import { useEnlace } from "../catalogo/navegacion.tsx";
 import { rutaAtom } from "../ruta/atoms.ts";
 import { intentosSimuladorAtom } from "../simulador/atoms.ts";
@@ -207,9 +208,15 @@ export function InicioServidor({ usuario }: { usuario: UsuarioAutenticado }) {
         </span>
       </Notice>
 
-      <Resultado resultado={ejes}>
+      <Resultado
+        resultado={ejes}
+        cargando={<EsqueletoLista filas={6} etiqueta="Cargando temas disponibles…" />}
+      >
         {(listaEjes) => (
-          <Resultado resultado={publicados}>
+          <Resultado
+            resultado={publicados}
+            cargando={<EsqueletoLista filas={6} etiqueta="Cargando temas disponibles…" />}
+          >
             {(listaContenidos) => (
               <TemasDisponibles ejes={listaEjes} publicados={listaContenidos} />
             )}

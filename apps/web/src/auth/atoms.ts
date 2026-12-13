@@ -268,22 +268,3 @@ export async function iniciarSesionConCorreo(entrada: {
   }
   return aUsuarioAutenticado(respuesta.data.user);
 }
-
-/** Registers a new `servidor` account with email/password for use in XState `fromPromise` actors. */
-export async function registrarCuentaServidor(entrada: {
-  readonly nombre: string;
-  readonly correo: string;
-  readonly contrasena: string;
-}): Promise<UsuarioAutenticado> {
-  const respuesta = await authClient.signUp.email({
-    name: entrada.nombre.trim(),
-    email: entrada.correo.trim(),
-    password: entrada.contrasena,
-  });
-  if (respuesta.error !== null) {
-    throw new Error(
-      mensajeError(respuesta.error.code, "No pudimos crear la cuenta. Intenta con otro correo."),
-    );
-  }
-  return aUsuarioAutenticado(respuesta.data.user);
-}

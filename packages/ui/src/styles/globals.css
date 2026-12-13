@@ -3,7 +3,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/dm-sans";
 
 @source "../";
 @source "../../../../apps/web/src";
@@ -34,7 +34,7 @@
   --color-bubble-own: var(--bubble-own);
   --color-stamp: var(--stamp);
   --font-heading: var(--font-sans);
-  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -191,6 +191,8 @@
 
 @theme {
   --animate-voice: voice 1s ease-in-out infinite alternate;
+  --animate-marquee: marquee 24s linear infinite;
+  --animate-indeterminate: indeterminate 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 
   @keyframes voice {
     from {
@@ -198,6 +200,36 @@
     }
     to {
       transform: scaleY(1);
+    }
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes indeterminate {
+    0% {
+      transform: translateX(-100%);
+    }
+    55% {
+      transform: translateX(120%);
+    }
+    100% {
+      transform: translateX(260%);
+    }
+  }
+
+  @keyframes skeleton-shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
     }
   }
 }
@@ -342,7 +374,28 @@
   [data-slot="character-avatar"][data-state="thinking"] .character-avatar__thinking {
     display: inline-flex;
   }
+  [data-slot="skeleton"] {
+    position: relative;
+    overflow: hidden;
+  }
+  [data-slot="skeleton"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklch, var(--background) 65%, transparent) 50%,
+      transparent 100%
+    );
+    transform: translateX(-100%);
+    animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  }
   @media (prefers-reduced-motion: reduce) {
+    [data-slot="skeleton"]::after {
+      animation: none;
+      display: none;
+    }
     .character-avatar__ring,
     .character-avatar__gaze {
       transition: none;

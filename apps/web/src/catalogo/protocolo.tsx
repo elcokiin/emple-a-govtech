@@ -15,6 +15,7 @@ import {
 import { Check, ChevronDown, X } from "lucide-react";
 import { protocoloAtom } from "./atoms.ts";
 import { EtiquetasContenido, NOMBRE_COMPETENCIA, Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoDetalle } from "./esqueletos.tsx";
 import { NombreTema, useEnlace } from "./navegacion.tsx";
 
 function CasoPractico({ caso }: { caso: Contenido }) {
@@ -167,5 +168,9 @@ function Detalle({ datos }: { datos: ProtocoloConCasos }) {
 /** A Manual V3 protocol with what to do, phrases, cases and its legal frame. */
 export function Protocolo({ codigo }: { codigo: string }) {
   const resultado = useAtomValue(protocoloAtom(codigo));
-  return <Resultado resultado={resultado}>{(datos) => <Detalle datos={datos} />}</Resultado>;
+  return (
+    <Resultado resultado={resultado} cargando={<EsqueletoDetalle etiqueta="Cargando protocolo…" />}>
+      {(datos) => <Detalle datos={datos} />}
+    </Resultado>
+  );
 }

@@ -3,6 +3,7 @@ import type { Insignia } from "@govtech/domain/catalogo";
 import { cn } from "@govtech/ui";
 import { Flame, Footprints, Lock, type LucideIcon, Sparkles, Trophy } from "lucide-react";
 import { Resultado, Titulo } from "../catalogo/comunes.tsx";
+import { EsqueletoInsignias } from "../catalogo/esqueletos.tsx";
 import { rutaAtom } from "./atoms.ts";
 import { PestanasRuta } from "./pestanas.tsx";
 import { useEnlace } from "../catalogo/navegacion.tsx";
@@ -74,7 +75,7 @@ export function Insignias() {
   const ruta = useAtomValue(rutaAtom);
   const enlace = useEnlace();
   return (
-    <Resultado resultado={ruta}>
+    <Resultado resultado={ruta} cargando={<EsqueletoInsignias />}>
       {(valor) => {
         const logradas = valor.insignias.filter((insignia) => insignia.obtenidaEn !== null);
         const pendientes = valor.insignias.filter((insignia) => insignia.obtenidaEn === null);

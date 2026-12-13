@@ -3,6 +3,7 @@ import type { Contenido, EjeConTemas } from "@govtech/domain/catalogo";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@govtech/ui";
 import { ejesAtom, publicadosAtom } from "./atoms.ts";
 import { Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoTarjetas } from "./esqueletos.tsx";
 import { useEnlace } from "./navegacion.tsx";
 
 const contar = (contenidos: ReadonlyArray<Contenido>, tema: string) =>
@@ -60,9 +61,15 @@ export function Explorar() {
       >
         Explorar el catálogo
       </Titulo>
-      <Resultado resultado={ejes}>
+      <Resultado
+        resultado={ejes}
+        cargando={<EsqueletoTarjetas cantidad={6} etiqueta="Cargando ejes y temas…" />}
+      >
         {(lista) => (
-          <Resultado resultado={publicados}>
+          <Resultado
+            resultado={publicados}
+            cargando={<EsqueletoTarjetas cantidad={6} etiqueta="Cargando ejes y temas…" />}
+          >
             {(contenidos) => (
               <div className="grid gap-10">
                 {lista.map((eje) => (

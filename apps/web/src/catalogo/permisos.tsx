@@ -1,13 +1,25 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import type { Contenido, EstadoPermiso } from "@govtech/domain/catalogo";
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Label } from "@govtech/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Input,
+  Label,
+  Spinner,
+} from "@govtech/ui";
 import * as Option from "effect/Option";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Schema from "effect/Schema";
 import type { FormEvent } from "react";
 import { avisarExit } from "../avisos.ts";
 import type { UsuarioPrueba } from "./api.ts";
 import { materialesAtom, permisosAtom, revocarAtom, vencimientosAtom } from "./atoms.ts";
 import { NOMBRE_TIPO, Resultado } from "./comunes.tsx";
+import { EsqueletoListaCompacta, EsqueletoTarjetas } from "./esqueletos.tsx";
 
 const ESTADO = {
   vigente: { texto: "Vigente", variante: "good" },
@@ -44,7 +56,10 @@ function PermisosDelMaterial({
         </div>
       </CardHeader>
       <CardContent>
-        <Resultado resultado={permisos}>
+        <Resultado
+          resultado={permisos}
+          cargando={<EsqueletoListaCompacta filas={2} etiqueta="Cargando permisos del material…" />}
+        >
           {(lista) =>
             lista.length === 0 ? (
               <p className="text-sm text-muted-foreground">Sin permisos registrados.</p>
@@ -121,6 +136,7 @@ function PermisosDelMaterial({
 export function BandejaPermisos({ usuario }: { usuario: UsuarioPrueba }) {
   const materiales = useAtomValue(materialesAtom(usuario));
   const revisar = useAtomSet(vencimientosAtom, { mode: "promiseExit" });
+  const revisando = AsyncResult.isWaiting(useAtomValue(vencimientosAtom));
   return (
     <section className="grid gap-4" aria-labelledby="permisos">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -130,6 +146,8 @@ export function BandejaPermisos({ usuario }: { usuario: UsuarioPrueba }) {
         {usuario === "revisor" ? (
           <Button
             variant="outline"
+            disabled={revisando}
+            aria-busy={revisando}
             onClick={() => {
               void revisar(usuario).then((exit) =>
                 avisarExit(exit, {
@@ -142,11 +160,15 @@ export function BandejaPermisos({ usuario }: { usuario: UsuarioPrueba }) {
               );
             }}
           >
-            Revisar vencimientos
+            {revisando ? <Spinner size="sm" /> : null}
+            {revisando ? "Revisando vencimientos…" : "Revisar vencimientos"}
           </Button>
         ) : null}
       </div>
-      <Resultado resultado={materiales}>
+      <Resultado
+        resultado={materiales}
+        cargando={<EsqueletoTarjetas cantidad={2} columnas={1} etiqueta="Cargando permisos…" />}
+      >
         {(lista) =>
           lista.length === 0 ? (
             <p className="text-muted-foreground">Todavía no hay material registrado.</p>

@@ -4,6 +4,7 @@ import { cn } from "@govtech/ui";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { ReactNode } from "react";
 import { ejesAtom, publicadosAtom, usuarioAtom } from "./atoms.ts";
+import { EsqueletoMatrizLateral } from "./esqueletos.tsx";
 
 /**
  * Builds a catalog link that keeps the console test user (`usuario`) of the current URL, so the
@@ -98,44 +99,45 @@ export function MatrizLateral({ actual }: { actual: string }) {
       <h2 id="matriz-lateral" className="text-sm font-bold text-muted-foreground">
         Matriz de eje temático 2026
       </h2>
-      {AsyncResult.isSuccess(ejes)
-        ? ejes.value.map((eje) => (
-            <section key={eje.codigo} className="grid gap-1.5">
-              <h3 className="font-extrabold">{eje.nombre}</h3>
-              <ul className="grid gap-0.5 text-sm">
-                {eje.temas.map((tema) => {
-                  const activo = tema.codigo === actual;
-                  const cantidad =
-                    contenidos === undefined ? null : contar(contenidos, tema.codigo);
-                  return (
-                    <li key={tema.codigo}>
-                      <a
-                        href={enlace({ vista: "tema", tema: tema.codigo })}
-                        aria-current={activo ? "page" : undefined}
-                        className={cn(
-                          "flex min-h-10 items-center justify-between gap-2 rounded-lg px-2.5 py-2 focus-ring",
-                          activo ? "bg-foreground font-bold text-background" : "hover:bg-sunken",
-                        )}
-                      >
-                        <span>{tema.nombre}</span>
-                        {cantidad === null ? null : (
-                          <span
-                            className={cn(
-                              !activo && cantidad === 0 && "font-bold text-primary",
-                              !activo && cantidad > 0 && "text-muted-foreground",
-                            )}
-                          >
-                            {cantidad}
-                          </span>
-                        )}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))
-        : null}
+      {AsyncResult.isSuccess(ejes) ? (
+        ejes.value.map((eje) => (
+          <section key={eje.codigo} className="grid gap-1.5">
+            <h3 className="font-extrabold">{eje.nombre}</h3>
+            <ul className="grid gap-0.5 text-sm">
+              {eje.temas.map((tema) => {
+                const activo = tema.codigo === actual;
+                const cantidad = contenidos === undefined ? null : contar(contenidos, tema.codigo);
+                return (
+                  <li key={tema.codigo}>
+                    <a
+                      href={enlace({ vista: "tema", tema: tema.codigo })}
+                      aria-current={activo ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-10 items-center justify-between gap-2 rounded-lg px-2.5 py-2 focus-ring",
+                        activo ? "bg-foreground font-bold text-background" : "hover:bg-sunken",
+                      )}
+                    >
+                      <span>{tema.nombre}</span>
+                      {cantidad === null ? null : (
+                        <span
+                          className={cn(
+                            !activo && cantidad === 0 && "font-bold text-primary",
+                            !activo && cantidad > 0 && "text-muted-foreground",
+                          )}
+                        >
+                          {cantidad}
+                        </span>
+                      )}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))
+      ) : AsyncResult.isInitial(ejes) ? (
+        <EsqueletoMatrizLateral />
+      ) : null}
     </aside>
   );
 }

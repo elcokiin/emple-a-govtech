@@ -25,6 +25,7 @@ import {
 } from "@govtech/ui";
 import { Check, TriangleAlert } from "lucide-react";
 import { Resultado } from "../catalogo/comunes.tsx";
+import { EsqueletoDevolucion } from "../catalogo/esqueletos.tsx";
 import { Migas, useEnlace } from "../catalogo/navegacion.tsx";
 import { CuerpoResultado } from "../resultado/resultado-practica.tsx";
 import { intentoDetalleAtom } from "./atoms.ts";
@@ -285,7 +286,7 @@ function VistaDevolucionNumerica({ datos }: { datos: DatosDevolucion }) {
 export function Devolucion({ intentoId, usuario }: { intentoId: string; usuario: string }) {
   const detalle = useAtomValue(intentoDetalleAtom(`${usuario}|${intentoId}`));
   return (
-    <Resultado resultado={detalle}>
+    <Resultado resultado={detalle} cargando={<EsqueletoDevolucion />}>
       {(datos) => (
         <VistaDevolucion
           datos={{

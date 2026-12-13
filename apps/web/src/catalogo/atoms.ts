@@ -52,6 +52,12 @@ export const cursoParamAtom = Atom.searchParam("curso");
 export const usuarioPrueba = (valor: string): UsuarioPrueba =>
   valor === "autor" ? "autor" : "revisor";
 
+/** Desktop rail: labels and icons, or icons only. The app owns it so it survives navigation. */
+export const menuAbiertoAtom = Atom.make(true);
+
+/** Mobile menu sheet; closed after choosing a destination. */
+export const menuMovilAtom = Atom.make(false);
+
 const contenidos = Schema.Array(Contenido);
 
 export const ejesAtom = Atom.make(pedir(catalogoRoutes.ejes, Schema.Array(EjeConTemas))).pipe(

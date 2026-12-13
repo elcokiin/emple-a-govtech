@@ -1,6 +1,5 @@
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtomValue } from "@effect/atom-react";
 import {
-  NOMBRE_ROL,
   type RolUsuario,
   type UsuarioAutenticado,
   esLider,
@@ -8,16 +7,7 @@ import {
   puedeGestionarUsuarios,
   puedeVerPanelEntrenador,
 } from "@govtech/domain/auth";
-import {
-  AppHeader,
-  AppShell,
-  type AppShellNavItem,
-  type AppShellSection,
-  Badge,
-  Button,
-  Notice,
-  buttonVariants,
-} from "@govtech/ui";
+import { LoadingState, Notice, buttonVariants } from "@govtech/ui";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
@@ -31,20 +21,18 @@ import {
   LayoutGrid,
   LifeBuoy,
   ListOrdered,
-  LogOut,
   Map as MapIcon,
   MessageCircle,
   MessageCircleHeart,
   Plus,
   Search,
   Sparkles,
-  ShieldCheck,
   Users,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { PanelAdmin } from "../admin/panel-admin.tsx";
 import { AvisosPanel } from "../app/avisos-panel.tsx";
-import { cerrarSesionAtom, sesionAtom } from "../auth/atoms.ts";
+import { sesionAtom } from "../auth/atoms.ts";
 import { PantallaLogin } from "../auth/login.tsx";
 import { Copiloto } from "../copiloto/copiloto.tsx";
 import { PanelEntrenador } from "../entrenador/panel-entrenador.tsx";
@@ -75,6 +63,7 @@ import { ContenidoLideres } from "./contenido-lideres.tsx";
 import { CuentameConsola } from "./cuentame-consola.tsx";
 import { Curso } from "./curso.tsx";
 import { Explorar } from "./explorar.tsx";
+import { Marco, type NavItem, type NavSection } from "./marco.tsx";
 import { Material } from "./material.tsx";
 import { MatrizLateral, useEnlace } from "./navegacion.tsx";
 import { NuevaSesion } from "./nueva-sesion.tsx";
@@ -105,65 +94,55 @@ function seccionesPorRol(
   rol: RolUsuario,
   vista: string,
   enlace: Enlace,
-): ReadonlyArray<AppShellSection> {
+): ReadonlyArray<NavSection> {
   const en = (...vistas: ReadonlyArray<string>) => vistas.includes(vista);
 
-  const simulador: ReadonlyArray<AppShellNavItem> = [
+  const simulador: ReadonlyArray<NavItem> = [
     {
       id: "practicar",
       label: "Practicar",
       href: enlace({ vista: "practicar" }),
       icon: MessageCircle,
       badge: "IA",
-      mobilePrimary: rol === "servidor",
       active: en("practicar", "sesion"),
     },
     {
       id: "historial",
       label: "Mis prácticas",
-      shortLabel: "Prácticas",
       href: enlace({ vista: "historial" }),
       icon: History,
-      mobilePrimary: rol === "servidor",
       active: en("historial", "devolucion"),
     },
   ];
 
   if (rol === "lider") {
-    const entidad: ReadonlyArray<AppShellNavItem> = [
+    const entidad: ReadonlyArray<NavItem> = [
       {
         id: "inicio",
         label: "Mi entidad",
         href: enlace(),
         icon: Building2,
-        mobilePrimary: true,
         active: vista === "",
       },
       {
         id: "nueva-sesion",
         label: "Crear sesión o curso",
-        shortLabel: "Crear",
         href: enlace({ vista: "nueva-sesion" }),
         icon: Sparkles,
-        mobilePrimary: true,
         active: en("nueva-sesion"),
       },
       {
         id: "sesiones",
         label: "Sesiones y cursos",
-        shortLabel: "Sesiones",
         href: enlace({ vista: "sesiones" }),
         icon: CalendarDays,
-        mobilePrimary: true,
         active: en("sesiones", "sesion-detalle"),
       },
       {
         id: "temas",
         label: "Explorar catálogo",
-        shortLabel: "Catálogo",
         href: enlace({ vista: "temas" }),
         icon: Search,
-        mobilePrimary: true,
         active: en("temas", "tema", "protocolo", "material", "curso"),
       },
     ];
@@ -171,13 +150,12 @@ function seccionesPorRol(
   }
 
   if (rol === "servidor") {
-    const rutaServidor: ReadonlyArray<AppShellNavItem> = [
+    const rutaServidor: ReadonlyArray<NavItem> = [
       {
         id: "inicio",
         label: "Inicio",
         href: enlace(),
         icon: LayoutGrid,
-        mobilePrimary: true,
         active: vista === "",
       },
       {
@@ -185,25 +163,20 @@ function seccionesPorRol(
         label: "Copiloto",
         href: enlace({ vista: "copiloto" }),
         icon: LifeBuoy,
-        mobilePrimary: true,
         active: vista === "copiloto",
       },
       {
         id: "ruta",
         label: "Mi ruta de aprendizaje",
-        shortLabel: "Ruta",
         href: enlace({ vista: "ruta" }),
         icon: MapIcon,
-        mobilePrimary: true,
         active: en("ruta", "ruta-parada"),
       },
       {
         id: "temas",
         label: "Explorar catálogo",
-        shortLabel: "Catálogo",
         href: enlace({ vista: "temas" }),
         icon: Search,
-        mobilePrimary: true,
         active: en("temas", "tema", "protocolo", "material", "curso"),
       },
       {
@@ -216,7 +189,6 @@ function seccionesPorRol(
       {
         id: "insignias",
         label: "Mis insignias",
-        shortLabel: "Insignias",
         href: enlace({ vista: "insignias" }),
         icon: Award,
         active: vista === "insignias",
@@ -231,7 +203,6 @@ function seccionesPorRol(
       {
         id: "avisos",
         label: "Avisos por WhatsApp",
-        shortLabel: "Avisos",
         href: enlace({ vista: "avisos" }),
         icon: BellRing,
         active: vista === "avisos",
@@ -243,11 +214,10 @@ function seccionesPorRol(
     ];
   }
 
-  const gestionCatalogo: ReadonlyArray<AppShellNavItem> = [
+  const gestionCatalogo: ReadonlyArray<NavItem> = [
     {
       id: "consola",
       label: "Consola del catálogo",
-      shortLabel: "Catálogo",
       href: enlace({ vista: "consola" }),
       icon: LayoutGrid,
       active: en("consola"),
@@ -255,10 +225,8 @@ function seccionesPorRol(
     {
       id: "temas",
       label: "Explorar matriz",
-      shortLabel: "Explorar",
       href: enlace({ vista: "temas" }),
       icon: Search,
-      mobilePrimary: true,
       active: en("temas", "tema", "protocolo", "material", "curso"),
     },
     {
@@ -278,25 +246,20 @@ function seccionesPorRol(
     {
       id: "revision",
       label: "Revisión y permisos",
-      shortLabel: "Revisión",
       href: enlace({ vista: "revision" }),
       icon: CheckCheck,
-      mobilePrimary: true,
       active: en("revision"),
     },
     {
       id: "sesiones",
       label: "Programar sesiones",
-      shortLabel: "Sesiones",
       href: enlace({ vista: "sesiones" }),
       icon: CalendarDays,
-      mobilePrimary: true,
       active: en("sesiones", "sesion-detalle", "nueva-sesion"),
     },
     {
       id: "contenido-lideres",
       label: "Contenido para líderes",
-      shortLabel: "Líderes",
       href: enlace({ vista: "contenido-lideres" }),
       icon: Building2,
       active: en("contenido-lideres"),
@@ -311,14 +274,12 @@ function seccionesPorRol(
   ];
 
   if (rol === "entrenador") {
-    const entrenador: ReadonlyArray<AppShellNavItem> = [
+    const entrenador: ReadonlyArray<NavItem> = [
       {
         id: "entrenador",
         label: "Panel del entrenador",
-        shortLabel: "Panel",
         href: enlace(),
         icon: GraduationCap,
-        mobilePrimary: true,
         active: vista === "" || en("entrenador"),
       },
     ];
@@ -329,23 +290,19 @@ function seccionesPorRol(
     ];
   }
 
-  const administracion: ReadonlyArray<AppShellNavItem> = [
+  const administracion: ReadonlyArray<NavItem> = [
     {
       id: "admin",
       label: "Gestión de usuarios",
-      shortLabel: "Usuarios",
       href: enlace(),
       icon: Users,
-      mobilePrimary: true,
       active: vista === "" || en("admin"),
     },
     {
       id: "entrenador",
       label: "Panel del entrenador",
-      shortLabel: "Entrenador",
       href: enlace({ vista: "entrenador" }),
       icon: GraduationCap,
-      mobilePrimary: true,
       active: en("entrenador"),
     },
   ];
@@ -560,77 +517,15 @@ function Vista({ actual }: { actual: UsuarioAutenticado }) {
 function AplicacionAutenticada({ usuario }: { usuario: UsuarioAutenticado }) {
   const enlace = useEnlace();
   const vista = useAtomValue(vistaAtom);
-  const cerrarSesion = useAtomSet(cerrarSesionAtom);
-  const cerrando = AsyncResult.isWaiting(useAtomValue(cerrarSesionAtom));
 
   return (
-    <AppShell
+    <Marco
       sections={seccionesPorRol(usuario.role, vista, enlace)}
-      immersive={vista === "sesion"}
-      header={
-        <AppHeader className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 sm:px-7">
-          <a
-            href={enlace()}
-            className="inline-flex items-center gap-3 rounded-xl py-0.5 pr-2 focus-ring"
-          >
-            <img
-              src="/logo-cuidadores.png"
-              alt="Logo Cuidadores de Bogotá"
-              className="size-11 shrink-0 rounded-full object-cover shadow-xs ring-2 ring-brand-foreground/15"
-            />
-            <span className="grid leading-tight">
-              <span className="text-lg font-extrabold tracking-tight sm:text-xl">
-                Ruta del Cuidador
-              </span>
-              <span className="text-xs font-semibold opacity-90 sm:text-sm">
-                Cuidadores de Bogotá · {NOMBRE_ROL[usuario.role]}
-              </span>
-            </span>
-          </a>
-          <div className="flex items-center gap-2.5">
-            <span className="hidden text-sm font-bold sm:inline">{usuario.name}</span>
-            <Badge variant="secondary">
-              <ShieldCheck aria-hidden="true" />
-              {NOMBRE_ROL[usuario.role]}
-            </Badge>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={cerrando}
-              onClick={() => cerrarSesion()}
-            >
-              <LogOut aria-hidden="true" />
-              Salir
-            </Button>
-          </div>
-        </AppHeader>
-      }
-      sidebarFooter={
-        <div className="grid gap-3 px-2">
-          <div className="grid gap-0.5">
-            <p className="truncate text-sm font-extrabold">{usuario.name}</p>
-            <p className="truncate text-xs text-muted-foreground">{usuario.email}</p>
-            <p className="text-xs font-bold text-muted-foreground">{NOMBRE_ROL[usuario.role]}</p>
-          </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="w-full"
-            disabled={cerrando}
-            onClick={() => cerrarSesion()}
-          >
-            <LogOut aria-hidden="true" />
-            {cerrando ? "Cerrando sesión..." : "Cerrar sesión"}
-          </Button>
-        </div>
-      }
+      usuario={usuario}
+      inmersivo={vista === "sesion"}
     >
-      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-7">
-        <Vista actual={usuario} />
-      </div>
-    </AppShell>
+      <Vista actual={usuario} />
+    </Marco>
   );
 }
 
@@ -643,11 +538,23 @@ export function CatalogoApp() {
 
   return AsyncResult.match(sesion, {
     onInitial: () => (
-      <div className="grid min-h-svh place-items-center bg-background p-6 text-foreground">
-        <p className="text-base font-bold text-muted-foreground" role="status">
-          Verificando tu sesión...
-        </p>
-      </div>
+      <LoadingState
+        variant="screen"
+        eyebrow="Emplea-a · Bogotá"
+        title="Verificando tu sesión…"
+        description="Preparando tu espacio de práctica y aprendizaje."
+        visual={
+          <div className="relative grid size-20 place-items-center" aria-hidden="true">
+            <span className="absolute inset-0 rounded-full border-3 border-border" />
+            <span className="absolute inset-0 rounded-full border-3 border-transparent border-t-brand border-r-brand motion-safe:animate-spin" />
+            <img
+              src="/logo-cuidadores-corazon.png"
+              alt=""
+              className="size-13 rounded-full bg-card object-contain p-1.5 shadow-xs"
+            />
+          </div>
+        }
+      />
     ),
     onFailure: () => <PantallaLogin />,
     onSuccess: ({ value }) =>

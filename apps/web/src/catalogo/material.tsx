@@ -8,11 +8,13 @@ import {
   CollapsibleTrigger,
   Notice,
   SourceNote,
+  Spinner,
 } from "@govtech/ui";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { contenidoAtom, materialParaVerAtom, registrarAvanceAtom } from "./atoms.ts";
 import { EtiquetasContenido, Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoArchivo, EsqueletoDetalle } from "./esqueletos.tsx";
 import { NombreTema, useEnlace } from "./navegacion.tsx";
 
 function VistaDeArchivo({ mime, url, titulo }: { mime: string; url: string; titulo: string }) {
@@ -45,7 +47,7 @@ function VistaDeArchivo({ mime, url, titulo }: { mime: string; url: string; titu
 function ArchivoFirmado({ id, titulo }: { id: string; titulo: string }) {
   const archivo = useAtomValue(materialParaVerAtom(id));
   return (
-    <Resultado resultado={archivo}>
+    <Resultado resultado={archivo} cargando={<EsqueletoArchivo />}>
       {(ver) => <VistaDeArchivo mime={ver.mime} url={ver.url} titulo={titulo} />}
     </Resultado>
   );
@@ -94,6 +96,7 @@ function Visor({ contenido }: { contenido: Contenido }) {
 function MarcarVisto({ contenido, cursoId }: { contenido: Contenido; cursoId: string }) {
   const registrar = useAtomSet(registrarAvanceAtom);
   const resultado = useAtomValue(registrarAvanceAtom);
+  const guardando = AsyncResult.isWaiting(resultado);
   const texto = contenido.tipo === "video" || contenido.tipo === "audio" ? "Ya lo vi" : "Ya lo leí";
   return (
     <div className="grid gap-3">
@@ -101,9 +104,12 @@ function MarcarVisto({ contenido, cursoId }: { contenido: Contenido; cursoId: st
         onInitial: () => (
           <Button
             className="justify-self-start"
+            disabled={guardando}
+            aria-busy={guardando}
             onClick={() => registrar({ contenidoId: contenido.id, porcentaje: 100, cursoId })}
           >
-            {texto}
+            {guardando ? <Spinner size="sm" /> : null}
+            {guardando ? "Guardando avance…" : texto}
           </Button>
         ),
         onFailure: () => (
@@ -172,7 +178,7 @@ function Detalle({ contenido, cursoId }: { contenido: Contenido; cursoId: string
 export function Material({ id, cursoId }: { id: string; cursoId: string }) {
   const contenido = useAtomValue(contenidoAtom(id));
   return (
-    <Resultado resultado={contenido}>
+    <Resultado resultado={contenido} cargando={<EsqueletoDetalle etiqueta="Cargando material…" />}>
       {(valor) => <Detalle contenido={valor} cursoId={cursoId} />}
     </Resultado>
   );

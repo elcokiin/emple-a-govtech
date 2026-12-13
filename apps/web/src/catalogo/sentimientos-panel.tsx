@@ -15,6 +15,7 @@ import { ArrowRight, Building2, HeartHandshake, Mic, Sparkles } from "lucide-rea
 import type { UsuarioPrueba } from "./api.ts";
 import { sentimientosConsolaAtom } from "./atoms.ts";
 import { Resultado } from "./comunes.tsx";
+import { EsqueletoPanel, EsqueletoSentimientosCompacto } from "./esqueletos.tsx";
 import { useEnlace } from "./navegacion.tsx";
 
 const ETIQUETA_SENTIMIENTO = {
@@ -94,7 +95,10 @@ export function PanelSentimientos({ usuario }: { usuario: UsuarioPrueba }) {
         Nunca se muestran audios, transcripciones ni nombres individuales.
       </Notice>
 
-      <Resultado resultado={estado}>
+      <Resultado
+        resultado={estado}
+        cargando={<EsqueletoPanel etiqueta="Cargando sentimientos agregados…" />}
+      >
         {(resumen) => <DetalleSentimientos resumen={resumen} />}
       </Resultado>
     </section>
@@ -347,11 +351,7 @@ export function TarjetaSentimientosCompacta({ usuario }: { usuario: UsuarioPrueb
       </CardHeader>
       <CardContent>
         {AsyncResult.match(estado, {
-          onInitial: () => (
-            <p className="text-sm text-muted-foreground" role="status">
-              Cargando sentimientos agregados...
-            </p>
-          ),
+          onInitial: () => <EsqueletoSentimientosCompacto />,
           onFailure: () => (
             <p className="text-sm text-muted-foreground">
               No pudimos cargar el resumen de sentimientos en este momento.

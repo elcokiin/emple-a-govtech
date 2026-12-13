@@ -4,6 +4,7 @@ import { Badge, Notice } from "@govtech/ui";
 import type { UsuarioPrueba } from "./api.ts";
 import { cuentameConsolaAtom } from "./atoms.ts";
 import { Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoPanel } from "./esqueletos.tsx";
 import { NombreTema } from "./navegacion.tsx";
 import { PanelSentimientos } from "./sentimientos-panel.tsx";
 
@@ -82,7 +83,10 @@ export function CuentameConsola({ usuario }: { usuario: UsuarioPrueba }) {
         Cuéntame
       </Titulo>
       <PanelSentimientos usuario={usuario} />
-      <Resultado resultado={resumen}>
+      <Resultado
+        resultado={resumen}
+        cargando={<EsqueletoPanel etiqueta="Cargando respuestas de Cuéntame…" />}
+      >
         {(valor) => (
           <>
             <Sensaciones resumen={valor} />

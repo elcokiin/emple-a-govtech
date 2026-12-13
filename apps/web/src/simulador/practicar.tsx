@@ -18,6 +18,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { Lightbulb, MessageCircle, Mic } from "lucide-react";
 import { NOMBRE_COMPETENCIA, Resultado } from "../catalogo/comunes.tsx";
+import { EsqueletoTarjetas } from "../catalogo/esqueletos.tsx";
 import { Migas, useEnlace } from "../catalogo/navegacion.tsx";
 import { casosSimuladorAtom, filtroCanalAtom, filtroDificultadAtom } from "./atoms.ts";
 
@@ -202,7 +203,10 @@ export function Practicar() {
         </Filtro>
       </section>
 
-      <Resultado resultado={resultado}>
+      <Resultado
+        resultado={resultado}
+        cargando={<EsqueletoTarjetas cantidad={4} etiqueta="Cargando casos de práctica…" />}
+      >
         {(casos) => {
           const visibles = filtrar(casos, dificultad, canal);
           if (visibles.length === 0) {

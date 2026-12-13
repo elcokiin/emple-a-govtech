@@ -26,6 +26,7 @@ import {
   FieldNote,
   Input,
   Label,
+  LoadingState,
   Notice,
   Select,
   SelectContent,
@@ -36,6 +37,7 @@ import {
   SelectTrigger,
   SelectValue,
   SourceNote,
+  Spinner,
   Textarea,
   buttonVariants,
 } from "@govtech/ui";
@@ -59,6 +61,7 @@ import {
   recomendarAtom,
 } from "./atoms.ts";
 import { NOMBRE_TIPO, Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoFormulario } from "./esqueletos.tsx";
 import { NombreTema, useEnlace } from "./navegacion.tsx";
 import {
   type BorradorEditable,
@@ -209,12 +212,27 @@ function RecomendacionIa({ enviar }: { enviar: Enviar }) {
             </Select>
           </Field>
           <div>
-            <Button type="submit" disabled={AsyncResult.isWaiting(resultado)}>
-              <Sparkles aria-hidden="true" className="size-4" />
+            <Button
+              type="submit"
+              disabled={AsyncResult.isWaiting(resultado)}
+              aria-busy={AsyncResult.isWaiting(resultado)}
+            >
+              {AsyncResult.isWaiting(resultado) ? (
+                <Spinner size="sm" />
+              ) : (
+                <Sparkles aria-hidden="true" className="size-4" />
+              )}
               {AsyncResult.isWaiting(resultado) ? "Pensando…" : "Recomendar"}
             </Button>
           </div>
         </form>
+        {AsyncResult.isWaiting(resultado) ? (
+          <LoadingState
+            variant="inline"
+            title="Buscando los mejores contenidos…"
+            description="La IA está analizando el tema y seleccionando materiales publicados para tu sesión."
+          />
+        ) : null}
         {AsyncResult.isSuccess(resultado) && !AsyncResult.isWaiting(resultado) ? (
           <div className="grid gap-3 rounded-xl border border-border bg-background p-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -847,10 +865,21 @@ function PasoContenidos({
         <Button
           type="button"
           disabled={faltantes.length > 0 || AsyncResult.isWaiting(resultado)}
+          aria-busy={AsyncResult.isWaiting(resultado)}
           onClick={publicar}
         >
-          <CalendarPlus aria-hidden="true" className="size-4" />
-          {esperaAprobacion ? "Enviar a aprobación" : "Programar y abrir inscripciones"}
+          {AsyncResult.isWaiting(resultado) ? (
+            <Spinner size="sm" />
+          ) : (
+            <CalendarPlus aria-hidden="true" className="size-4" />
+          )}
+          {AsyncResult.isWaiting(resultado)
+            ? esperaAprobacion
+              ? "Enviando…"
+              : "Programando…"
+            : esperaAprobacion
+              ? "Enviar a aprobación"
+              : "Programar y abrir inscripciones"}
         </Button>
       }
     >
@@ -957,9 +986,15 @@ export function NuevaSesion({
       >
         {lider ? "Crear sesión o curso" : "Nueva sesión"}
       </Titulo>
-      <Resultado resultado={ejes}>
+      <Resultado
+        resultado={ejes}
+        cargando={<EsqueletoFormulario etiqueta="Cargando formulario de sesión…" />}
+      >
         {(listaEjes) => (
-          <Resultado resultado={contenidos}>
+          <Resultado
+            resultado={contenidos}
+            cargando={<EsqueletoFormulario etiqueta="Cargando contenidos disponibles…" />}
+          >
             {(lista) => (
               <>
                 {snapshot.matches("modalidad") ? (

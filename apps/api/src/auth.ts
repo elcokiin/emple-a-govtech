@@ -124,6 +124,7 @@ const crearInstanciaAuth = (database: BetterAuthOptions["database"]) =>
     trustedOrigins: origenesConfiables(),
     emailAndPassword: {
       enabled: true,
+      disableSignUp: true,
       minPasswordLength: 8,
     },
     advanced: {

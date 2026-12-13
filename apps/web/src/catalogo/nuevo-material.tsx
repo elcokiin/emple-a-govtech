@@ -11,12 +11,14 @@ import {
   FileUploadField,
   Input,
   Label,
+  LoadingState,
   Notice,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
+  Spinner,
   Textarea,
 } from "@govtech/ui";
 import { useMachine } from "@xstate/react";
@@ -34,6 +36,7 @@ import {
 } from "./asistente-forma.tsx";
 import { crearMaterialAtom, ejesAtom } from "./atoms.ts";
 import { Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoFormulario } from "./esqueletos.tsx";
 import { useEnlace } from "./navegacion.tsx";
 import {
   type CampoMaterial,
@@ -462,6 +465,7 @@ function PasoRevision({
     </div>
   );
 
+  const enviando = AsyncResult.isWaiting(resultado);
   return (
     <MarcoAsistente
       pasos={PASOS}
@@ -475,7 +479,8 @@ function PasoRevision({
       accionPrincipal={
         <Button
           type="button"
-          disabled={evidencia === null || AsyncResult.isWaiting(resultado)}
+          disabled={evidencia === null || enviando}
+          aria-busy={enviando}
           onClick={() => {
             if (evidencia !== null) {
               crear({
@@ -488,8 +493,8 @@ function PasoRevision({
             }
           }}
         >
-          <Send aria-hidden="true" className="size-4" />
-          Guardar y enviar a revisión
+          {enviando ? <Spinner size="sm" /> : <Send aria-hidden="true" className="size-4" />}
+          {enviando ? "Subiendo y enviando…" : "Guardar y enviar a revisión"}
         </Button>
       }
     >
@@ -506,6 +511,14 @@ function PasoRevision({
         {fila("Permiso", `${NOMBRE_PERMISO[c.tipoPermiso]} · ${c.licencia}`)}
         {fila("Evidencia", evidencia?.name ?? "Sin archivo")}
       </dl>
+
+      {enviando ? (
+        <LoadingState
+          variant="inline"
+          title="Subiendo archivos y enviando a revisión…"
+          description="Espera un momento mientras guardamos el material y su evidencia."
+        />
+      ) : null}
 
       {AsyncResult.match(resultado, {
         onInitial: () => null,
@@ -551,7 +564,10 @@ export function NuevoMaterial({ usuario }: { readonly usuario: UsuarioPrueba }) 
       >
         Registrar material
       </Titulo>
-      <Resultado resultado={ejes}>
+      <Resultado
+        resultado={ejes}
+        cargando={<EsqueletoFormulario etiqueta="Preparando formulario de material…" />}
+      >
         {(lista) => (
           <>
             {snapshot.matches("datos") ? <PasoDatos c={c} ejes={lista} enviar={enviar} /> : null}

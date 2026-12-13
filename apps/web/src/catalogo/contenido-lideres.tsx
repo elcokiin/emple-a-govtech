@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { avisarExit } from "../avisos.ts";
 import { ejesAtom, habilitadosLiderAtom, habilitarAtom, publicadosAtom } from "./atoms.ts";
 import { NOMBRE_TIPO, Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoLista } from "./esqueletos.tsx";
 
 /** The EHS team chooses which published content entity leaders may use in their sessions. */
 export function ContenidoLideres() {
@@ -19,6 +20,7 @@ export function ContenidoLideres() {
       }),
     );
   };
+  const cargando = <EsqueletoLista filas={6} etiqueta="Cargando contenidos habilitados…" />;
   return (
     <div className="grid max-w-4xl gap-6">
       <Titulo
@@ -28,11 +30,11 @@ export function ContenidoLideres() {
       >
         Contenido para líderes
       </Titulo>
-      <Resultado resultado={ejes}>
+      <Resultado resultado={ejes} cargando={cargando}>
         {(listaEjes) => (
-          <Resultado resultado={publicados}>
+          <Resultado resultado={publicados} cargando={cargando}>
             {(contenidos) => (
-              <Resultado resultado={habilitados}>
+              <Resultado resultado={habilitados} cargando={cargando}>
                 {(ids) => (
                   <>
                     <p className="font-bold">

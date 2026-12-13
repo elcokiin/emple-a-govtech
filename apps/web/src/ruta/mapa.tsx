@@ -12,6 +12,7 @@ import { Notice, cn } from "@govtech/ui";
 import { Check, Flame, Lock, ShieldCheck, Trophy } from "lucide-react";
 import { ejesAtom } from "../catalogo/atoms.ts";
 import { Resultado, Titulo } from "../catalogo/comunes.tsx";
+import { EsqueletoMapa } from "../catalogo/esqueletos.tsx";
 import { useEnlace } from "../catalogo/navegacion.tsx";
 import { rutaAtom } from "./atoms.ts";
 import { PestanasRuta } from "./pestanas.tsx";
@@ -324,9 +325,9 @@ export function Mapa() {
         Mi ruta de aprendizaje
       </Titulo>
       <PestanasRuta actual="ruta" />
-      <Resultado resultado={ruta}>
+      <Resultado resultado={ruta} cargando={<EsqueletoMapa />}>
         {(valor) => (
-          <Resultado resultado={ejes}>
+          <Resultado resultado={ejes} cargando={<EsqueletoMapa />}>
             {(listaEjes) => (
               <div className="grid gap-6">
                 <Celebracion insignias={valor.insignias} />

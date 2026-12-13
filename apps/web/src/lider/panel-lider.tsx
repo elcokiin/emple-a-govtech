@@ -12,6 +12,7 @@ import {
 import { CalendarPlus, ShieldCheck } from "lucide-react";
 import { resumenLiderAtom } from "../catalogo/atoms.ts";
 import { Resultado, Titulo } from "../catalogo/comunes.tsx";
+import { EsqueletoPanel } from "../catalogo/esqueletos.tsx";
 import { NombreTema, useEnlace } from "../catalogo/navegacion.tsx";
 
 function Cifra({ valor, texto }: { valor: number; texto: string }) {
@@ -82,7 +83,10 @@ export function PanelLider() {
   const resumen = useAtomValue(resumenLiderAtom);
   const enlace = useEnlace();
   return (
-    <Resultado resultado={resumen}>
+    <Resultado
+      resultado={resumen}
+      cargando={<EsqueletoPanel etiqueta="Cargando indicadores de tu entidad…" />}
+    >
       {(valor) => {
         const pendientes = valor.sesiones.filter((item) => item.sesion.estado === "pendiente");
         return (

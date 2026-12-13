@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import type { UsuarioPrueba } from "./api.ts";
 import { ejesAtom, enRevisionAtom, publicadosAtom } from "./atoms.ts";
 import { Resultado, Titulo } from "./comunes.tsx";
+import { EsqueletoLista } from "./esqueletos.tsx";
 import { useEnlace } from "./navegacion.tsx";
 
 function VerComo({ usuario }: { usuario: UsuarioPrueba }) {
@@ -240,9 +241,15 @@ export function Consola({ usuario }: { usuario: UsuarioPrueba }) {
       </Titulo>
       <PorAtender usuario={usuario} />
       <Mosaicos usuario={usuario} />
-      <Resultado resultado={ejes}>
+      <Resultado
+        resultado={ejes}
+        cargando={<EsqueletoLista filas={6} etiqueta="Cargando cobertura de la matriz…" />}
+      >
         {(lista) => (
-          <Resultado resultado={publicados}>
+          <Resultado
+            resultado={publicados}
+            cargando={<EsqueletoLista filas={6} etiqueta="Cargando cobertura de la matriz…" />}
+          >
             {(contenidos) => <Cobertura ejes={lista} publicados={contenidos} />}
           </Resultado>
         )}
