@@ -7,6 +7,7 @@ const AVISOS_PREFERENCIA_PATH = "/avisos/preferencia";
 const AVISOS_ESTADO_PATH = "/avisos/:telefono";
 const KAPSO_WEBHOOK_PATH = "/webhooks/kapso";
 const ASISTENTE_PATH = "/asistente";
+const RESULTADO_PATH = "/resultado";
 const ASISTENTE_FUENTES_PATH = "/asistente/fuentes";
 const CATALOGO_PREFIX = "/api/catalogo";
 const SIMULADOR_PREFIX = "/api/simulador";
@@ -20,6 +21,7 @@ export const apiRoutes = {
   avisosEstado: (telefono: string) => `${API_PREFIX}${AVISOS_PATH}/${encodeURIComponent(telefono)}`,
   kapsoWebhook: `${API_PREFIX}${KAPSO_WEBHOOK_PATH}`,
   asistente: `${API_PREFIX}${ASISTENTE_PATH}`,
+  resultado: `${API_PREFIX}${RESULTADO_PATH}`,
   asistenteFuentes: `${API_PREFIX}${ASISTENTE_FUENTES_PATH}`,
 } as const;
 
@@ -82,4 +84,5 @@ export {
   ASISTENTE_PATH,
   AVISOS_ESTADO_PATH,
   KAPSO_WEBHOOK_PATH,
+  RESULTADO_PATH,
 };

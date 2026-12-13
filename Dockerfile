@@ -11,6 +11,7 @@ COPY packages/asistente/package.json ./packages/asistente/
 COPY packages/catalogo/package.json ./packages/catalogo/
 COPY packages/domain/package.json ./packages/domain/
 COPY packages/infra/package.json ./packages/infra/
+COPY packages/juez/package.json ./packages/juez/
 COPY packages/simulador/package.json ./packages/simulador/
 COPY packages/ui/package.json ./packages/ui/
 COPY packages/utils/package.json ./packages/utils/
@@ -40,6 +41,8 @@ COPY packages/catalogo/scripts ./packages/catalogo/scripts
 COPY packages/catalogo/semilla ./packages/catalogo/semilla
 COPY packages/domain/tsconfig.json ./packages/domain/
 COPY packages/domain/src ./packages/domain/src
+COPY packages/juez/tsconfig.json ./packages/juez/
+COPY packages/juez/src ./packages/juez/src
 COPY packages/simulador/tsconfig.json ./packages/simulador/
 COPY packages/simulador/src ./packages/simulador/src
 COPY packages/utils/tsconfig.json ./packages/utils/

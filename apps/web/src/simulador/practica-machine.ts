@@ -13,6 +13,7 @@ import {
   VOZ_MOTIVO_TEXTO,
   type VozMotivo,
 } from "@govtech/domain/simulador";
+import type { Resultado as ResultadoJuez } from "@govtech/juez";
 import * as Schema from "effect/Schema";
 import { assign, fromCallback, fromPromise, raise, sendTo, setup } from "xstate";
 import {
@@ -72,6 +73,8 @@ export interface PracticaContext {
   readonly nivelMic: number;
   readonly evaluacion: EvaluacionIa | null;
   readonly banderas: ReadonlyArray<BanderaIa>;
+  /** What the judge built for the servant; null when the server sent none. */
+  readonly resultadoServidor: ResultadoJuez | null;
   /** Where to go back if asking for the feedback fails. */
   readonly faseAnterior: "chat" | "voz";
 }
@@ -348,6 +351,7 @@ const estadoInicial = (input: EntradaPractica): PracticaContext => ({
   hablandoIa: false,
   nivelMic: 0,
   evaluacion: null,
+  resultadoServidor: null,
   banderas: [],
   faseAnterior: "chat",
 });
@@ -647,6 +651,7 @@ export const practicaMachine = practicaSetup.createMachine({
             intento: event.output.intento,
             evaluacion: event.output.evaluacion,
             banderas: event.output.banderas,
+            resultadoServidor: event.output.resultadoServidor,
             errorTurno: "",
           })),
         },

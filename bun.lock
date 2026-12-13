@@ -22,6 +22,7 @@
         "@govtech/asistente": "workspace:*",
         "@govtech/catalogo": "workspace:*",
         "@govtech/domain": "workspace:*",
+        "@govtech/juez": "workspace:*",
         "@govtech/simulador": "workspace:*",
         "@govtech/utils": "workspace:*",
         "@govtech/whatsapp": "workspace:*",
@@ -41,6 +42,7 @@
       "dependencies": {
         "@effect/atom-react": "4.2.1",
         "@govtech/domain": "workspace:*",
+        "@govtech/juez": "workspace:*",
         "@govtech/ui": "workspace:*",
         "@govtech/utils": "workspace:*",
         "@xstate/react": "6.1.0",
@@ -101,6 +103,7 @@
       "name": "@govtech/domain",
       "version": "0.0.0",
       "dependencies": {
+        "@govtech/juez": "workspace:*",
         "effect": "4.2.1",
       },
       "devDependencies": {
@@ -118,12 +121,24 @@
         "vitest": "5.1.2",
       },
     },
+    "packages/juez": {
+      "name": "@govtech/juez",
+      "version": "0.0.0",
+      "dependencies": {
+        "effect": "4.2.1",
+      },
+      "devDependencies": {
+        "typescript": "7.0.2",
+        "vitest": "5.1.2",
+      },
+    },
     "packages/simulador": {
       "name": "@govtech/simulador",
       "version": "0.0.0",
       "dependencies": {
         "@govtech/catalogo": "workspace:*",
         "@govtech/domain": "workspace:*",
+        "@govtech/juez": "workspace:*",
         "effect": "4.2.1",
       },
       "devDependencies": {
@@ -340,6 +355,8 @@
     "@govtech/domain": ["@govtech/domain@workspace:packages/domain"],
 
     "@govtech/infra": ["@govtech/infra@workspace:packages/infra"],
+
+    "@govtech/juez": ["@govtech/juez@workspace:packages/juez"],
 
     "@govtech/simulador": ["@govtech/simulador@workspace:packages/simulador"],
 

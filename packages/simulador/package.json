@@ -13,6 +13,7 @@
   "dependencies": {
     "@govtech/catalogo": "workspace:*",
     "@govtech/domain": "workspace:*",
+    "@govtech/juez": "workspace:*",
     "effect": "4.2.1"
   },
   "devDependencies": {

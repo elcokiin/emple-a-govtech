@@ -8,6 +8,8 @@ import {
   RespuestaTurnoPractica,
   VOZ_MOTIVO_TEXTO,
 } from "@govtech/domain/simulador";
+import { Contexto, Juicio, armarResultado } from "@govtech/juez";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { waitFor } from "xstate";
 import { createActor, fromCallback, fromPromise } from "xstate";
@@ -101,6 +103,25 @@ const mensaje = (id: string, rol: "ciudadano" | "servidor", texto: string) =>
 const saludo = mensaje("m1", "ciudadano", "¡Otra vez me rechazaron el trámite!");
 const respuesta = mensaje("m2", "servidor", "Entiendo su molestia, le explico en dos pasos.");
 
+const resultadoDelJuez = armarResultado(
+  new Juicio({
+    reconoce: "si",
+    responde: "si",
+    explicaMotivo: "si",
+    daOpcion: "si",
+    siguientePaso: 3,
+    terminoSinExplicar: "no",
+    compruebaDudas: "si",
+    irrespeto: "no",
+    datoSinRespaldo: "no",
+    cumplioProtocolo: "si",
+    cometioError: "no",
+  }),
+  new Contexto({ huboNegativa: false, huboTenso: false }),
+  Option.none(),
+  [],
+);
+
 const crearPractica = (falsos?: { readonly turnos: Array<EntradaTurno> }) => {
   const turnos: Array<EntradaTurno> = falsos === undefined ? [] : falsos.turnos;
   const maquina = practicaMachine.provide({
@@ -122,6 +143,7 @@ const crearPractica = (falsos?: { readonly turnos: Array<EntradaTurno> }) => {
         intento: { ...intento, estado: "evaluado" },
         evaluacion,
         banderas: [],
+        resultadoServidor: resultadoDelJuez,
       })),
       reloj: fromCallback(() => () => undefined),
       voz: fromCallback<EventoDeVoz, EntradaVozActor>(() => () => undefined),
@@ -178,6 +200,7 @@ describe("practicaMachine", () => {
     const final = actor.getSnapshot();
     expect(final.context.evaluacion?.total).toBe(78);
     expect(final.context.banderas).toStrictEqual([]);
+    expect(final.context.resultadoServidor?.modo).toBe("normal");
   });
 
   it("keeps what was said before muting the microphone and sends it with the next words", async () => {
