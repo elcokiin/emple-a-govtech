@@ -58,7 +58,7 @@ export const RECORRIDO: ReadonlyArray<EtapaRecorrido> = [
         roles: SIMULADOR,
       },
       {
-        titulo: "Devolución privada",
+        titulo: "Feedback privado",
         que: "Qué hiciste bien y un paso para mejorar. Solo la ves tú.",
         vista: "historial",
         roles: SIMULADOR,
