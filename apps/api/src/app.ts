@@ -20,6 +20,7 @@ import {
   PreferenciaAvisos,
   PreferenciaNoEncontrada,
 } from "@govtech/domain/avisos";
+import { armarCierre, armarGuia } from "@govtech/domain/copiloto-guia";
 import { Health, Hello } from "@govtech/domain/hello";
 import { ProtocoloDesconocido } from "@govtech/domain/resultado";
 import { armarResultado, protocoloPorId } from "@govtech/juez";
@@ -192,6 +193,12 @@ const ResultadoLive = HttpApiBuilder.group(GovtechApi, "Resultado", (handlers) =
   }),
 );
 
+const CopilotoLive = HttpApiBuilder.group(GovtechApi, "Copiloto", (handlers) =>
+  handlers
+    .handle("pedirGuia", ({ payload }) => Effect.succeed(armarGuia(payload)))
+    .handle("cerrarCopiloto", ({ payload }) => Effect.succeed(armarCierre(payload))),
+);
+
 export type ApiDeps =
   | WhatsAppConfig
   | AvisosStore
@@ -236,6 +243,7 @@ export const createApiLive = <R = never>(
     Layer.provide(AvisosLive),
     Layer.provide(AsistenteLiveGroup),
     Layer.provide(ResultadoLive),
+    Layer.provide(CopilotoLive),
     HttpRouter.provideRequest(deps),
     Layer.provide(Etag.layer),
     Layer.provide(HttpPlatform.layer),

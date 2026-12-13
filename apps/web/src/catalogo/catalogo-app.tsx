@@ -29,6 +29,7 @@ import {
   GraduationCap,
   History,
   LayoutGrid,
+  LifeBuoy,
   ListOrdered,
   LogOut,
   Map as MapIcon,
@@ -45,6 +46,7 @@ import { PanelAdmin } from "../admin/panel-admin.tsx";
 import { AvisosPanel } from "../app/avisos-panel.tsx";
 import { cerrarSesionAtom, sesionAtom } from "../auth/atoms.ts";
 import { PantallaLogin } from "../auth/login.tsx";
+import { Copiloto } from "../copiloto/copiloto.tsx";
 import { PanelEntrenador } from "../entrenador/panel-entrenador.tsx";
 import { PanelLider } from "../lider/panel-lider.tsx";
 import { cicloAtom } from "../ruta/atoms.ts";
@@ -177,6 +179,14 @@ function seccionesPorRol(
         icon: LayoutGrid,
         mobilePrimary: true,
         active: vista === "",
+      },
+      {
+        id: "copiloto",
+        label: "Copiloto",
+        href: enlace({ vista: "copiloto" }),
+        icon: LifeBuoy,
+        mobilePrimary: true,
+        active: vista === "copiloto",
       },
       {
         id: "ruta",
@@ -504,6 +514,9 @@ function Vista({ actual }: { actual: UsuarioAutenticado }) {
     ) : (
       <SinAcceso rolRequerido="Entrenador o Administrador" />
     );
+  }
+  if (vista === "copiloto") {
+    return actual.role === "servidor" ? <Copiloto /> : <SinAcceso rolRequerido="Servidor/a" />;
   }
   if (vista === "practicar") {
     return <Practicar />;

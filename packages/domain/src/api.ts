@@ -21,6 +21,12 @@ import { Health, Hello } from "./hello.ts";
 import { ProtocoloDesconocido, SolicitudResultado } from "./resultado.ts";
 import { Resultado } from "@govtech/juez";
 import {
+  CierreCopiloto,
+  RespuestaCierre,
+  RespuestaCopiloto,
+  SolicitudCopiloto,
+} from "./copiloto.ts";
+import {
   AsistenteNoConfigurado,
   AsistenteNoRespondio,
   EstadisticasFuentesAsistente,
@@ -34,6 +40,8 @@ import {
   AVISOS_ESTADO_PATH,
   AVISOS_PATH,
   AVISOS_PREFERENCIA_PATH,
+  COPILOTO_CIERRE_PATH,
+  COPILOTO_PATH,
   HEALTH_PATH,
   HELLO_PATH,
   KAPSO_WEBHOOK_PATH,
@@ -115,9 +123,26 @@ export class ResultadoGroup extends HttpApiGroup.make("Resultado")
   .add(calcularResultado)
   .prefix(API_PREFIX) {}
 
+const pedirGuia = HttpApiEndpoint.post("pedirGuia", COPILOTO_PATH, {
+  payload: SolicitudCopiloto,
+  success: RespuestaCopiloto,
+});
+
+const cerrarCopiloto = HttpApiEndpoint.post("cerrarCopiloto", COPILOTO_CIERRE_PATH, {
+  payload: CierreCopiloto,
+  success: RespuestaCierre,
+});
+
+/** Live copilot for the servant: deterministic, sourced from the Manual, works without any model key. */
+export class CopilotoGroup extends HttpApiGroup.make("Copiloto")
+  .add(pedirGuia)
+  .add(cerrarCopiloto)
+  .prefix(API_PREFIX) {}
+
 /** Root API description. Import this instead of duplicating URLs and schemas. */
 export class GovtechApi extends HttpApi.make("GovtechApi")
   .add(SystemGroup)
   .add(AvisosGroup)
   .add(AsistenteGroup)
-  .add(ResultadoGroup) {}
+  .add(ResultadoGroup)
+  .add(CopilotoGroup) {}
