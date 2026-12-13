@@ -3,8 +3,11 @@ export {
   CatarsisStoreMemoriaLive,
   crearAlmacenCatarsisMemoria,
   type AlmacenCatarsis,
+  type EntradaInteraccionWhatsapp,
   type EntradaNuevaCatarsis,
+  type RegistroInteraccionWhatsapp,
   type ResultadoGuardarCatarsis,
+  type ResultadoGuardarInteraccion,
 } from "./catarsis-store.ts";
 export {
   WhatsApp,

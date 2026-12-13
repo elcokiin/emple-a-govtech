@@ -29,6 +29,27 @@ export type NivelSatisfaccionCatarsis = typeof NivelSatisfaccionCatarsis.Type;
 export const OrigenAnalisisSentimiento = Schema.Literals(["jev", "respaldo"]);
 export type OrigenAnalisisSentimiento = typeof OrigenAnalisisSentimiento.Type;
 
+/** Whether a WhatsApp voice transcript is emotional catharsis or a normal operational query. */
+export const TipoAudioWhatsapp = Schema.Literals(["catarsis", "consulta"]);
+export type TipoAudioWhatsapp = typeof TipoAudioWhatsapp.Type;
+
+/** Channel of an inbound WhatsApp interaction stored (PII-redacted) for aggregated indicators. */
+export const CanalInteraccionWhatsapp = Schema.Literals(["audio", "texto"]);
+export type CanalInteraccionWhatsapp = typeof CanalInteraccionWhatsapp.Type;
+
+/**
+ * Intent classification produced by TypeSafe Jev (or local fallback) for an inbound WhatsApp
+ * voice transcript before routing it to Catarsis vs the general AI assistant.
+ */
+export class ClasificacionAudioWhatsapp extends Schema.Class<ClasificacionAudioWhatsapp>(
+  "ClasificacionAudioWhatsapp",
+)({
+  tipo: TipoAudioWhatsapp,
+  confianza: Schema.Number,
+  origen: OrigenAnalisisSentimiento,
+  modelo: Schema.optional(Schema.String),
+}) {}
+
 /**
  * Sentiment and satisfaction classification produced from a PII-redacted voice catharsis
  * transcript ONLY after the public servant explicitly consents.

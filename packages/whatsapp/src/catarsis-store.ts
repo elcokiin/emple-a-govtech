@@ -1,7 +1,10 @@
 import {
   type AnalisisSentimientoCatarsis,
+  type CanalInteraccionWhatsapp,
+  type OrigenAnalisisSentimiento,
   type RegistroCatarsis,
   TTL_PENDIENTE_CATARSIS_MS,
+  type TipoAudioWhatsapp,
   construirRegistroCatarsis,
 } from "@govtech/domain/catarsis";
 import * as Context from "effect/Context";
@@ -24,10 +27,41 @@ export interface ResultadoGuardarCatarsis {
   readonly creado: boolean;
 }
 
+/** PII-redacted WhatsApp interaction (audio transcript or text conversation) stored for indicators. */
+export interface EntradaInteraccionWhatsapp {
+  readonly mensajeWhatsappId?: string | undefined;
+  readonly identidadWhatsapp: string;
+  readonly telefono?: string | undefined;
+  readonly canal: CanalInteraccionWhatsapp;
+  readonly tipoInteraccion: TipoAudioWhatsapp;
+  readonly mensajeSeguro: string;
+  readonly respuestaAsistente?: string | undefined;
+  readonly datosOcultos: number;
+  readonly rutaJev?: string | undefined;
+  readonly fuentesJev?: ReadonlyArray<string> | undefined;
+  readonly confianzaClasificacion?: number | undefined;
+  readonly origenClasificacion?: OrigenAnalisisSentimiento | undefined;
+  readonly modeloClasificacion?: string | undefined;
+}
+
+/** Stored WhatsApp interaction returned by the in-memory store for inspection in tests. */
+export interface RegistroInteraccionWhatsapp extends EntradaInteraccionWhatsapp {
+  readonly id: string;
+  readonly cuidadorId: string | null;
+  readonly entidadCodigo: string | null;
+  readonly recibidoEn: string;
+}
+
+/** Result of persisting a WhatsApp interaction (`creado: false` marks an idempotent retry). */
+export interface ResultadoGuardarInteraccion {
+  readonly id: string;
+  readonly creado: boolean;
+}
+
 /**
- * Persistence contract for WhatsApp voice catharsis entries. Local dev and unit tests can use the
- * in-memory store, PostgreSQL (`CatarsisServicio`) backs the main server, and Cloudflare Workers
- * can swap it for KV without touching the webhook handler.
+ * Persistence contract for WhatsApp voice catharsis entries, remembered per-user consent, and
+ * PII-redacted WhatsApp interaction logs. Local dev and unit tests use the in-memory store;
+ * PostgreSQL (`CatarsisServicio`) backs the main server.
  */
 export interface AlmacenCatarsis {
   /** Stores a PII-redacted transcript as `pendiente` (idempotent on `mensajeWhatsappId`). */
@@ -38,6 +72,21 @@ export interface AlmacenCatarsis {
   readonly obtenerPendiente: (
     identidadWhatsapp: string,
   ) => Effect.Effect<Option.Option<RegistroCatarsis>>;
+  /** Returns true when this WhatsApp identity (or phone) already granted consent previously. */
+  readonly tieneConsentimientoAutorizado: (
+    identidadWhatsapp: string,
+    telefono?: string,
+  ) => Effect.Effect<boolean>;
+  /** Persists the user's consent preference so future voice catharses do not re-prompt. */
+  readonly registrarConsentimiento: (
+    identidadWhatsapp: string,
+    telefono: string | undefined,
+    autorizado: boolean,
+  ) => Effect.Effect<void>;
+  /** Stores a PII-redacted WhatsApp interaction (audio transcript or text) for aggregated analytics. */
+  readonly registrarInteraccion: (
+    entrada: EntradaInteraccionWhatsapp,
+  ) => Effect.Effect<ResultadoGuardarInteraccion>;
   /** Marks a pending catharsis as authorized and attaches the Jev sentiment analysis. */
   readonly autorizar: (
     id: string,
@@ -61,8 +110,16 @@ export function crearAlmacenCatarsisMemoria(
     { readonly cuidadorId: string; readonly entidadCodigo: string | null }
   >,
   ahora: () => number = () => Date.now(),
-): AlmacenCatarsis & { readonly todos: () => ReadonlyArray<RegistroCatarsis> } {
+): AlmacenCatarsis & {
+  readonly todos: () => ReadonlyArray<RegistroCatarsis>;
+  readonly interacciones: () => ReadonlyArray<RegistroInteraccionWhatsapp>;
+} {
   const registros: Array<RegistroCatarsis> = [];
+  const interaccionesGuardadas: Array<RegistroInteraccionWhatsapp> = [];
+  const consentimientos = new Map<
+    string,
+    { readonly telefono: string | undefined; readonly autorizado: boolean }
+  >();
 
   /** Purges unanswered pending transcripts older than 24h (Ley 1581 de 2012). */
   const depurarExpiradas = () => {
@@ -149,10 +206,62 @@ export function crearAlmacenCatarsisMemoria(
         return Option.none();
       }),
 
+    tieneConsentimientoAutorizado: (identidadWhatsapp, telefono) =>
+      Effect.sync(() => {
+        const directo = consentimientos.get(identidadWhatsapp);
+        if (directo?.autorizado === true) {
+          return true;
+        }
+        if (telefono !== undefined) {
+          for (const item of consentimientos.values()) {
+            if (item.telefono === telefono && item.autorizado) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }),
+
+    registrarConsentimiento: (identidadWhatsapp, telefono, autorizado) =>
+      Effect.sync(() => {
+        const previo = consentimientos.get(identidadWhatsapp);
+        consentimientos.set(identidadWhatsapp, {
+          telefono: telefono ?? previo?.telefono,
+          autorizado,
+        });
+      }),
+
+    registrarInteraccion: (entrada) =>
+      Effect.sync(() => {
+        if (entrada.mensajeWhatsappId !== undefined) {
+          const existente = interaccionesGuardadas.find(
+            (item) => item.mensajeWhatsappId === entrada.mensajeWhatsappId,
+          );
+          if (existente !== undefined) {
+            return { id: existente.id, creado: false };
+          }
+        }
+        const vinculo =
+          entrada.telefono === undefined ? undefined : vinculos?.get(entrada.telefono);
+        const id = crypto.randomUUID();
+        interaccionesGuardadas.push({
+          ...entrada,
+          id,
+          cuidadorId: vinculo?.cuidadorId ?? null,
+          entidadCodigo: vinculo?.entidadCodigo ?? null,
+          recibidoEn: new Date(ahora()).toISOString(),
+        });
+        return { id, creado: true };
+      }),
+
     autorizar: (id, analisis) =>
       Effect.sync(() =>
-        actualizarPendiente(id, (actual) =>
-          construirRegistroCatarsis({
+        actualizarPendiente(id, (actual) => {
+          consentimientos.set(actual.identidadWhatsapp, {
+            telefono: actual.telefono,
+            autorizado: true,
+          });
+          return construirRegistroCatarsis({
             id: actual.id,
             mensajeWhatsappId: actual.mensajeWhatsappId,
             identidadWhatsapp: actual.identidadWhatsapp,
@@ -164,9 +273,9 @@ export function crearAlmacenCatarsisMemoria(
             estadoConsentimiento: "autorizado",
             analisis,
             recibidoEn: actual.recibidoEn,
-            consentidoEn: new Date().toISOString(),
-          }),
-        ),
+            consentidoEn: new Date(ahora()).toISOString(),
+          });
+        }),
       ),
 
     rechazar: (id) =>
@@ -184,12 +293,13 @@ export function crearAlmacenCatarsisMemoria(
             estadoConsentimiento: "rechazado",
             analisis: null,
             recibidoEn: actual.recibidoEn,
-            consentidoEn: new Date().toISOString(),
+            consentidoEn: new Date(ahora()).toISOString(),
           }),
         ),
       ),
 
     todos: () => [...registros],
+    interacciones: () => [...interaccionesGuardadas],
   };
 }
 

@@ -12,6 +12,7 @@ import {
   AnalizadorSentimientoConDecisionModelLive,
   TARJETA_AYUDA_URGENTE_WHATSAPP,
   analizarSentimientoRespaldo,
+  clasificarTipoAudioRespaldo,
   construirRespuestaPersonalizadaCatarsis,
   detectarSenalUrgente,
 } from "../src/index.ts";
@@ -63,6 +64,98 @@ describe("AnalizadorSentimiento (Jev + respaldo)", () => {
     expect(urgente.sensacion).toBe("necesito_hablar");
     expect(urgente.requiereApoyo).toBe(true);
     expect(detectarSenalUrgente("Me amenazó con un arma en el punto")).toBe(true);
+    expect(detectarSenalUrgente("Un ciudadano llegó con un machete a la ventanilla")).toBe(true);
+  });
+
+  it("distinguishes operational audio consultations from emotional catharsis in fallback", () => {
+    const consultaCedula = clasificarTipoAudioRespaldo(
+      "Si la persona no tiene documento de identidad físico y tampoco se acuerda del número de la cédula, ¿cómo le hago? ¿Qué hago?",
+    );
+    expect(consultaCedula.tipo).toBe("consulta");
+    expect(consultaCedula.origen).toBe("respaldo");
+
+    const catarsisEmocional = clasificarTipoAudioRespaldo(
+      "Esta semana estuvo muy pesada, me siento agotado y frustrado con tantos casos difíciles.",
+    );
+    expect(catarsisEmocional.tipo).toBe("catarsis");
+
+    const catarsisMachete = clasificarTipoAudioRespaldo(
+      "Hoy llegó una persona con un machete gritando en el punto y me asusté mucho.",
+    );
+    expect(catarsisMachete.tipo).toBe("catarsis");
+  });
+
+  it("classifies audio intent via TypeSafe Jev, keeps urgent override, and degrades cleanly on network failure", async () => {
+    let fallar = false;
+
+    const capaJev = crearCapaDecisionTypeSafe(() => {
+      if (fallar) {
+        return Effect.fail(
+          AiError.make({
+            module: "TypeSafeClient",
+            method: "systemOne",
+            reason: new AiError.NetworkError({
+              reason: "TransportError",
+              method: "POST",
+              url: "https://api.typesafe.ai/v1/systemone",
+              description: "Sin conexión",
+            }),
+          }),
+        );
+      }
+
+      return Effect.succeed({
+        model: "jev-1.14.0",
+        usage: { input_tokens: 28, output_tokens: 2 },
+        answers: {
+          tipo: {
+            type: "choice",
+            choice: "consulta",
+            probabilities: { consulta: 0.93, catarsis: 0.07 },
+            confidence: 0.93,
+          },
+        },
+      });
+    });
+
+    const capa = AnalizadorSentimientoConDecisionModelLive("jev-latest").pipe(
+      Layer.provide(capaJev),
+    );
+
+    const consulta = await Effect.runPromise(
+      Effect.gen(function* () {
+        const analizador = yield* AnalizadorSentimiento;
+        return yield* analizador.clasificarTipoAudio(
+          "Si la persona no tiene documento de identidad físico ni recuerda la cédula, ¿cómo hago?",
+        );
+      }).pipe(Effect.provide(capa)),
+    );
+    expect(consulta.tipo).toBe("consulta");
+    expect(consulta.origen).toBe("jev");
+    expect(consulta.confianza).toBeGreaterThan(0.9);
+
+    // Deterministic safety override: urgent risk signals always stay in catarsis
+    const urgente = await Effect.runPromise(
+      Effect.gen(function* () {
+        const analizador = yield* AnalizadorSentimiento;
+        return yield* analizador.clasificarTipoAudio(
+          "Me amenazaron con un machete en la ventanilla, ¿qué hago?",
+        );
+      }).pipe(Effect.provide(capa)),
+    );
+    expect(urgente.tipo).toBe("catarsis");
+
+    fallar = true;
+    const respaldo = await Effect.runPromise(
+      Effect.gen(function* () {
+        const analizador = yield* AnalizadorSentimiento;
+        return yield* analizador.clasificarTipoAudio(
+          "¿Cómo atiendo a una persona sin documento de identidad?",
+        );
+      }).pipe(Effect.provide(capa)),
+    );
+    expect(respaldo.origen).toBe("respaldo");
+    expect(respaldo.tipo).toBe("consulta");
   });
 
   it("maps TypeSafe Jev System One probabilities into AnalisisSentimientoCatarsis and degrades cleanly on network failure", async () => {
@@ -143,12 +236,23 @@ describe("AnalizadorSentimiento (Jev + respaldo)", () => {
     expect(respaldo.sensacion).toBe("bien");
   });
 
-  it("includes the fixed urgent support card when requiereApoyo is true", () => {
+  it("includes the fixed urgent support card when requiereApoyo is true and adapts copy for remembered consent", () => {
     const urgente = analizarSentimientoRespaldo(
       "No puedo más, necesito hablar con alguien urgente.",
     );
     const mensaje = construirRespuestaPersonalizadaCatarsis(urgente, "https://cuidadores.example");
     expect(mensaje).toContain(TARJETA_AYUDA_URGENTE_WHATSAPP);
     expect(mensaje).toContain("https://cuidadores.example/?vista=catarsis");
+
+    const cargado = analizarSentimientoRespaldo(
+      "Esta semana estuve muy cansado y agotado con tantos casos.",
+    );
+    const conConsentimientoPrevio = construirRespuestaPersonalizadaCatarsis(
+      cargado,
+      "https://cuidadores.example",
+      { consentimientoPrevio: true },
+    );
+    expect(conConsentimientoPrevio).not.toContain("Gracias por autorizarlo");
+    expect(conConsentimientoPrevio).toContain("Recibí tu nota de voz");
   });
 });

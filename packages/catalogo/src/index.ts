@@ -53,7 +53,12 @@ export {
   generarPptxAdaptado,
   generarPptxDemo,
 } from "./documentos.ts";
-export { CatarsisServicio, CatarsisServicioLive, type EntradaGuardarCatarsis } from "./catarsis.ts";
+export {
+  CatarsisServicio,
+  CatarsisServicioLive,
+  type EntradaGuardarCatarsis,
+  type EntradaInteraccionWhatsapp,
+} from "./catarsis.ts";
 export { sembrarCatarsisDemo } from "./catarsis-demo.ts";
 export {
   PreferenciasAvisosServicio,

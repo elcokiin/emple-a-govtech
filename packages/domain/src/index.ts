@@ -21,8 +21,10 @@ export { CanalEncuesta, MINIMO_RESPUESTAS, ResultadoEncuesta } from "./encuesta.
 export {
   AnalisisSentimientoCatarsis,
   AsignacionTelefono,
+  CanalInteraccionWhatsapp,
   CatarsisBorrada,
   CatarsisMia,
+  ClasificacionAudioWhatsapp,
   ConteoSatisfaccion,
   ConteoSensacion,
   ConteoSentimiento,
@@ -35,6 +37,7 @@ export {
   ResumenSentimientosEntidad,
   SentimientoCatarsis,
   TelefonoYaVinculado,
+  TipoAudioWhatsapp,
   VinculoTelefonoUsuario,
   construirRegistroCatarsis,
   type EntradaConstruirRegistroCatarsis,

@@ -42,7 +42,7 @@ export const EnrutamientoPrompt = Decision.make({
         practicar:
           "Quiere practicar en caliente, ensayar una conversación difícil, hacer role-play o entrenar en el simulador con un ciudadano simulado por chat o voz.",
         catarsis:
-          "Quiere hacer catarsis, sentirse escuchado, desahogarse, expresar carga emocional o estrés tras una atención, hablar con alguien, contar una situación retadora o proponer mejoras de los cursos.",
+          "Quiere hacer catarsis, sentirse escuchado, desahogarse, expresar carga emocional o estrés tras una atención, hablar con alguien sobre cómo se siente o proponer mejoras de los cursos (no aplica si solo pregunta cómo resolver un trámite, requisito o procedimiento ciudadano).",
         temas:
           "Quiere estudiar o consultar el catálogo formativo: protocolos del Manual V3, tarjetas de lenguaje claro, microcursos, materiales de apoyo o principios del servicio.",
         ruta: "Pregunta por su ruta de aprendizaje, su siguiente parada o paso, su avance por ciclos o sus días de racha.",
@@ -76,10 +76,11 @@ export const EnrutamientoPrompt = Decision.make({
     }),
     requiereWeb: Decision.probability({
       instructions:
-        "¿Responder bien a este mensaje requiere buscar o extraer información actualizada directamente en páginas web públicas (noticias recientes, horarios vigentes, avisos de portales o contenido web en vivo)?",
+        "¿Responder bien a este mensaje requiere buscar o extraer información actualizada directamente en páginas web públicas externas (noticias recientes, horarios vigentes, avisos de portales de otras entidades o contenido web en vivo)?",
       criteria: {
-        false: "No necesita búsqueda ni extracción web en tiempo real.",
-        true: "Sí necesita búsqueda web o extracción de información actualizada desde una página web pública.",
+        false:
+          "No necesita búsqueda ni extracción web externa (tampoco aplica si solo pregunta cuál es la web, el enlace o el portal de esta plataforma Cuidadores/Emple-a).",
+        true: "Sí necesita búsqueda web o extracción de información actualizada desde una página web pública externa.",
       },
     }),
     enviarSeguimiento: Decision.probability({
@@ -205,7 +206,8 @@ const PATRONES_CATALOGO: ReadonlyArray<RegExp> = [
   /\bsin cita\b/u,
   /\bcuidadores\b/u,
   /\bno bien explicado\b/u,
-  /\bcomo (atiendo|atender|le explico|responder|manejo)\b/u,
+  /\b(sin documento|documento de identidad|cedula|sin papeles)\b/u,
+  /\bcomo (atiendo|atender|le explico|responder|manejo|le hago|hago)\b/u,
 ];
 
 const PATRONES_DATOS_OFICIALES: ReadonlyArray<RegExp> = [

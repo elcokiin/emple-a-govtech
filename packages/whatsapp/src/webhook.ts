@@ -46,7 +46,7 @@ const PREGUNTA_CONSENTIMIENTO_CATARSIS = [
   "Recibí tu nota de voz y guardé la transcripción en tu espacio privado de catarsis (el audio no se guarda).",
   "",
   "¿Podemos usar esta información de tu catarsis para medir tus niveles de satisfacción y bienestar y ayudarte de una manera más individualizada?",
-  "Administradores y entrenadores solo verán cifras agregadas, nunca tu texto ni tu nombre.",
+  "Administradores y entrenadores solo verán cifras agregadas, nunca tu texto ni tu nombre. Si autorizas, recordaremos tu permiso para no volvértelo a preguntar.",
   "",
   "Responde *Sí* para autorizar o *No* para dejarla solo para ti.",
 ].join("\n");
@@ -56,6 +56,9 @@ const RESPUESTA_AUDIO_SIN_TRANSCRIPCION =
 
 const RESPUESTA_CATARSIS_PRIVADA =
   "Entendido. Tu catarsis quedó guardada solo para ti y no se usará para medir satisfacción ni análisis. Puedes releerla o borrarla cuando quieras en Catarsis.";
+
+const RESPUESTA_AUTORIZACION_RECORDADA =
+  "Tu autorización ya quedó registrada. En tus próximas notas de voz de catarsis no volveremos a preguntarte.";
 
 function normalizar(texto: string): string {
   return texto
@@ -136,17 +139,43 @@ function enviarPreguntaConsentimiento(
     .pipe(Effect.catch(() => whatsapp.enviarTexto(destinatario, cuerpo)));
 }
 
+function enviarRespuestaAsistente(
+  whatsapp: WhatsApp["Service"],
+  destinatario: DestinatarioWhatsApp,
+  respuesta: string,
+  mensajeSeguimiento: string | undefined,
+): Effect.Effect<void, AvisoNoConfigurado | AvisoNoEnviado> {
+  return Effect.gen(function* () {
+    yield* whatsapp.enviarTexto(destinatario, respuesta);
+    if (mensajeSeguimiento !== undefined) {
+      yield* whatsapp
+        .enviarTexto(destinatario, mensajeSeguimiento)
+        .pipe(
+          Effect.catch((error) =>
+            Effect.logWarning(
+              `La respuesta principal se envió, pero el mensaje de seguimiento falló: ${String(error)}`,
+            ),
+          ),
+        );
+    }
+  });
+}
+
 /**
  * Verifies a signed Kapso v2 webhook event:
  * 1. Audio messages (`type: "audio"`): extracts Kapso's transcript (never downloading or storing
- *    the audio), redacts PII, saves it as a pending `"catarsis"` linked by phone number, shows
- *    the urgent support card immediately if risk signals appear, and asks explicit consent to
- *    analyze sentiment & satisfaction.
+ *    the audio), redacts PII, and asks TypeSafe Jev whether the transcript is emotional `catarsis`
+ *    or a normal operational `consulta`:
+ *    - `consulta`: answers directly with the AI `Asistente` (Manual V3 / Croma / route links) and
+ *      saves the PII-redacted transcript + reply for future aggregated indicators.
+ *    - `catarsis`: saves to `catarsis` + interaction log; if the user already granted consent
+ *      previously, analyzes immediately with Jev without re-prompting; otherwise shows the urgent
+ *      card if needed and asks explicit consent once.
  * 2. Consent replies (interactive button reply or text "sí"/"sip"/"no") when a pending catharsis
- *    exists: authorizes + analyzes with TypeSafe Jev (or marks private on "no"), and sends an
- *    individualized reply.
- * 3. All other text messages: routes to the channel-agnostic `Asistente` (Azure AI Foundry + Jev +
- *    configured MCP/Croma tools) and sends the reply plus optional follow-up link.
+ *    exists: authorizes + remembers consent for this identity + analyzes with TypeSafe Jev (or
+ *    marks private on "no"), and sends an individualized reply.
+ * 3. All other text messages: routes to the channel-agnostic `Asistente`, records the PII-redacted
+ *    interaction for indicators, and sends the reply plus optional follow-up link.
  */
 export function procesarWebhookKapso(
   entrada: EntradaWebhookKapso,
@@ -219,8 +248,9 @@ export function procesarWebhookKapso(
 
     const whatsapp = yield* WhatsApp;
     const catarsisStore = yield* CatarsisStore;
+    const analizador = yield* AnalizadorSentimiento;
 
-    // 1. Voice note -> save Kapso transcript as pending "catarsis" and ask for consent.
+    // 1. Voice note -> extract Kapso transcript, redact PII, and let Jev classify catarsis vs consulta.
     if (evento.message.type === "audio") {
       const transcripcionCruda = extraerTranscripcionAudio(evento.message);
       if (transcripcionCruda === undefined) {
@@ -233,6 +263,42 @@ export function procesarWebhookKapso(
 
       const transcripcionSegura = ocultarDatosPersonales(transcripcionCruda).trim();
       const datosOcultos = contarCambiosRedaccion(transcripcionCruda, transcripcionSegura);
+      const clasificacion = yield* analizador.clasificarTipoAudio(transcripcionSegura);
+
+      if (clasificacion.tipo === "consulta") {
+        const asistente = yield* Asistente;
+        const resultado = yield* asistente.responderConRuta(transcripcionSegura);
+        const interaccion = yield* catarsisStore.registrarInteraccion({
+          mensajeWhatsappId: evento.message.id,
+          identidadWhatsapp,
+          telefono: telefonoSeguro,
+          canal: "audio",
+          tipoInteraccion: "consulta",
+          mensajeSeguro: transcripcionSegura,
+          respuestaAsistente: resultado.respuesta,
+          datosOcultos,
+          rutaJev: resultado.enrutamiento.ruta,
+          fuentesJev: resultado.enrutamiento.fuentesRequeridas,
+          confianzaClasificacion: clasificacion.confianza,
+          origenClasificacion: clasificacion.origen,
+          modeloClasificacion: clasificacion.modelo,
+        });
+
+        if (!interaccion.creado) {
+          yield* Effect.logDebug(
+            `Audio de consulta '${evento.message.id}' ya procesado previamente; se omite reenvío.`,
+          );
+          return { ok: true };
+        }
+
+        yield* enviarRespuestaAsistente(
+          whatsapp,
+          destinatario,
+          resultado.respuesta,
+          resultado.mensajeSeguimiento,
+        );
+        return { ok: true };
+      }
 
       const guardado = yield* catarsisStore.guardarPendiente({
         mensajeWhatsappId: evento.message.id,
@@ -246,6 +312,36 @@ export function procesarWebhookKapso(
         yield* Effect.logDebug(
           `Audio '${evento.message.id}' ya procesado previamente; se omite reenvío de consentimiento.`,
         );
+        return { ok: true };
+      }
+
+      yield* catarsisStore.registrarInteraccion({
+        mensajeWhatsappId: evento.message.id,
+        identidadWhatsapp,
+        telefono: telefonoSeguro,
+        canal: "audio",
+        tipoInteraccion: "catarsis",
+        mensajeSeguro: transcripcionSegura,
+        datosOcultos,
+        rutaJev: "catarsis",
+        fuentesJev: [],
+        confianzaClasificacion: clasificacion.confianza,
+        origenClasificacion: clasificacion.origen,
+        modeloClasificacion: clasificacion.modelo,
+      });
+
+      const yaAutorizo = yield* catarsisStore.tieneConsentimientoAutorizado(
+        identidadWhatsapp,
+        telefonoSeguro,
+      );
+
+      if (yaAutorizo) {
+        const analisis = yield* analizador.analizar(transcripcionSegura);
+        yield* catarsisStore.autorizar(guardado.registro.id, analisis);
+        const respuesta = construirRespuestaPersonalizadaCatarsis(analisis, config.appWebUrl, {
+          consentimientoPrevio: true,
+        });
+        yield* whatsapp.enviarTexto(destinatario, respuesta);
         return { ok: true };
       }
 
@@ -280,9 +376,9 @@ export function procesarWebhookKapso(
     if (Option.isSome(pendiente)) {
       const decision = clasificarRespuestaConsentimiento(texto, buttonId);
       if (decision === "si") {
-        const analizador = yield* AnalizadorSentimiento;
         const analisis = yield* analizador.analizar(pendiente.value.transcripcion);
         yield* catarsisStore.autorizar(pendiente.value.id, analisis);
+        yield* catarsisStore.registrarConsentimiento(identidadWhatsapp, telefonoSeguro, true);
         const respuesta = construirRespuestaPersonalizadaCatarsis(analisis, config.appWebUrl);
         yield* whatsapp.enviarTexto(destinatario, respuesta);
         return { ok: true };
@@ -292,28 +388,46 @@ export function procesarWebhookKapso(
         yield* whatsapp.enviarTexto(destinatario, RESPUESTA_CATARSIS_PRIVADA);
         return { ok: true };
       }
+    } else if (buttonId === BOTON_CATARSIS_SI) {
+      yield* catarsisStore.registrarConsentimiento(identidadWhatsapp, telefonoSeguro, true);
+      yield* whatsapp.enviarTexto(destinatario, RESPUESTA_AUTORIZACION_RECORDADA);
+      return { ok: true };
     }
 
     if (evento.message.type !== "text" || texto === undefined || texto === "") {
       return { ok: true };
     }
 
-    // 3. Regular text message -> channel-agnostic AI assistant with Jev routing.
+    // 3. Regular text message -> channel-agnostic AI assistant with Jev routing + interaction log.
     const asistente = yield* Asistente;
     const resultado = yield* asistente.responderConRuta(texto);
+    const textoSeguro = ocultarDatosPersonales(texto).trim();
+    const datosOcultos = contarCambiosRedaccion(texto, textoSeguro);
 
-    yield* whatsapp.enviarTexto(destinatario, resultado.respuesta);
-    if (resultado.mensajeSeguimiento !== undefined) {
-      yield* whatsapp
-        .enviarTexto(destinatario, resultado.mensajeSeguimiento)
-        .pipe(
-          Effect.catch((error) =>
-            Effect.logWarning(
-              `La respuesta principal se envió, pero el mensaje de seguimiento falló: ${String(error)}`,
-            ),
-          ),
-        );
+    if (textoSeguro !== "") {
+      yield* catarsisStore.registrarInteraccion({
+        mensajeWhatsappId: evento.message.id,
+        identidadWhatsapp,
+        telefono: telefonoSeguro,
+        canal: "texto",
+        tipoInteraccion: resultado.enrutamiento.ruta === "catarsis" ? "catarsis" : "consulta",
+        mensajeSeguro: textoSeguro,
+        respuestaAsistente: resultado.respuesta,
+        datosOcultos,
+        rutaJev: resultado.enrutamiento.ruta,
+        fuentesJev: resultado.enrutamiento.fuentesRequeridas,
+        confianzaClasificacion: resultado.enrutamiento.confianzaRuta,
+        origenClasificacion: resultado.enrutamiento.origen,
+        modeloClasificacion: resultado.enrutamiento.modelo,
+      });
     }
+
+    yield* enviarRespuestaAsistente(
+      whatsapp,
+      destinatario,
+      resultado.respuesta,
+      resultado.mensajeSeguimiento,
+    );
 
     return { ok: true };
   });

@@ -940,4 +940,118 @@ describe("Enrutador Jev (@effect/ai-typesafe)", () => {
     expect(configSinDuplicar.mcpServidores).toHaveLength(2);
     expect(configSinDuplicar.mcpServidores[0]?.url).toBe("https://custom.example/mcp");
   });
+
+  it("injects configured APP_WEB_URL portal context into the prompt and prefers Anthropic with Azure fallback", async () => {
+    const promptsRecibidos: Array<string> = [];
+    const ModeloCaptura = Layer.effect(
+      LanguageModel.LanguageModel,
+      LanguageModel.make({
+        generateText: (options) => {
+          promptsRecibidos.push(JSON.stringify(options.prompt));
+          return Effect.succeed([
+            {
+              type: "text",
+              text: "Puedes entrar al portal oficial en https://cuidadores.example",
+            },
+          ]);
+        },
+        streamText: () => Stream.empty,
+      }),
+    );
+
+    const capaPortal = AsistenteConModeloLive.pipe(
+      Layer.provide(
+        Layer.mergeAll(
+          ModeloCaptura,
+          HerramientasVaciasLive,
+          Layer.succeed(
+            AsistenteConfig,
+            leerConfiguracionAsistente({ APP_WEB_URL: "https://cuidadores.example/" }),
+          ),
+        ),
+      ),
+    );
+
+    const respuestaPortal = await Effect.runPromise(
+      Effect.gen(function* () {
+        const asistente = yield* Asistente;
+        return yield* asistente.responder("¿Cuál es la web?");
+      }).pipe(Effect.provide(capaPortal)),
+    );
+
+    expect(respuestaPortal).toContain("https://cuidadores.example");
+    expect(promptsRecibidos[0]).toContain("https://cuidadores.example");
+    expect(promptsRecibidos[0]).toContain("?vista=practicar");
+
+    // Verify live HTTP fallback: Anthropic primary fails with 503 -> Azure Foundry answers cleanly.
+    const { createServer } = await import("node:http");
+    const llamadas: Array<string> = [];
+    const servidor = createServer((req, res) => {
+      const ruta = req.url ?? "/";
+      llamadas.push(ruta);
+      if (ruta === "/anthropic/v1/messages") {
+        res.writeHead(503, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: { message: "overloaded" } }));
+        return;
+      }
+      res.writeHead(200, { "content-type": "application/json" });
+      res.end(
+        JSON.stringify({
+          id: "chatcmpl-fallback",
+          object: "chat.completion",
+          created: Math.floor(Date.now() / 1000),
+          model: "gpt-4.1-mini",
+          choices: [
+            {
+              index: 0,
+              message: {
+                role: "assistant",
+                content: "Respuesta desde respaldo Azure.",
+              },
+              finish_reason: "stop",
+            },
+          ],
+        }),
+      );
+    });
+
+    await new Promise<void>((resolve) => servidor.listen(0, "127.0.0.1", resolve));
+    const { port: puerto } = Schema.decodeUnknownSync(Schema.Struct({ port: Schema.Number }))(
+      servidor.address(),
+    );
+
+    try {
+      const base = `http://127.0.0.1:${puerto}`;
+      const capaLive = AsistenteLive.pipe(
+        Layer.provide(
+          Layer.succeed(
+            AsistenteConfig,
+            leerConfiguracionAsistente({
+              ANTHROPIC_API_KEY: "sk-ant-test",
+              ANTHROPIC_API_URL: `${base}/anthropic/v1/messages`,
+              ANTHROPIC_MODELO_ASISTENTE: "claude-haiku-5-5",
+              AZURE_FOUNDRY_API_KEY: "az-test",
+              AZURE_FOUNDRY_ENDPOINT: `${base}/openai/v1`,
+              AZURE_FOUNDRY_DEPLOYMENT: "gpt-4.1-mini",
+              APP_WEB_URL: "https://cuidadores.example",
+            }),
+          ),
+        ),
+      );
+
+      const resultado = await Effect.runPromise(
+        Effect.gen(function* () {
+          const asistente = yield* Asistente;
+          return yield* asistente.responderConRuta("Hola");
+        }).pipe(Effect.provide(capaLive)),
+      );
+
+      expect(llamadas[0]).toBe("/anthropic/v1/messages");
+      expect(llamadas[1]).toBe("/openai/v1/chat/completions");
+      expect(resultado.respuesta).toBe("Respuesta desde respaldo Azure.");
+      expect(resultado.modelo).toBe("gpt-4.1-mini");
+    } finally {
+      await new Promise<void>((resolve) => servidor.close(() => resolve()));
+    }
+  });
 });
