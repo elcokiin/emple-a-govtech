@@ -124,7 +124,7 @@ export function AvisosPanel() {
           Si envías una nota de voz por WhatsApp, la transcribimos como tu catarsis privada (nunca
           guardamos el audio) y te preguntamos si autorizas usar esa información para medir tu
           satisfacción y ayudarte de manera más individualizada. Al guardar tu número con sesión
-          iniciada, queda vinculado a tu perfil en Cuéntame.
+          iniciada, queda vinculado a tu perfil en Catarsis.
         </FieldNote>
 
         <FieldNote>

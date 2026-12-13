@@ -1,5 +1,5 @@
 /**
- * Loads the demo sessions, learning route and Cuéntame entries ("datos de demostración") into the
+ * Loads the demo sessions, learning route and Catarsis entries ("datos de demostración") into the
  * shared database, for the demo `servidor` account. Everyone connected sees them. Run once, from
  * the repository root, after the app created the test accounts:
  *
@@ -40,12 +40,12 @@ const programa = Effect.gen(function* () {
   }
   const sesiones = yield* sql`SELECT 1 FROM catalogo.sesion LIMIT 1`;
   if (sesiones.length > 0) {
-    console.log("Ya hay sesiones: no se cargaron sesiones, ruta ni Cuéntame.");
+    console.log("Ya hay sesiones: no se cargaron sesiones, ruta ni Catarsis.");
   } else {
     yield* sql.withTransaction(
       Effect.andThen(sembrarSesionesDemo(cuidador), sembrarRutaDemo(cuidador)),
     );
-    console.log("Sesiones, ruta y Cuéntame de demostración cargados.");
+    console.log("Sesiones, ruta y Catarsis de demostración cargados.");
   }
   const lider = idDe("lider@bogota.gov.co");
   if (lider === undefined) {

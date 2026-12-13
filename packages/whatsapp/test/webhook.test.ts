@@ -127,8 +127,8 @@ const crearDeps = () =>
             return {
               respuesta: `Respuesta IA para: ${mensaje}`,
               mensajeSeguimiento:
-                "Si quieres un espacio seguro para contarnos cómo te has sentido, entra a Cuéntame aquí: https://cuidadores.example/?vista=cuentame",
-              enrutamiento: decisionPrueba("cuentame", true),
+                "Si quieres un espacio seguro para hacer catarsis y contar cómo te has sentido, entra a Catarsis aquí: https://cuidadores.example/?vista=catarsis",
+              enrutamiento: decisionPrueba("catarsis", true),
             };
           }
           return {
@@ -191,7 +191,7 @@ describe("procesarWebhookKapso", () => {
     ]);
   });
 
-  it("sends a second WhatsApp message when the router detects simulator practice or Cuéntame", async () => {
+  it("sends a second WhatsApp message when the router detects simulator practice or Catarsis", async () => {
     const cuerpoPracticar = eventoTexto("Quiero practicar en caliente con un ciudadano molesto", {
       phone_number: "573001234567",
     });
@@ -217,13 +217,13 @@ describe("procesarWebhookKapso", () => {
 
     envios.length = 0;
 
-    const cuerpoCuentame = eventoTexto("Hoy necesito sentirme escuchado", {
+    const cuerpoCatarsis = eventoTexto("Hoy necesito sentirme escuchado", {
       phone_number: "573001234567",
     });
     await Effect.runPromise(
       procesarWebhookKapso({
-        cuerpo: cuerpoCuentame,
-        firma: firmar(cuerpoCuentame),
+        cuerpo: cuerpoCatarsis,
+        firma: firmar(cuerpoCatarsis),
         evento: "whatsapp.message.received",
       }).pipe(Effect.provide(deps)),
     );
@@ -236,7 +236,7 @@ describe("procesarWebhookKapso", () => {
       {
         destinatario: TELEFONO,
         texto:
-          "Si quieres un espacio seguro para contarnos cómo te has sentido, entra a Cuéntame aquí: https://cuidadores.example/?vista=cuentame",
+          "Si quieres un espacio seguro para hacer catarsis y contar cómo te has sentido, entra a Catarsis aquí: https://cuidadores.example/?vista=catarsis",
       },
     ]);
   });

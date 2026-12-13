@@ -35,7 +35,7 @@ export const EntradaSentimiento = Schema.Struct({
 
 /**
  * Single-pass TypeSafe Jev System One decision schema for consented voice catharsis:
- * classifies emotional polarity, Cuéntame feeling bucket, satisfaction level, and urgent support need.
+ * classifies emotional polarity, Catarsis feeling bucket, satisfaction level, and urgent support need.
  */
 export const SentimientoCatarsisPrompt = Decision.make({
   input: EntradaSentimiento,
@@ -54,7 +54,7 @@ export const SentimientoCatarsisPrompt = Decision.make({
     }),
     sensacion: Decision.classify({
       instructions:
-        "Clasifica cómo se siente el servidor público según las cuatro categorías de bienestar de Cuéntame.",
+        "Clasifica cómo se siente el servidor público según las cuatro categorías de bienestar de Catarsis.",
       criteria: {
         bien: "Se siente bien, satisfecho, tranquilo, acompañado o con buena energía tras sus atenciones.",
         regular:
@@ -312,14 +312,14 @@ export function construirRespuestaPersonalizadaCatarsis(
       : appWebUrl.endsWith("/")
         ? appWebUrl.slice(0, -1)
         : appWebUrl;
-  const enlaceCuentame = baseUrl === undefined ? undefined : `${baseUrl}/?vista=cuentame`;
+  const enlaceCatarsis = baseUrl === undefined ? undefined : `${baseUrl}/?vista=catarsis`;
   const enlacePracticar = baseUrl === undefined ? undefined : `${baseUrl}/?vista=practicar`;
 
   if (analisis.requiereApoyo || analisis.sensacion === "necesito_hablar") {
     const cierre =
-      enlaceCuentame === undefined
-        ? "Tu catarsis quedó guardada en tu espacio privado de Cuéntame."
-        : `También puedes abrir tu espacio privado de Cuéntame aquí: ${enlaceCuentame}`;
+      enlaceCatarsis === undefined
+        ? "Tu catarsis quedó guardada en tu espacio privado de Catarsis."
+        : `También puedes abrir tu espacio privado de Catarsis aquí: ${enlaceCatarsis}`;
     return [
       "Gracias por confiar en nosotros y autorizar este registro. Notamos que estás pasando por un momento muy exigente y tu bienestar es primero.",
       "",
@@ -343,9 +343,9 @@ export function construirRespuestaPersonalizadaCatarsis(
 
   if (analisis.sensacion === "bien" || analisis.sentimiento === "positivo") {
     const sugerencia =
-      enlaceCuentame === undefined
-        ? "Puedes revisar o borrar tus catarsis cuando quieras en la sección Cuéntame."
-        : `Puedes revisar o borrar tus catarsis cuando quieras en Cuéntame: ${enlaceCuentame}`;
+      enlaceCatarsis === undefined
+        ? "Puedes revisar o borrar tus catarsis cuando quieras en la sección Catarsis."
+        : `Puedes revisar o borrar tus catarsis cuando quieras en Catarsis: ${enlaceCatarsis}`;
     return [
       "Gracias por autorizarlo. Nos alegra sentir un balance positivo en lo que compartiste.",
       "Tu aporte ya alimenta los indicadores agregados de bienestar (sin mostrar tu texto ni tu nombre) y nos ayuda a personalizar tu acompañamiento.",
@@ -354,9 +354,9 @@ export function construirRespuestaPersonalizadaCatarsis(
   }
 
   const sugerencia =
-    enlaceCuentame === undefined
-      ? "Puedes revisar o borrar tu catarsis cuando quieras en la sección Cuéntame."
-      : `Puedes ver tus registros privados o compartir una mejora en Cuéntame: ${enlaceCuentame}`;
+    enlaceCatarsis === undefined
+      ? "Puedes revisar o borrar tu catarsis cuando quieras en la sección Catarsis."
+      : `Puedes ver tus registros privados o compartir una mejora en Catarsis: ${enlaceCatarsis}`;
   return [
     "Gracias por autorizarlo. Guardamos tu nivel de bienestar y satisfacción de forma anónima y agregada para acompañarte mejor.",
     sugerencia,

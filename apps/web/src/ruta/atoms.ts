@@ -1,7 +1,7 @@
 import {
-  CuentameGuardado,
-  CuentameMio,
-  NuevoCuentame,
+  EntradaCatarsisGuardada,
+  EntradaCatarsisMia,
+  NuevaEntradaCatarsis,
   ParadaDetalle,
   ResultadoAvances,
   RutaAprendizaje,
@@ -33,10 +33,12 @@ export const paradaAtom = Atom.family((clave: string) => {
   ).pipe(Atom.withLabel(`mi-ruta/parada/${clave}`));
 });
 
-/** What the test caregiver has told in Cuéntame, newest first. */
-export const loQueConteAtom = Atom.make(
-  pedir(catalogoRoutes.cuentame, Schema.Array(CuentameMio), { usuario: "cuidador" }),
-).pipe(Atom.withLabel("mi-ruta/cuentame"));
+/** What the signed-in caregiver has registered in Catarsis, newest first. */
+export const misEntradasCatarsisAtom = Atom.make(
+  pedir(catalogoRoutes.miRutaCatarsisEntradas, Schema.Array(EntradaCatarsisMia), {
+    usuario: "cuidador",
+  }),
+).pipe(Atom.withLabel("mi-ruta/catarsis-entradas"));
 
 /** Private WhatsApp voice catharsis transcripts belonging exclusively to the signed-in server. */
 export const misCatarsisAtom = Atom.make(
@@ -98,7 +100,7 @@ export const registrarRetoAtom = Atom.fn<ReadonlyArray<string>>()((contenidoIds,
 /** Set once someone asks to talk; the support card stays even if they send something else. */
 export const pidioApoyoAtom = Atom.make(false);
 
-/** What each Cuéntame form collects, before the contract checks it. */
+/** What each Catarsis form collects, before the contract checks it. */
 export type EntradaFormulario =
   | {
       readonly tipo: "sensacion";
@@ -115,10 +117,10 @@ export type EntradaFormulario =
       readonly autorizaCompartir: boolean;
     };
 
-/** Validates an entry with the contract, saves it and refreshes the caregiver's list. */
-export const contarAtom = Atom.fn<EntradaFormulario>()((datos, get) =>
+/** Validates a Catarsis entry with the contract, saves it and refreshes the caregiver's list. */
+export const registrarCatarsisAtom = Atom.fn<EntradaFormulario>()((datos, get) =>
   Effect.gen(function* () {
-    const entrada = yield* Schema.decodeUnknownEffect(NuevoCuentame)(datos).pipe(
+    const entrada = yield* Schema.decodeUnknownEffect(NuevaEntradaCatarsis)(datos).pipe(
       Effect.mapError(
         () =>
           new ErrorCatalogo({
@@ -127,12 +129,12 @@ export const contarAtom = Atom.fn<EntradaFormulario>()((datos, get) =>
           }),
       ),
     );
-    const guardado = yield* pedir(catalogoRoutes.cuentame, CuentameGuardado, {
+    const guardado = yield* pedir(catalogoRoutes.miRutaCatarsisEntradas, EntradaCatarsisGuardada, {
       metodo: "POST",
       usuario: "cuidador",
-      cuerpo: JSON.stringify(Schema.encodeSync(NuevoCuentame)(entrada)),
+      cuerpo: JSON.stringify(Schema.encodeSync(NuevaEntradaCatarsis)(entrada)),
     });
-    get.refresh(loQueConteAtom);
+    get.refresh(misEntradasCatarsisAtom);
     if (guardado.apoyo) {
       get.set(pidioApoyoAtom, true);
     }

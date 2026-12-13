@@ -208,18 +208,18 @@ export {
   evaluarInsignias,
 } from "./ruta.ts";
 export {
-  CuentameGuardado,
-  CuentameMejora,
-  CuentameMio,
-  CuentameSensacion,
-  CuentameSituacion,
+  CatarsisMejora,
+  CatarsisSensacion,
+  CatarsisSituacion,
+  EntradaCatarsisGuardada,
+  EntradaCatarsisMia,
   MINIMO_PARA_TOTALES,
-  NuevoCuentame,
-  ResumenCuentame,
+  NuevaEntradaCatarsis,
+  ResumenCatarsis,
   Sensacion,
   SobreQue,
   ocultarDatosPersonales,
-} from "./cuentame.ts";
+} from "./catarsis.ts";
 export {
   AdaptacionNoEncontrada,
   AdaptacionSesion,

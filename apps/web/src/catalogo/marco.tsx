@@ -81,7 +81,7 @@ function Cabecera({ sections }: { sections: ReadonlyArray<NavSection> }) {
         <BreadcrumbList className="text-xs sm:text-sm">
           {activo === null ? (
             <BreadcrumbItem>
-              <BreadcrumbPage>Emplea-a</BreadcrumbPage>
+              <BreadcrumbPage>Emple-a</BreadcrumbPage>
             </BreadcrumbItem>
           ) : (
             <>
@@ -161,7 +161,7 @@ function Marca() {
         <SidebarMenuItem>
           <SidebarMenuButton
             size="lg"
-            tooltip="Emplea-a"
+            tooltip="Emple-a"
             render={<a href={enlace()} aria-label="Ir al inicio" />}
           >
             <img
@@ -170,7 +170,7 @@ function Marca() {
               className="size-9 shrink-0 rounded-full bg-primary-foreground object-contain p-0.5 group-data-[collapsible=icon]:size-6"
             />
             <span className="grid min-w-0 flex-1 leading-tight group-data-[collapsible=icon]:hidden">
-              <span className="truncate text-base font-extrabold tracking-tight">Emplea-a</span>
+              <span className="truncate text-base font-extrabold tracking-tight">Emple-a</span>
               <span className="truncate text-xs font-semibold text-muted-foreground">
                 Cuidadores de la Confianza
               </span>

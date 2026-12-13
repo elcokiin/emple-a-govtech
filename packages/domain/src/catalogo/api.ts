@@ -56,7 +56,12 @@ import {
   UsuarioNoIdentificado,
 } from "./registro.ts";
 import { RevisionContenido } from "./revision.ts";
-import { CuentameGuardado, CuentameMio, NuevoCuentame, ResumenCuentame } from "./cuentame.ts";
+import {
+  EntradaCatarsisGuardada,
+  EntradaCatarsisMia,
+  NuevaEntradaCatarsis,
+  ResumenCatarsis,
+} from "./catarsis.ts";
 import { Ciclo, CodigoTema } from "./matriz.ts";
 import { ParadaDetalle, RutaAprendizaje } from "./ruta.ts";
 import {
@@ -483,8 +488,8 @@ const erroresDeRuta = [UsuarioNoIdentificado, RolNoAutorizado] as const;
 
 /**
  * The caregiver's learning route (Mi Ruta, E03): the map of the matrix with their progress, the
- * streak and badges, what to do at each stop, and "Cuéntame" to tell how they feel, what they would
- * improve and a challenging situation.
+ * streak and badges, what to do at each stop, and "Catarsis" to share how they feel, what they
+ * would improve, challenging situations, and private WhatsApp voice catharses.
  */
 export class MiRutaGroup extends HttpApiGroup.make("MiRuta")
   .add(
@@ -503,17 +508,17 @@ export class MiRutaGroup extends HttpApiGroup.make("MiRuta")
     }),
   )
   .add(
-    HttpApiEndpoint.post("contar", "/mi-ruta/cuentame", {
+    HttpApiEndpoint.post("registrarEntradaCatarsis", "/mi-ruta/catarsis/entradas", {
       headers: identidad,
-      payload: NuevoCuentame,
-      success: CuentameGuardado,
+      payload: NuevaEntradaCatarsis,
+      success: EntradaCatarsisGuardada,
       error: erroresDeRuta,
     }),
   )
   .add(
-    HttpApiEndpoint.get("loQueConte", "/mi-ruta/cuentame", {
+    HttpApiEndpoint.get("misEntradasCatarsis", "/mi-ruta/catarsis/entradas", {
       headers: identidad,
-      success: Schema.Array(CuentameMio),
+      success: Schema.Array(EntradaCatarsisMia),
       error: erroresDeRuta,
     }),
   )
@@ -549,12 +554,12 @@ export class MiRutaGroup extends HttpApiGroup.make("MiRuta")
   )
   .prefix(CATALOGO_PREFIX) {}
 
-/** What the EHS team reads from "Cuéntame": totals of feelings, voice catharsis sentiments, and anonymous texts. */
-export class CuentameConsolaGroup extends HttpApiGroup.make("CuentameConsola")
+/** What the EHS team reads from "Catarsis": totals of feelings, voice catharsis sentiments, and anonymous texts. */
+export class CatarsisConsolaGroup extends HttpApiGroup.make("CatarsisConsola")
   .add(
-    HttpApiEndpoint.get("resumen", "/cuentame", {
+    HttpApiEndpoint.get("resumen", "/catarsis", {
       headers: identidad,
-      success: ResumenCuentame,
+      success: ResumenCatarsis,
       error: erroresDeRuta,
     }),
   )
@@ -729,6 +734,6 @@ export class CatalogoApi extends HttpApi.make("CatalogoApi")
   .add(SesionesConsolaGroup)
   .add(SesionesCuidadorGroup)
   .add(MiRutaGroup)
-  .add(CuentameConsolaGroup)
+  .add(CatarsisConsolaGroup)
   .add(LiderGroup)
   .add(ConsolaLideresGroup) {}

@@ -41,8 +41,8 @@ export const EnrutamientoPrompt = Decision.make({
       criteria: {
         practicar:
           "Quiere practicar en caliente, ensayar una conversación difícil, hacer role-play o entrenar en el simulador con un ciudadano simulado por chat o voz.",
-        cuentame:
-          "Quiere sentirse escuchado, desahogarse, expresar carga emocional o estrés tras una atención, hablar con alguien, contar una situación retadora o proponer mejoras de los cursos.",
+        catarsis:
+          "Quiere hacer catarsis, sentirse escuchado, desahogarse, expresar carga emocional o estrés tras una atención, hablar con alguien, contar una situación retadora o proponer mejoras de los cursos.",
         temas:
           "Quiere estudiar o consultar el catálogo formativo: protocolos del Manual V3, tarjetas de lenguaje claro, microcursos, materiales de apoyo o principios del servicio.",
         ruta: "Pregunta por su ruta de aprendizaje, su siguiente parada o paso, su avance por ciclos o sus días de racha.",
@@ -84,7 +84,7 @@ export const EnrutamientoPrompt = Decision.make({
     }),
     enviarSeguimiento: Decision.probability({
       instructions:
-        "¿Conviene enviar un segundo mensaje en WhatsApp invitando al servidor a abrir la pantalla correspondiente de la plataforma web (por ejemplo, el simulador para practicar en caliente o Cuéntame para sentirse escuchado)?",
+        "¿Conviene enviar un segundo mensaje en WhatsApp invitando al servidor a abrir la pantalla correspondiente de la plataforma web (por ejemplo, el simulador para practicar en caliente o Catarsis para desahogarse y sentirse escuchado)?",
       criteria: {
         false: "Basta con una sola respuesta directa en WhatsApp sin mensaje adicional.",
         true: "Sí aporta valor enviar un segundo mensaje corto con la invitación y el acceso a la pantalla correspondiente.",
@@ -146,13 +146,13 @@ const PATRONES_PRACTICAR: ReadonlyArray<RegExp> = [
   /\bdona gloria\b/u,
 ];
 
-const PATRONES_CUENTAME: ReadonlyArray<RegExp> = [
+const PATRONES_CATARSIS: ReadonlyArray<RegExp> = [
+  /\bcatarsis\b/u,
   /\bsentirme escuchad[oa]\b/u,
   /\bnecesito que me escuchen\b/u,
   /\bquiero hablar con alguien\b/u,
   /\bnecesito hablar con alguien\b/u,
   /\bdesahogar(me)?\b/u,
-  /\bcuentame\b/u,
   /\bestoy (muy )?(cargad[oa]|estresad[oa]|agotad[oa]|abrumad[oa]|mal|triste)\b/u,
   /\bsobrecarga emocional\b/u,
   /\bsituacion (dificil|retadora|dura|pesada)\b/u,
@@ -254,7 +254,7 @@ export function clasificarRespaldo(mensajeSeguro: string): DecisionEnrutamiento 
   const normalizado = normalizarTexto(mensajeSeguro);
 
   const esPracticar = coincideAlguno(normalizado, PATRONES_PRACTICAR);
-  const esCuentame = coincideAlguno(normalizado, PATRONES_CUENTAME);
+  const esCatarsis = coincideAlguno(normalizado, PATRONES_CATARSIS);
   const esAvisos = coincideAlguno(normalizado, PATRONES_AVISOS);
   const esHistorial = coincideAlguno(normalizado, PATRONES_HISTORIAL);
   const esInsignias = coincideAlguno(normalizado, PATRONES_INSIGNIAS);
@@ -267,8 +267,8 @@ export function clasificarRespaldo(mensajeSeguro: string): DecisionEnrutamiento 
   let ruta: RutaServidor = "ninguna";
   if (esPracticar) {
     ruta = "practicar";
-  } else if (esCuentame) {
-    ruta = "cuentame";
+  } else if (esCatarsis) {
+    ruta = "catarsis";
   } else if (esAvisos) {
     ruta = "avisos";
   } else if (esHistorial) {
@@ -351,7 +351,7 @@ export function clasificarConDecisionModel(
         fuentesRequeridas.push("web");
       }
 
-      const rutaPrioritariaSeguimiento = ruta === "practicar" || ruta === "cuentame";
+      const rutaPrioritariaSeguimiento = ruta === "practicar" || ruta === "catarsis";
       const enviarSeguimiento =
         ruta !== "ninguna" &&
         confianzaRuta >= UMBRAL_CONFIANZA_RUTA_SEGUIMIENTO &&
@@ -384,7 +384,7 @@ export function clasificarConDecisionModel(
 
 const ETIQUETA_RUTA: Record<Exclude<RutaServidor, "ninguna">, string> = {
   practicar: "Practicar (simulador)",
-  cuentame: "Cuéntame",
+  catarsis: "Catarsis",
   temas: "Explorar catálogo",
   ruta: "Mi ruta de aprendizaje",
   sesiones: "Sesiones",
@@ -406,7 +406,7 @@ function urlDeRuta(
 
 /**
  * Builds the optional second WhatsApp message guiding the public servant to the matched
- * `servidor` web route (such as the live practice simulator or Cuéntame).
+ * `servidor` web route (such as the live practice simulator or Catarsis).
  */
 export function construirMensajeSeguimiento(
   decision: DecisionEnrutamiento,
@@ -426,8 +426,8 @@ export function construirMensajeSeguimiento(
   switch (vista) {
     case "practicar":
       return `Si quieres practicar en caliente con un ciudadano simulado (por chat o por voz) y recibir retroalimentación privada, puedes hacerlo ${destino}`;
-    case "cuentame":
-      return `Si quieres un espacio seguro y privado para contarnos cómo te has sentido, registrar una situación retadora o abrir la tarjeta de apoyo si necesitas hablar con alguien, puedes entrar a Cuéntame ${destino}`;
+    case "catarsis":
+      return `Si quieres un espacio seguro y privado para hacer catarsis, compartir cómo te has sentido, registrar una situación retadora o abrir la tarjeta de apoyo si necesitas hablar con alguien, puedes entrar a Catarsis ${destino}`;
     case "temas":
       return `Si quieres revisar los protocolos del Manual V3, tarjetas, material de apoyo y microcursos del catálogo, puedes explorarlos ${destino}`;
     case "ruta":
@@ -457,9 +457,9 @@ export function construirGuiaEnrutamiento(
     notas.push(
       "El enrutador detectó que el servidor quiere practicar en caliente en el simulador: dale una orientación breve y clara, sin inventar enlaces (el sistema enviará un segundo mensaje con el acceso al simulador).",
     );
-  } else if (decision.ruta === "cuentame") {
+  } else if (decision.ruta === "catarsis") {
     notas.push(
-      "El enrutador detectó que el servidor quiere sentirse escuchado o compartir una situación difícil: responde con calidez y respeto, sin diagnosticar ni reemplazar apoyo psicológico, sin deducir estrés clínico y sin inventar enlaces (el sistema enviará un segundo mensaje invitándolo a Cuéntame).",
+      "El enrutador detectó que el servidor quiere hacer catarsis, sentirse escuchado o compartir una situación difícil: responde con calidez y respeto, sin diagnosticar ni reemplazar apoyo psicológico, sin deducir estrés clínico y sin inventar enlaces (el sistema enviará un segundo mensaje invitándolo a Catarsis).",
     );
   } else if (decision.ruta !== "ninguna" && decision.enviarSeguimiento) {
     notas.push(

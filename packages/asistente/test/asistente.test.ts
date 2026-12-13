@@ -21,7 +21,7 @@ import {
   AsistenteLive,
   CROMA_MCP_URL_DEFECTO,
   EjecutorCodeMode,
-  EjecutorCodeModeJsLive,
+  EjecutorCodeModeAutoLive,
   EjecutorCodeModeLlamadasLive,
   EnrutadorConDecisionModelLive,
   HerramientasVaciasLive,
@@ -166,7 +166,7 @@ describe("Croma Code Mode", () => {
     expect(coincidencias[0]?.fuente).toBe("Trámites SUIT");
   });
 
-  it("exposes only 2 tools to the LLM, executes JS Code Mode against Croma, blocks globals, and logs source telemetry", async () => {
+  it("exposes only 2 tools to the LLM, executes zero-eval structured batch Code Mode against Croma, and logs source telemetry", async () => {
     const llamadasCroma: Array<{ readonly nombre: string; readonly argumentos: Schema.Json }> = [];
 
     const clienteFalso: ServicioClienteCromaMcp = {
@@ -195,13 +195,10 @@ describe("Croma Code Mode", () => {
       Effect.gen(function* () {
         const ejecutor = yield* EjecutorCodeMode;
         return yield* crearToolkitCromaCodeMode(clienteFalso, ejecutor, registro);
-      }).pipe(Effect.provide(EjecutorCodeModeJsLive)),
+      }).pipe(Effect.provide(EjecutorCodeModeAutoLive)),
     );
 
-    expect(cromaToolkit.modo).toBe("codigo");
-    if (cromaToolkit.modo !== "codigo") {
-      throw new Error("Se esperaba el ejecutor de JavaScript.");
-    }
+    expect(cromaToolkit.modo).toBe("llamadas");
     const nombresExpuestos = Object.keys(cromaToolkit.toolkit.tools).sort((a, b) =>
       a.localeCompare(b),
     );
@@ -238,13 +235,16 @@ describe("Croma Code Mode", () => {
                 id: "call_exec",
                 name: "croma_ejecutar",
                 params: {
-                  codigo: [
-                    "const hayFetch = fetch !== undefined;",
-                    "const hayProcess = process !== undefined;",
-                    "const lista = await croma.suit_procedures_search({ query: 'uso del suelo' });",
-                    "const detalle = await croma.suit_procedure({ id: lista.items[0].id });",
-                    "return { hayFetch, hayProcess, detalle };",
-                  ].join("\n"),
+                  llamadas: [
+                    {
+                      herramienta: "suit_procedures_search",
+                      argumentos: { query: "uso del suelo" },
+                    },
+                    {
+                      herramienta: "suit_procedure",
+                      argumentos: { id: "SUIT-42" },
+                    },
+                  ],
                 },
                 providerExecuted: false,
               },
@@ -252,8 +252,6 @@ describe("Croma Code Mode", () => {
           }
 
           const historial = JSON.stringify(options.prompt);
-          expect(historial).toContain('hayFetch\\":false');
-          expect(historial).toContain('hayProcess\\":false');
           expect(historial).toContain("15 días hábiles");
 
           return Effect.succeed([
@@ -560,7 +558,7 @@ describe("Asistente", () => {
 
 const TODAS_LAS_RUTAS: ReadonlyArray<RutaServidor> = [
   "practicar",
-  "cuentame",
+  "catarsis",
   "temas",
   "ruta",
   "sesiones",
@@ -661,7 +659,7 @@ describe("Enrutador Jev (@effect/ai-typesafe)", () => {
       estadosEnviadosAJev.push(texto);
 
       const esPracticar = texto.toLowerCase().includes("practicar");
-      const ruta: RutaServidor = esPracticar ? "practicar" : "cuentame";
+      const ruta: RutaServidor = esPracticar ? "practicar" : "catarsis";
 
       return Effect.succeed({
         model: "jev-1.14.0",
@@ -745,7 +743,7 @@ describe("Enrutador Jev (@effect/ai-typesafe)", () => {
     expect(estadosEnviadosAJev[0]).not.toContain("1020304050");
     expect(estadosEnviadosAJev[0]).toContain("[documento]");
 
-    const cuentame = await Effect.runPromise(
+    const catarsis = await Effect.runPromise(
       Effect.gen(function* () {
         const asistente = yield* Asistente;
         return yield* asistente.responderConRuta(
@@ -754,10 +752,10 @@ describe("Enrutador Jev (@effect/ai-typesafe)", () => {
       }).pipe(Effect.provide(capa)),
     );
 
-    expect(cuentame.enrutamiento.ruta).toBe("cuentame");
-    expect(cuentame.enrutamiento.enviarSeguimiento).toBe(true);
-    expect(cuentame.mensajeSeguimiento).toContain("Cuéntame");
-    expect(cuentame.mensajeSeguimiento).toContain("https://cuidadores.example/?vista=cuentame");
+    expect(catarsis.enrutamiento.ruta).toBe("catarsis");
+    expect(catarsis.enrutamiento.enviarSeguimiento).toBe(true);
+    expect(catarsis.mensajeSeguimiento).toContain("Catarsis");
+    expect(catarsis.mensajeSeguimiento).toContain("https://cuidadores.example/?vista=catarsis");
 
     // Neither turn required external data sources, so the LLM received zero tools both times.
     expect(conteosHerramientasPorTurno).toStrictEqual([0, 0]);
@@ -888,10 +886,10 @@ describe("Enrutador Jev (@effect/ai-typesafe)", () => {
 
   it("builds safe Spanish follow-ups without fabricating URLs when APP_WEB_URL is omitted", () => {
     const decision = clasificarRespaldo("Hoy me siento muy cargado, necesito desahogarme");
-    expect(decision.ruta).toBe("cuentame");
+    expect(decision.ruta).toBe("catarsis");
 
     const sinUrl = construirMensajeSeguimiento(decision, undefined);
-    expect(sinUrl).toContain("Cuéntame");
+    expect(sinUrl).toContain("Catarsis");
     expect(sinUrl).not.toContain("http");
 
     const conUrl = construirMensajeSeguimiento(

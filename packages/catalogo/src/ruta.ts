@@ -1,15 +1,15 @@
 import {
   type Actividad,
-  CuentameGuardado,
-  CuentameMio,
+  EntradaCatarsisGuardada,
+  EntradaCatarsisMia,
   InsigniaObtenida,
   MINIMO_PARA_TOTALES,
-  type NuevoCuentame,
-  NuevoCuentame as EsquemaCuentame,
+  type NuevaEntradaCatarsis,
+  NuevaEntradaCatarsis as EsquemaEntradaCatarsis,
   PESOS_PIN_SUGERIDOS,
   ParadaDetalle,
   ReglaPin,
-  ResumenCuentame,
+  ResumenCatarsis,
   RolNoAutorizado,
   RutaAprendizaje,
   Sensacion,
@@ -53,7 +53,7 @@ const FilaDisponible = Schema.Struct({
 });
 const FilaInsignia = Schema.Struct({ codigo: Schema.String, obtenidaEn: Schema.String });
 const FilaReglaPin = Schema.Struct({ regla: ReglaPin });
-const FilaCuentame = Schema.Struct({
+const FilaEntradaCatarsis = Schema.Struct({
   id: Schema.String,
   entrada: Schema.Unknown,
   recibidoEn: Schema.String,
@@ -67,11 +67,11 @@ const verificarEquipo = (usuario: UsuarioCatalogo) =>
 
 /** Hides personal data in every free-text field of an entry; returns how many were hidden. */
 interface EntradaLimpia {
-  readonly entrada: NuevoCuentame;
+  readonly entrada: NuevaEntradaCatarsis;
   readonly ocultos: number;
 }
 
-const limpiar = (entrada: NuevoCuentame): EntradaLimpia => {
+const limpiar = (entrada: NuevaEntradaCatarsis): EntradaLimpia => {
   switch (entrada.tipo) {
     case "sensacion": {
       const comentario = ocultarDatosPersonales(entrada.comentario);
@@ -93,9 +93,9 @@ const limpiar = (entrada: NuevoCuentame): EntradaLimpia => {
 };
 
 /**
- * The caregiver's learning route (scope of Mi Ruta) and "Cuéntame". The route is computed from
- * finished content and attended sessions; badges are stored the first time they are reached and
- * queue `InsigniaObtenida`.
+ * The caregiver's learning route (scope of Mi Ruta) and written "Catarsis" entries. The route is
+ * computed from finished content and attended sessions; badges are stored the first time they are
+ * reached and queue `InsigniaObtenida`.
  */
 export const crearRuta = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
@@ -257,16 +257,16 @@ export const crearRuta = Effect.gen(function* () {
       });
     });
 
-  const contar = (cuidadorId: string, entrada: NuevoCuentame) =>
+  const registrarCatarsis = (cuidadorId: string, entrada: NuevaEntradaCatarsis) =>
     Effect.gen(function* () {
       const limpia = limpiar(entrada);
       const id = crypto.randomUUID();
       const recibidoEn = new Date().toISOString();
-      const codificada = Schema.encodeSync(EsquemaCuentame)(limpia.entrada);
+      const codificada = Schema.encodeSync(EsquemaEntradaCatarsis)(limpia.entrada);
       yield* sql`
-        INSERT INTO catalogo.cuentame (id, cuidador_id, tipo, entrada, recibido_en)
+        INSERT INTO catalogo.catarsis_entrada (id, cuidador_id, tipo, entrada, recibido_en)
         VALUES (${id}, ${cuidadorId}, ${entrada.tipo}, ${JSON.stringify(codificada)}::jsonb, ${recibidoEn})`;
-      return new CuentameGuardado({
+      return new EntradaCatarsisGuardada({
         id,
         recibidoEn,
         datosOcultos: limpia.ocultos,
@@ -274,28 +274,31 @@ export const crearRuta = Effect.gen(function* () {
       });
     });
 
-  const loQueConte = (cuidadorId: string) =>
+  const misEntradasCatarsis = (cuidadorId: string) =>
     Effect.gen(function* () {
       const filas = yield* sql`
         SELECT id, entrada, to_char(recibido_en AT TIME ZONE 'UTC', ${sql.literal(INSTANTE)}) AS recibido_en
-        FROM catalogo.cuentame WHERE cuidador_id = ${cuidadorId}
+        FROM catalogo.catarsis_entrada WHERE cuidador_id = ${cuidadorId}
         ORDER BY recibido_en DESC`;
-      const decodificadas = yield* Schema.decodeUnknownEffect(Schema.Array(FilaCuentame))(filas);
+      const decodificadas = yield* Schema.decodeUnknownEffect(Schema.Array(FilaEntradaCatarsis))(
+        filas,
+      );
       return yield* Effect.forEach(decodificadas, (fila) =>
         Effect.map(
-          Schema.decodeUnknownEffect(EsquemaCuentame)(fila.entrada),
-          (entrada) => new CuentameMio({ id: fila.id, entrada, recibidoEn: fila.recibidoEn }),
+          Schema.decodeUnknownEffect(EsquemaEntradaCatarsis)(fila.entrada),
+          (entrada) =>
+            new EntradaCatarsisMia({ id: fila.id, entrada, recibidoEn: fila.recibidoEn }),
         ),
       );
     });
 
   /** For the EHS team: never the caregiver's id, and feelings only as totals from 5 answers. */
-  const resumen = (usuario: UsuarioCatalogo) =>
+  const resumenCatarsis = (usuario: UsuarioCatalogo) =>
     Effect.gen(function* () {
       yield* verificarEquipo(usuario);
       const conteo = yield* sql<{ readonly sensacion: string; readonly cantidad: number }>`
         SELECT entrada ->> 'sensacion' AS sensacion, count(*)::int AS cantidad
-        FROM catalogo.cuentame WHERE tipo = 'sensacion'
+        FROM catalogo.catarsis_entrada WHERE tipo = 'sensacion'
         GROUP BY entrada ->> 'sensacion'`;
       const sensaciones = yield* Schema.decodeUnknownEffect(
         Schema.Array(Schema.Struct({ sensacion: Sensacion, cantidad: Schema.Number })),
@@ -306,7 +309,7 @@ export const crearRuta = Effect.gen(function* () {
                to_char(q.recibido_en AT TIME ZONE 'UTC', ${sql.literal(INSTANTE)}) AS recibido_en,
                CASE WHEN c.id IS NULL THEN NULL
                     ELSE jsonb_build_object('codigo', c.codigo, 'titulo', c.titulo) END AS contenido
-        FROM catalogo.cuentame q
+        FROM catalogo.catarsis_entrada q
         LEFT JOIN catalogo.contenido c ON c.id = (q.entrada ->> 'contenidoId')::uuid
         WHERE q.tipo = 'mejora'
         ORDER BY q.recibido_en DESC`;
@@ -314,9 +317,9 @@ export const crearRuta = Effect.gen(function* () {
         SELECT id, entrada ->> 'quePaso' AS que_paso, entrada ->> 'comoLaGestione' AS como_la_gestione,
                entrada ->> 'tema' AS tema, (entrada ->> 'autorizaCompartir')::boolean AS autoriza_compartir,
                to_char(recibido_en AT TIME ZONE 'UTC', ${sql.literal(INSTANTE)}) AS recibido_en
-        FROM catalogo.cuentame WHERE tipo = 'situacion'
+        FROM catalogo.catarsis_entrada WHERE tipo = 'situacion'
         ORDER BY recibido_en DESC`;
-      return yield* Schema.decodeUnknownEffect(ResumenCuentame)({
+      return yield* Schema.decodeUnknownEffect(ResumenCatarsis)({
         totalSensaciones: total,
         sensaciones: total >= MINIMO_PARA_TOTALES ? sensaciones : null,
         mejoras,
@@ -324,7 +327,7 @@ export const crearRuta = Effect.gen(function* () {
       });
     });
 
-  return { ruta, parada, contar, loQueConte, resumen };
+  return { ruta, parada, registrarCatarsis, misEntradasCatarsis, resumenCatarsis };
 });
 
 export class RutaServicio extends Context.Service<RutaServicio, Effect.Success<typeof crearRuta>>()(

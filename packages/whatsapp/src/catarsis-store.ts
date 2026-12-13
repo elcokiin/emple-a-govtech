@@ -1,6 +1,7 @@
 import {
   type AnalisisSentimientoCatarsis,
   type RegistroCatarsis,
+  TTL_PENDIENTE_CATARSIS_MS,
   construirRegistroCatarsis,
 } from "@govtech/domain/catarsis";
 import * as Context from "effect/Context";
@@ -59,13 +60,31 @@ export function crearAlmacenCatarsisMemoria(
     string,
     { readonly cuidadorId: string; readonly entidadCodigo: string | null }
   >,
+  ahora: () => number = () => Date.now(),
 ): AlmacenCatarsis & { readonly todos: () => ReadonlyArray<RegistroCatarsis> } {
   const registros: Array<RegistroCatarsis> = [];
+
+  /** Purges unanswered pending transcripts older than 24h (Ley 1581 de 2012). */
+  const depurarExpiradas = () => {
+    const limite = ahora() - TTL_PENDIENTE_CATARSIS_MS;
+    for (let indice = registros.length - 1; indice >= 0; indice -= 1) {
+      const item = registros[indice];
+      if (
+        item !== undefined &&
+        item.estadoConsentimiento === "pendiente" &&
+        !item.esDemo &&
+        Date.parse(item.recibidoEn) < limite
+      ) {
+        registros.splice(indice, 1);
+      }
+    }
+  };
 
   const actualizarPendiente = (
     id: string,
     transformar: (actual: RegistroCatarsis) => RegistroCatarsis,
   ): Option.Option<RegistroCatarsis> => {
+    depurarExpiradas();
     const indice = registros.findIndex((item) => item.id === id);
     if (indice < 0) {
       return Option.none();
@@ -85,6 +104,7 @@ export function crearAlmacenCatarsisMemoria(
   return {
     guardarPendiente: (entrada) =>
       Effect.sync(() => {
+        depurarExpiradas();
         if (entrada.mensajeWhatsappId !== undefined) {
           const existente = registros.find(
             (item) => item.mensajeWhatsappId === entrada.mensajeWhatsappId,
@@ -106,7 +126,7 @@ export function crearAlmacenCatarsisMemoria(
           datosOcultos: entrada.datosOcultos,
           estadoConsentimiento: "pendiente",
           analisis: null,
-          recibidoEn: new Date().toISOString(),
+          recibidoEn: new Date(ahora()).toISOString(),
           consentidoEn: null,
         });
         registros.push(creado);
@@ -115,6 +135,7 @@ export function crearAlmacenCatarsisMemoria(
 
     obtenerPendiente: (identidadWhatsapp) =>
       Effect.sync(() => {
+        depurarExpiradas();
         for (let indice = registros.length - 1; indice >= 0; indice -= 1) {
           const item = registros[indice];
           if (

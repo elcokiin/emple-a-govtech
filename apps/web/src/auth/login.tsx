@@ -164,12 +164,12 @@ export function PantallaAutenticacion() {
               >
                 <img
                   src="/logo-cuidadores-corazon.png"
-                  alt="Logo Emplea-a, Cuidadores de la Confianza"
+                  alt="Logo Emple-a, Cuidadores de la Confianza"
                   className="size-8 shrink-0 object-contain"
                 />
                 <span className="grid leading-tight">
                   <span className="text-base font-extrabold tracking-tight text-foreground">
-                    Emplea-a
+                    Emple-a
                   </span>
                   <span className="text-xs font-semibold text-muted-foreground">
                     Cuidadores de la Confianza
