@@ -4,8 +4,8 @@ Cubre [HU-18](../backlog/historias.md) (aviso) y [HU-21](../backlog/historias.md
 fuente). WhatsApp tiene dos trabajos: **recordar la práctica** y **responder las dudas del servidor
 con una fuente**. La práctica sigue en la web.
 
-**Estado:** alcance definido. Solo los avisos están construidos; el asistente no está construido y
-depende del hueco de datos de este documento.
+**Estado:** avisos y respuestas con IA construidos. El asistente todavía no cita fuentes porque el
+corpus no está conectado; ver [hueco de datos](#hueco-datos-de-cuidadores-de-la-confianza).
 
 ## Resumen
 
@@ -60,24 +60,25 @@ Reglas del conocimiento:
 - **El resultado individual no viaja por WhatsApp.** La práctica y su feedback siguen en la web y
   solo los ve el servidor (regla 1).
 - **No se piden datos de ciudadanos.** El chat avisa: "Conversas con una IA. No escribas datos
-  reales de ciudadanos". Si llegan, se ocultan antes de guardar.
+  reales de ciudadanos". Si llegan, se ocultan antes de llegar al modelo.
 - **La atención real no se graba ni se transcribe.** WhatsApp es para consultar y recordar, no para
   escuchar al ciudadano (regla 2).
-- **El historial es privado.** Sirve para dar continuidad a la conversación y para que el servidor
-  consulte lo que preguntó. No se usa para evaluar desempeño ni para rankings.
-- **Baja y desvinculación.** "SALIR", "BAJA", "STOP" o "no más avisos" apagan los avisos. El
-  servidor puede pedir que se borre su historial.
+- **El historial es privado.** Cuando se guarde, servirá para dar continuidad a la conversación y
+  para que el servidor consulte lo que preguntó. No se usa para evaluar desempeño ni para rankings.
+- **Desactivación de avisos.** El servidor activa o desactiva los recordatorios desde su preferencia
+  en la web, y puede pedir que se borre su historial.
 
 ## Qué está construido y qué falta
 
-| Parte                       | Estado                                                           |
-| --------------------------- | ---------------------------------------------------------------- |
-| Aviso con enlace y baja     | Construido y desplegado ([avisos con Kapso](avisos-whatsapp.md)) |
-| Consulta con fuente         | Documentado; sin construir ([HU-21](../backlog/historias.md))    |
-| Base consultable del corpus | Hueco aparte; ver abajo                                          |
+| Parte                             | Estado                                                                |
+| --------------------------------- | --------------------------------------------------------------------- |
+| Aviso con enlace y preferencias   | Construido y desplegado ([integración con Kapso](avisos-whatsapp.md)) |
+| Respuesta con IA (Azure) + MCP    | Construido en `packages/asistente` y conectado en `packages/whatsapp` |
+| Base consultable del corpus (MCP) | Hueco aparte; ver abajo                                               |
 
-Hoy, cualquier mensaje entrante que no sea una baja recibe el enlace de la práctica. El asistente lo
-reemplaza cuando exista la base consultable.
+El webhook manda cada mensaje de texto al asistente de `packages/asistente`, que oculta datos
+personales antes de llamar al modelo. Cuando `MCP_SERVERS` apunte a un servidor con el corpus, el
+asistente consultará esas fuentes antes de responder.
 
 ## Hueco: datos de Cuidadores de la Confianza
 

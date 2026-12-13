@@ -84,23 +84,23 @@ WhatsApp avisa y responde; la web entrena. El alcance completo del canal está e
 
 - **Permiso primero.** El servidor activa los avisos en la app. Sin permiso no llega nada.
 - **El aviso es fijo:** saludo, una invitación a practicar y el enlace. `textoDeAviso` no recibe resultados, así que no puede filtrarlos (criterio 3). El esquema `AvisoPractica` descarta cualquier campo extra.
-- **El asistente responde con fuente.** Ante una duda de trámite, protocolo o principio, cita la fuente y la fecha. Si no la encuentra, lo dice y deriva a una persona; no inventa (regla 3).
-- **Baja con una palabra:** "SALIR", "BAJA", "STOP" o "no más avisos" apagan los avisos (`esPedidoDeBaja`, criterio 2).
+- **El asistente responde con el modelo de Azure.** Cada mensaje entrante lo contesta `packages/asistente`, que oculta datos personales y puede consultar servidores MCP. Cuando consulte el corpus, citará la fuente y la fecha; si no la encuentra, lo dirá y no inventará (regla 3).
+- **Preferencia en la web:** el servidor activa o desactiva los recordatorios desde la aplicación, sin palabras clave en el chat.
 - **Máximo 1 aviso al día,** en horario laboral.
 - **Plantilla de utilidad aprobada por Meta,** porque el aviso sale fuera de la ventana de 24 horas.
 
 **Proveedor:** para la demo, el sandbox de Kapso (sus guías ya están en el repo, PR #3). Para la Alcaldía, Azure Communication Services. Queda como [decisión abierta](../gobernanza.md#decisiones-abiertas).
 
-La parte construida (rutas, webhook firmado, plantilla y demo local) está en
-[avisos por WhatsApp con Kapso](avisos-whatsapp.md). El asistente ([HU-21](../backlog/historias.md))
-no está construido: depende de definir cómo se ingiere y se consulta el corpus de Cuidadores de la
-Confianza.
+La parte construida (paquetes `packages/whatsapp` y `packages/asistente`, rutas, webhook firmado,
+conexión con Azure Foundry y soporte MCP) está en [avisos por WhatsApp con Kapso](avisos-whatsapp.md).
+Para que [HU-21](../backlog/historias.md) cite el corpus completo de Cuidadores de la Confianza
+falta definir su ingesta y exponerlo como servidor MCP.
 
 ## Qué trae este PR
 
 - Este documento, HU-08 descartada, HU-20 nueva y ajustes en la propuesta, las reglas, los indicadores, la épica y la [gobernanza](../gobernanza.md).
 - `packages/domain`: `SegmentoTranscripcion`, `ResultadoEncuesta` y `CanalEncuesta`, `PreferenciaAvisos` y `AvisoPractica`, con pruebas.
-- `packages/utils`: `ocultarDatosPersonales`, `fusionarSegmento`, `textoDeAviso` y `esPedidoDeBaja`, con pruebas.
+- `packages/utils`: `ocultarDatosPersonales`, `fusionarSegmento` y `textoDeAviso`, con pruebas.
 
 ## Qué no trae
 

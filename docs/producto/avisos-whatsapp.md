@@ -1,91 +1,113 @@
-# Avisos por WhatsApp con Kapso
+# WhatsApp con Kapso y asistente en Azure Foundry
 
-Cubre solo [HU-18](../backlog/historias.md). WhatsApp avisa y la web entrena: el servidor recibe un
-mensaje corto con el enlace a su práctica y puede pedir la baja con una palabra.
+Cubre la integración técnica de [HU-18](../backlog/historias.md) (avisos) y la base de
+[HU-21](../backlog/historias.md) (respuestas con IA). Kapso entrega los webhooks firmados y envía los
+mensajes; el modelo y las herramientas están en `packages/asistente`.
 
-> El alcance completo del canal, incluido el asistente que responde consultas con fuente, está en
-> [WhatsApp: asistente y avisos](whatsapp.md). Este documento describe únicamente la parte construida.
+> El alcance funcional del canal está en [WhatsApp: asistente y avisos](whatsapp.md).
 
-**Estado:** desplegada en Cloudflare y probada de punta a punta con el webhook de Kapso. Falta la
-aprobación de la plantilla por Meta y confirmar el aviso real al servidor de prueba.
+**Estado:** el asistente (`packages/asistente`) llama al modelo desplegado en Azure AI Foundry
+(`@effect/ai-openai-compat`) y puede consultar servidores MCP remotos por Streamable HTTP (`McpClient`).
+El canal de WhatsApp (`packages/whatsapp`) recibe, verifica y responde. Falta que Meta apruebe la
+plantilla y conectar el primer servidor MCP del corpus.
 
 ## URLs de la demo
 
 | Parte   | URL                                                                                             |
 | ------- | ----------------------------------------------------------------------------------------------- |
-| API     | `https://govtech-api-live-cokiin-g5m3jtjmv53wpxcx.tenjodiego961.workers.dev`                    |
-| Web     | `https://govtech-web-live-cokiin-2vcne7dudeix4h2x.tenjodiego961.workers.dev`                    |
-| Webhook | `https://govtech-api-live-cokiin-g5m3jtjmv53wpxcx.tenjodiego961.workers.dev/api/webhooks/kapso` |
+| API     | `https://govtech-api-live-cokiin-fiewtrymanz6ww6r.tenjodiego961.workers.dev`                    |
+| Web     | `https://govtech-web-live-cokiin-crqkkpwwijoudu6m.tenjodiego961.workers.dev`                    |
+| Webhook | `https://govtech-api-live-cokiin-fiewtrymanz6ww6r.tenjodiego961.workers.dev/api/webhooks/kapso` |
+
+## Arquitectura por paquetes
+
+```text
+packages/asistente (@govtech/asistente)   ← agnóstico al canal (WhatsApp y web)
+  ├─ config.ts     AZURE_FOUNDRY_* y lista opcional de MCP_SERVERS
+  ├─ modelo.ts     LanguageModel sobre Azure Foundry (@effect/ai-openai-compat)
+  ├─ mcp.ts        McpClient (Streamable HTTP) → Toolkit combinado por turno
+  └─ asistente.ts  oculta PII + loop agéntico (Chat) con herramientas MCP
+
+packages/whatsapp (@govtech/whatsapp)     ← capa del canal WhatsApp
+  ├─ config.ts     credenciales de Kapso y token de avisos
+  ├─ firma.ts      verificación HMAC-SHA256 sobre bytes crudos (crypto.subtle)
+  ├─ store.ts      preferencias de avisos (memoria local / KV en Cloudflare)
+  ├─ cliente.ts    servicio WhatsApp + adaptador Kapso (reemplazable por ACS)
+  └─ webhook.ts    procesarWebhookKapso → llama a Asistente → responde por WhatsApp
+
+apps/api (@govtech/api)                   ← recibe la petición y delega (Bun / Workers)
+  ├─ POST /api/webhooks/kapso      delega a procesarWebhookKapso
+  ├─ POST /api/asistente           llama al servicio Asistente
+  └─ POST/GET /api/avisos*         gestiona opt-in y envío de recordatorios
+```
 
 ## Cómo funciona
 
 ```text
-servidor (web)
-  │  POST /api/avisos/preferencia  {telefono, acepta}
+servidor (WhatsApp)
+  ▼  envía cualquier mensaje de texto
+Kapso webhook ──► POST /api/webhooks/kapso
+  │  1. verifica X-Webhook-Signature (HMAC-SHA256 sobre el cuerpo crudo)
+  │  2. descubre herramientas de los servidores en MCP_SERVERS (si existen)
+  │  3. oculta datos personales y consulta el modelo de Azure (hasta 5 pasos con herramientas)
   ▼
-apps/api  ── guarda la preferencia (memoria del proceso)
-  │
-  │  POST /api/avisos  {telefono, enlace}   (solo el servidor, con X-Avisos-Token)
-  ▼
-Kapso Meta proxy ──► WhatsApp ──► servidor: mensaje con enlace
-
-servidor responde "SALIR"
-  ▼
-WhatsApp ──► webhook de Kapso ──► POST /api/webhooks/kapso
-  │  verifica X-Webhook-Signature (HMAC-SHA256 sobre el cuerpo crudo)
-  ▼
-apps/api  ── apaga los avisos y confirma la baja
-
-Cualquier otro mensaje entrante ("Hola", una duda) recibe el enlace de la práctica con
-`textoDeAviso(PRACTICA_URL)`. Si la persona ya pidió la baja, no recibe nada. Este comportamiento es
-el actual; el asistente de [whatsapp.md](whatsapp.md) lo reemplaza cuando exista la base consultable.
+WhatsApp (Kapso Meta proxy) ──► respuesta del modelo al servidor
 ```
 
-El mensaje no lleva puntaje, feedback ni detalles de la práctica: `textoDeAviso` solo recibe el
-enlace y `AvisoPractica` descarta cualquier campo extra (regla 1).
+Para los avisos proactivos (`HU-18`), el servidor activa o desactiva su preferencia desde la web
+(`POST /api/avisos/preferencia`). El aviso (`textoDeAviso`) solo lleva el enlace a la práctica y
+`AvisoPractica` descarta cualquier campo extra (regla 1).
 
-## Contrato
+## Contrato y utilidades
 
-En `packages/domain/src/avisos.ts`:
+En `packages/domain/src/avisos.ts` y `packages/domain/src/asistente.ts`:
 
-| Tipo                    | Para                                                    |
-| ----------------------- | ------------------------------------------------------- |
-| `CambioPreferencia`     | El servidor activa o desactiva los avisos de su número. |
-| `PreferenciaAvisos`     | El sí o no guardado, con fecha.                         |
-| `EstadoAviso`           | Lo que la web muestra al consultar un número.           |
-| `SolicitudAviso`        | El pedido interno de envío: número y enlace.            |
-| `AvisoEnviado`          | El recibo de WhatsApp (`wamid`).                        |
-| `EventoMensajeRecibido` | El evento v2 de Kapso que trae el texto entrante.       |
+| Tipo                    | Para                                                            |
+| ----------------------- | --------------------------------------------------------------- |
+| `CambioPreferencia`     | El servidor activa o desactiva los avisos desde la web.         |
+| `PreferenciaAvisos`     | El sí o no guardado, con fecha.                                 |
+| `EstadoAviso`           | Lo que la web muestra al consultar un número.                   |
+| `SolicitudAviso`        | El pedido interno de envío: número o BSUID y enlace.            |
+| `AvisoEnviado`          | El recibo de WhatsApp (`wamid`).                                |
+| `EventoMensajeRecibido` | El evento v2 de Kapso que trae el texto entrante.               |
+| `PreguntaAsistente`     | Consulta directa al asistente por HTTP (`POST /api/asistente`). |
+| `RespuestaAsistente`    | Texto generado y nombre del deployment de Azure Foundry.        |
 
-En `packages/utils/src/avisos.ts`: `textoDeAviso`, `textoDeBaja`, `esPedidoDeBaja`,
-`normalizarTelefono`, `esTelefonoValido` y `telefonoParaMeta`.
+En `packages/utils/src/avisos.ts`: `textoDeAviso`, `normalizarTelefono`, `esTelefonoValido` y
+`telefonoParaMeta`.
 
 ## Rutas
 
-| Método | Ruta                      | Quién la usa      | Notas                                                                 |
-| ------ | ------------------------- | ----------------- | --------------------------------------------------------------------- |
-| `POST` | `/api/avisos/preferencia` | web               | Sin preferencia guardada no se envía nada.                            |
-| `GET`  | `/api/avisos/:telefono`   | web               | `404` si el número nunca eligió.                                      |
-| `POST` | `/api/avisos`             | servidor / script | Exige `x-avisos-token` y un sí guardado. Acepta `telefono` o `bsuid`. |
-| `POST` | `/api/webhooks/kapso`     | Kapso             | Verifica la firma antes de leer el cuerpo.                            |
+| Método | Ruta                      | Quién la usa | Notas                                                                                                          |
+| ------ | ------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------- |
+| `POST` | `/api/avisos/preferencia` | web          | Sin preferencia guardada no se envían recordatorios proactivos.                                                |
+| `GET`  | `/api/avisos/:telefono`   | web          | `404` si el número nunca eligió.                                                                               |
+| `POST` | `/api/avisos`             | servidor     | Exige `x-avisos-token` y un sí guardado. El sí se guarda por teléfono; un envío solo con BSUID responde `409`. |
+| `POST` | `/api/webhooks/kapso`     | Kapso        | Verifica firma HMAC y responde con el asistente de Azure Foundry.                                              |
+| `POST` | `/api/asistente`          | web / API    | Consulta al mismo servicio `Asistente` con Azure Foundry y MCPs.                                               |
+
+## Dónde ver qué pasó
+
+| Pregunta                                     | Dónde                                                                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| ¿Llegó el mensaje y se respondió?            | Kapso → **WhatsApp → Messages** (entrante y saliente con su estado)                                    |
+| ¿Kapso entregó el webhook? ¿Con qué código?  | Kapso → **Logs** (`search_logs`, fuente `webhook_delivery`) y `list_whatsapp_webhook_deliveries`       |
+| ¿El worker llamó a Meta y con qué respuesta? | Kapso → **Logs** (fuente `external_api_log`): `200` enviado, `422` fuera de la ventana de 24 h         |
+| ¿Qué hizo el Worker paso a paso?             | Cloudflare → Workers & Pages → `govtech-api-live-cokiin-…` → **Logs**, o `bunx wrangler tail <worker>` |
+| ¿Qué respondió el modelo de Azure?           | `POST /api/asistente` con la misma pregunta, o los logs del Worker                                     |
+
+El webhook registra por qué ignora un evento (otro número, mensaje sin texto, cuerpo inesperado o
+remitente sin teléfono ni BSUID). Así los logs distinguen «no contestó» de «no llegó».
 
 ## Usuarios con nombre de usuario (BSUID)
 
-WhatsApp ya tiene nombres de usuario. En esos casos Meta **no envía el teléfono** en el evento; manda
-un `business_scoped_user_id` (`CO.1743254147594953`) y el teléfono queda en `null`. Por eso:
+WhatsApp ya tiene nombres de usuario. En esos casos Meta **no envía el teléfono** en el evento: manda
+`phone_number: null` y un `business_scoped_user_id` (`CO.1743254147594953`). El contrato acepta ambos
+campos como `null`, el webhook resuelve la identidad por BSUID y responde por BSUID con
+`WhatsApp.enviarTexto`.
 
-- El webhook acepta eventos con solo BSUID, guarda la baja bajo ese identificador y responde por
-  BSUID.
-- `SolicitudAviso` acepta `telefono` o `bsuid`. El script también:
-
-  ```bash
-  bun run aviso +573197293579
-  bun run aviso CO.1743254147594953
-  ```
-
-- La web sigue haciendo opt-in por teléfono. Para un usuario que solo existe como BSUID hace falta
-  vincularlo: que escriba una vez al número de la demo y guardar el BSUID que llega en el webhook.
-  La plantilla aprobada por Meta es la otra vía para iniciar la conversación sin ese paso.
+Los recordatorios proactivos siguen exigiendo un teléfono con preferencia guardada. Un envío solo
+con BSUID se rechaza con `409` porque todavía no hay forma de registrar ese consentimiento.
 
 ## Configuración
 
@@ -98,12 +120,29 @@ KAPSO_PHONE_NUMBER_ID=1447526541786355
 KAPSO_WEBHOOK_SECRET=...       # openssl rand -hex 32, el mismo que se registra en Kapso
 KAPSO_TEMPLATE_RECORDATORIO=   # vacío mientras se envía texto dentro de la ventana de 24 h
 AVISOS_TOKEN=...               # openssl rand -hex 32, para POST /api/avisos
-PRACTICA_URL=http://localhost:3000/practica
+
+AZURE_FOUNDRY_ENDPOINT=https://govtech-ai-foundry.services.ai.azure.com/openai/v1
+AZURE_FOUNDRY_API_KEY=...      # llave del recurso en Azure AI Foundry
+AZURE_FOUNDRY_DEPLOYMENT=asistente
+
+# Opcional: servidores MCP remotos (Streamable HTTP) expuestos como herramientas al modelo
+MCP_SERVERS=[{"nombre":"cuidadores","url":"https://mcp.example/cuidadores","protocolo":"2025-11-25"}]
 ```
 
-`KAPSO_TEMPLATE_RECORDATORIO` vacío envía texto libre. Meta solo lo permite dentro de las 24 horas
-después del último mensaje del servidor. Fuera de esa ventana hay que usar la plantilla
-`recordatorio_practica` (`docs/producto/plantilla-recordatorio.json`), que está en revisión.
+### Conexión de servidores MCP
+
+`packages/asistente` usa el `McpClient` nativo de `effect/ai` (sin dependencias externas ni código
+solo de Node, compatible con Bun y Cloudflare Workers). Cada entrada en `MCP_SERVERS` acepta:
+
+- `nombre`: identificador del servidor (se usa como prefijo `<nombre>__` de sus herramientas).
+- `url`: endpoint Streamable HTTP del servidor MCP.
+- `protocolo`: `"2025-11-25"` (por defecto) o `"2026-07-28"`.
+- `prefijo`: prefijo personalizado opcional para evitar colisiones entre servidores.
+- `encabezados`: lista opcional `[{ "nombre": "Authorization", "valor": "Bearer ..." }]`.
+- `timeoutMs`: tiempo máximo por descubrimiento o llamada (15 s por defecto).
+
+Las conexiones viven en un `Scope` por turno y se cierran al responder. Si un servidor MCP no
+responde, se registra un aviso y el modelo sigue con las demás herramientas.
 
 ## Webhook en Kapso
 
@@ -122,49 +161,27 @@ kapso whatsapp webhooks new \
 La firma llega en `X-Webhook-Signature` y se verifica con `crypto.subtle` sobre los bytes crudos,
 antes de decodificar el JSON. Un webhook con firma inválida responde `401` y no procesa nada.
 
-## Demo local
-
-```bash
-bun run dev            # API en 3001, web en 3000
-# En la web: escribe el número, activa "Quiero recibir avisos" y guarda.
-bun run aviso +573001234567
-```
-
-El número debe haber escrito al número de Kapso en las últimas 24 horas. Luego responde `SALIR` y el
-webhook apaga los avisos.
-
-En la demo publicada, el mismo flujo usa
-`https://govtech-web-live-cokiin-2vcne7dudeix4h2x.tenjodiego961.workers.dev`. Para enviar el aviso:
-
-```bash
-AVISOS_TOKEN=... bun run aviso +573197293579
-```
-
-Para probar el webhook sin Kapso, firmar el cuerpo con el mismo secreto y enviarlo a
-`/api/webhooks/kapso` con `x-webhook-event: whatsapp.message.received`.
-
 ## Pruebas
 
 - `packages/domain`: esquemas, teléfono E.164 y descarte de campos extra.
-- `packages/utils`: texto del aviso, palabras de baja y normalización del número.
-- `apps/api/test/avisos.test.ts`: opt-in, `404`, envío sin permiso (`409`), token inválido (`401`),
-  firma inválida (`401`), `SALIR` guarda la baja y confirma, y los eventos de otro número se ignoran.
+- `packages/utils`: texto del aviso y normalización del número.
+- `packages/asistente`: lectura de `MCP_SERVERS`, error `AsistenteNoConfigurado`, ocultamiento de
+  PII antes de llegar al modelo y ciclo agéntico de herramientas (`Toolkit` / MCP).
+- `packages/whatsapp`: firma inválida (`401`), respuesta con el asistente de IA para teléfono y
+  BSUID, y descarte de otros eventos y números.
+- `apps/api`: opt-in, `404`, envío sin permiso (`409`), token inválido (`401`), `/api/asistente` y
+  `/api/webhooks/kapso` de punta a punta.
 
 ## Límites conocidos
 
-- La preferencia vive en Cloudflare KV. Es durable entre instancias, pero KV es eventualmente
-  consistente: una lectura justo después de escribir puede tardar hasta 60 segundos en otros
-  lugares del mundo. En la demo, el mismo equipo suele pegarle al mismo centro de datos.
-- No hay autenticación de personas en el producto todavía; `AVISOS_TOKEN` protege el envío interno.
-- No hay vinculación de identidad todavía. El asistente ([HU-21](../backlog/historias.md)) la
-  necesita para guardar un historial privado y para responder con continuidad.
-- El canal no responde consultas: solo devuelve el enlace. El asistente con fuente depende del
-  [hueco de datos](whatsapp.md#hueco-datos-de-cuidadores-de-la-confianza).
-- No se aplica todavía el máximo de un aviso al día ni el horario laboral.
-- La respuesta abierta de un ciudadano nunca se guarda; solo se lee para detectar la baja.
-- Cada mensaje entrante recibe el enlace (sin límite de frecuencia todavía). Antes de producción
-  conviene un enfriamiento por conversación para no repetir el enlace si la persona escribe mucho.
+- La preferencia de avisos vive en Cloudflare KV (eventualmente consistente hasta 60 segundos entre
+  regiones).
+- Todavía no hay servidores MCP de conocimiento conectados en `MCP_SERVERS`; mientras el corpus no
+  esté expuesto como herramienta MCP, el asistente responde con el modelo de Azure y avisa cuando no
+  tiene fuente oficial ([hueco de datos](whatsapp.md#hueco-datos-de-cuidadores-de-la-confianza)).
+- No hay historial multi-turno persistido por usuario todavía; cada mensaje entrante se responde en
+  un turno independiente sin guardar el texto.
+- La baja se hace desde la preferencia en la web. El chat no interpreta palabras como «SALIR»: cada
+  texto va al asistente.
 - El servidor de prueba debe escribir primero al número de Kapso para abrir la ventana de 24 horas
   mientras la plantilla siga en revisión.
-- Un usuario con nombre de usuario de WhatsApp solo se identifica por BSUID. La web recoge el
-  teléfono, así que falta el paso de vinculación (escribir una vez al número) o usar la plantilla.
