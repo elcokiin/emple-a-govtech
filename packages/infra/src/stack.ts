@@ -3,10 +3,12 @@ import * as Alchemy from "alchemy";
 import * as Effect from "effect/Effect";
 import { Path } from "effect/Path";
 import ApiWorker from "./api-worker.ts";
+import CatalogoMcpWorker from "./catalogo-mcp-worker.ts";
 
 /**
- * One stack owns both deployments:
- * - `Api` is a Worker running the Effect HTTP app.
+ * One stack owns the deployments:
+ * - `Api` is a Worker running the Effect HTTP app (WhatsApp webhook, assistant, reminders).
+ * - `CatalogoMcp` is a Worker exposing the Cuidadores Catalog & Manual V3 MCP endpoint at `/mcp`.
  * - `Web` is the Vite SPA uploaded as Worker static assets.
  *
  * The web build receives the API URL through `VITE_API_URL`, so the browser
@@ -23,6 +25,7 @@ export default Alchemy.Stack(
   },
   Effect.gen(function* () {
     const api = yield* ApiWorker;
+    const mcp = yield* CatalogoMcpWorker;
     const path = yield* Path;
 
     const web = yield* Cloudflare.Website.Vite("Web", {
@@ -37,6 +40,7 @@ export default Alchemy.Stack(
 
     return {
       apiUrl: api.url.as<string>(),
+      mcpUrl: mcp.url.as<string>(),
       webUrl: web.url.as<string>(),
     };
   }).pipe(Effect.orDie),
