@@ -1,0 +1,31 @@
+import * as Effect from "effect/Effect";
+import type * as Exit from "effect/Exit";
+import * as Layer from "effect/Layer";
+import type * as SqlClient from "effect/sql/SqlClient";
+import { BaseDatosLocal } from "./base-datos.ts";
+import { ContenidoRepo, ContenidoRepoLive } from "./contenido-repo.ts";
+import { sembrarMaestros } from "./maestros.ts";
+import { MatrizRepo, MatrizRepoLive } from "./matriz-repo.ts";
+import { migrar } from "./migraciones/index.ts";
+
+type Servicios = ContenidoRepo | MatrizRepo | SqlClient.SqlClient;
+
+/** A fresh in-memory database per call, migrated and seeded, with the repositories wired. */
+const baseNueva = Layer.mergeAll(ContenidoRepoLive, MatrizRepoLive).pipe(
+  Layer.provideMerge(BaseDatosLocal()),
+);
+
+const preparado = <A, E>(programa: Effect.Effect<A, E, Servicios>) =>
+  Effect.gen(function* () {
+    yield* migrar;
+    yield* sembrarMaestros;
+    return yield* programa;
+  }).pipe(Effect.provide(baseNueva));
+
+/** Test-only runner: the runtime edge of a test is the test itself. */
+export const ejecutar = <A, E>(programa: Effect.Effect<A, E, Servicios>): Promise<A> =>
+  Effect.runPromise(preparado(programa));
+
+export const ejecutarExit = <A, E>(
+  programa: Effect.Effect<A, E, Servicios>,
+): Promise<Exit.Exit<A, unknown>> => Effect.runPromiseExit(preparado(programa));

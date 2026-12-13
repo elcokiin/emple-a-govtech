@@ -81,6 +81,18 @@ se intercalan.
 - **C10.** El repo no tiene router, y para la consola y la app del cuidador hace falta uno. Agregar
   un router es una dependencia nueva: se acuerda antes de C10.
 
+### Diferencias con el modelo del alcance (C2)
+
+- **Cuerpo en `jsonb`.** El alcance dibuja una tabla por tipo (protocolo, caso, tarjeta, recurso,
+  curso). Aquí los campos comunes son columnas y el cuerpo de cada tipo es `jsonb`, validado con el
+  esquema `Contenido`. Las competencias y las lecciones sí tienen tabla propia, porque otras filas
+  las referencian. La vista `catalogo.contenido_documento` devuelve cada versión con la forma del
+  contrato.
+- **Subtemas.** Los tres subtemas del ciclo 1 de SOC-SER quedaron en uno, y las líneas de TEC-TEN
+  en uno por ciclo. Se separan si el equipo EHS lo necesita.
+- **Esquema `catalogo`.** Todas las tablas viven en el esquema `catalogo` de Postgres para no
+  chocar con otras tablas en el mismo HorizonDB.
+
 ## 4. Equivalencias de historias
 
 El alcance usa la numeración de su propio backlog. En [historias](../backlog/historias.md), `HU-02` es

@@ -16,6 +16,9 @@ apps/web
 apps/api
   └─ packages/domain    (schemas + HTTP API description)
 
+packages/catalogo       (content catalog: migrations, repositories, Postgres layers)
+  └─ packages/domain
+
 packages/infra
   ├─ apps/api           (Worker fetch handler)
   └─ apps/web           (Vite build)

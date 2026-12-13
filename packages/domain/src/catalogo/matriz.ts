@@ -59,3 +59,15 @@ export const ejeDelTema = (
   tema: string,
   temas: ReadonlyArray<TemaEspecifico>,
 ): CodigoEje | undefined => temas.find((candidato) => candidato.codigo === tema)?.eje;
+
+/** A topic with its subtopics, as `GET /catalogo/ejes` returns it. */
+export class TemaConSubtemas extends Schema.Class<TemaConSubtemas>("TemaConSubtemas")({
+  ...TemaEspecifico.fields,
+  subtemas: Schema.Array(Subtema),
+}) {}
+
+/** One axis of the matrix with its topics: the tree the PWA and the console browse. */
+export class EjeConTemas extends Schema.Class<EjeConTemas>("EjeConTemas")({
+  ...EjeTematico.fields,
+  temas: Schema.Array(TemaConSubtemas),
+}) {}

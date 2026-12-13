@@ -47,16 +47,19 @@ export {
   ProtocoloActualizado,
   ReglaPinCambiada,
 } from "./eventos.ts";
+export { FiltroContenidos } from "./filtros.ts";
 export { ACCIONES_DE_REVISOR, siguienteEstado, verificarRevisor } from "./flujo.ts";
 export {
   Canal,
   Ciclo,
   CodigoEje,
   CodigoTema,
+  EjeConTemas,
   EjeTematico,
   Modalidad,
   POBLACION_OBJETIVO_2026,
   Subtema,
+  TemaConSubtemas,
   TemaEspecifico,
   ejeDelTema,
 } from "./matriz.ts";
