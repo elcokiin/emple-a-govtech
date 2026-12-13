@@ -2,6 +2,7 @@ import {
   ContenidoRepoLive,
   SesionesServicioLive,
   prepararCatalogo,
+  sembrarRutaDemo,
   sembrarSesionesDemo,
 } from "@govtech/catalogo";
 import type { ContenidoRepo } from "@govtech/catalogo";
@@ -56,7 +57,9 @@ export const DatosDemoLive = Layer.effectDiscard(
     const sql = yield* SqlClient.SqlClient;
     const filas = yield* sql<{ readonly id: string }>`
       SELECT id FROM "user" WHERE email = 'servidor@bogota.gov.co'`;
-    yield* sembrarSesionesDemo(filas[0]?.id ?? CUIDADOR_PRUEBA);
+    const cuidador = filas[0]?.id ?? CUIDADOR_PRUEBA;
+    yield* sembrarSesionesDemo(cuidador);
+    yield* sembrarRutaDemo(cuidador);
     yield* Effect.logInfo("Datos de demostración listos");
   }).pipe(Effect.orDie),
 ).pipe(Layer.provide(SesionesServicioLive.pipe(Layer.provide(ContenidoRepoLive))));

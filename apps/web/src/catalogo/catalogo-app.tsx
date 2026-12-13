@@ -20,6 +20,7 @@ import {
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
+  Award,
   BellRing,
   CalendarDays,
   CheckCheck,
@@ -28,7 +29,9 @@ import {
   LayoutGrid,
   ListOrdered,
   LogOut,
+  Map as MapIcon,
   MessageCircle,
+  MessageCircleHeart,
   Plus,
   Search,
   ShieldCheck,
@@ -40,6 +43,11 @@ import { AvisosPanel } from "../app/avisos-panel.tsx";
 import { cerrarSesionAtom, sesionAtom } from "../auth/atoms.ts";
 import { PantallaLogin } from "../auth/login.tsx";
 import { PanelEntrenador } from "../entrenador/panel-entrenador.tsx";
+import { cicloAtom } from "../ruta/atoms.ts";
+import { Cuentame } from "../ruta/cuentame.tsx";
+import { Insignias } from "../ruta/insignias.tsx";
+import { Mapa } from "../ruta/mapa.tsx";
+import { ParadaVista } from "../ruta/parada.tsx";
 import { InicioServidor } from "../servidor/inicio-servidor.tsx";
 import { casoParamAtom, intentoParamAtom, modoParamAtom } from "../simulador/atoms.ts";
 import { Devolucion } from "../simulador/devolucion.tsx";
@@ -57,6 +65,7 @@ import {
   vistaAtom,
 } from "./atoms.ts";
 import { Consola } from "./consola.tsx";
+import { CuentameConsola } from "./cuentame-consola.tsx";
 import { Curso } from "./curso.tsx";
 import { Explorar } from "./explorar.tsx";
 import { Material } from "./material.tsx";
@@ -124,6 +133,15 @@ function seccionesPorRol(
         active: vista === "",
       },
       {
+        id: "ruta",
+        label: "Mi ruta de aprendizaje",
+        shortLabel: "Ruta",
+        href: enlace({ vista: "ruta" }),
+        icon: MapIcon,
+        mobilePrimary: true,
+        active: en("ruta", "ruta-parada"),
+      },
+      {
         id: "temas",
         label: "Explorar catálogo",
         shortLabel: "Catálogo",
@@ -137,8 +155,22 @@ function seccionesPorRol(
         label: "Sesiones",
         href: enlace({ vista: "sesiones" }),
         icon: CalendarDays,
-        mobilePrimary: true,
         active: en("sesiones", "sesion-detalle"),
+      },
+      {
+        id: "insignias",
+        label: "Mis insignias",
+        shortLabel: "Insignias",
+        href: enlace({ vista: "insignias" }),
+        icon: Award,
+        active: vista === "insignias",
+      },
+      {
+        id: "cuentame",
+        label: "Cuéntame",
+        href: enlace({ vista: "cuentame" }),
+        icon: MessageCircleHeart,
+        active: vista === "cuentame",
       },
       {
         id: "avisos",
@@ -204,6 +236,13 @@ function seccionesPorRol(
       icon: CalendarDays,
       mobilePrimary: true,
       active: en("sesiones", "sesion-detalle", "nueva-sesion"),
+    },
+    {
+      id: "cuentame-equipo",
+      label: "Cuéntame",
+      href: enlace({ vista: "cuentame-equipo" }),
+      icon: MessageCircleHeart,
+      active: en("cuentame-equipo"),
     },
   ];
 
@@ -280,6 +319,7 @@ function Vista({ actual }: { actual: UsuarioAutenticado }) {
   const caso = useAtomValue(casoParamAtom);
   const modo = useAtomValue(modoParamAtom);
   const intento = useAtomValue(intentoParamAtom);
+  const ciclo = useAtomValue(cicloAtom);
 
   if (vista === "admin") {
     return puedeGestionarUsuarios(actual.role) ? (
@@ -375,6 +415,25 @@ function Vista({ actual }: { actual: UsuarioAutenticado }) {
   if (vista === "nueva-sesion") {
     return puedeGestionarCatalogo(actual.role) ? (
       <NuevaSesion usuario={usuarioConsola} />
+    ) : (
+      <SinAcceso rolRequerido="Entrenador o Administrador" />
+    );
+  }
+  if (vista === "ruta") {
+    return <Mapa />;
+  }
+  if (vista === "ruta-parada" && tema !== "") {
+    return <ParadaVista tema={tema} ciclo={ciclo === "" ? "1" : ciclo} />;
+  }
+  if (vista === "insignias") {
+    return <Insignias />;
+  }
+  if (vista === "cuentame") {
+    return <Cuentame />;
+  }
+  if (vista === "cuentame-equipo") {
+    return puedeGestionarCatalogo(actual.role) ? (
+      <CuentameConsola usuario={usuarioConsola} />
     ) : (
       <SinAcceso rolRequerido="Entrenador o Administrador" />
     );

@@ -78,6 +78,13 @@ export const AsistenciaRegistrada = Schema.TaggedStruct("AsistenciaRegistrada", 
   valida: Schema.Boolean,
 });
 
+/** A caregiver earned a badge of the learning route; gamification (E07) can react to it. */
+export const InsigniaObtenida = Schema.TaggedStruct("InsigniaObtenida", {
+  cuidadorId: Id,
+  insignia: Schema.NonEmptyString,
+  obtenidaEn: Instante,
+});
+
 export const EventoCatalogo = Schema.Union([
   ContenidoPublicado,
   ProtocoloActualizado,
@@ -87,5 +94,6 @@ export const EventoCatalogo = Schema.Union([
   ReglaPinCambiada,
   ContenidoCompletado,
   AsistenciaRegistrada,
+  InsigniaObtenida,
 ]);
 export type EventoCatalogo = typeof EventoCatalogo.Type;
