@@ -1,4 +1,10 @@
-import { Asistente, AsistenteConfig, leerConfiguracionAsistente } from "@govtech/asistente";
+import {
+  Asistente,
+  AsistenteConfig,
+  RegistroConsultasMcpMemoriaLive,
+  leerConfiguracionAsistente,
+} from "@govtech/asistente";
+import { DecisionEnrutamiento } from "@govtech/domain/asistente";
 import { apiRoutes } from "@govtech/domain/routes";
 import { textoDeAviso } from "@govtech/utils";
 import {
@@ -59,11 +65,30 @@ const deps = Layer.mergeAll(
   AvisosStoreLive,
   WhatsAppTest,
   Layer.succeed(AsistenteConfig, leerConfiguracionAsistente({})),
+  RegistroConsultasMcpMemoriaLive,
   Layer.succeed(Asistente, {
     responder: (mensaje) =>
       Effect.sync(() => {
         preguntas.push(mensaje);
         return `Respuesta del modelo: ${mensaje}`;
+      }),
+    responderConRuta: (mensaje) =>
+      Effect.sync(() => {
+        preguntas.push(mensaje);
+        return {
+          respuesta: `Respuesta del modelo: ${mensaje}`,
+          mensajeSeguimiento: undefined,
+          enrutamiento: new DecisionEnrutamiento({
+            ruta: "ninguna",
+            confianzaRuta: 0.9,
+            fuentesRequeridas: [],
+            probabilidadCatalogo: 0.1,
+            probabilidadDatosOficiales: 0.1,
+            probabilidadWeb: 0.1,
+            enviarSeguimiento: false,
+            origen: "respaldo",
+          }),
+        };
       }),
   }),
 );

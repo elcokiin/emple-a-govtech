@@ -7,6 +7,7 @@ const AVISOS_PREFERENCIA_PATH = "/avisos/preferencia";
 const AVISOS_ESTADO_PATH = "/avisos/:telefono";
 const KAPSO_WEBHOOK_PATH = "/webhooks/kapso";
 const ASISTENTE_PATH = "/asistente";
+const ASISTENTE_FUENTES_PATH = "/asistente/fuentes";
 const CATALOGO_PREFIX = "/api/catalogo";
 const SIMULADOR_PREFIX = "/api/simulador";
 
@@ -19,6 +20,7 @@ export const apiRoutes = {
   avisosEstado: (telefono: string) => `${API_PREFIX}${AVISOS_PATH}/${encodeURIComponent(telefono)}`,
   kapsoWebhook: `${API_PREFIX}${KAPSO_WEBHOOK_PATH}`,
   asistente: `${API_PREFIX}${ASISTENTE_PATH}`,
+  asistenteFuentes: `${API_PREFIX}${ASISTENTE_FUENTES_PATH}`,
 } as const;
 
 /** Better Auth base path mounted on the API server. */
@@ -62,6 +64,7 @@ export { API_PREFIX, AUTH_PREFIX, CATALOGO_PREFIX, HEALTH_PATH, HELLO_PATH, SIMU
 export {
   AVISOS_PREFERENCIA_PATH,
   AVISOS_PATH,
+  ASISTENTE_FUENTES_PATH,
   ASISTENTE_PATH,
   AVISOS_ESTADO_PATH,
   KAPSO_WEBHOOK_PATH,
