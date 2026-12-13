@@ -16,7 +16,10 @@ export default Alchemy.Stack(
   "Govtech",
   {
     providers: Cloudflare.providers(),
-    state: Cloudflare.state(),
+    // A dedicated store keeps this project's state away from the account-wide
+    // `alchemy-state-store`, so an Alchemy upgrade here cannot lock out older
+    // deploys in other projects on the same account.
+    state: Cloudflare.state({ workerName: "govtech-state" }),
   },
   Effect.gen(function* () {
     const api = yield* ApiWorker;
