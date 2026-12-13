@@ -1,5 +1,6 @@
 import * as Schema from "effect/Schema";
 import { Cita, Fecha, Id } from "./comunes.ts";
+import { sinErroresDeLenguaje } from "./lenguaje-claro.ts";
 import { Clasificacion, CodigoContenido, type Contenido, CuerpoContenido } from "./contenido.ts";
 import { type PermisoUso, permisoEnVigor, permiteUso, versionesActuales } from "./permiso.ts";
 
@@ -77,8 +78,8 @@ const MAX_VIDEO_RECOMENDADO_MIN = 10;
 /**
  * The checklist a piece of content must pass before it is sent to review and before it is
  * published (scope §3.7). Usage permits are only required for teaching material (§3.8): Manual
- * protocols, cases and cards cite their source instead. The plain-language check of titles is
- * added with the verifier (C4).
+ * protocols, cases and cards cite their source instead. Title and description must have no error
+ * from the plain-language verifier (§6.4); its warnings do not block.
  */
 export const verificarListaDeChequeo = (
   contenido: Pick<
@@ -130,9 +131,13 @@ export const verificarListaDeChequeo = (
     }),
     new ItemChequeo({
       id: "titulo_descripcion",
-      descripcion: "Título y descripción",
+      descripcion: "Título y descripción en lenguaje claro",
       obligatorio: true,
-      cumple: contenido.titulo.trim() !== "" && contenido.descripcion.trim() !== "",
+      cumple:
+        contenido.titulo.trim() !== "" &&
+        contenido.descripcion.trim() !== "" &&
+        sinErroresDeLenguaje(contenido.titulo) &&
+        sinErroresDeLenguaje(contenido.descripcion),
     }),
     new ItemChequeo({
       id: "fuente_permiso",

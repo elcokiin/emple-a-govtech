@@ -1,5 +1,5 @@
 import { catalogoRoutes } from "@govtech/domain/routes";
-import { Contenido, EjeConTemas, ProtocoloConCasos } from "@govtech/domain/catalogo";
+import { Contenido, EjeConTemas, Hallazgo, ProtocoloConCasos } from "@govtech/domain/catalogo";
 import { BaseDatosLocal } from "@govtech/catalogo";
 import * as Context from "effect/Context";
 import * as Schema from "effect/Schema";
@@ -109,6 +109,21 @@ describe("catalog API", () => {
 
     expect(codigos(exaltados)).toEqual(["CASO-2.6", "CASO-2.7"]);
     expect(codigos(deMayores)).toEqual(["CASO-1.9"]);
+  });
+
+  it("checks plain language without a user or a database", async () => {
+    const respuesta = await servidor.handler(
+      new Request(`http://localhost${catalogoRoutes.lenguajeClaro}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ texto: "En virtud de lo anterior, atienda al indigente." }),
+      }),
+      Context.empty(),
+    );
+    const hallazgos = Schema.decodeUnknownSync(Schema.Array(Hallazgo))(await respuesta.json());
+
+    expect(respuesta.status).toBe(200);
+    expect(hallazgos.map((hallazgo) => hallazgo.regla)).toEqual(["no_incluyente", "jerga"]);
   });
 
   it("keeps the system API on the same server", async () => {

@@ -93,3 +93,18 @@ export {
   UsuarioNoIdentificado,
   verificarListaDeChequeo,
 } from "./registro.ts";
+export {
+  Hallazgo,
+  JERGA,
+  MAX_CARACTERES_ENUNCIADO,
+  MAX_PALABRAS_ORACION,
+  MIN_LEGIBILIDAD,
+  ReglaLenguaje,
+  Severidad,
+  TERMINOS_NO_INCLUYENTES,
+  TextoAVerificar,
+  legibilidadFernandezHuerta,
+  silabas,
+  sinErroresDeLenguaje,
+  verificarLenguajeClaro,
+} from "./lenguaje-claro.ts";

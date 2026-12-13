@@ -116,7 +116,7 @@ describe("FlujoContenido", () => {
 
     expect(error).toBeInstanceOf(ListaDeChequeoIncompleta);
     expect(error instanceof ListaDeChequeoIncompleta && error.faltantes).toEqual([
-      "Título y descripción",
+      "Título y descripción en lenguaje claro",
     ]);
   });
 

@@ -94,6 +94,19 @@ se intercalan.
   de la API.
 - La cita "Ley 1755 de 2025" del P-2.7 no se cargó: el alcance pide confirmarla con la DDCS.
 
+### Avance de C4
+
+- Hecho: `verificarLenguajeClaro` en `packages/domain/src/catalogo/lenguaje-claro.ts` (no en
+  `packages/utils`: la lista de chequeo del dominio lo usa y el dominio no depende de utils). Reglas
+  de la sección 6.4: oraciones de más de 25 palabras, enunciados de más de 280 caracteres, jerga con
+  sugerencia (lista configurable), sustantivaciones, legibilidad Fernández-Huerta menor que 60 y
+  términos que el Manual pide evitar. Solo estos últimos son error; lo demás es aviso.
+- El índice de Fernández-Huerta usa palabras por oración, como la fórmula de Flesch de la que se
+  adaptó; con oraciones por cada 100 palabras, las oraciones cortas saldrían peor.
+- Se usa en el ítem 3 de la lista de chequeo (título y descripción sin errores), en
+  `POST /api/catalogo/lenguaje-claro/verificar` y en `bun run catalogo:verificar-lenguaje`, que revisa
+  la semilla.
+
 ### Avance de C5
 
 - Hecho: `CatalogoApi` en `packages/domain/src/catalogo/api.ts`, aparte de `GovtechApi` para que el

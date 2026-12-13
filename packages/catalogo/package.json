@@ -9,7 +9,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "cargar": "bun run scripts/cargar.ts"
+    "cargar": "bun run scripts/cargar.ts",
+    "verificar-lenguaje": "bun run scripts/verificar-lenguaje.ts"
   },
   "dependencies": {
     "@effect/sql-pg": "4.2.1",

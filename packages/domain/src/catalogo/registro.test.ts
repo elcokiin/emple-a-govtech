@@ -105,6 +105,24 @@ describe("verificarListaDeChequeo", () => {
     expect(verificarListaDeChequeo(tarjeta, [], "2026-12-12").faltantes).toEqual([]);
   });
 
+  it("blocks a title with a term the Manual asks to avoid, but not a long one", () => {
+    const despectivo = Schema.decodeUnknownSync(DatosContenido)({
+      ...Schema.encodeSync(DatosContenido)(imagen),
+      titulo: "Cómo atender al indigente",
+    });
+    const largo = Schema.decodeUnknownSync(DatosContenido)({
+      ...Schema.encodeSync(DatosContenido)(imagen),
+      titulo: Array.from({ length: 30 }, () => "palabra").join(" "),
+    });
+
+    expect(verificarListaDeChequeo(despectivo, [], "2026-12-12").faltantes).toContain(
+      "Título y descripción en lenguaje claro",
+    );
+    expect(verificarListaDeChequeo(largo, [], "2026-12-12").faltantes).not.toContain(
+      "Título y descripción en lenguaje claro",
+    );
+  });
+
   it("marks length on the phone and review date as recommended, not mandatory", () => {
     const resultado = verificarListaDeChequeo(imagen, [], "2026-12-12");
     const recomendados = resultado.items.filter((item) => !item.obligatorio).map((item) => item.id);

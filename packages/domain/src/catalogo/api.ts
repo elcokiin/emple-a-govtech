@@ -16,6 +16,7 @@ import {
   TransicionNoPermitida,
 } from "./errores.ts";
 import { FiltroCasos, FiltroContenidos } from "./filtros.ts";
+import { Hallazgo, TextoAVerificar } from "./lenguaje-claro.ts";
 import { EjeConTemas } from "./matriz.ts";
 import {
   ComentarioDevolucion,
@@ -60,6 +61,12 @@ export class CatalogoLecturaGroup extends HttpApiGroup.make("CatalogoLectura")
     HttpApiEndpoint.get("casos", "/casos", {
       query: FiltroCasos.fields,
       success: Schema.Array(Contenido),
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("verificarLenguaje", "/lenguaje-claro/verificar", {
+      payload: TextoAVerificar,
+      success: Schema.Array(Hallazgo),
     }),
   )
   .prefix(CATALOGO_PREFIX) {}

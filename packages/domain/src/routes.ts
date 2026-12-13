@@ -16,6 +16,7 @@ export const catalogoRoutes = {
   contenidos: `${CATALOGO_PREFIX}/contenidos`,
   protocolos: `${CATALOGO_PREFIX}/protocolos`,
   casos: `${CATALOGO_PREFIX}/casos`,
+  lenguajeClaro: `${CATALOGO_PREFIX}/lenguaje-claro/verificar`,
   consolaContenidos: `${CATALOGO_PREFIX}/consola/contenidos`,
   consolaImportar: `${CATALOGO_PREFIX}/consola/importar`,
 } as const;

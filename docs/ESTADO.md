@@ -4,14 +4,14 @@
 
 ## Dónde vamos
 
-| Parte                                    | Estado                                                                                                                                      |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Propuesta, historias, casos y gobernanza | Hecho                                                                                                                                       |
-| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial                                                                                                              |
-| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                                                                            |
-| Catálogo de contenidos                   | C1 a C3, C5 y C6 hechos: contrato, base, semilla publicada, API de lectura y consola con flujo de aprobación, en `feat/catalogo-contenidos` |
-| Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio                                                                                                             |
-| Publicación en Cloudflare                | Sin probar                                                                                                                                  |
+| Parte                                    | Estado                                                                                                                                                            |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Propuesta, historias, casos y gobernanza | Hecho                                                                                                                                                             |
+| Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial                                                                                                                                    |
+| Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo                                                                                                                                  |
+| Catálogo de contenidos                   | C1 a C6 hechos: contrato, base, semilla publicada, verificador de lenguaje claro, API de lectura y consola con flujo de aprobación, en `feat/catalogo-contenidos` |
+| Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio                                                                                                                                   |
+| Publicación en Cloudflare                | Sin probar                                                                                                                                                        |
 
 ## Qué sigue
 
@@ -31,6 +31,7 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                | PR  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-12 | Catálogo: verificador de lenguaje claro (sección 6.4) en la lista de chequeo, en `POST /api/catalogo/lenguaje-claro/verificar` y en `bun run catalogo:verificar-lenguaje` | —   |
 | 2026-12-12 | Catálogo: consola con borradores, lista de chequeo, revisión, publicación, retiro, historial e importación; usuarios de prueba solo con `CATALOGO_USUARIOS_PRUEBA=true`   | —   |
 | 2026-12-12 | Catálogo: API de lectura (`CatalogoApi`): ejes, competencias, contenidos con filtros, detalle, protocolo con casos y casos; `bun run dev` la sirve con la semilla         | —   |
 | 2026-12-12 | Catálogo: el equipo revisó la semilla completa; las 58 entradas quedan publicadas                                                                                         | —   |

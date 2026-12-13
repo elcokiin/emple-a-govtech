@@ -7,7 +7,12 @@ import {
   MatrizRepoLive,
   importarSemilla,
 } from "@govtech/catalogo";
-import { RolNoAutorizado, UsuarioCatalogo, UsuarioNoIdentificado } from "@govtech/domain/catalogo";
+import {
+  RolNoAutorizado,
+  UsuarioCatalogo,
+  UsuarioNoIdentificado,
+  verificarLenguajeClaro,
+} from "@govtech/domain/catalogo";
 import { CatalogoApi, type UsuarioPrueba } from "@govtech/domain/catalogo/api";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";
@@ -86,7 +91,10 @@ const CatalogoLecturaLive = HttpApiBuilder.group(CatalogoApi, "CatalogoLectura",
       .handle("protocolo", ({ params }) =>
         sinFallasDeInfraestructura(contenidos.obtenerProtocolo(params.codigo)),
       )
-      .handle("casos", ({ query }) => sinFallasDeInfraestructura(contenidos.listarCasos(query)));
+      .handle("casos", ({ query }) => sinFallasDeInfraestructura(contenidos.listarCasos(query)))
+      .handle("verificarLenguaje", ({ payload }) =>
+        Effect.succeed(verificarLenguajeClaro(payload)),
+      );
   }),
 );
 
