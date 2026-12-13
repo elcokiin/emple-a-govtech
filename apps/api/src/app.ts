@@ -4,6 +4,7 @@ import {
   AvisoEnviado,
   AvisoNoConfigurado,
   AvisoSinPermiso,
+  DestinatarioInvalido,
   EstadoAviso,
   EventoMensajeRecibido,
   FirmaInvalida,
@@ -94,15 +95,30 @@ const AvisosLive = HttpApiBuilder.group(GovtechApi, "Avisos", (handlers) =>
         }
 
         const store = yield* AvisosStore;
-        const preferencia = yield* store.obtener(payload.telefono);
+        const identidad = payload.bsuid ?? payload.telefono;
 
-        if (Option.isNone(preferencia) || !preferencia.value.acepta) {
-          return yield* Effect.fail(new AvisoSinPermiso({ telefono: payload.telefono }));
+        if (identidad === undefined) {
+          return yield* Effect.fail(
+            new DestinatarioInvalido({ motivo: "Falta el teléfono o el BSUID de destino." }),
+          );
+        }
+
+        const preferencia = yield* store.obtener(identidad);
+
+        if (payload.telefono !== undefined) {
+          if (Option.isNone(preferencia) || !preferencia.value.acepta) {
+            return yield* Effect.fail(new AvisoSinPermiso({ destinatario: identidad }));
+          }
+        } else if (Option.isSome(preferencia) && !preferencia.value.acepta) {
+          return yield* Effect.fail(new AvisoSinPermiso({ destinatario: identidad }));
         }
 
         const whatsapp = yield* WhatsApp;
-        const id = yield* whatsapp.enviarRecordatorio(payload.telefono, payload.enlace);
-        return new AvisoEnviado({ id, telefono: payload.telefono });
+        const id = yield* whatsapp.enviarRecordatorio(
+          { telefono: payload.telefono, bsuid: payload.bsuid },
+          payload.enlace,
+        );
+        return new AvisoEnviado({ id, destinatario: identidad });
       }),
     )
     .handleRaw("kapsoWebhook", ({ request }) =>
@@ -151,21 +167,37 @@ const AvisosLive = HttpApiBuilder.group(GovtechApi, "Avisos", (handlers) =>
         }
 
         if (esPedidoDeBaja(texto.body)) {
-          const crudo = evento.conversation.phone_number.trim();
-          const telefono = normalizarTelefono(crudo.startsWith("+") ? crudo : `+${crudo}`);
+          const bsuid = evento.conversation.business_scoped_user_id;
+          const crudo = evento.conversation.phone_number?.trim();
+          const telefono =
+            crudo === undefined
+              ? undefined
+              : normalizarTelefono(crudo.startsWith("+") ? crudo : `+${crudo}`);
+          const telefonoValido = telefono !== undefined && esTelefonoValido(telefono);
+          const identidad = bsuid ?? (telefonoValido ? telefono : undefined);
 
-          if (!esTelefonoValido(telefono)) {
+          if (identidad === undefined) {
             return { ok: true };
           }
 
           const store = yield* AvisosStore;
-          yield* store.guardar(
-            telefono,
-            new PreferenciaAvisos({ acepta: false, actualizado: new Date().toISOString() }),
-          );
+          const preferencia = new PreferenciaAvisos({
+            acepta: false,
+            actualizado: new Date().toISOString(),
+          });
+          yield* store.guardar(identidad, preferencia);
+
+          if (telefonoValido && bsuid !== undefined) {
+            yield* store.guardar(telefono, preferencia);
+          }
 
           const whatsapp = yield* WhatsApp;
-          yield* whatsapp.enviarConfirmacionDeBaja(telefono).pipe(Effect.ignore);
+          yield* whatsapp
+            .enviarConfirmacionDeBaja({
+              telefono: telefonoValido ? telefono : undefined,
+              bsuid,
+            })
+            .pipe(Effect.ignore);
         }
 
         return { ok: true };

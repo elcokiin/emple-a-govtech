@@ -34,21 +34,23 @@ export class EstadoAviso extends Schema.Class<EstadoAviso>("EstadoAviso")({
   actualizado: Schema.String,
 }) {}
 
-/** Asks the server to send the practice link to one number. */
+/** Asks the server to send the practice link to one number or business-scoped user ID. */
 export class SolicitudAviso extends Schema.Class<SolicitudAviso>("SolicitudAviso")({
-  telefono: Telefono,
+  telefono: Schema.optional(Telefono),
+  bsuid: Schema.optional(Schema.NonEmptyString),
   enlace: Schema.NonEmptyString,
 }) {}
 
 /** The receipt of the reminder WhatsApp accepted. */
 export class AvisoEnviado extends Schema.Class<AvisoEnviado>("AvisoEnviado")({
   id: Schema.String,
-  telefono: Telefono,
+  destinatario: Schema.String,
 }) {}
 
 /**
  * The inbound message Kapso delivers for a WhatsApp number (`payload_version` v2).
  * The schema keeps only the fields the opt-out path needs; everything else is dropped.
+ * A number that uses the new WhatsApp username model arrives with a BSUID and no phone.
  */
 export class EventoMensajeRecibido extends Schema.Class<EventoMensajeRecibido>(
   "EventoMensajeRecibido",
@@ -59,8 +61,10 @@ export class EventoMensajeRecibido extends Schema.Class<EventoMensajeRecibido>(
     text: Schema.optional(Schema.Struct({ body: Schema.String })),
   }),
   conversation: Schema.Struct({
-    phone_number: Schema.String,
+    phone_number: Schema.optional(Schema.String),
     phone_number_id: Schema.String,
+    business_scoped_user_id: Schema.optional(Schema.String),
+    username: Schema.optional(Schema.String),
   }),
 }) {}
 
@@ -87,8 +91,15 @@ export class AccesoDenegado extends Schema.TaggedError<AccesoDenegado>()(
 /** Reminders need an explicit yes first: "permiso primero". */
 export class AvisoSinPermiso extends Schema.TaggedError<AvisoSinPermiso>()(
   "AvisoSinPermiso",
-  { telefono: Telefono },
+  { destinatario: Schema.String },
   { httpApiStatus: 409 },
+) {}
+
+/** The request did not carry a phone number or a business-scoped user ID. */
+export class DestinatarioInvalido extends Schema.TaggedError<DestinatarioInvalido>()(
+  "DestinatarioInvalido",
+  { motivo: Schema.String },
+  { httpApiStatus: 400 },
 ) {}
 
 /** The Kapso credentials or the reminder transport are not configured in this environment. */

@@ -55,12 +55,30 @@ En `packages/utils/src/avisos.ts`: `textoDeAviso`, `textoDeBaja`, `esPedidoDeBaj
 
 ## Rutas
 
-| Método | Ruta                      | Quién la usa      | Notas                                      |
-| ------ | ------------------------- | ----------------- | ------------------------------------------ |
-| `POST` | `/api/avisos/preferencia` | web               | Sin preferencia guardada no se envía nada. |
-| `GET`  | `/api/avisos/:telefono`   | web               | `404` si el número nunca eligió.           |
-| `POST` | `/api/avisos`             | servidor / script | Exige `x-avisos-token` y un sí guardado.   |
-| `POST` | `/api/webhooks/kapso`     | Kapso             | Verifica la firma antes de leer el cuerpo. |
+| Método | Ruta                      | Quién la usa      | Notas                                                                 |
+| ------ | ------------------------- | ----------------- | --------------------------------------------------------------------- |
+| `POST` | `/api/avisos/preferencia` | web               | Sin preferencia guardada no se envía nada.                            |
+| `GET`  | `/api/avisos/:telefono`   | web               | `404` si el número nunca eligió.                                      |
+| `POST` | `/api/avisos`             | servidor / script | Exige `x-avisos-token` y un sí guardado. Acepta `telefono` o `bsuid`. |
+| `POST` | `/api/webhooks/kapso`     | Kapso             | Verifica la firma antes de leer el cuerpo.                            |
+
+## Usuarios con nombre de usuario (BSUID)
+
+WhatsApp ya tiene nombres de usuario. En esos casos Meta **no envía el teléfono** en el evento; manda
+un `business_scoped_user_id` (`CO.1743254147594953`) y el teléfono queda en `null`. Por eso:
+
+- El webhook acepta eventos con solo BSUID, guarda la baja bajo ese identificador y responde por
+  BSUID.
+- `SolicitudAviso` acepta `telefono` o `bsuid`. El script también:
+
+  ```bash
+  bun run aviso +573197293579
+  bun run aviso CO.1743254147594953
+  ```
+
+- La web sigue haciendo opt-in por teléfono. Para un usuario que solo existe como BSUID hace falta
+  vincularlo: que escriba una vez al número de la demo y guardar el BSUID que llega en el webhook.
+  La plantilla aprobada por Meta es la otra vía para iniciar la conversación sin ese paso.
 
 ## Configuración
 
@@ -135,3 +153,5 @@ Para probar el webhook sin Kapso, firmar el cuerpo con el mismo secreto y enviar
 - La respuesta abierta de un ciudadano nunca se guarda; solo se lee para detectar la baja.
 - El servidor de prueba debe escribir primero al número de Kapso para abrir la ventana de 24 horas
   mientras la plantilla siga en revisión.
+- Un usuario con nombre de usuario de WhatsApp solo se identifica por BSUID. La web recoge el
+  teléfono, así que falta el paso de vinculación (escribir una vez al número) o usar la plantilla.

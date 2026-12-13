@@ -9,6 +9,7 @@ import {
   AvisoNoEnviado,
   AvisoSinPermiso,
   CambioPreferencia,
+  DestinatarioInvalido,
   EstadoAviso,
   FirmaInvalida,
   PreferenciaAvisos,
@@ -48,7 +49,13 @@ const estado = HttpApiEndpoint.get("estado", AVISOS_ESTADO_PATH, {
 const enviarAviso = HttpApiEndpoint.post("enviarAviso", AVISOS_PATH, {
   payload: SolicitudAviso,
   success: AvisoEnviado,
-  error: [AccesoDenegado, AvisoSinPermiso, AvisoNoConfigurado, AvisoNoEnviado],
+  error: [
+    AccesoDenegado,
+    DestinatarioInvalido,
+    AvisoSinPermiso,
+    AvisoNoConfigurado,
+    AvisoNoEnviado,
+  ],
 });
 const kapsoWebhook = HttpApiEndpoint.post("kapsoWebhook", KAPSO_WEBHOOK_PATH, {
   success: Schema.Struct({ ok: Schema.Boolean }),

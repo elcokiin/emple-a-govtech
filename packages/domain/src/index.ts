@@ -7,6 +7,7 @@ export {
   AvisoPractica,
   AvisoSinPermiso,
   CambioPreferencia,
+  DestinatarioInvalido,
   EstadoAviso,
   EventoMensajeRecibido,
   FirmaInvalida,

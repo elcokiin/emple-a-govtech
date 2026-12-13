@@ -16,19 +16,27 @@ const TOKEN = "token-de-prueba";
 
 const llamadas: Array<{
   readonly tipo: string;
-  readonly telefono: string;
+  readonly destinatario: string;
   readonly texto: string;
 }> = [];
 
 const WhatsAppTest = Layer.succeed(WhatsApp, {
-  enviarRecordatorio: (telefono, enlace) =>
+  enviarRecordatorio: (destinatario, enlace) =>
     Effect.sync(() => {
-      llamadas.push({ tipo: "recordatorio", telefono, texto: textoDeAviso(enlace) });
+      llamadas.push({
+        tipo: "recordatorio",
+        destinatario: destinatario.bsuid ?? destinatario.telefono ?? "",
+        texto: textoDeAviso(enlace),
+      });
       return "wamid.recordatorio";
     }),
-  enviarConfirmacionDeBaja: (telefono) =>
+  enviarConfirmacionDeBaja: (destinatario) =>
     Effect.sync(() => {
-      llamadas.push({ tipo: "baja", telefono, texto: textoDeBaja() });
+      llamadas.push({
+        tipo: "baja",
+        destinatario: destinatario.bsuid ?? destinatario.telefono ?? "",
+        texto: textoDeBaja(),
+      });
       return "wamid.baja";
     }),
 });
@@ -147,10 +155,13 @@ describe("avisos por WhatsApp", () => {
     );
 
     expect(respuesta.status).toBe(200);
-    expect(await respuesta.json()).toMatchObject({ telefono: TELEFONO, id: "wamid.recordatorio" });
+    expect(await respuesta.json()).toMatchObject({
+      destinatario: TELEFONO,
+      id: "wamid.recordatorio",
+    });
     expect(llamadas).toContainEqual({
       tipo: "recordatorio",
-      telefono: TELEFONO,
+      destinatario: TELEFONO,
       texto: textoDeAviso("https://entrenador.example/practica"),
     });
   });
@@ -170,7 +181,7 @@ describe("avisos por WhatsApp", () => {
     expect(await estado.json()).toMatchObject({ acepta: false });
     expect(llamadas).toContainEqual({
       tipo: "baja",
-      telefono: TELEFONO,
+      destinatario: TELEFONO,
       texto: textoDeBaja(),
     });
   });
@@ -210,5 +221,50 @@ describe("avisos por WhatsApp", () => {
 
     const estado = await send(apiRoutes.avisosEstado(TELEFONO));
     expect(await estado.json()).toMatchObject({ acepta: true });
+  });
+
+  it("handles a BSUID-only sender, stores the opt-out and confirms by BSUID", async () => {
+    const bsuid = "CO.1743254147594953";
+    const cuerpo = JSON.stringify({
+      message: { id: "wamid.bsuid", type: "text", text: { body: "SALIR" } },
+      conversation: {
+        business_scoped_user_id: bsuid,
+        phone_number_id: "1447526541786355",
+      },
+    });
+
+    const respuesta = await webhook(cuerpo);
+    expect(respuesta.status).toBe(200);
+
+    expect(llamadas).toContainEqual({
+      tipo: "baja",
+      destinatario: bsuid,
+      texto: textoDeBaja(),
+    });
+
+    const envio = await postJson(
+      apiRoutes.avisos,
+      JSON.stringify({ bsuid, enlace: "https://entrenador.example/practica" }),
+      { "x-avisos-token": TOKEN },
+    );
+
+    expect(envio.status).toBe(409);
+  });
+
+  it("sends by BSUID when the internal token authorizes it", async () => {
+    const bsuid = "CO.1743254147594953";
+    const respuesta = await postJson(
+      apiRoutes.avisos,
+      JSON.stringify({ bsuid, enlace: "https://entrenador.example/practica" }),
+      { "x-avisos-token": TOKEN },
+    );
+
+    expect(respuesta.status).toBe(200);
+    expect(await respuesta.json()).toMatchObject({ destinatario: bsuid });
+    expect(llamadas).toContainEqual({
+      tipo: "recordatorio",
+      destinatario: bsuid,
+      texto: textoDeAviso("https://entrenador.example/practica"),
+    });
   });
 });

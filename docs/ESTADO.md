@@ -32,6 +32,7 @@ La más reciente arriba. Una línea por cambio.
 | Fecha      | Qué cambió                                                                                                                                                                | PR  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
 | 2026-12-12 | HU-18 publicada en Cloudflare: API y web en Workers, opt-in durable en KV y webhook de Kapso firmado y entregando `200`                                                   | —   |
+| 2026-12-12 | HU-18 con soporte de BSUID (usuarios con nombre de usuario de WhatsApp): baja y envío por `business_scoped_user_id`                                                       | —   |
 | 2026-12-12 | HU-18: avisos por WhatsApp con Kapso (contrato, API, webhook firmado, plantilla y pruebas) según [`docs/producto/avisos-whatsapp.md`](producto/avisos-whatsapp.md)        | —   |
 | 2026-12-12 | Sistema de diseño: colores de Bogotá, Figtree, los 4 componentes con estilo propio, 19 nuevos y una página de muestra                                                     | —   |
 | 2026-12-12 | Resumen del Manual de Servicio a la Ciudadanía V3 como referencia de investigación                                                                                        | #11 |

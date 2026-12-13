@@ -10,18 +10,21 @@ const RespuestaEnvio = Schema.Struct({
   messages: Schema.Array(Schema.Struct({ id: Schema.String })),
 });
 
-type MensajeSaliente =
-  | {
-      readonly messaging_product: "whatsapp";
-      readonly to: string;
-      readonly type: "text";
-      readonly text: { readonly body: string; readonly preview_url: boolean };
-    }
-  | {
-      readonly messaging_product: "whatsapp";
-      readonly to: string;
-      readonly type: "template";
-      readonly template: {
+/** A person can be addressed by phone number or by business-scoped user ID (BSUID). */
+export interface DestinatarioAviso {
+  readonly telefono?: string | undefined;
+  readonly bsuid?: string | undefined;
+}
+
+interface MensajeSaliente {
+  readonly messaging_product: "whatsapp";
+  readonly type: "text" | "template";
+  readonly to?: string | undefined;
+  readonly recipient?: string | undefined;
+  readonly recipient_type?: "individual" | undefined;
+  readonly text?: { readonly body: string; readonly preview_url: boolean } | undefined;
+  readonly template?:
+    | {
         readonly name: string;
         readonly language: { readonly code: string };
         readonly components: ReadonlyArray<{
@@ -32,17 +35,18 @@ type MensajeSaliente =
             readonly text: string;
           }>;
         }>;
-      };
-    };
+      }
+    | undefined;
+}
 
 export interface MensajeriaWhatsApp {
   /** Sends the practice link as a template when Meta requires it, otherwise as text. */
   readonly enviarRecordatorio: (
-    telefono: string,
+    destinatario: DestinatarioAviso,
     enlace: string,
   ) => Effect.Effect<string, AvisoNoConfigurado | AvisoNoEnviado>;
   readonly enviarConfirmacionDeBaja: (
-    telefono: string,
+    destinatario: DestinatarioAviso,
   ) => Effect.Effect<string, AvisoNoConfigurado | AvisoNoEnviado>;
 }
 
@@ -59,14 +63,35 @@ function requerir(
     : Effect.succeed(valor);
 }
 
-function mensajeDeTexto(to: string, body: string): MensajeSaliente {
-  return { messaging_product: "whatsapp", to, type: "text", text: { body, preview_url: true } };
+function direccion(
+  destinatario: DestinatarioAviso,
+): Pick<MensajeSaliente, "to" | "recipient" | "recipient_type"> {
+  if (destinatario.bsuid !== undefined) {
+    return { recipient: destinatario.bsuid, recipient_type: "individual" };
+  }
+  if (destinatario.telefono !== undefined) {
+    return { to: telefonoParaMeta(destinatario.telefono) };
+  }
+  return {};
 }
 
-function mensajeDePlantilla(to: string, plantilla: string, enlace: string): MensajeSaliente {
+function mensajeDeTexto(destinatario: DestinatarioAviso, body: string): MensajeSaliente {
   return {
     messaging_product: "whatsapp",
-    to,
+    ...direccion(destinatario),
+    type: "text",
+    text: { body, preview_url: true },
+  };
+}
+
+function mensajeDePlantilla(
+  destinatario: DestinatarioAviso,
+  plantilla: string,
+  enlace: string,
+): MensajeSaliente {
+  return {
+    messaging_product: "whatsapp",
+    ...direccion(destinatario),
     type: "template",
     template: {
       name: plantilla,
@@ -141,14 +166,14 @@ export const WhatsAppLive = Layer.effect(
       });
 
     return {
-      enviarRecordatorio: (telefono, enlace) =>
+      enviarRecordatorio: (destinatario, enlace) =>
         enviar(
           config.kapsoTemplate === undefined
-            ? mensajeDeTexto(telefonoParaMeta(telefono), textoDeAviso(enlace))
-            : mensajeDePlantilla(telefonoParaMeta(telefono), config.kapsoTemplate, enlace),
+            ? mensajeDeTexto(destinatario, textoDeAviso(enlace))
+            : mensajeDePlantilla(destinatario, config.kapsoTemplate, enlace),
         ),
-      enviarConfirmacionDeBaja: (telefono) =>
-        enviar(mensajeDeTexto(telefonoParaMeta(telefono), textoDeBaja())),
+      enviarConfirmacionDeBaja: (destinatario) =>
+        enviar(mensajeDeTexto(destinatario, textoDeBaja())),
     };
   }),
 );
