@@ -9,6 +9,7 @@
 | Propuesta, historias, casos y gobernanza | Hecho                            |
 | Base técnica (web, API, contrato)        | Hecho: solo el ejemplo inicial   |
 | Sistema de diseño (tema y componentes)   | Hecho: por revisar con el equipo |
+| Catálogo de contenidos                   | Plan y ADR 0002 propuestos, en `feat/catalogo-contenidos` |
 | Producto (`HU-01` a `HU-19`)             | Sin empezar en este repositorio  |
 | Publicación en Cloudflare                | Sin probar                       |
 
@@ -21,6 +22,8 @@
 
 - Falta acordar quién pone la llave de Claude.
 - Falta acordar quién responde por los datos de la demo.
+- Catálogo: falta que Diego apruebe Postgres y Azure ([ADR 0002](adr/0002-catalogo-postgres-azure.md)) y que se defina la lista de competencias.
+- Catálogo: los créditos de Azure de la cuenta gratuita vencen a los 30 días de creada.
 
 ## Novedades
 
@@ -28,6 +31,7 @@ La más reciente arriba. Una línea por cambio.
 
 | Fecha      | Qué cambió                                                                                                                                                                | PR  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
+| 2026-12-12 | Alcance y plan del catálogo de contenidos, y ADR 0002 propuesta (Postgres y Azure) | — |
 | 2026-12-12 | Sistema de diseño: colores de Bogotá, Figtree, los 4 componentes con estilo propio, 19 nuevos y una página de muestra                                                     | —   |
 | 2026-12-12 | Resumen del Manual de Servicio a la Ciudadanía V3 como referencia de investigación                                                                                        | #11 |
 | 2026-12-12 | Transcripción en la práctica, encuestas de satisfacción para medir la atención real, HU-08 descartada y avisos por WhatsApp (HU-04, HU-18, HU-20), con contrato y pruebas | —   |

@@ -18,6 +18,8 @@ Cada servidor practica con ciudadanos simulados por IA, recibe feedback privado 
 | [capacitacion-de-uso.md](capacitacion-de-uso.md)                     | Cómo se aprende a usar                                  |
 | [azure-y-costos.md](azure-y-costos.md)                               | Despliegue propuesto y costos (`costos.py`)             |
 | [transcripcion-y-avisos.md](transcripcion-y-avisos.md)               | Transcripción en la práctica, encuestas y WhatsApp      |
+| [Alcance_Catalogo_MiRuta_RetoDiario.md](Alcance_Catalogo_MiRuta_RetoDiario.md) | Alcance del catálogo, Mi Ruta y Reto Diario |
+| [plan-catalogo.md](plan-catalogo.md) | Plan de implementación del catálogo |
 | [../backlog/epica.md](../backlog/epica.md)                           | Épica e [historias de usuario](../backlog/historias.md) |
 | [../casos/README.md](../casos/README.md)                             | 25 casos del Manual, casos borde y usuarios sintéticos  |
 | [fuentes.md](fuentes.md)                                             | Qué es oficial, qué es nuestro y de dónde sale          |

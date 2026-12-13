@@ -102,5 +102,7 @@ Lo que pide cada norma sale de [fuentes oficiales](producto/fuentes.md#fuentes-o
 | Grabar o transcribir la atención real   | No; se mide con las encuestas de satisfacción de las entidades                      | Decidido el 2026-12-12 |
 | Encuestas de satisfacción               | Usar los resultados agregados de cada entidad; sugerir "¿Te quedó claro qué sigue?" | Por acordar            |
 | Proveedor de WhatsApp                   | Kapso en la demo; Azure Communication Services para la Alcaldía                     | Por acordar            |
+| Base de datos y archivos del catálogo   | Postgres y Blob Storage en Azure, East US ([ADR 0002](adr/0002-catalogo-postgres-azure.md)) | Por acordar |
+| Numeración de historias del catálogo    | `CAT-01` a `CAT-10`, para no chocar con `HU-02` ([plan](producto/plan-catalogo.md#4-equivalencias-de-historias)) | Por acordar |
 
 Al cerrar una, se actualiza esta tabla con fecha. Si es técnica y difícil de revertir, se escribe un ADR.
