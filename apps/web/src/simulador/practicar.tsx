@@ -252,7 +252,7 @@ export function Practicar() {
             ))}
           </ul>
           <Notice variant="info" title="Tu resultado es privado">
-            Solo tú ves tu devolución. El audio de la práctica no se guarda y la atención real nunca
+            Solo tú ves tu feedback. El audio de la práctica no se guarda y la atención real nunca
             se graba. Es una propuesta de la IA con datos de demostración.
           </Notice>
         </CardContent>

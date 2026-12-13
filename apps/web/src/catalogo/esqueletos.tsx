@@ -388,7 +388,7 @@ export function EsqueletoDirectorio() {
 export function EsqueletoDevolucion() {
   return (
     <div role="status" aria-busy="true" className="grid gap-6">
-      <span className="sr-only">Cargando tu devolución privada…</span>
+      <span className="sr-only">Cargando tu feedback privado…</span>
       <div className="grid gap-3">
         <Skeleton className="h-4 w-48" />
         <div className="flex gap-2">

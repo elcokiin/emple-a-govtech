@@ -136,7 +136,7 @@ export type EventoDeVoz =
 
 const MENSAJE_GENERICO = "No pudimos hablar con el simulador. Inténtalo otra vez.";
 export const ERROR_DE_CIERRE =
-  "No pudimos preparar tu devolución. Tu conversación sigue aquí; inténtalo otra vez.";
+  "No pudimos preparar tu feedback. Tu conversación sigue aquí; inténtalo otra vez.";
 
 const esErrorSimulador = (error: unknown): error is ErrorSimulador =>
   error instanceof ErrorSimulador;
