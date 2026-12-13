@@ -35,3 +35,21 @@ export { RutaServicio, RutaServicioLive } from "./ruta.ts";
 export { sembrarRutaDemo } from "./ruta-demo.ts";
 export { LiderServicio, LiderServicioLive, propuestaPorReglas } from "./lider.ts";
 export { sembrarLideresDemo } from "./lideres-demo.ts";
+export {
+  AdaptacionesServicio,
+  AdaptacionesServicioLive,
+  type ContextoPersonalizacion,
+  type DescargaAdaptacion,
+  listarAdaptacionesDeSesion,
+} from "./adaptaciones.ts";
+export {
+  type ArchivoGenerado,
+  type DatosExportacion,
+  type EntradaAdaptacion,
+  borradorAdaptacionPorReglas,
+  extraerTextoArchivo,
+  generarPdfAdaptado,
+  generarPdfDemo,
+  generarPptxAdaptado,
+  generarPptxDemo,
+} from "./documentos.ts";

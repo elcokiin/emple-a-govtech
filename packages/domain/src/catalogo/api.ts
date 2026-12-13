@@ -52,6 +52,13 @@ import { CuentameGuardado, CuentameMio, NuevoCuentame, ResumenCuentame } from ".
 import { Ciclo, CodigoTema } from "./matriz.ts";
 import { ParadaDetalle, RutaAprendizaje } from "./ruta.ts";
 import {
+  AdaptacionSesion,
+  BorradorAdaptacion,
+  DatosAdaptacion,
+  MaterialNoPersonalizable,
+  PedidoPersonalizacion,
+} from "./adaptacion.ts";
+import {
   AsignacionEntidad,
   Entidad,
   HabilitacionLider,
@@ -577,6 +584,28 @@ export class LiderGroup extends HttpApiGroup.make("Lider")
       payload: MotivoCancelacion,
       success: Sesion,
       error: [...erroresDeLider, SesionNoEncontrada, InscripcionNoPermitida],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("personalizar", "/lider/personalizar", {
+      headers: identidad,
+      payload: PedidoPersonalizacion,
+      success: BorradorAdaptacion,
+      error: [...erroresDeLider, ContenidoNoEncontrado, MaterialNoPersonalizable],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("guardarAdaptacion", "/lider/sesiones/:id/adaptaciones", {
+      headers: identidad,
+      params: { id: Id },
+      payload: DatosAdaptacion,
+      success: AdaptacionSesion,
+      error: [
+        ...erroresDeLider,
+        SesionNoEncontrada,
+        ContenidoNoEncontrado,
+        MaterialNoPersonalizable,
+      ],
     }),
   )
   .prefix(CATALOGO_PREFIX) {}

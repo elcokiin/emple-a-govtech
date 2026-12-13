@@ -1,4 +1,5 @@
 import * as Schema from "effect/Schema";
+import { AdaptacionSesion } from "./adaptacion.ts";
 import { Fecha, Id, Instante, UrlHttps, diasEntre } from "./comunes.ts";
 import { Contenido } from "./contenido.ts";
 import { CodigoTema } from "./matriz.ts";
@@ -132,10 +133,11 @@ export class SesionConCupo extends Schema.Class<SesionConCupo>("SesionConCupo")(
   miInscripcion: Schema.NullOr(Inscripcion),
 }) {}
 
-/** A session with its content, for its own page. */
+/** A session with its content and any entity-personalized materials, for its own page. */
 export class SesionDetalle extends Schema.Class<SesionDetalle>("SesionDetalle")({
   resumen: SesionConCupo,
   contenidos: Schema.Array(Contenido),
+  adaptaciones: Schema.Array(AdaptacionSesion),
 }) {}
 
 export class MotivoCancelacion extends Schema.Class<MotivoCancelacion>("MotivoCancelacion")({

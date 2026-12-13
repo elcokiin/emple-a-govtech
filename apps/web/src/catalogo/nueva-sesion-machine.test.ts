@@ -1,6 +1,13 @@
+import { BorradorAdaptacion } from "@govtech/domain/catalogo";
+import * as Schema from "effect/Schema";
 import { describe, expect, it } from "vitest";
 import { createActor } from "xstate";
-import { type CampoSesion, datosDeLaSesion, nuevaSesionMachine } from "./nueva-sesion-machine.ts";
+import {
+  type CampoSesion,
+  adaptacionesDeLaSesion,
+  datosDeLaSesion,
+  nuevaSesionMachine,
+} from "./nueva-sesion-machine.ts";
 
 const iniciar = () => createActor(nuevaSesionMachine).start();
 type Actor = ReturnType<typeof iniciar>;
@@ -83,5 +90,47 @@ describe("nuevaSesionMachine", () => {
       tema: "TEC-PRO",
       contenidoIds: ["a", "b"],
     });
+  });
+
+  it("tracks, edits and cleans up personalized material drafts as content is toggled", () => {
+    const actor = iniciar();
+    const docId = "d0c00000-0000-4000-8000-000000000001";
+    actor.send({ type: "contenido", id: docId });
+
+    const borrador = Schema.decodeUnknownSync(BorradorAdaptacion)({
+      contenidoId: docId,
+      formatoExportacion: "pdf",
+      tituloAdaptado: "Guía — Secretaría General",
+      resumenContextual: "Resumen inicial",
+      ejemplosEntidad: [{ situacion: "Fila en SuperCADE", aplicacion: "Explicar paso a paso" }],
+      notasPracticas: ["Hablar en lenguaje claro"],
+      diapositivas: [{ titulo: "Contexto", puntos: ["Respeto"] }],
+      fuenteOficial: "Manual V3",
+      origen: "reglas",
+      extractoOriginalUsado: true,
+      proveedorIa: null,
+    });
+    actor.send({ type: "elegirProveedor", proveedor: "claude" });
+    expect(actor.getSnapshot().context.proveedorPersonalizacion).toBe("claude");
+    actor.send({ type: "guardarBorrador", borrador });
+    actor.send({
+      type: "editarBorrador",
+      contenidoId: docId,
+      campo: "tituloAdaptado",
+      valor: "Guía editada por líder",
+    });
+    actor.send({ type: "elegirFormato", contenidoId: docId, formato: "pptx" });
+
+    expect(adaptacionesDeLaSesion(actor.getSnapshot().context)).toEqual([
+      expect.objectContaining({
+        contenidoId: docId,
+        formatoExportacion: "pptx",
+        tituloAdaptado: "Guía editada por líder",
+      }),
+    ]);
+
+    // Unchecking the material drops its adaptation automatically
+    actor.send({ type: "contenido", id: docId });
+    expect(adaptacionesDeLaSesion(actor.getSnapshot().context)).toEqual([]);
   });
 });

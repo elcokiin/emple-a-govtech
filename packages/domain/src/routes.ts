@@ -55,6 +55,7 @@ export const catalogoRoutes = {
   cuentame: `${CATALOGO_PREFIX}/mi-ruta/cuentame`,
   consolaCuentame: `${CATALOGO_PREFIX}/consola/cuentame`,
   lider: `${CATALOGO_PREFIX}/lider`,
+  adaptaciones: `${CATALOGO_PREFIX}/adaptaciones`,
   consolaContenidosLideres: `${CATALOGO_PREFIX}/consola/contenidos-lideres`,
   consolaEntidades: `${CATALOGO_PREFIX}/consola/entidades`,
 } as const;
