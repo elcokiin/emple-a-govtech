@@ -12,9 +12,11 @@ import {
 import type { CasoSimulador, MensajePractica } from "@govtech/domain/simulador";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
-import { guionParaCaso } from "./guiones.ts";
+import { emocionAjustada, guionParaCaso } from "./guiones.ts";
+import { aperturaConGuion, respuestaConGuion } from "./mock-ciudadano.ts";
 import {
   EvaluadorPractica,
   SimuladorCiudadano,
@@ -73,7 +75,69 @@ const RespuestaCiudadanoModelo = Schema.Struct({
   terminado: Schema.Boolean,
 });
 
+/** The citizen's answer with a looser format: emotion and `terminado` may come as text. */
+const RespuestaCiudadanoFloja = Schema.Struct({
+  texto: Schema.String,
+  emocion: Schema.optionalKey(Schema.Union([Schema.Number, Schema.String])),
+  terminado: Schema.optionalKey(Schema.Union([Schema.Boolean, Schema.String])),
+});
+
 const errorClaude = () => new EvaluadorNoDisponible({ intentoId: "claude" });
+
+/** Anthropic answers that are worth one more try: rate limit, overload and server errors. */
+export const esReintentable = (estado: number): boolean =>
+  estado === 408 || estado === 409 || estado === 429 || estado >= 500;
+
+/** Waits between attempts; a demo cannot wait long, so three tries in under two seconds. */
+const ESPERAS_MS = [400, 1200] as const;
+const LIMITE_MS = 25_000;
+
+const esperar = (ms: number) => new Promise((resolver) => setTimeout(resolver, ms));
+
+class RespuestaNoOk extends Error {
+  constructor(
+    readonly estado: number,
+    cuerpo: string,
+  ) {
+    super(`Anthropic respondió ${estado}: ${cuerpo.slice(0, 300)}`);
+  }
+}
+
+/** One POST to Anthropic, retried on transient failures (network, timeout, 408/409/429/5xx). */
+const llamarConReintentos = async (config: ConfigClaude, peticion: PeticionClaude) => {
+  let ultimo = new Error("Anthropic no respondió");
+  for (let intento = 0; intento <= ESPERAS_MS.length; intento++) {
+    try {
+      const respuesta = await fetch(ANTHROPIC_URL, {
+        method: "POST",
+        headers: {
+          "x-api-key": config.apiKey,
+          "anthropic-version": ANTHROPIC_VERSION,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(peticion),
+        signal: AbortSignal.timeout(LIMITE_MS),
+      });
+      if (respuesta.ok) {
+        return await respuesta.text();
+      }
+      ultimo = new RespuestaNoOk(respuesta.status, await respuesta.text());
+      if (!esReintentable(respuesta.status)) {
+        throw ultimo;
+      }
+    } catch (causa) {
+      if (causa instanceof RespuestaNoOk && !esReintentable(causa.estado)) {
+        throw causa;
+      }
+      ultimo = causa instanceof Error ? causa : new Error(String(causa));
+    }
+    const espera = ESPERAS_MS[intento];
+    if (espera !== undefined) {
+      await esperar(espera);
+    }
+  }
+  throw ultimo;
+};
 
 const pedirClaude = (
   config: ConfigClaude,
@@ -81,23 +145,7 @@ const pedirClaude = (
 ): Effect.Effect<string, EvaluadorNoDisponible> =>
   Effect.gen(function* () {
     const texto = yield* Effect.tryPromise({
-      try: async () => {
-        const respuesta = await fetch(ANTHROPIC_URL, {
-          method: "POST",
-          headers: {
-            "x-api-key": config.apiKey,
-            "anthropic-version": ANTHROPIC_VERSION,
-            "content-type": "application/json",
-          },
-          body: JSON.stringify(peticion),
-        });
-        if (!respuesta.ok) {
-          throw new Error(
-            `Anthropic respondió ${respuesta.status}: ${(await respuesta.text()).slice(0, 300)}`,
-          );
-        }
-        return await respuesta.text();
-      },
+      try: () => llamarConReintentos(config, peticion),
       catch: (causa) => causa,
     }).pipe(
       Effect.tapError((causa) =>
@@ -157,6 +205,33 @@ Reglas:
 Formato: respondes solo un objeto JSON con "texto", "emocion" (1 a 4) y "terminado" (booleano).`;
 };
 
+/**
+ * Accepts the citizen's answer when the model bends the format a little: emotion as text ("3") or
+ * out of range, a missing `terminado`, or plain text instead of JSON. Returns null when nothing
+ * usable came back.
+ */
+export const leerCiudadanoFlexible = (
+  texto: string,
+): { texto: string; emocion: 1 | 2 | 3 | 4; terminado: boolean } | null => {
+  const flojo = Schema.decodeUnknownOption(Schema.fromJsonString(RespuestaCiudadanoFloja))(
+    extraerObjetoJson(texto),
+  );
+  if (Option.isSome(flojo)) {
+    const dicho = flojo.value.texto.trim();
+    if (dicho === "") return null;
+    const numero = Number(flojo.value.emocion ?? 2);
+    return {
+      texto: dicho,
+      emocion: emocionAjustada(Number.isFinite(numero) ? Math.round(numero) : 2),
+      terminado: String(flojo.value.terminado ?? false) === "true",
+    };
+  }
+  const plano = texto.trim();
+  return plano === "" || plano.startsWith("{")
+    ? null
+    : { texto: plano, emocion: 2, terminado: false };
+};
+
 const conversar = (
   config: ConfigClaude,
   caso: CasoSimulador,
@@ -175,18 +250,38 @@ const conversar = (
     });
     const modelo = yield* Schema.decodeUnknownEffect(
       Schema.fromJsonString(RespuestaCiudadanoModelo),
-    )(extraerObjetoJson(texto)).pipe(Effect.mapError(() => errorClaude()));
+    )(extraerObjetoJson(texto)).pipe(
+      Effect.catch(() => {
+        const flexible = leerCiudadanoFlexible(texto);
+        return flexible === null ? Effect.fail(errorClaude()) : Effect.succeed(flexible);
+      }),
+    );
     const limpio = pareceNota(modelo.texto)
       ? NO_NOTA_CIUDADANO
       : sinMencionIa(modelo.texto, guionParaCaso(caso).cierre);
     return { texto: limpio, emocion: modelo.emocion, listo: modelo.terminado };
   });
 
-/** Citizen backed by Claude. It never discloses being an AI and never gives a grade. */
+const conGuionSiFalla = <A>(efecto: Effect.Effect<A, EvaluadorNoDisponible>, guion: () => A) =>
+  efecto.pipe(
+    Effect.catch(() =>
+      Effect.logWarning("El ciudadano real no respondió: sigue con el guion del caso").pipe(
+        Effect.as(guion()),
+      ),
+    ),
+  );
+
+/**
+ * Citizen backed by Claude. It never discloses being an AI and never gives a grade. When Claude
+ * fails even after the retries, the turn continues with the case's script instead of a 500.
+ */
 export const crearClaudeCiudadanoLive = (config: ConfigClaude): Layer.Layer<SimuladorCiudadano> =>
   Layer.succeed(SimuladorCiudadano, {
-    abrir: (caso) => conversar(config, caso, []),
-    responder: (entrada) => conversar(config, entrada.caso, entrada.historial),
+    abrir: (caso) => conGuionSiFalla(conversar(config, caso, []), () => aperturaConGuion(caso)),
+    responder: (entrada) =>
+      conGuionSiFalla(conversar(config, entrada.caso, entrada.historial), () =>
+        respuestaConGuion(entrada),
+      ),
   });
 
 const PROMPT_EVALUADOR = `Evalúas cómo atendió un servidor público a un ciudadano simulado en una práctica. Tu resultado es una PROPUESTA: una mentora humana la revisa, la confirma o la ajusta.
