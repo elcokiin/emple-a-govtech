@@ -9,6 +9,12 @@ import {
   ResultadoAvances,
   ResultadoChequeo,
   ResumenVencimientos,
+  DatosSesion,
+  Inscripcion,
+  Sesion,
+  SesionConCupo,
+  SesionDetalle,
+  ResumenCuentame,
 } from "@govtech/domain/catalogo";
 import { catalogoRoutes } from "@govtech/domain/routes";
 import * as Effect from "effect/Effect";
@@ -358,4 +364,149 @@ export const vencimientosAtom = Atom.fn<UsuarioPrueba>()((usuario, get) =>
     get.refresh(materialesAtom(usuario));
     return resumen;
   }),
+);
+
+/** Every session, for the EHS team. */
+export const sesionesConsolaAtom = Atom.family((usuario: UsuarioPrueba) =>
+  Atom.make(pedir(catalogoRoutes.consolaSesiones, Schema.Array(SesionConCupo), { usuario })).pipe(
+    Atom.withLabel(`consola/sesiones/${usuario}`),
+  ),
+);
+
+/** Sessions open to the test caregiver, and the ones they registered in. */
+export const sesionesCuidadorAtom = Atom.make(
+  pedir(catalogoRoutes.sesiones, Schema.Array(SesionConCupo), { usuario: "cuidador" }),
+).pipe(Atom.withLabel("cuidador/sesiones"));
+
+/** One session with its content; key `usuario|id`. The caregiver reads it with their registration. */
+export const sesionAtom = Atom.family((clave: string) => {
+  const [usuario = "revisor", id = ""] = clave.split("|");
+  const comoCuidador = usuario === "cuidador";
+  const base = comoCuidador ? catalogoRoutes.sesiones : catalogoRoutes.consolaSesiones;
+  return Atom.make(
+    pedir(`${base}/${encodeURIComponent(id)}`, SesionDetalle, {
+      usuario: comoCuidador ? "cuidador" : usuarioPrueba(usuario),
+    }),
+  ).pipe(Atom.withLabel(`sesion/${clave}`));
+});
+
+/** Who registered in a session, for the EHS team; key `usuario|id`. */
+export const inscripcionesAtom = Atom.family((clave: string) => {
+  const [usuario = "revisor", id = ""] = clave.split("|");
+  return Atom.make(
+    pedir(
+      `${catalogoRoutes.consolaSesiones}/${encodeURIComponent(id)}/inscripciones`,
+      Schema.Array(Inscripcion),
+      { usuario: usuarioPrueba(usuario) },
+    ),
+  ).pipe(Atom.withLabel(`consola/inscripciones/${id}`));
+});
+
+/** First line of a schema failure, which carries the rule that failed in Spanish. */
+const primerProblema = (error: Schema.SchemaError) =>
+  new ErrorCatalogo({
+    estado: 0,
+    mensaje: `Revisa los datos: ${error.message.split("\n").at(-1)?.trim() ?? error.message}`,
+  });
+
+export interface NuevaSesion {
+  /** What the form collected, before validation. */
+  readonly datos: unknown;
+  readonly usuario: UsuarioPrueba;
+}
+
+/** Validates the form with the contract's schema, schedules the session and refreshes the list. */
+export const programarSesionAtom = Atom.fn<NuevaSesion>()((entrada, get) =>
+  Effect.gen(function* () {
+    const datos = yield* Schema.decodeUnknownEffect(DatosSesion)(entrada.datos).pipe(
+      Effect.mapError(primerProblema),
+    );
+    const sesion = yield* pedir(catalogoRoutes.consolaSesiones, Sesion, {
+      metodo: "POST",
+      usuario: entrada.usuario,
+      cuerpo: JSON.stringify(Schema.encodeSync(DatosSesion)(datos)),
+    });
+    get.refresh(sesionesConsolaAtom(entrada.usuario));
+    get.refresh(sesionesCuidadorAtom);
+    return sesion;
+  }),
+);
+
+export interface CambioInscripcion {
+  readonly sesionId: string;
+  readonly accion: "inscripcion" | "cancelar-inscripcion";
+}
+
+/** The test caregiver registers in a session or cancels; both lists and the detail refresh. */
+export const inscripcionAtom = Atom.fn<CambioInscripcion>()((entrada, get) =>
+  Effect.gen(function* () {
+    const resultado = yield* pedir(
+      `${catalogoRoutes.sesiones}/${encodeURIComponent(entrada.sesionId)}/${entrada.accion}`,
+      Inscripcion,
+      { metodo: "POST", usuario: "cuidador" },
+    );
+    get.refresh(sesionesCuidadorAtom);
+    get.refresh(sesionAtom(`cuidador|${entrada.sesionId}`));
+    return resultado;
+  }),
+);
+
+export interface Asistencia {
+  readonly sesionId: string;
+  readonly cuidadorId: string;
+  readonly asistio: boolean;
+  readonly usuario: UsuarioPrueba;
+}
+
+/** Takes one person's attendance and refreshes the list of registrations. */
+export const asistenciaAtom = Atom.fn<Asistencia>()((entrada, get) =>
+  Effect.gen(function* () {
+    const resultado = yield* pedir(
+      `${catalogoRoutes.consolaSesiones}/${encodeURIComponent(entrada.sesionId)}/asistencia`,
+      Inscripcion,
+      {
+        metodo: "POST",
+        usuario: entrada.usuario,
+        cuerpo: JSON.stringify({ cuidadorId: entrada.cuidadorId, asistio: entrada.asistio }),
+      },
+    );
+    get.refresh(inscripcionesAtom(`${entrada.usuario}|${entrada.sesionId}`));
+    get.refresh(sesionAtom(`${entrada.usuario}|${entrada.sesionId}`));
+    return resultado;
+  }),
+);
+
+export interface CancelacionSesion {
+  readonly sesionId: string;
+  readonly motivo: string;
+  readonly usuario: UsuarioPrueba;
+}
+
+/** Cancels a session with a reason; registration closes for everyone. */
+export const cancelarSesionAtom = Atom.fn<CancelacionSesion>()((entrada, get) =>
+  Effect.gen(function* () {
+    const resultado = yield* pedir(
+      `${catalogoRoutes.consolaSesiones}/${encodeURIComponent(entrada.sesionId)}/cancelar`,
+      Sesion,
+      {
+        metodo: "POST",
+        usuario: entrada.usuario,
+        cuerpo: JSON.stringify({ motivo: entrada.motivo }),
+      },
+    );
+    get.refresh(sesionesConsolaAtom(entrada.usuario));
+    get.refresh(sesionAtom(`${entrada.usuario}|${entrada.sesionId}`));
+    get.refresh(sesionesCuidadorAtom);
+    return resultado;
+  }),
+);
+
+/** The time the page opened, read once so screens render the same on every pass. */
+export const ahoraAtom = Atom.make(() => Date.now()).pipe(Atom.keepAlive);
+
+/** What caregivers told in Cuéntame, without identity, for the EHS team. */
+export const cuentameConsolaAtom = Atom.family((usuario: UsuarioPrueba) =>
+  Atom.make(pedir(catalogoRoutes.consolaCuentame, ResumenCuentame, { usuario })).pipe(
+    Atom.withLabel(`consola/cuentame/${usuario}`),
+  ),
 );

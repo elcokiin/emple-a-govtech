@@ -1,0 +1,60 @@
+/**
+ * Loads the demo sessions, learning route and Cuéntame entries ("datos de demostración") into the
+ * shared database, for the demo `servidor` account. Everyone connected sees them. Run once, from
+ * the repository root, after the app created the test accounts:
+ *
+ *   bun --env-file=.env packages/catalogo/scripts/cargar-demo.ts
+ *
+ * It does nothing if the database already has sessions.
+ */
+import * as Cause from "effect/Cause";
+import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
+import * as Layer from "effect/Layer";
+import * as SqlClient from "effect/sql/SqlClient";
+import { BaseDatosAzure } from "../src/base-datos.ts";
+import { ContenidoRepoLive } from "../src/contenido-repo.ts";
+import { sembrarRutaDemo } from "../src/ruta-demo.ts";
+import { sembrarSesionesDemo } from "../src/sesiones-demo.ts";
+import { SesionesServicioLive } from "../src/sesiones.ts";
+
+if ((process.env["CATALOGO_DATABASE_URL"] ?? "") === "") {
+  console.error("Falta CATALOGO_DATABASE_URL en .env.");
+  process.exit(1);
+}
+
+const programa = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient;
+  const sesiones = yield* sql`SELECT 1 FROM catalogo.sesion LIMIT 1`;
+  if (sesiones.length > 0) {
+    console.log("La base ya tiene sesiones. No se cargó nada.");
+    return;
+  }
+  const [cuenta] = yield* sql<{ readonly id: string }>`
+    SELECT id FROM "user" WHERE email = 'servidor@bogota.gov.co'`;
+  if (cuenta === undefined) {
+    return yield* Effect.die(
+      new Error("No existe la cuenta de prueba. Inicia la app una vez contra esta base."),
+    );
+  }
+  yield* sql.withTransaction(
+    Effect.andThen(sembrarSesionesDemo(cuenta.id), sembrarRutaDemo(cuenta.id)),
+  );
+  console.log("Datos de demostración cargados: sesiones, ruta y Cuéntame.");
+});
+
+const salida = await Effect.runPromiseExit(
+  programa.pipe(
+    Effect.provide(
+      SesionesServicioLive.pipe(
+        Layer.provide(ContenidoRepoLive),
+        Layer.provideMerge(BaseDatosAzure),
+      ),
+    ),
+  ),
+);
+
+if (Exit.isFailure(salida)) {
+  console.error(Cause.pretty(salida.cause));
+  process.exitCode = 1;
+}

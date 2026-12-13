@@ -3,11 +3,20 @@ import type { UsuarioAutenticado } from "@govtech/domain/auth";
 import type { Contenido, EjeConTemas } from "@govtech/domain/catalogo";
 import { Badge, Card, CardContent, CardHeader, CardTitle, Notice, cn } from "@govtech/ui";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { History, type LucideIcon, MessageCircle, Search, ShieldCheck } from "lucide-react";
+import {
+  CalendarDays,
+  History,
+  type LucideIcon,
+  Map as MapIcon,
+  MessageCircle,
+  Search,
+  ShieldCheck,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { ejesAtom, publicadosAtom } from "../catalogo/atoms.ts";
 import { Resultado, Titulo } from "../catalogo/comunes.tsx";
 import { useEnlace } from "../catalogo/navegacion.tsx";
+import { rutaAtom } from "../ruta/atoms.ts";
 import { intentosSimuladorAtom } from "../simulador/atoms.ts";
 
 function TarjetaAccion({
@@ -128,12 +137,14 @@ export function InicioServidor({ usuario }: { usuario: UsuarioAutenticado }) {
   const ejes = useAtomValue(ejesAtom);
   const publicados = useAtomValue(publicadosAtom);
   const intentos = useAtomValue(intentosSimuladorAtom(usuario.id));
+  const ruta = useAtomValue(rutaAtom);
 
   const totalContenidos = AsyncResult.isSuccess(publicados) ? publicados.value.length : null;
   const totalTemas = AsyncResult.isSuccess(ejes)
     ? ejes.value.flatMap((eje) => eje.temas).length
     : null;
   const totalIntentos = AsyncResult.isSuccess(intentos) ? intentos.value.length : null;
+  const racha = AsyncResult.isSuccess(ruta) ? ruta.value.racha.dias : null;
 
   return (
     <div className="grid gap-8">
@@ -144,7 +155,13 @@ export function InicioServidor({ usuario }: { usuario: UsuarioAutenticado }) {
         Hola, {usuario.name}
       </Titulo>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <TarjetaAccion href={enlace({ vista: "ruta" })} icono={MapIcon} titulo="Mi ruta">
+          {racha === null
+            ? "Tu mapa de aprendizaje, tus insignias y tus días de racha."
+            : `Llevas ${racha === 1 ? "1 día" : `${String(racha)} días`} de racha. Mira tu siguiente paso.`}
+        </TarjetaAccion>
+
         <TarjetaAccion
           href={enlace({ vista: "practicar" })}
           icono={MessageCircle}
@@ -163,6 +180,14 @@ export function InicioServidor({ usuario }: { usuario: UsuarioAutenticado }) {
           {totalContenidos === null || totalTemas === null
             ? "Consulta protocolos, tarjetas, material de apoyo y microcursos publicados."
             : `${String(totalContenidos)} contenidos publicados en ${String(totalTemas)} temas de la matriz 2026.`}
+        </TarjetaAccion>
+
+        <TarjetaAccion
+          href={enlace({ vista: "sesiones" })}
+          icono={CalendarDays}
+          titulo="Inscribirme en sesiones"
+        >
+          Presenciales, en vivo y de autoestudio. Asistir suma a tu PIN.
         </TarjetaAccion>
 
         <TarjetaAccion

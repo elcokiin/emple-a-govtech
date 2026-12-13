@@ -48,6 +48,21 @@ import {
   UsuarioNoIdentificado,
 } from "./registro.ts";
 import { RevisionContenido } from "./revision.ts";
+import { CuentameGuardado, CuentameMio, NuevoCuentame, ResumenCuentame } from "./cuentame.ts";
+import { Ciclo, CodigoTema } from "./matriz.ts";
+import { ParadaDetalle, RutaAprendizaje } from "./ruta.ts";
+import {
+  DatosSesion,
+  Inscripcion,
+  InscripcionNoPermitida,
+  MarcaAsistencia,
+  MotivoCancelacion,
+  Sesion,
+  SesionConCupo,
+  SesionDetalle,
+  SesionInvalida,
+  SesionNoEncontrada,
+} from "./sesion.ts";
 
 /**
  * Read access to the catalog (scope §5.1). Everything here is published content: drafts and
@@ -317,6 +332,153 @@ export class CatalogoCuidadorGroup extends HttpApiGroup.make("CatalogoCuidador")
   )
   .prefix(CATALOGO_PREFIX) {}
 
+const erroresDeSesion = [UsuarioNoIdentificado, RolNoAutorizado, SesionNoEncontrada] as const;
+
+/**
+ * Sessions in the console: the EHS team (autor or revisor) schedules in-person, live online and
+ * self-study sessions with catalog content, cancels them, sees who registered and takes attendance.
+ */
+export class SesionesConsolaGroup extends HttpApiGroup.make("SesionesConsola")
+  .add(
+    HttpApiEndpoint.get("listar", "/sesiones", {
+      headers: identidad,
+      success: Schema.Array(SesionConCupo),
+      error: erroresDeSesion,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("programar", "/sesiones", {
+      headers: identidad,
+      payload: DatosSesion,
+      success: Sesion,
+      error: [...erroresDeSesion, SesionInvalida],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("obtener", "/sesiones/:id", {
+      headers: identidad,
+      params: { id: Id },
+      success: SesionDetalle,
+      error: erroresDeSesion,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("cancelar", "/sesiones/:id/cancelar", {
+      headers: identidad,
+      params: { id: Id },
+      payload: MotivoCancelacion,
+      success: Sesion,
+      error: [...erroresDeSesion, InscripcionNoPermitida],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("inscripciones", "/sesiones/:id/inscripciones", {
+      headers: identidad,
+      params: { id: Id },
+      success: Schema.Array(Inscripcion),
+      error: erroresDeSesion,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("marcarAsistencia", "/sesiones/:id/asistencia", {
+      headers: identidad,
+      params: { id: Id },
+      payload: MarcaAsistencia,
+      success: Inscripcion,
+      error: [...erroresDeSesion, InscripcionNoPermitida],
+    }),
+  )
+  .prefix(`${CATALOGO_PREFIX}/consola`) {}
+
+/**
+ * Sessions for the caregiver: what is open, its content, and registering or cancelling. A full
+ * session puts the caregiver in line; cancelling gives the seat to the first in line.
+ */
+export class SesionesCuidadorGroup extends HttpApiGroup.make("SesionesCuidador")
+  .add(
+    HttpApiEndpoint.get("disponibles", "/sesiones", {
+      headers: identidad,
+      success: Schema.Array(SesionConCupo),
+      error: erroresDeSesion,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("detalle", "/sesiones/:id", {
+      headers: identidad,
+      params: { id: Id },
+      success: SesionDetalle,
+      error: erroresDeSesion,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("inscribirse", "/sesiones/:id/inscripcion", {
+      headers: identidad,
+      params: { id: Id },
+      success: Inscripcion,
+      error: [...erroresDeSesion, InscripcionNoPermitida],
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("cancelarInscripcion", "/sesiones/:id/cancelar-inscripcion", {
+      headers: identidad,
+      params: { id: Id },
+      success: Inscripcion,
+      error: [...erroresDeSesion, InscripcionNoPermitida],
+    }),
+  )
+  .prefix(CATALOGO_PREFIX) {}
+
+const erroresDeRuta = [UsuarioNoIdentificado, RolNoAutorizado] as const;
+
+/**
+ * The caregiver's learning route (Mi Ruta, E03): the map of the matrix with their progress, the
+ * streak and badges, what to do at each stop, and "Cuéntame" to tell how they feel, what they would
+ * improve and a challenging situation.
+ */
+export class MiRutaGroup extends HttpApiGroup.make("MiRuta")
+  .add(
+    HttpApiEndpoint.get("ruta", "/mi-ruta", {
+      headers: identidad,
+      success: RutaAprendizaje,
+      error: erroresDeRuta,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("parada", "/mi-ruta/paradas/:tema/:ciclo", {
+      headers: identidad,
+      params: { tema: CodigoTema, ciclo: Ciclo },
+      success: ParadaDetalle,
+      error: erroresDeRuta,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.post("contar", "/mi-ruta/cuentame", {
+      headers: identidad,
+      payload: NuevoCuentame,
+      success: CuentameGuardado,
+      error: erroresDeRuta,
+    }),
+  )
+  .add(
+    HttpApiEndpoint.get("loQueConte", "/mi-ruta/cuentame", {
+      headers: identidad,
+      success: Schema.Array(CuentameMio),
+      error: erroresDeRuta,
+    }),
+  )
+  .prefix(CATALOGO_PREFIX) {}
+
+/** What the EHS team reads from "Cuéntame": totals of feelings and anonymous texts. */
+export class CuentameConsolaGroup extends HttpApiGroup.make("CuentameConsola")
+  .add(
+    HttpApiEndpoint.get("resumen", "/cuentame", {
+      headers: identidad,
+      success: ResumenCuentame,
+      error: erroresDeRuta,
+    }),
+  )
+  .prefix(`${CATALOGO_PREFIX}/consola`) {}
+
 /**
  * The catalog API. It is separate from `GovtechApi` because it needs the catalog database: it is
  * served where that database is reachable (Bun locally, Azure Container Apps), not by the
@@ -325,4 +487,8 @@ export class CatalogoCuidadorGroup extends HttpApiGroup.make("CatalogoCuidador")
 export class CatalogoApi extends HttpApi.make("CatalogoApi")
   .add(CatalogoLecturaGroup)
   .add(CatalogoRegistroGroup)
-  .add(CatalogoCuidadorGroup) {}
+  .add(CatalogoCuidadorGroup)
+  .add(SesionesConsolaGroup)
+  .add(SesionesCuidadorGroup)
+  .add(MiRutaGroup)
+  .add(CuentameConsolaGroup) {}

@@ -1,6 +1,6 @@
 # Estado y novedades
 
-**Actualizado:** 2026-12-13, tarde · **Entrega:** 13 de diciembre, 1:00 PM (Bogotá)
+**Actualizado:** 2026-12-13, tarde (sesiones, ruta, HorizonDB, Jev y Croma) · **Entrega:** 13 de diciembre, 1:00 PM (Bogotá)
 
 ## Dónde vamos
 
@@ -10,17 +10,23 @@
 | Base técnica (web, API, contrato)         | Hecho: app React unificada (Catálogo + Simulador), API y contrato                                                                                                                        |
 | Sistema de diseño (tema y componentes)    | Hecho: incluye `AppShell` lateral y `ScoreBar`                                                                                                                                           |
 | Catálogo de contenidos                    | C1 a C10 hechos: contrato, base, semilla, API, consola, permisos, archivos en Azure, microcursos y la app React servida en `/` (`apps/web/src/catalogo/`); falta C11 (contenido de demo) |
+| Sesiones (programación e inscripción)     | Hecho, en `main` (#20): 3 modalidades, contenido del catálogo, lista de espera y asistencia; ver [`producto/sesiones.md`](producto/sesiones.md)                                          |
+| Ruta de aprendizaje                       | Hecho, en `main` (#22): mapa, racha, insignias y Cuéntame; ver [`producto/ruta-de-aprendizaje.md`](producto/ruta-de-aprendizaje.md)                                                      |
 | Producto (`HU-01` a `HU-21`)              | HU-18 y base de HU-21 en paquetes propios (`@govtech/whatsapp`, `@govtech/asistente`) con Azure Foundry, MCP y Croma en Code Mode; falta conectar el corpus documental                   |
 | Simulador de práctica (`HU-02` a `HU-05`) | Hecho en modo local: contrato, motor Effect, API en `/api/simulador/*` y práctica por chat y voz con devolución privada. Las llaves de Claude y ElevenLabs activan el modo real          |
+| Base de datos compartida (HorizonDB)      | App conectada y probada con `catalogo_app`; contenido del Manual y datos de demostración cargados. Pasos en [`infrastructure.md`](infrastructure.md#connecting-to-horizondb)             |
 | Publicación en Cloudflare                 | Hecho: API y web en `workers.dev` y en `live_cokiin`                                                                                                                                     |
 
 ## Qué sigue
 
-1. Cerrar las [decisiones abiertas](gobernanza.md#decisiones-abiertas), incluidas las nuevas: encuestas de satisfacción, proveedor de WhatsApp, alcance de WhatsApp, consumo de la base documental e historial.
-2. Terminar HU-18: esperar la aprobación de la plantilla `recordatorio_practica` y probar el aviso real con un servidor.
-3. Conectar llaves de Claude y ElevenLabs en el entorno compartido y completar C11 (contenido de demo).
-4. Definir cómo se ingiere y se consulta el corpus de Cuidadores de la Confianza (`../govtech-docs`) para que [HU-21](backlog/historias.md) responda con fuente. El alcance está en [`producto/whatsapp.md`](producto/whatsapp.md).
-5. Construir [HU-02](backlog/historias.md), doña Gloria por texto.
+1. Antes de la entrega: probar contra HorizonDB el simulador, la carga de archivos y el registro de contenido. Las prácticas del simulador se guardan en memoria y se pierden al reiniciar.
+2. Cerrar las [decisiones abiertas](gobernanza.md#decisiones-abiertas), incluidas las nuevas: encuestas de satisfacción, proveedor de WhatsApp, alcance de WhatsApp, consumo de la base documental e historial.
+3. Terminar HU-18: esperar la aprobación de la plantilla `recordatorio_practica` y probar el aviso real con un servidor.
+4. Conectar llaves de Claude y ElevenLabs en el entorno compartido y completar C11 (contenido de demo).
+5. Definir cómo se ingiere y se consulta el corpus de Cuidadores de la Confianza (`../govtech-docs`) para que [HU-21](backlog/historias.md) responda con fuente. El alcance está en [`producto/whatsapp.md`](producto/whatsapp.md).
+6. Construir [HU-02](backlog/historias.md), doña Gloria por texto.
+7. Deseables si hay tiempo: editar una sesión programada y arreglar los campos de fecha y hora ([detalle](producto/sesiones.md#deseables-si-nos-da-el-tiempo)).
+8. Ruta: rutas diseñadas por el equipo, "Borrar mis datos" en Cuéntame y validar los festivos ([detalle](producto/ruta-de-aprendizaje.md#pendiente)).
 
 ## Bloqueos
 
@@ -45,9 +51,13 @@ La más reciente arriba. Una línea por cambio.
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- |
 | 2026-12-13 | Asistente y WhatsApp: el enrutador Jev (`TYPESAFE_API_KEY`) clasifica la ruta del servidor, activa solo las fuentes necesarias (`catalogo`, `datos_oficiales`, `web`) y manda un segundo mensaje hacia el simulador o Cuéntame                                                      | —   |
 | 2026-12-13 | Asistente: Croma en Code Mode (`CROMA_API_KEY`, `croma_buscar` + `croma_ejecutar`), con 2 herramientas en contexto en vez de 500; la ejecución usa JS confinado o lotes, y `/api/asistente/fuentes` agrega las bases consultadas para el panel sin guardar datos personales         | —   |
+| 2026-12-13 | La app usa HorizonDB con `CATALOGO_DATABASE_URL` (el script de conexión guarda ese nombre) y se cargan allí los datos de demostración                                                                                                                                               | #25 |
+| 2026-12-13 | Ruta de aprendizaje: mapa, días de racha, 12 insignias y Cuéntame, dentro del menú del servidor y con inicio de sesión                                                                                                                                                              | #22 |
+| 2026-12-13 | Sesiones: programación con contenido del catálogo, inscripción con lista de espera y asistencia para el PIN, dentro del menú por rol y con inicio de sesión                                                                                                                         | #20 |
 | 2026-12-13 | Revocar un permiso, revisar vencimientos e iniciar sesión avisan el resultado con un toast, en vez de bloques incrustados que no se refrescaban                                                                                                                                     | #23 |
 | 2026-12-13 | El inicio de sesión guarda usuarios y sesiones en el mismo `SqlClient` que el catálogo (HorizonDB con `CATALOGO_DATABASE_URL`, o PGlite local). Ya no hay una base SQLite aparte                                                                                                    | #23 |
 | 2026-12-13 | El inicio de sesión no nombra la tecnología al elegir rol; avisa que las cuentas de prueba existen solo durante la hackathon                                                                                                                                                        | #23 |
+| 2026-12-13 | HorizonDB: usuario de aplicación `catalogo_app`, script para probar la conexión y pasos para el equipo; tablas del catálogo y contenido del Manual cargados (la app aún no está conectada)                                                                                          | #24 |
 | 2026-12-13 | Formularios y asistentes usan `shadcn` + `@ui-sdk/react` (`Select`, `Checkbox`, `RadioGroup`, `Textarea`, `FileUploadField`, `Collapsible`, `Progress`). Cursos, materiales y tarjetas comparten `MarcoAsistente` y `Steps`, y el logo oficial reemplaza los marcadores de posición | #23 |
 | 2026-12-13 | Tres roles (`servidor`, `entrenador`, `admin`): inicio de sesión, registro de servidor, inicio del servidor, panel del entrenador con cifras agregadas y administración de usuarios con el plugin `admin`                                                                           | #23 |
 | 2026-12-13 | Cambiar de pantalla ya no recarga la página: se conservan el AppShell, la caché de átomos y el scroll, y siguen funcionando el historial, el foco y los enlaces con ancla                                                                                                           | #23 |
@@ -67,7 +77,7 @@ La más reciente arriba. Una línea por cambio.
 | 2026-12-12 | Personaje animado para la práctica por voz (HU-04): cara ilustrada que habla, escucha, piensa y parpadea, en la página de muestra                                                                                                                                                   | #14 |
 | 2026-12-12 | Se descarta ClickHouse/Postgres: la demo queda con los manuales y la configuración del despliegue en Workers                                                                                                                                                                        | #13 |
 | 2026-12-12 | Demo desplegada en Cloudflare (`*.workers.dev`) con store de estado propio `govtech-state`                                                                                                                                                                                          | #13 |
-| 2026-12-12 | Catálogo: navegación como el prototipo: inicio con 4 tareas y "Ver como", migas de pan en cada pantalla, matriz como menú lateral en Explorar, "Revisión y permisos" y "Registrar contenido" en pantallas propias                                                                   | —   |
+| 2026-12-12 | Catálogo: navegación como el prototipo: inicio con 4 tareas y "Ver como", migas de pan en cada pantalla, matriz como menú lateral en Explorar, "Revisión y permisos" y "Registrar contenido" en pantallas propias                                                                   | #18 |
 | 2026-12-12 | Catálogo: pantallas para ver material y microcursos con avance, registrar material con archivo y permiso, armar microcursos y bandeja de permisos                                                                                                                                   | —   |
 | 2026-12-12 | Catálogo: microcursos con lecciones publicadas, progreso del cuidador sin duplicados y con reglas de completado, regla del PIN vigente y videos de YouTube validados                                                                                                                | —   |
 | 2026-12-12 | Catálogo: archivos de material con carga directa a Azure Blob por enlace firmado, procesamiento (tipo real, tamaño, SHA-256, páginas) y lectura firmada; cuenta de almacenamiento creada en East US                                                                                 | —   |

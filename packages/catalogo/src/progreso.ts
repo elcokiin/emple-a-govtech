@@ -18,6 +18,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 import { ContenidoRepo } from "./contenido-repo.ts";
 import { TEMAS } from "./maestros.ts";
 import { encolarEvento } from "./outbox.ts";
+import { cerrarAutoestudios } from "./sesiones.ts";
 
 const FilaProgreso = Schema.Struct({
   contenidoId: Schema.String,
@@ -154,6 +155,10 @@ export const crearProgreso = Effect.gen(function* () {
             completados.push(contenido.codigo);
             completados.push(...(yield* revisarCursos(cuidadorId, contenido.id)));
           }
+        }
+        if (completados.length > 0) {
+          // Completing content can finish a self-study session the caregiver registered in.
+          yield* Effect.provideService(cerrarAutoestudios(cuidadorId), SqlClient.SqlClient, sql);
         }
         return new ResultadoAvances({ aplicados, repetidos, completados });
       }),

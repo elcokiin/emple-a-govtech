@@ -1,4 +1,10 @@
-import { ContenidoRepoLive, prepararCatalogo } from "@govtech/catalogo";
+import {
+  ContenidoRepoLive,
+  SesionesServicioLive,
+  prepararCatalogo,
+  sembrarRutaDemo,
+  sembrarSesionesDemo,
+} from "@govtech/catalogo";
 import type { ContenidoRepo } from "@govtech/catalogo";
 import type { SimuladorServicio } from "@govtech/simulador";
 import { SimuladorLive } from "@govtech/simulador";
@@ -6,9 +12,9 @@ import * as Effect from "effect/Effect";
 import * as HttpMiddleware from "effect/http/HttpMiddleware";
 import * as HttpRouter from "effect/http/HttpRouter";
 import * as Layer from "effect/Layer";
-import type * as SqlClient from "effect/sql/SqlClient";
+import * as SqlClient from "effect/sql/SqlClient";
 import { createApiLive, PlataformaHttpLive } from "./app.ts";
-import { AuthApiLive, AuthSqlLive, origenesConfiables, type AuthServicio } from "./auth.ts";
+import { AuthApiLive, AuthServicio, AuthSqlLive, origenesConfiables } from "./auth.ts";
 import { CatalogoApiLive, ConfigConsola, ConfigConsolaLive } from "./catalogo.ts";
 import { crearSimuladorApiLive } from "./simulador.ts";
 
@@ -37,6 +43,27 @@ export const conSemilla = <E>(baseDatos: Layer.Layer<SqlClient.SqlClient, E>) =>
     ),
   ).pipe(Layer.provideMerge(baseDatos));
 
+/** Fallback caregiver of the demo data when the demo account does not exist. */
+const CUIDADOR_PRUEBA = "c0de0000-0000-4000-8000-00000000c001";
+
+/**
+ * Demo data for local development: it belongs to the demo `servidor` account, so signing in with it
+ * shows it. It needs `AuthServicio` so it runs after that account was seeded. Never used with
+ * HorizonDB.
+ */
+export const DatosDemoLive = Layer.effectDiscard(
+  Effect.gen(function* () {
+    yield* AuthServicio;
+    const sql = yield* SqlClient.SqlClient;
+    const filas = yield* sql<{ readonly id: string }>`
+      SELECT id FROM "user" WHERE email = 'servidor@bogota.gov.co'`;
+    const cuidador = filas[0]?.id ?? CUIDADOR_PRUEBA;
+    yield* sembrarSesionesDemo(cuidador);
+    yield* sembrarRutaDemo(cuidador);
+    yield* Effect.logInfo("Datos de demostración listos");
+  }).pipe(Effect.orDie),
+).pipe(Layer.provide(SesionesServicioLive.pipe(Layer.provide(ContenidoRepoLive))));
+
 /**
  * The full server: the system API (also served by the Cloudflare Worker), Better Auth under
  * `/api/auth/*`, the catalog API and the simulator API. Better Auth shares the same `SqlClient`
@@ -47,6 +74,7 @@ export const crearServidor = <E>(
   configConsola: Layer.Layer<ConfigConsola> = ConfigConsolaLive,
   capaSimulador: Layer.Layer<SimuladorServicio, never, ContenidoRepo> = SimuladorLive,
   capaAuth: Layer.Layer<AuthServicio, never, SqlClient.SqlClient> = AuthSqlLive(),
+  capaDemo: Layer.Layer<never, never, AuthServicio | SqlClient.SqlClient> = Layer.empty,
 ) =>
   HttpRouter.toWebHandler(
     Layer.mergeAll(
@@ -54,6 +82,7 @@ export const crearServidor = <E>(
       AuthApiLive,
       CatalogoApiLive.pipe(Layer.provide(PlataformaHttpLive)),
       crearSimuladorApiLive(capaSimulador).pipe(Layer.provide(PlataformaHttpLive)),
+      capaDemo,
     ).pipe(Layer.provide(capaAuth), Layer.provide(baseDatos), Layer.provide(configConsola)),
     { middleware: corsServidor },
   );

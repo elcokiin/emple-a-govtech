@@ -5,6 +5,8 @@ import { matriz } from "./0001_matriz.ts";
 import { contenido } from "./0002_contenido.ts";
 import { registro } from "./0003_registro.ts";
 import { progresoPinOutbox } from "./0004_progreso_pin_outbox.ts";
+import { sesiones } from "./0005_sesiones.ts";
+import { rutaCuentame } from "./0006_ruta_cuentame.ts";
 
 /** Runs the statements of one migration in order. Postgres prepares one statement per call. */
 const ejecutar = (sentencias: ReadonlyArray<string>) =>
@@ -24,6 +26,8 @@ const cargador = Migrator.fromRecord({
   "2_contenido": ejecutar(contenido),
   "3_registro": ejecutar(registro),
   "4_progreso_pin_outbox": ejecutar(progresoPinOutbox),
+  "5_sesiones": ejecutar(sesiones),
+  "6_ruta_cuentame": ejecutar(rutaCuentame),
 });
 
 /** Applies the pending catalog migrations. Returns the ones it ran. */

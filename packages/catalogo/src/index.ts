@@ -29,3 +29,7 @@ export { Cifrado, CifradoFallido, CifradoLive, CifradoPrueba } from "./cifrado.t
 export { USUARIO_SISTEMA } from "./flujo.ts";
 export { PermisosServicio, PermisosServicioLive } from "./permisos.ts";
 export { ProgresoServicio, ProgresoServicioLive } from "./progreso.ts";
+export { SesionesServicio, SesionesServicioLive, cerrarAutoestudios } from "./sesiones.ts";
+export { sembrarSesionesDemo } from "./sesiones-demo.ts";
+export { RutaServicio, RutaServicioLive } from "./ruta.ts";
+export { sembrarRutaDemo } from "./ruta-demo.ts";
