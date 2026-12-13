@@ -24,7 +24,7 @@ Cuidadores llega a miles de servidores, pero después no hay refuerzo ni dónde 
 | B. Copiloto              | HU-07 (HU-08 descartada) |
 | C. Cerebro               | HU-09 a HU-11            |
 | D. Situaciones difíciles | HU-12 a HU-15            |
-| E. Acompañar y medir     | HU-16 a HU-18            |
+| E. Acompañar y medir     | HU-16 a HU-18 y HU-21    |
 | F. Privacidad            | HU-19                    |
 
 ## La épica está cumplida cuando
@@ -33,6 +33,7 @@ Cuidadores llega a miles de servidores, pero después no hay refuerzo ni dónde 
 - El feedback cita el Manual y solo lo ve el servidor.
 - Los 25 protocolos del Manual tienen al menos un caso para practicar ([casos](../casos/README.md)).
 - Una situación sin proceso puede reportarse, responderse y volverse práctica.
+- El servidor puede preguntar por WhatsApp y recibir una respuesta con fuente o una derivación a una persona.
 - La Alcaldía ve el avance por competencia sin nombres.
 
 Se mide con los indicadores de [datos e indicadores](../producto/datos-e-indicadores.md).

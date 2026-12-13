@@ -1,7 +1,10 @@
 # Avisos por WhatsApp con Kapso
 
-Cubre [HU-18](../backlog/historias.md). WhatsApp avisa y la web entrena: el servidor recibe un
+Cubre solo [HU-18](../backlog/historias.md). WhatsApp avisa y la web entrena: el servidor recibe un
 mensaje corto con el enlace a su práctica y puede pedir la baja con una palabra.
+
+> El alcance completo del canal, incluido el asistente que responde consultas con fuente, está en
+> [WhatsApp: asistente y avisos](whatsapp.md). Este documento describe únicamente la parte construida.
 
 **Estado:** desplegada en Cloudflare y probada de punta a punta con el webhook de Kapso. Falta la
 aprobación de la plantilla por Meta y confirmar el aviso real al servidor de prueba.
@@ -34,7 +37,8 @@ WhatsApp ──► webhook de Kapso ──► POST /api/webhooks/kapso
 apps/api  ── apaga los avisos y confirma la baja
 
 Cualquier otro mensaje entrante ("Hola", una duda) recibe el enlace de la práctica con
-`textoDeAviso(PRACTICA_URL)`. Si la persona ya pidió la baja, no recibe nada.
+`textoDeAviso(PRACTICA_URL)`. Si la persona ya pidió la baja, no recibe nada. Este comportamiento es
+el actual; el asistente de [whatsapp.md](whatsapp.md) lo reemplaza cuando exista la base consultable.
 ```
 
 El mensaje no lleva puntaje, feedback ni detalles de la práctica: `textoDeAviso` solo recibe el
@@ -152,6 +156,10 @@ Para probar el webhook sin Kapso, firmar el cuerpo con el mismo secreto y enviar
   consistente: una lectura justo después de escribir puede tardar hasta 60 segundos en otros
   lugares del mundo. En la demo, el mismo equipo suele pegarle al mismo centro de datos.
 - No hay autenticación de personas en el producto todavía; `AVISOS_TOKEN` protege el envío interno.
+- No hay vinculación de identidad todavía. El asistente ([HU-21](../backlog/historias.md)) la
+  necesita para guardar un historial privado y para responder con continuidad.
+- El canal no responde consultas: solo devuelve el enlace. El asistente con fuente depende del
+  [hueco de datos](whatsapp.md#hueco-datos-de-cuidadores-de-la-confianza).
 - No se aplica todavía el máximo de un aviso al día ni el horario laboral.
 - La respuesta abierta de un ciudadano nunca se guarda; solo se lee para detectar la baja.
 - Cada mensaje entrante recibe el enlace (sin límite de frecuencia todavía). Antes de producción

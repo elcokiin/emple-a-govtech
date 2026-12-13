@@ -1,6 +1,8 @@
 import { AvisoConfig, leerConfiguracion } from "../src/avisos/config.ts";
 import { AvisosStoreLive } from "../src/avisos/store.ts";
 import { WhatsApp } from "../src/avisos/whatsapp.ts";
+import { Asistente } from "../src/asistente/cliente.ts";
+import { AsistenteConfig, leerConfiguracionAsistente } from "../src/asistente/config.ts";
 import { apiRoutes } from "@govtech/domain/routes";
 import { textoDeAviso, textoDeBaja } from "@govtech/utils";
 import * as Context from "effect/Context";
@@ -64,6 +66,10 @@ const deps = Layer.mergeAll(
   ),
   AvisosStoreLive,
   WhatsAppTest,
+  Layer.succeed(AsistenteConfig, leerConfiguracionAsistente({})),
+  Layer.succeed(Asistente, {
+    responder: () => Effect.succeed("respuesta de prueba"),
+  }),
 );
 
 let app: ReturnType<typeof createWebHandler>;

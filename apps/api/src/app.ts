@@ -1,4 +1,5 @@
 import { GovtechApi } from "@govtech/domain/api";
+import { RespuestaAsistente } from "@govtech/domain/asistente";
 import {
   AccesoDenegado,
   AvisoEnviado,
@@ -28,6 +29,8 @@ import { AvisoConfig, AvisoConfigLive } from "./avisos/config.ts";
 import { verificarFirma } from "./avisos/firma.ts";
 import { AvisosStore, AvisosStoreLive } from "./avisos/store.ts";
 import { WhatsApp, WhatsAppLive } from "./avisos/whatsapp.ts";
+import { Asistente, AsistenteLive } from "./asistente/cliente.ts";
+import { AsistenteConfig, AsistenteConfigLive } from "./asistente/config.ts";
 
 const startedAt = Date.now();
 
@@ -215,12 +218,24 @@ const AvisosLive = HttpApiBuilder.group(GovtechApi, "Avisos", (handlers) =>
     ),
 );
 
-export type AvisosDeps = AvisoConfig | AvisosStore | WhatsApp;
+const AsistenteLiveGroup = HttpApiBuilder.group(GovtechApi, "Asistente", (handlers) =>
+  handlers.handle("preguntar", ({ payload }) =>
+    Effect.gen(function* () {
+      const asistente = yield* Asistente;
+      const config = yield* AsistenteConfig;
+      const respuesta = yield* asistente.responder(payload.mensaje);
+      return new RespuestaAsistente({ respuesta, modelo: config.deployment });
+    }),
+  ),
+);
+
+export type ApiDeps = AvisoConfig | AvisosStore | WhatsApp | AsistenteConfig | Asistente;
 
 /** Live dependencies: the environment, one in-process store and the Kapso sender. */
-const LiveDeps: Layer.Layer<AvisosDeps> = Layer.merge(
+const LiveDeps: Layer.Layer<ApiDeps> = Layer.mergeAll(
   AvisosStoreLive,
   WhatsAppLive.pipe(Layer.provideMerge(AvisoConfigLive)),
+  AsistenteLive.pipe(Layer.provideMerge(AsistenteConfigLive)),
 );
 
 /**
@@ -230,11 +245,12 @@ const LiveDeps: Layer.Layer<AvisosDeps> = Layer.merge(
  * it on Cloudflare Workers through `toHttpEffect`.
  */
 export const createApiLive = (
-  deps: Layer.Layer<AvisosDeps> = LiveDeps,
+  deps: Layer.Layer<ApiDeps> = LiveDeps,
 ): Layer.Layer<never, never, HttpRouter.HttpRouter> =>
   HttpApiBuilder.layer(GovtechApi).pipe(
     Layer.provide(SystemLive),
     Layer.provide(AvisosLive),
+    Layer.provide(AsistenteLiveGroup),
     HttpRouter.provideRequest(deps),
     Layer.provide(Etag.layer),
     Layer.provide(HttpPlatform.layer),
@@ -248,11 +264,11 @@ const cors = HttpMiddleware.cors({
 });
 
 /** Builds a standard `Request`/`Response` handler for local development and tests. */
-export const createWebHandler = (deps: Layer.Layer<AvisosDeps> = LiveDeps) =>
+export const createWebHandler = (deps: Layer.Layer<ApiDeps> = LiveDeps) =>
   HttpRouter.toWebHandler(createApiLive(deps), { middleware: cors });
 
 /** Builds the fetch effect for a runtime that injects its own store (Cloudflare KV). */
-export const createApiFetch = (deps: Layer.Layer<AvisosDeps> = LiveDeps) =>
+export const createApiFetch = (deps: Layer.Layer<ApiDeps> = LiveDeps) =>
   Effect.map(HttpRouter.toHttpEffect(createApiLive(deps)), cors);
 
 /** The HTTP effect consumed by the Cloudflare Worker runtime with the default layers. */
@@ -261,3 +277,9 @@ export const ApiFetch = createApiFetch();
 export { AvisoConfig, AvisoConfigLive, leerConfiguracion } from "./avisos/config.ts";
 export { AvisosStore } from "./avisos/store.ts";
 export { WhatsApp, WhatsAppLive } from "./avisos/whatsapp.ts";
+export { Asistente, AsistenteLive } from "./asistente/cliente.ts";
+export {
+  AsistenteConfig,
+  AsistenteConfigLive,
+  leerConfiguracionAsistente,
+} from "./asistente/config.ts";

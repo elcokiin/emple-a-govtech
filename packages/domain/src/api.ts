@@ -19,6 +19,13 @@ import {
 } from "./avisos.ts";
 import { Health, Hello } from "./hello.ts";
 import {
+  AsistenteNoConfigurado,
+  AsistenteNoRespondio,
+  PreguntaAsistente,
+  RespuestaAsistente,
+} from "./asistente.ts";
+import {
+  ASISTENTE_PATH,
   API_PREFIX,
   AVISOS_ESTADO_PATH,
   AVISOS_PATH,
@@ -70,5 +77,19 @@ export class AvisosGroup extends HttpApiGroup.make("Avisos")
   .add(kapsoWebhook)
   .prefix(API_PREFIX) {}
 
+const preguntar = HttpApiEndpoint.post("preguntar", ASISTENTE_PATH, {
+  payload: PreguntaAsistente,
+  success: RespuestaAsistente,
+  error: [AsistenteNoConfigurado, AsistenteNoRespondio],
+});
+
+/** The assistant answers with the deployed model; the key stays on the server. */
+export class AsistenteGroup extends HttpApiGroup.make("Asistente")
+  .add(preguntar)
+  .prefix(API_PREFIX) {}
+
 /** Root API description. Import this instead of duplicating URLs and schemas. */
-export class GovtechApi extends HttpApi.make("GovtechApi").add(SystemGroup).add(AvisosGroup) {}
+export class GovtechApi extends HttpApi.make("GovtechApi")
+  .add(SystemGroup)
+  .add(AvisosGroup)
+  .add(AsistenteGroup) {}

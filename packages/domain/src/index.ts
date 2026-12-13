@@ -19,5 +19,11 @@ export {
 } from "./avisos.ts";
 export { CanalEncuesta, MINIMO_RESPUESTAS, ResultadoEncuesta } from "./encuesta.ts";
 export { EstadoSegmento, Hablante, SegmentoTranscripcion } from "./transcripcion.ts";
-export { AvisosGroup, GovtechApi, SystemGroup } from "./api.ts";
+export {
+  AsistenteNoConfigurado,
+  AsistenteNoRespondio,
+  PreguntaAsistente,
+  RespuestaAsistente,
+} from "./asistente.ts";
+export { AvisosGroup, AsistenteGroup, GovtechApi, SystemGroup } from "./api.ts";
 export { apiRoutes } from "./routes.ts";

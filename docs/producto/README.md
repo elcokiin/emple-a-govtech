@@ -18,7 +18,8 @@ Cada servidor practica con ciudadanos simulados por IA, recibe feedback privado 
 | [capacitacion-de-uso.md](capacitacion-de-uso.md)                     | Cómo se aprende a usar                                  |
 | [azure-y-costos.md](azure-y-costos.md)                               | Despliegue propuesto y costos (`costos.py`)             |
 | [transcripcion-y-avisos.md](transcripcion-y-avisos.md)               | Transcripción en la práctica, encuestas y WhatsApp      |
-| [avisos-whatsapp.md](avisos-whatsapp.md)                             | Integración de avisos con Kapso (HU-18)                 |
+| [whatsapp.md](whatsapp.md)                                           | Alcance del canal: asistente con fuente y avisos        |
+| [avisos-whatsapp.md](avisos-whatsapp.md)                             | Integración construida de avisos con Kapso (HU-18)      |
 | [../backlog/epica.md](../backlog/epica.md)                           | Épica e [historias de usuario](../backlog/historias.md) |
 | [../casos/README.md](../casos/README.md)                             | 25 casos del Manual, casos borde y usuarios sintéticos  |
 | [fuentes.md](fuentes.md)                                             | Qué es oficial, qué es nuestro y de dónde sale          |
