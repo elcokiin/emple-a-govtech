@@ -72,11 +72,13 @@ govtech/
 │   ├── api/                 Effect HTTP API + Bun dev server
 │   └── web/                 React app (Vite, Tailwind, UI SDK, Atom, XState)
 ├── packages/
+│   ├── asistente/           Azure Foundry model + MCP tools (channel-agnostic)
 │   ├── catalogo/            content catalog: migrations, repositories, seed, CLI
 │   ├── domain/              Effect Schema contracts + HttpApi description
 │   ├── infra/               Alchemy stack (Cloudflare Worker + Vite site)
 │   ├── ui/                  shadcn/ui components with the UI SDK base
-│   └── utils/               Framework-free helpers
+│   ├── utils/               Framework-free helpers
+│   └── whatsapp/            Kapso transport + signed webhook + opt-in store
 ├── docs/                    Product, governance, status, architecture, conventions, ADRs
 ├── tools/oxlint/anti-slop/  Vendored anti-slop Oxlint plugin
 ├── AGENTS.md                Instructions for coding agents
@@ -87,7 +89,9 @@ Dependency direction is one-way:
 
 ```text
 apps/web ──▶ packages/ui, packages/domain, packages/utils
-apps/api ──▶ packages/domain
+apps/api ──▶ packages/asistente, packages/catalogo, packages/simulador, packages/whatsapp, packages/domain, packages/utils
+packages/whatsapp ──▶ packages/asistente, packages/domain, packages/utils
+packages/asistente ──▶ packages/domain, packages/utils
 packages/infra ──▶ apps/api (runtime) + apps/web (build)
 packages/domain, packages/utils ──▶ no workspace dependencies
 ```

@@ -20,6 +20,7 @@ import {
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import {
+  BellRing,
   CheckCheck,
   GraduationCap,
   History,
@@ -34,6 +35,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { PanelAdmin } from "../admin/panel-admin.tsx";
+import { AvisosPanel } from "../app/avisos-panel.tsx";
 import { cerrarSesionAtom, sesionAtom } from "../auth/atoms.ts";
 import { PantallaLogin } from "../auth/login.tsx";
 import { PanelEntrenador } from "../entrenador/panel-entrenador.tsx";
@@ -126,6 +128,14 @@ function seccionesPorRol(
         icon: Search,
         mobilePrimary: true,
         active: en("temas", "tema", "protocolo", "material", "curso"),
+      },
+      {
+        id: "avisos",
+        label: "Avisos por WhatsApp",
+        shortLabel: "Avisos",
+        href: enlace({ vista: "avisos" }),
+        icon: BellRing,
+        active: vista === "avisos",
       },
     ];
     return [
@@ -348,6 +358,13 @@ function Vista({ actual }: { actual: UsuarioAutenticado }) {
   }
   if (vista === "historial") {
     return <Historial usuario={actual.id} />;
+  }
+  if (vista === "avisos") {
+    return (
+      <div className="mx-auto grid w-full max-w-2xl gap-4">
+        <AvisosPanel />
+      </div>
+    );
   }
 
   if (actual.role === "admin") {

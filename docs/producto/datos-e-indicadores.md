@@ -21,12 +21,14 @@ El umbral de 3 semanas y la pregunta son propuestas del equipo. No hay línea ba
 5. **El resultado individual es del servidor.** Ni el coordinador ni la Alcaldía lo ven.
 6. **El panel solo recibe eventos con seudónimo,** sin texto ni nombres, y no muestra grupos de menos de 5 personas.
 7. **No se usa para evaluar desempeño.**
+8. **El historial de WhatsApp es privado.** Sirve para dar continuidad a la conversación; no se usa para evaluar desempeño y se borra con "Borrar mis datos".
 
 | Dato                       | Dónde vive                      | Quién lo ve                                   | Cuánto dura                                 |
 | -------------------------- | ------------------------------- | --------------------------------------------- | ------------------------------------------- |
 | Audio                      | Memoria, mientras se transcribe | Nadie                                         | Se descarta                                 |
 | Texto sin datos personales | Servidor de la aplicación       | Servidor                                      | Hasta entregar el feedback                  |
 | Resultado y progreso       | PostgreSQL                      | Servidor                                      | Mientras use la herramienta; puede borrarlo |
+| Historial de WhatsApp      | Por definir                     | Solo el servidor                              | Mientras use el asistente; puede borrarlo   |
 | Eventos con seudónimo      | PostgreSQL                      | Solo cifras agregadas: coordinador y Alcaldía | 12 meses (por validar)                      |
 
 En el hackathon: solo datos de demostración.

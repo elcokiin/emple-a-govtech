@@ -30,7 +30,7 @@ Precios de lista consultados el 12 de diciembre de 2026 en la [API pública de A
 
 ## Decisiones
 
-- **WhatsApp avisa, la web entrena.** Un aviso con enlace cuesta 67 al mes en el despliegue; toda la práctica por WhatsApp, 739. En ambos casos se suma Meta.
+- **WhatsApp avisa y responde; la web entrena.** Un aviso con enlace cuesta 67 al mes en el despliegue. El asistente con fuente agrega consultas y cambia el volumen: falta recalcularlo. El escenario de toda la práctica por WhatsApp (739) queda descartado. En todos los casos se suma Meta.
 - **Sin ClickHouse por ahora.** Unos 18.000 eventos al mes los maneja PostgreSQL. ClickHouse queda como opción de crecimiento.
 - **Modelo:** comparar los tres con las mismas conversaciones antes de elegir. Es lo que más mueve el costo.
 
@@ -46,3 +46,26 @@ Precios de lista consultados el 12 de diciembre de 2026 en la [API pública de A
 - Que Anthropic venda Claude en Foundry a cuentas de Colombia.
 - Tarifa de Meta para Colombia. Meta anuncia un alza desde el 1 de enero de 2027.
 - Región que exige la Alcaldía. En Brazil South, el cómputo de PostgreSQL cuesta el doble.
+
+## Verificado con la CLI (2026-12-12)
+
+Probamos desplegar un modelo en la suscripción `Azure for Students` del equipo, con recurso
+`govtech-ai-foundry` (AIServices S0, `eastus`).
+
+- **Regiones.** La suscripción de estudiante solo admite algunas regiones: `eastus2` se rechaza por
+  política y `eastus` funciona. No es lo que asume la tabla de arriba.
+- **DeepSeek no se puede desplegar aquí.** `DeepSeek-V4.1-Flash-1017` aparece en el catálogo
+  (`GlobalStandard`, Preview, versión `2026-10-17`), pero la cuota es `0 / 0` para todos los
+  DeepSeek en todas las regiones probadas. Los créditos no son el problema: falta la cuota por
+  modelo, que es un permiso aparte.
+- **Sí hay cuota para otros modelos.** `gpt-oss-120b` (15000 RPM), `gpt-4o-mini` (2000),
+  `gpt4.1-mini` y `gpt-5-nano` (5000), `claude-sonnet-5` (80) y `claude-opus-5-5` (40). Esto
+  contradice el punto sobre Claude y suscripciones de estudiante: conviene probarlo antes de
+  descartarlo.
+- **Precio de DeepSeek.** V4.1 Flash Global: 0,30 por millón de tokens de entrada y 1,20 de salida;
+  caché 0,006. Más barato que cualquier Claude de la tabla.
+- **Idioma.** La ficha oficial del modelo declara `en` y `zh`. El producto es en español: hay que
+  medirlo con las conversaciones del piloto antes de elegir.
+
+Mientras se consigue cuota de DeepSeek, la app usa `gpt-oss-120b` desplegado con el nombre
+`asistente`. Cambiar de modelo es cambiar el deployment, no el código.

@@ -7,7 +7,7 @@ import * as HttpMiddleware from "effect/http/HttpMiddleware";
 import * as HttpRouter from "effect/http/HttpRouter";
 import * as Layer from "effect/Layer";
 import type * as SqlClient from "effect/sql/SqlClient";
-import { ApiLive, PlataformaHttpLive } from "./app.ts";
+import { createApiLive, PlataformaHttpLive } from "./app.ts";
 import { AuthApiLive, AuthSqlLive, origenesConfiables, type AuthServicio } from "./auth.ts";
 import { CatalogoApiLive, ConfigConsola, ConfigConsolaLive } from "./catalogo.ts";
 import { crearSimuladorApiLive } from "./simulador.ts";
@@ -16,7 +16,7 @@ import { crearSimuladorApiLive } from "./simulador.ts";
 const corsServidor = HttpMiddleware.cors({
   allowedOrigins: (origen) => origenesConfiables().includes(origen),
   allowedMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["content-type", "authorization", "x-usuario-prueba"],
+  allowedHeaders: ["content-type", "authorization", "x-usuario-prueba", "x-avisos-token"],
   credentials: true,
 });
 
@@ -50,7 +50,7 @@ export const crearServidor = <E>(
 ) =>
   HttpRouter.toWebHandler(
     Layer.mergeAll(
-      ApiLive,
+      createApiLive(),
       AuthApiLive,
       CatalogoApiLive.pipe(Layer.provide(PlataformaHttpLive)),
       crearSimuladorApiLive(capaSimulador).pipe(Layer.provide(PlataformaHttpLive)),

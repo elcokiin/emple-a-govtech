@@ -1,8 +1,39 @@
 import * as HttpApi from "effect/http-api/HttpApi";
 import * as HttpApiEndpoint from "effect/http-api/HttpApiEndpoint";
 import * as HttpApiGroup from "effect/http-api/HttpApiGroup";
+import * as Schema from "effect/Schema";
+import {
+  AccesoDenegado,
+  AvisoEnviado,
+  AvisoNoConfigurado,
+  AvisoNoEnviado,
+  AvisoSinPermiso,
+  CambioPreferencia,
+  DestinatarioInvalido,
+  EstadoAviso,
+  FirmaInvalida,
+  PreferenciaAvisos,
+  PreferenciaNoEncontrada,
+  SolicitudAviso,
+  Telefono,
+} from "./avisos.ts";
 import { Health, Hello } from "./hello.ts";
-import { API_PREFIX, HEALTH_PATH, HELLO_PATH } from "./routes.ts";
+import {
+  AsistenteNoConfigurado,
+  AsistenteNoRespondio,
+  PreguntaAsistente,
+  RespuestaAsistente,
+} from "./asistente.ts";
+import {
+  ASISTENTE_PATH,
+  API_PREFIX,
+  AVISOS_ESTADO_PATH,
+  AVISOS_PATH,
+  AVISOS_PREFERENCIA_PATH,
+  HEALTH_PATH,
+  HELLO_PATH,
+  KAPSO_WEBHOOK_PATH,
+} from "./routes.ts";
 
 const hello = HttpApiEndpoint.get("hello", HELLO_PATH, { success: Hello });
 const health = HttpApiEndpoint.get("health", HEALTH_PATH, { success: Health });
@@ -13,5 +44,58 @@ export class SystemGroup extends HttpApiGroup.make("System")
   .add(health)
   .prefix(API_PREFIX) {}
 
+const preferencia = HttpApiEndpoint.post("preferencia", AVISOS_PREFERENCIA_PATH, {
+  payload: CambioPreferencia,
+  success: PreferenciaAvisos,
+});
+const estado = HttpApiEndpoint.get("estado", AVISOS_ESTADO_PATH, {
+  params: { telefono: Telefono },
+  success: EstadoAviso,
+  error: PreferenciaNoEncontrada,
+});
+const enviarAviso = HttpApiEndpoint.post("enviarAviso", AVISOS_PATH, {
+  payload: SolicitudAviso,
+  success: AvisoEnviado,
+  error: [
+    AccesoDenegado,
+    DestinatarioInvalido,
+    AvisoSinPermiso,
+    AvisoNoConfigurado,
+    AvisoNoEnviado,
+  ],
+});
+const kapsoWebhook = HttpApiEndpoint.post("kapsoWebhook", KAPSO_WEBHOOK_PATH, {
+  success: Schema.Struct({ ok: Schema.Boolean }),
+  error: [
+    FirmaInvalida,
+    AvisoNoConfigurado,
+    AvisoNoEnviado,
+    AsistenteNoConfigurado,
+    AsistenteNoRespondio,
+  ],
+});
+
+/** WhatsApp reminders: opt in, ask for the stored state, send, and receive Kapso events. */
+export class AvisosGroup extends HttpApiGroup.make("Avisos")
+  .add(preferencia)
+  .add(estado)
+  .add(enviarAviso)
+  .add(kapsoWebhook)
+  .prefix(API_PREFIX) {}
+
+const preguntar = HttpApiEndpoint.post("preguntar", ASISTENTE_PATH, {
+  payload: PreguntaAsistente,
+  success: RespuestaAsistente,
+  error: [AsistenteNoConfigurado, AsistenteNoRespondio],
+});
+
+/** The assistant answers with the deployed model; the key stays on the server. */
+export class AsistenteGroup extends HttpApiGroup.make("Asistente")
+  .add(preguntar)
+  .prefix(API_PREFIX) {}
+
 /** Root API description. Import this instead of duplicating URLs and schemas. */
-export class GovtechApi extends HttpApi.make("GovtechApi").add(SystemGroup) {}
+export class GovtechApi extends HttpApi.make("GovtechApi")
+  .add(SystemGroup)
+  .add(AvisosGroup)
+  .add(AsistenteGroup) {}

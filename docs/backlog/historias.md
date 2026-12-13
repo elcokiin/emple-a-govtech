@@ -30,6 +30,7 @@ Pertenecen a la [épica](epica.md). Prioridades y tamaños son una propuesta del
 | HU-18 | Aviso por WhatsApp                      | E. Acompañar y medir     | Podría     | M      |
 | HU-19 | Control de mis datos                    | F. Privacidad            | Debe       | M      |
 | HU-20 | Medir con las encuestas de satisfacción | E. Acompañar y medir     | Debería    | M      |
+| HU-21 | Consultar por WhatsApp con fuente       | E. Acompañar y medir     | Debería    | M      |
 
 ## Orden sugerido de construcción
 
@@ -261,7 +262,7 @@ Como **Alcaldía**, quiero ver uso y avance por competencia, para saber si el en
 
 ### HU-18 · Aviso por WhatsApp
 
-**Prioridad:** Podría · **Tamaño:** M · **Diseño:** [transcripción y encuestas](../producto/transcripcion-y-avisos.md), [Azure y costos](../producto/azure-y-costos.md)
+**Prioridad:** Podría · **Tamaño:** M · **Diseño:** [WhatsApp: asistente y avisos](../producto/whatsapp.md), [transcripción y encuestas](../producto/transcripcion-y-avisos.md), [Azure y costos](../producto/azure-y-costos.md)
 
 Como **servidor**, quiero recibir un aviso con enlace a mi práctica, para acordarme sin instalar otra aplicación.
 
@@ -284,6 +285,20 @@ Como **Alcaldía**, quiero ver los resultados de las encuestas de satisfacción 
 3. Dado que veo el panel, cuando comparo, entonces veo la satisfacción antes y después, sin nombres de servidores ni ranking.
 4. Dado que la encuesta trae respuestas abiertas o quejas sobre un funcionario, cuando la entidad entrega resultados, entonces no entran al entrenador: siguen con Talento Humano y Control Interno.
 5. Dado que hay datos inventados, cuando se muestran, entonces dicen "datos de demostración".
+
+### HU-21 · Consultar por WhatsApp con fuente
+
+**Prioridad:** Debería · **Tamaño:** M · **Diseño:** [WhatsApp: asistente y avisos](../producto/whatsapp.md), [cerebro de conocimiento](../producto/cerebro-de-conocimiento.md)
+
+Como **servidor**, quiero preguntar por WhatsApp cómo actuar o qué dice el Manual, para resolver una duda en mi puesto sin buscar en varios documentos.
+
+**Criterios de aceptación**
+
+1. Dado que pregunto por un trámite, un protocolo o un principio, cuando el asistente responde, entonces cita la fuente y la fecha.
+2. Dado que no hay fuente cargada, cuando pregunto, entonces lo dice y me da a quién acudir; no inventa el procedimiento.
+3. Dado que mi pregunta trae datos de un ciudadano, cuando la envío, entonces el asistente avisa que no comparta datos reales y los oculta antes de guardar.
+4. Dado que pido la baja, cuando la envío, entonces dejan de llegar avisos y puedo seguir consultando si quiero.
+5. Dado que hay historial de la conversación, cuando lo reviso, entonces solo lo veo yo y puedo pedir que se borre.
 
 ## Bloque F. Privacidad
 

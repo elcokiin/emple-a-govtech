@@ -1,16 +1,16 @@
 # Transcripción en la práctica, encuestas y avisos por WhatsApp
 
-**Estado:** propuesta, por aprobar en el PR. Cubre [HU-04](../backlog/historias.md) (voz en la práctica), [HU-18](../backlog/historias.md) (aviso por WhatsApp) y [HU-20](../backlog/historias.md) (encuestas de satisfacción), y deja descartada [HU-08](../backlog/historias.md) (analizar una atención hablada).
+**Estado:** propuesta, por aprobar en el PR. Cubre [HU-04](../backlog/historias.md) (voz en la práctica), [HU-18](../backlog/historias.md) (aviso por WhatsApp), [HU-21](../backlog/historias.md) (consulta con fuente por WhatsApp) y [HU-20](../backlog/historias.md) (encuestas de satisfacción), y deja descartada [HU-08](../backlog/historias.md) (analizar una atención hablada).
 
 ## Resumen
 
-| Idea                                        | Decisión                                                                   |
-| ------------------------------------------- | -------------------------------------------------------------------------- |
-| Transcripción en tiempo real en la práctica | **Sí.** Solo con ciudadanos simulados, como doña Gloria                    |
-| Calidad (QA)                                | **Sí, del entrenador, no del servidor.** Se revisa el feedback, no a nadie |
-| Grabar o transcribir la atención real       | **No.** Ni grabadoras ni el PC del puesto                                  |
-| Medir la atención real                      | **Con las encuestas de satisfacción que las entidades ya hacen hoy**       |
-| WhatsApp                                    | **Sí, para servidores.** Avisa con un enlace; la práctica sigue en la web  |
+| Idea                                        | Decisión                                                                                              |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Transcripción en tiempo real en la práctica | **Sí.** Solo con ciudadanos simulados, como doña Gloria                                               |
+| Calidad (QA)                                | **Sí, del entrenador, no del servidor.** Se revisa el feedback, no a nadie                            |
+| Grabar o transcribir la atención real       | **No.** Ni grabadoras ni el PC del puesto                                                             |
+| Medir la atención real                      | **Con las encuestas de satisfacción que las entidades ya hacen hoy**                                  |
+| WhatsApp                                    | **Sí, para servidores.** Avisa con un enlace y responde dudas con fuente; la práctica sigue en la web |
 
 ## 1. Transcripción en vivo en la práctica (HU-04)
 
@@ -77,27 +77,35 @@ La atención real se mide con las encuestas de satisfacción que las entidades y
 
 **Por validar:** qué encuestas tiene cada entidad, en qué formato entrega los resultados y cada cuánto.
 
-## 5. WhatsApp para servidores (HU-18)
+## 5. WhatsApp para servidores (HU-18 y HU-21)
 
-WhatsApp avisa y la web entrena, como ya se decidió en [Azure y costos](azure-y-costos.md).
+WhatsApp avisa y responde; la web entrena. El alcance completo del canal está en
+[WhatsApp: asistente y avisos](whatsapp.md).
 
 - **Permiso primero.** El servidor activa los avisos en la app. Sin permiso no llega nada.
-- **El mensaje es fijo:** saludo, una invitación a practicar y el enlace. `textoDeAviso` no recibe resultados, así que no puede filtrarlos (criterio 3). El esquema `AvisoPractica` descarta cualquier campo extra.
-- **Baja con una palabra:** "SALIR", "BAJA", "STOP" o "no más avisos" apagan los avisos (`esPedidoDeBaja`, criterio 2).
+- **El aviso es fijo:** saludo, una invitación a practicar y el enlace. `textoDeAviso` no recibe resultados, así que no puede filtrarlos (criterio 3). El esquema `AvisoPractica` descarta cualquier campo extra.
+- **El asistente responde con el modelo de Azure.** Cada mensaje entrante lo contesta `packages/asistente`, que oculta datos personales y puede consultar servidores MCP. Cuando consulte el corpus, citará la fuente y la fecha; si no la encuentra, lo dirá y no inventará (regla 3).
+- **Preferencia en la web:** el servidor activa o desactiva los recordatorios desde la aplicación, sin palabras clave en el chat.
 - **Máximo 1 aviso al día,** en horario laboral.
 - **Plantilla de utilidad aprobada por Meta,** porque el aviso sale fuera de la ventana de 24 horas.
 
 **Proveedor:** para la demo, el sandbox de Kapso (sus guías ya están en el repo, PR #3). Para la Alcaldía, Azure Communication Services. Queda como [decisión abierta](../gobernanza.md#decisiones-abiertas).
 
+La parte construida (paquetes `packages/whatsapp` y `packages/asistente`, rutas, webhook firmado,
+conexión con Azure Foundry y soporte MCP) está en [avisos por WhatsApp con Kapso](avisos-whatsapp.md).
+Para que [HU-21](../backlog/historias.md) cite el corpus completo de Cuidadores de la Confianza
+falta definir su ingesta y exponerlo como servidor MCP.
+
 ## Qué trae este PR
 
 - Este documento, HU-08 descartada, HU-20 nueva y ajustes en la propuesta, las reglas, los indicadores, la épica y la [gobernanza](../gobernanza.md).
 - `packages/domain`: `SegmentoTranscripcion`, `ResultadoEncuesta` y `CanalEncuesta`, `PreferenciaAvisos` y `AvisoPractica`, con pruebas.
-- `packages/utils`: `ocultarDatosPersonales`, `fusionarSegmento`, `textoDeAviso` y `esPedidoDeBaja`, con pruebas.
+- `packages/utils`: `ocultarDatosPersonales`, `fusionarSegmento` y `textoDeAviso`, con pruebas.
 
 ## Qué no trae
 
-- Pantallas ni conexión con Azure Speech o Kapso: esperan a HU-02.
+- Pantallas ni conexión con Azure Speech: esperan a HU-02. Los avisos de Kapso ya están construidos ([avisos-whatsapp.md](avisos-whatsapp.md)).
+- El asistente de WhatsApp ([HU-21](../backlog/historias.md)): espera a definir la base consultable.
 - La carga de resultados de encuestas: espera a conocer el formato de cada entidad.
 - Detección de nombres propios: una expresión regular no los reconoce con seguridad. Se propone Azure Language para eso (ver [Azure y costos](azure-y-costos.md)).
 - Recalcular [Azure y costos](azure-y-costos.md): aún supone 4 atenciones analizadas al mes por servidor.

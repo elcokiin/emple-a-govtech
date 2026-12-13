@@ -10,18 +10,30 @@
 | Base técnica (web, API, contrato)         | Hecho: app React unificada (Catálogo + Simulador), API y contrato                                                                                                                        |
 | Sistema de diseño (tema y componentes)    | Hecho: incluye `AppShell` lateral y `ScoreBar`                                                                                                                                           |
 | Catálogo de contenidos                    | C1 a C10 hechos: contrato, base, semilla, API, consola, permisos, archivos en Azure, microcursos y la app React servida en `/` (`apps/web/src/catalogo/`); falta C11 (contenido de demo) |
+| Producto (`HU-01` a `HU-21`)              | HU-18 y base de HU-21 en paquetes propios (`@govtech/whatsapp`, `@govtech/asistente`) con Azure Foundry y soporte MCP; falta conectar el MCP del corpus                                  |
 | Simulador de práctica (`HU-02` a `HU-05`) | Hecho en modo local: contrato, motor Effect, API en `/api/simulador/*` y práctica por chat y voz con devolución privada. Las llaves de Claude y ElevenLabs activan el modo real          |
-| Publicación en Cloudflare                 | Hecho: demo en `workers.dev`                                                                                                                                                             |
+| Publicación en Cloudflare                 | Hecho: API y web en `workers.dev` y en `live_cokiin`                                                                                                                                     |
 
 ## Qué sigue
 
-1. Cerrar las [decisiones abiertas](gobernanza.md#decisiones-abiertas), incluidas las nuevas: encuestas de satisfacción y proveedor de WhatsApp.
-2. Conectar llaves de Claude y ElevenLabs en el entorno compartido y completar C11 (contenido de demo).
+1. Cerrar las [decisiones abiertas](gobernanza.md#decisiones-abiertas), incluidas las nuevas: encuestas de satisfacción, proveedor de WhatsApp, alcance de WhatsApp, consumo de la base documental e historial.
+2. Terminar HU-18: esperar la aprobación de la plantilla `recordatorio_practica` y probar el aviso real con un servidor.
+3. Conectar llaves de Claude y ElevenLabs en el entorno compartido y completar C11 (contenido de demo).
+4. Definir cómo se ingiere y se consulta el corpus de Cuidadores de la Confianza (`../govtech-docs`) para que [HU-21](backlog/historias.md) responda con fuente. El alcance está en [`producto/whatsapp.md`](producto/whatsapp.md).
+5. Construir [HU-02](backlog/historias.md), doña Gloria por texto.
 
 ## Bloqueos
 
+- **DeepSeek en Foundry tiene cuota 0** en la suscripción de estudiante: no se puede desplegar con
+  `Azure for Students`. Se necesita una suscripción de pago o una aprobación de cuota.
+  Detalle y evidencia en [`producto/azure-y-costos.md`](producto/azure-y-costos.md#verificado-con-la-cli-2026-12-12).
 - Falta acordar quién pone la llave de Claude.
 - Falta acordar quién responde por los datos de la demo.
+- HU-18: la plantilla de Meta sigue en revisión (`PENDING`) y falta enviar el aviso real de prueba.
+- HU-21: sin definir la ingesta y la consulta del corpus, el asistente no puede responder con fuente.
+  La base documental existe en `../govtech-docs`, pero no está conectada.
+- Avisos a BSUID: se rechazan sin una preferencia guardada. Falta definir cómo se registra el
+  consentimiento de quien solo tiene nombre de usuario.
 - Catálogo: falta que Diego apruebe Postgres y Azure ([ADR 0002](adr/0002-catalogo-postgres-azure.md)).
 - Catálogo: los créditos de Azure de la cuenta gratuita vencen a los 30 días de creada.
 
@@ -39,6 +51,15 @@ La más reciente arriba. Una línea por cambio.
 | 2026-12-13 | Cambiar de pantalla ya no recarga la página: se conservan el AppShell, la caché de átomos y el scroll, y siguen funcionando el historial, el foco y los enlaces con ancla                                                                                                           | #23 |
 | 2026-12-13 | Simulador rehecho a partir de `repos/servigov`: contrato en `@govtech/domain`, motor Effect en `@govtech/simulador`, API en `/api/simulador/*` y práctica por chat y voz en `apps/web`, con la misma barra lateral del catálogo                                                     | #23 |
 | 2026-12-13 | Web: el catálogo se sirve en `/`; el ejemplo inicial en inglés sale del proyecto y `catalogo.html` deja de existir. Docs alineados con la app React real                                                                                                                            | #23 |
+| 2026-12-13 | La rama del catálogo y el simulador se pone al día con `main`; la app sirve también el asistente y los avisos por WhatsApp                                                                                                                                                          | #23 |
+| 2026-12-12 | WhatsApp y asistente en paquetes propios (`@govtech/whatsapp`, `@govtech/asistente`): el asistente usa Azure Foundry y servidores MCP (`MCP_SERVERS`); los avisos se desactivan desde la web                                                                                        | #19 |
+| 2026-12-12 | La rama de WhatsApp se pone al día con `main`: un solo servidor sirve la API del sistema y la del catálogo, y `bun run dev` levanta ambas                                                                                                                                           | #19 |
+| 2026-12-12 | Asistente con modelo desplegado en Foundry: `POST /api/asistente` con la llave solo en el servidor; hoy usa `gpt-oss-120b` porque DeepSeek tiene cuota 0                                                                                                                            | #19 |
+| 2026-12-12 | Alcance de WhatsApp ampliado: asistente con fuente + avisos para servidores, práctica en la web y hueco de ingesta del corpus documentado en [`producto/whatsapp.md`](producto/whatsapp.md)                                                                                         | #19 |
+| 2026-12-12 | HU-18 publicada en Cloudflare: API y web en Workers, opt-in durable en KV y webhook de Kapso firmado y entregando `200`                                                                                                                                                             | #19 |
+| 2026-12-12 | HU-18 con soporte de BSUID (usuarios con nombre de usuario de WhatsApp): baja y envío por `business_scoped_user_id`                                                                                                                                                                 | #19 |
+| 2026-12-12 | HU-18 responde automáticamente el enlace de la práctica a cualquier mensaje entrante; después de SALIR no envía nada                                                                                                                                                                | #19 |
+| 2026-12-12 | HU-18: avisos por WhatsApp con Kapso (contrato, API, webhook firmado, plantilla y pruebas) según [`docs/producto/avisos-whatsapp.md`](producto/avisos-whatsapp.md)                                                                                                                  | #19 |
 | 2026-12-12 | Tiempo de respuesta de la voz: meta de menos de 2 s hasta que suena doña Gloria (HU-04, criterio 6) y reglas para lograrlo                                                                                                                                                          | #16 |
 | 2026-12-12 | Silenciar el micrófono a mitad de frase ya no borra lo dicho: se suma a lo que se diga al reactivarlo (HU-04, criterio 5)                                                                                                                                                           | #15 |
 | 2026-12-12 | Personaje animado para la práctica por voz (HU-04): cara ilustrada que habla, escucha, piensa y parpadea, en la página de muestra                                                                                                                                                   | #14 |
