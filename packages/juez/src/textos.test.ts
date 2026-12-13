@@ -68,6 +68,19 @@ describe("textos", () => {
     }
   });
 
+  it("no text contains a camelCase identifier of Clave, Modo or Aviso", () => {
+    // Plain Spanish words (trato, normal, reconoce, escucha) are skipped: only camelCase literals.
+    const identificadores = [...Clave.literals, ...Modo.literals, ...Aviso.literals].filter((l) =>
+      /[A-Z]/.test(l),
+    );
+    expect(identificadores.length).toBeGreaterThan(0);
+    for (const texto of todosLosTextos()) {
+      for (const identificador of identificadores) {
+        expect(texto).not.toContain(identificador);
+      }
+    }
+  });
+
   it("keeps accents and eñes intact", () => {
     expect(textoFortaleza("reconoce")).toBe("Reconociste lo que sentía.");
     expect(textoDeModo("practicaCorta")).toBe("Aún no hay suficiente para revisar.");

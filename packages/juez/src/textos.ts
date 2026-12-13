@@ -63,11 +63,11 @@ const PUNTOS: Readonly<Record<Clave, TextoPunto>> = {
   },
   errorDelProtocolo: {
     mejora: "Revisa qué pide el protocolo en esta situación.",
-    otraForma: "Pregunta qué necesita la persona y ofrece esa opción primero.",
+    otraForma: "¿Qué necesita usted? Empiezo por lo que me cuenta.",
   },
   faltoLoPropio: {
-    mejora: "Falta algo propio de esta situación.",
-    otraForma: "Confirma con la persona qué necesita antes de cerrar.",
+    mejora: "Piensa qué pide esta situación en particular.",
+    otraForma: "Antes de cerrar, ¿le confirmo que esto es lo que necesitaba?",
   },
 };
 
